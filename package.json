@@ -1,0 +1,14 @@
+{
+  "name": "keeblab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Configurador de teclados custom en 2D/3D (una sola página HTML)",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:dev": "node build.mjs --dev"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

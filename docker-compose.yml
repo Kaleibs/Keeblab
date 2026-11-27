@@ -1,0 +1,32 @@
+name: keeblab
+services:
+  keeblab:
+    image: nginx:alpine
+    container_name: keeblab
+    restart: unless-stopped
+    ports:
+      - "1707:80"
+    volumes:
+      - /DATA/AppData/keeblab:/usr/share/nginx/html:ro
+    # nginx con gzip y revalidación: el navegador siempre ve la versión nueva y, si no ha cambiado, recibe un 304 al instante
+    command:
+      - /bin/sh
+      - -c
+      - |
+        cat > /etc/nginx/conf.d/default.conf <<'CONF'
+        server {
+          listen 80;
+          root /usr/share/nginx/html;
+          index index.html;
+          gzip on;
+          gzip_comp_level 6;
+          gzip_min_length 1024;
+          gzip_vary on;
+          gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+          location / {
+            try_files $$uri $$uri/ /index.html;
+            add_header Cache-Control "no-cache" always;
+          }
+        }
+        CONF
+        exec nginx -g 'daemon off;'

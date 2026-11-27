@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KeebLab · Configurador de teclados</title>
+<!-- Tipografías de Fontshare (ITF): se sirven desde su CDN, como pide su licencia; sin internet se usan las del sistema -->
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;f[]=clash-display@500,600&amp;display=swap">
+<noscript><link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;f[]=clash-display@500,600&amp;display=swap"></noscript>
+<style>/*@CSS*/</style>
+</head>
+<body>
+<aside id="side">
+  <div class="mhead" id="mhead"><span class="grab"></span><b id="mTitle"></b><button class="mx" id="mClose" aria-label="Cerrar panel">×</button></div>
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="6" width="32" height="22" rx="5" fill="#9d5cff"/><g fill="#120d1f"><rect x="5" y="10" width="5" height="5" rx="1.2"/><rect x="11.5" y="10" width="5" height="5" rx="1.2"/><rect x="18" y="10" width="5" height="5" rx="1.2"/><rect x="24.5" y="10" width="5" height="5" rx="1.2"/><rect x="5" y="17" width="8" height="5" rx="1.2"/><rect x="14.5" y="17" width="15" height="5" rx="1.2"/></g></svg>
+    <div><b>KeebLab</b><small>Configurador de teclados custom · <span id="ver"></span></small></div>
+  </div>
+
+  <details class="ctl" id="secBuild">
+    <summary><h2>Build</h2></summary>
+    <div class="body">
+    <input type="text" id="name" aria-label="Nombre del build" maxlength="60" placeholder="Nombre del build">
+    <label class="lbl">Builds guardados</label>
+    <div class="row">
+      <select id="saved" aria-label="Builds guardados"><option value="">— Ninguno —</option></select>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="saveB">Guardar</button>
+      <button class="btn" id="loadB">Cargar</button>
+      <button class="btn" id="delB">Borrar</button>
+    </div>
+    <label class="lbl">Compartir como archivo</label>
+    <div class="row">
+      <button class="btn" id="fileSave">⬇ Guardar archivo</button>
+      <label class="btn upl">⬆ Abrir archivo<input type="file" id="fileOpen" accept=".keeblab,.json,application/json" hidden></label>
+    </div>
+    <p class="hint">Genera un archivo <b>.keeblab</b> con todo el build (incluidas tus fotos de artisans y de la pantalla). También puedes arrastrarlo encima de la web.</p>
+    <label class="lbl">Partir de un teclado de marca</label>
+    <select id="preset" aria-label="Teclados de marca"></select>
+    <div id="presetVarBox" hidden><label class="lbl">Color de serie</label><div class="chips" id="presetVar"></div></div>
+    <button class="btn primary" id="presetB" style="width:100%;margin-top:8px">Cargar este teclado</button>
+    <p class="hint" id="presetHint">Carga el modelo de serie y luego lo modificas a tu gusto. Colores y switches de serie aproximados.</p>
+    </div>
+  </details>
+
+  <details class="ctl" id="secKits">
+    <summary><h2>Kits (barebones)</h2></summary>
+    <div class="body">
+    <select id="kitSel" aria-label="Kits barebone"></select>
+    <div class="kitcard" id="kitCard"></div>
+    <button class="btn primary" id="kitB" style="width:100%;margin-top:8px">Montar este kit</button>
+    <p class="hint">Un barebone trae carcasa, placa y PCB (casi siempre también stabs). Al montarlo cambian la carcasa, el layout y los stabs; tus switches y keycaps se quedan. Precios orientativos.</p>
+    </div>
+  </details>
+
+  <details class="ctl" id="secKb" open>
+    <summary><h2><span class="n">1</span>Teclado</h2></summary>
+    <div class="body">
+    <label class="lbl">Tamaño</label>
+    <div class="chips" id="size"></div>
+    <label class="lbl">Formato</label>
+    <div class="seg" id="std"><button data-v="iso">ISO</button><button data-v="ansi">ANSI</button></div>
+    <label class="lbl">Idioma de las leyendas</label>
+    <div class="seg" id="lang"><button data-v="es">Español</button><button data-v="en">Inglés</button></div>
+    <p class="hint" id="langHint"></p>
+    <label class="lbl">Subleyenda japonesa (hiragana JIS)</label>
+    <div class="seg" id="kana"><button data-v="off">No</button><button data-v="sub">Latín + kana</button><button data-v="mono">Solo kana</button></div>
+    <div class="row" id="kanaColRow" style="margin-top:6px;justify-content:flex-start;gap:10px">
+      <input type="color" id="kanaCol" style="flex:none" aria-label="Color del kana">
+      <span class="hint" style="margin:0;flex:1">Color del kana</span>
+      <button class="btn" id="kanaColX" style="flex:none;width:auto">Igual que la leyenda</button>
+    </div>
+    <p class="hint" id="kanaHint"></p>
+    <div id="screenBox" hidden>
+      <label class="lbl">Pantalla</label>
+      <div class="seg" id="screen"><button data-v="clock">Reloj</button><button data-v="name">Nombre</button><button data-v="img">Imagen</button><button data-v="off">Apagada</button></div>
+      <label class="btn upl" style="margin-top:8px;width:100%">Subir imagen para la pantalla<input type="file" id="scrFile" accept="image/*" hidden></label>
+    </div>
+    </div>
+  </details>
+
+  <details class="ctl" id="secCase">
+    <summary><h2><span class="n">2</span>Carcasa</h2></summary>
+    <div class="body">
+    <label class="lbl">Material / acabado</label>
+    <select id="material" aria-label="Material de la carcasa"></select>
+    <label class="lbl">Color</label>
+    <div class="swatches" id="caseSw"></div>
+    <div class="row" style="margin-top:10px;justify-content:flex-start;gap:10px">
+      <input type="color" id="caseColor" style="flex:none" aria-label="Color personalizado de la carcasa">
+      <span class="hint" style="margin:0;flex:1">Color personalizado</span>
+    </div>
+    <div class="checks" style="margin-top:10px"><label><input type="checkbox" id="rgb"> Iluminación RGB (se luce con carcasas translúcidas)</label></div>
+    <div class="row" id="rgbRow" style="margin-top:4px">
+      <select id="rgbMode" aria-label="Efecto de luz"><option value="wave">Arcoíris</option><option value="rows">Color por filas</option><option value="solid">Color fijo</option></select>
+      <input type="color" id="rgbColor" style="flex:none" aria-label="Color de la luz" title="Color de la luz (modo color fijo)">
+    </div>
+    <label class="lbl">Detalles de la carcasa</label>
+    <div class="checks">
+      <label><input type="checkbox" id="floating"> Teclas flotantes (sin marco, switches a la vista)</label>
+      <label><input type="checkbox" id="media"> Teclas multimedia y rueda de volumen</label>
+      <label><input type="checkbox" id="sideLight"> Tiras de luz en los laterales</label>
+      <label><input type="checkbox" id="wrist"> Reposamuñecas</label>
+    </div>
+    <details class="sub" style="margin-top:10px">
+      <summary><span>Detalles realistas (placa, USB, peso trasero…)</span></summary>
+      <div class="sb look">
+        <label>Placa / logo<select data-l="b"><option value="none">Sin placa</option><option value="tr">Arriba a la derecha</option><option value="tc">Arriba al centro</option><option value="tl">Arriba a la izquierda</option><option value="br">Esquina delantera derecha</option><option value="arrows">Encima de las flechas</option><option value="front">Frontal</option><option value="back">Trasera</option><option value="space">En la barra espaciadora</option></select></label>
+        <label>Acabado de la placa<select data-l="bs"><option value="silver">Metal plateado</option><option value="gold">Metal dorado</option><option value="black">Negro</option><option value="printed">Serigrafiado</option><option value="light">Iluminado</option></select></label>
+        <label>Texto de la placa<input type="text" data-l="bt" maxlength="16" placeholder="Tu marca o nombre (opcional)"></label>
+        <label>Puerto USB-C<select data-l="u"><option value="left">Detrás, izquierda</option><option value="center">Detrás, centro</option><option value="right">Detrás, derecha</option><option value="sl">Lateral izquierdo</option><option value="sr">Lateral derecho</option><option value="front">Delante</option></select></label>
+        <label>Peso trasero<select data-l="w"><option value="none">Sin peso</option><option value="bar">Barra</option><option value="plate">Placa</option><option value="large">Placa grande</option><option value="glass">Cristal</option></select></label>
+        <label>Acabado del peso<select data-l="wf"><option value="mirror">Espejo</option><option value="brushed">Cepillado</option><option value="pvd">PVD oscuro</option><option value="colored">Del color de la carcasa</option></select></label>
+        <label>Interruptores traseros<select data-l="t"><option value="0">Ninguno</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+        <label>LEDs de estado<select data-l="ind"><option value="none">Ninguno</option><option value="tr">Arriba a la derecha</option><option value="arrows">Encima de las flechas</option><option value="esc">Junto a Esc</option></select></label>
+        <label>Pantalla<select data-l="scr"><option value="">Según el tamaño</option><option value="fr">Fila F, junto a la rueda</option><option value="frk">Rueda y luego pantalla</option><option value="under">Debajo de la rueda</option><option value="key">Del tamaño de una tecla</option><option value="end">Junto a las flechas (hueco de Fin)</option><option value="top">Tele aparte encima (98%)</option></select></label>
+        <label>Bordes<select data-l="e"><option value="auto">Según material</option><option value="chamfer">Biselados</option><option value="round">Redondeados</option><option value="sharp">Rectos</option></select></label>
+        <label>Altura frontal (mm)<input type="number" data-l="f" min="12" max="40" step="0.5" placeholder="auto"></label>
+        <label>Ángulo (°)<input type="number" data-l="a" min="1" max="15" step="0.1" placeholder="auto"></label>
+        <p class="hint">Los teclados de marca y los kits cargan aquí sus detalles reales cuando están documentados. Los logos de las marcas no se reproducen: la placa sale lisa o con tu texto.</p>
+      </div>
+    </details>
+    </div>
+  </details>
+
+  <details class="ctl" id="secSw">
+    <summary><h2><span class="n">3</span>Switches</h2></summary>
+    <div class="body">
+    <label class="lbl" style="margin-top:0">PCB del teclado</label>
+    <select id="plat" aria-label="Tipo de PCB"><option value="mx">Hot-swap MX (switches mecánicos)</option><option value="he">Magnético Hall effect (solo switches magnéticos)</option><option value="optical">Óptico propietario (solo sus switches)</option><option value="ec">Capacitivo EC/Topre</option></select>
+    <p class="hint" id="platHint" style="margin-top:4px"></p>
+    <div class="swcur" id="swCur"></div>
+    <label class="lbl">Stabs</label>
+    <div class="seg" id="stab"><button data-v="screw">Atornillados</button><button data-v="clip">Clip-in</button><button data-v="plate">De placa</button></div>
+    <select id="stabModel" aria-label="Modelo de stabs" style="margin-top:8px"></select>
+    <p class="hint" id="stabHint"></p>
+    <label class="lbl">Elegir switch</label>
+    <input type="search" id="swSearch" aria-label="Buscar switch" placeholder="Buscar (ej. oil king, box jade, cream…)">
+    <label class="lbl">Tipo</label>
+    <div class="chips" id="swType"></div>
+    <label class="lbl">Marca</label>
+    <select id="swBrand" aria-label="Filtrar por marca"></select>
+    <div class="swlist" id="swList" role="listbox" aria-label="Lista de switches"></div>
+    <p class="hint" id="swCount"></p>
+    <details class="add">
+      <summary>+ Añadir un switch que no esté</summary>
+      <div class="form">
+        <div class="row"><input type="text" id="cBrand" aria-label="Marca del switch" placeholder="Marca"><input type="text" id="cName" aria-label="Modelo del switch" placeholder="Modelo"></div>
+        <select id="cType" aria-label="Tipo de switch"></select>
+        <div class="row"><input type="number" id="cForce" aria-label="Fuerza en gramos" placeholder="Fuerza (gf)" min="10" max="150"><input type="number" id="cTravel" aria-label="Recorrido en milímetros" placeholder="Recorrido (mm)" step="0.1" min="1" max="5"></div>
+        <div class="row" style="justify-content:flex-start;gap:10px">
+          <label class="hint" style="margin:0;flex:none;display:flex;align-items:center;gap:6px">Stem <input type="color" id="cStem" value="#e53935"></label>
+          <label class="hint" style="margin:0;flex:none;display:flex;align-items:center;gap:6px">Carcasa <select id="cHousing" style="width:auto"></select></label>
+        </div>
+        <div class="row"><button class="btn primary" id="cAdd">Añadir y usar</button><button class="btn" id="cClear">Borrar mis switches</button></div>
+      </div>
+    </details>
+    </div>
+  </details>
+
+  <details class="ctl" id="secCaps">
+    <summary><h2><span class="n">4</span>Keycaps</h2></summary>
+    <div class="body">
+    <details class="sub" open>
+      <summary><span>Packs</span></summary>
+      <div class="sb">
+        <div class="themes" id="themes"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="packSave">Guardar como pack</button>
+          <button class="btn" id="packPhoto">Pack desde foto…</button>
+        </div>
+        <p class="hint">Los packs “estilo GMK” usan colores aproximados de cada set, no oficiales.</p>
+      </div>
+    </details>
+    <details class="sub">
+      <summary><span>Perfil</span></summary>
+      <div class="sb">
+        <select id="profile" aria-label="Perfil de keycaps"></select>
+        <svg id="profPrev" viewBox="0 0 320 96" role="img" aria-label="Vista lateral del perfil por filas"></svg>
+        <p class="hint" id="profHint"></p>
+      </div>
+    </details>
+    <details class="sub">
+      <summary><span>Colores a mano</span></summary>
+      <div class="sb">
+        <div class="colors">
+          <label><input type="color" data-c="alpha"> Alfas</label>
+          <label><input type="color" data-c="alphaLeg"> Leyenda alfas</label>
+          <label><input type="color" data-c="mod"> Modificadores</label>
+          <label><input type="color" data-c="modLeg"> Leyenda mods</label>
+          <label><input type="color" data-c="accent"> Acento</label>
+          <label><input type="color" data-c="accentLeg"> Leyenda acento</label>
+        </div>
+      </div>
+    </details>
+    <details class="sub">
+      <summary><span>Degradado y estampado</span></summary>
+      <div class="sb">
+        <div class="checks"><label><input type="checkbox" id="gradOn"> Degradado de colores en las keycaps</label></div>
+        <div class="row" style="gap:8px;margin:6px 0">
+          <input type="color" id="gradC1" aria-label="Color inicial" style="flex:none"><input type="color" id="gradC2" aria-label="Color medio o final" style="flex:none">
+          <label class="hint" style="margin:0;display:flex;gap:6px;align-items:center;flex:none"><input type="checkbox" id="gradC3on"> 3.º color</label><input type="color" id="gradC3" aria-label="Tercer color" style="flex:none">
+        </div>
+        <div class="seg" id="gradDir"><button data-v="h">Horizontal</button><button data-v="v">Vertical</button><button data-v="d">Diagonal</button><button data-v="c">Desde el centro</button></div>
+        <div class="seg" id="gradLeg" style="margin-top:6px"><button data-v="auto">Leyendas que contrasten</button><button data-v="theme">Leyendas del pack</button></div>
+        <label class="lbl">Estampado</label>
+        <select id="patId" aria-label="Estampado"></select>
+        <div class="row" style="gap:8px;margin-top:6px"><input type="color" id="patCol" aria-label="Color del estampado" style="flex:none"><input type="range" id="patOp" min="0.1" max="1" step="0.05" aria-label="Intensidad del estampado" style="flex:1"></div>
+        <p class="hint">Los estampados son diseños propios inspirados en los sets típicos (telaraña, mármol perlado, glitch…), sin logos ni personajes.</p>
+      </div>
+    </details>
+    <details class="sub">
+      <summary><span>Leyendas y acentos</span></summary>
+      <div class="sb">
+        <label class="lbl">Posición de leyendas</label>
+        <div class="seg" id="legendPos"><button data-v="corner">Esquina</button><button data-v="top">Arriba</button><button data-v="center">Centro</button><button data-v="front">Frontal</button></div>
+        <label class="lbl">Tipo de leyenda</label>
+        <div class="seg" id="legStyle"><button data-v="print">Impresas</button><button data-v="shine">Retroiluminadas</button></div>
+        <label class="lbl">Material de las keycaps</label>
+        <div class="seg" id="capMat"><button data-v="PBT">PBT</button><button data-v="ABS">ABS</button><button data-v="PUD">Pudding</button><button data-v="JEL">Gelatina</button></div>
+        <p class="hint">Pudding: arriba opaca y faldón translúcido que deja pasar la luz. Gelatina: toda translúcida.</p>
+        <label class="lbl">Barra espaciadora</label>
+        <div class="seg" id="spaceColor"><button data-v="alpha">Alfa</button><button data-v="mod">Mod</button><button data-v="accent">Acento</button></div>
+        <div class="checks" style="margin-top:8px">
+          <label><input type="checkbox" id="accEsc"> Esc en color acento</label>
+          <label><input type="checkbox" id="accEnter"> Enter en color acento</label>
+          <label><input type="checkbox" id="accArrows"> Flechas en color acento</label>
+        </div>
+      </div>
+    </details>
+    </div>
+  </details>
+
+  <details class="ctl" id="secPaint">
+    <summary><h2><span class="n">5</span>Artisans y teclas sueltas</h2></summary>
+    <div class="body">
+    <div class="paintbox" id="paintbox" style="margin-top:0">
+      <button class="btn primary" id="paintB" style="width:100%">🖌 Activar pincel</button>
+      <p class="hint">Con el pincel activo, haz clic en cualquier tecla (en 2D o en 3D) y le pones lo que elijas aquí abajo.</p>
+      <div class="seg" id="pMode" style="margin-top:10px"><button data-v="art">Artisan</button><button data-v="color">Color</button><button data-v="erase">Borrar</button></div>
+      <div id="pArtBox">
+        <div class="arts" id="arts"></div>
+        <div class="artname" id="artName"></div>
+        <div class="row" id="artBgRow" style="margin-top:8px;justify-content:flex-start;gap:10px">
+          <input type="color" id="artBg" style="flex:none" aria-label="Color de fondo del artisan">
+          <span class="hint" style="margin:0;flex:1">Fondo de resina (cambia también los que ya has puesto)</span>
+          <button class="btn" id="artBgX" style="flex:none;width:auto" title="Volver al color original">↺</button>
+        </div>
+        <label class="btn upl" style="margin-top:8px;width:100%">+ Artisan desde una foto tuya<input type="file" id="artFile" accept="image/*" hidden></label>
+      </div>
+      <div id="pColBox" hidden>
+        <div class="colors" style="margin-top:10px">
+          <label><input type="color" id="pCap" value="#e05a62"> Keycap</label>
+          <label><input type="color" id="pLeg" value="#ffffff"> Leyenda</label>
+        </div>
+        <label class="lbl">Leyenda propia (opcional)</label>
+        <input type="text" id="pTxt" aria-label="Texto de la tecla" maxlength="12" placeholder="Vacío = la de siempre · ej. ★, GG, 🔥">
+      </div>
+      <p class="hint" id="pEraseHint" hidden>En modo Borrar, cada tecla que toques vuelve a como era en el pack.</p>
+      <div class="row" style="margin-top:10px"><button class="btn" id="pClear">Quitar todas</button><span class="hint" id="pCount" style="margin:0;text-align:right"></span></div>
+    </div>
+    </div>
+  </details>
+</aside>
+<nav class="mnav" id="mnav" aria-label="Secciones"></nav>
+
+<main>
+  <div class="mtop"><b>KeebLab</b><span id="verM"></span></div>
+  <div class="toolbar">
+    <div class="seg" id="mode"><button data-v="2d">2D</button><button data-v="3d">3D</button></div>
+    <div class="seg" id="view"><button data-v="caps">Keycaps</button><button data-v="switches">Switches</button></div>
+    <select id="bg" aria-label="Fondo"></select>
+    <div class="ctl3d" id="ctl3d" hidden>
+      <select id="camSel" aria-label="Vista de cámara" title="Vista de cámara"><option value="iso">Vista 3/4</option><option value="front">Frontal</option><option value="side">Lateral</option><option value="top">Cenital</option><option value="back">Trasera</option></select>
+      <button class="btn ic" id="autoRot" title="Girar solo">↻<span class="lb"> Auto</span></button>
+      <button class="btn ic" id="camFit" title="Volver a encuadrar el teclado entero">⤢<span class="lb"> Encuadrar</span></button>
+    </div>
+    <span class="sp"></span>
+    <button class="btn ic" id="wzB" title="Asistente: te preparamos un teclado según tu presupuesto">🧭<span class="lb"> Asistente</span></button>
+    <button class="btn ic" id="testB" title="Probar un teclado de verdad: detecta qué teclas no funcionan">⌨<span class="lb"> Probar teclado</span></button>
+    <button class="btn ic" id="randB" title="Build aleatorio">🎲<span class="lb"> Sorpréndeme</span></button>
+    <button class="btn ic" id="presB" title="Modo presentación">⛶<span class="lb"> Presentar</span></button>
+    <button class="btn ic" id="shareB" title="Copiar enlace con el build">🔗<span class="lb"> Copiar enlace</span></button>
+    <button class="btn primary" id="pngB" title="Exportar imagen PNG con la ficha">⬇ PNG</button>
+  </div>
+  <div class="stage" id="stage"><svg id="kb" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vista previa del teclado"></svg><div id="three" hidden aria-label="Vista 3D del teclado"><div class="hint3d" id="hint3d">Arrastra para girar · rueda o pellizco para zoom · clic derecho para mover</div></div></div>
+  <section class="spec" id="spec"></section>
+</main>
+<button class="btn exitp" id="exitP">Salir de presentación (Esc)</button>
+<div class="toast" id="toast"></div>
+<div class="modal" id="photoModal" hidden role="dialog" aria-modal="true" aria-labelledby="pmT">
+  <div class="mbox">
+    <h3 id="pmT">Pack desde foto</h3>
+    <p class="hint" style="margin:0">Sube una foto del set (la de AliExpress, Amazon, la tienda…). Elige qué color vas a coger y haz clic encima en la foto.</p>
+    <div class="row" style="margin-top:10px"><input type="file" id="pmFile" accept="image/*"></div>
+    <div class="pickimg" id="pmImg"><span class="hint">Aquí aparecerá la foto · también puedes pegarla con Ctrl+V</span></div>
+    <div class="slots" id="pmSlots"></div>
+    <label class="lbl">Nombre del pack</label>
+    <input type="text" id="pmName" aria-label="Nombre del pack" maxlength="40" placeholder="Ej. Set dragón AliExpress">
+    <div class="row" style="margin-top:12px;justify-content:flex-end">
+      <button class="btn" id="pmCancel" style="flex:none">Cancelar</button>
+      <button class="btn primary" id="pmOk" style="flex:none">Guardar pack</button>
+    </div>
+  </div>
+</div>
+
+
+
+<section class="tester" id="tester" hidden aria-labelledby="tsT">
+  <div class="th">
+    <h2 id="tsT">⌨ Probador de teclado</h2>
+    <select id="tsSize" aria-label="Tamaño del teclado"></select>
+    <div class="seg" id="tsStd"><button data-v="iso">ISO</button><button data-v="ansi">ANSI</button></div>
+    <div class="seg" id="tsLang"><button data-v="es">Español</button><button data-v="en">Inglés</button></div>
+    <span class="sp"></span>
+    <button class="btn" id="tsReset" style="flex:none">↺ Empezar de nuevo</button>
+    <button class="btn primary" id="tsBack" style="flex:none">← Volver al configurador</button>
+  </div>
+  <div class="touch" id="tsTouch" hidden>Conecta un teclado físico (USB o Bluetooth) para probarlo: el teclado de la pantalla del móvil o la tablet no sirve para esto.</div>
+  <div class="stats" id="tsStats"></div>
+  <div class="board"><svg id="tsKb" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Teclas probadas"></svg>
+    <div class="legend"><span><i style="border-color:#3a3550;background:#1d1a28"></i>Sin probar</span><span><i style="border-color:#3ddc84;background:#173a29"></i>Funciona</span><span><i style="border-color:#d6bcff;background:var(--acc)"></i>Pulsada ahora</span><span><i style="border-color:#ffb020;background:#1d1a28"></i>Doble pulsación (chatter)</span><span><i style="border-color:#3a3550;background:repeating-linear-gradient(45deg,#29253a 0 3px,#1d1a28 3px 6px)"></i>El PC no la ve (Fn…)</span></div>
+  </div>
+  <div class="low">
+    <div class="pn"><h3>Teclas sin probar</h3><div id="tsDone"></div><div class="miss" id="tsMiss"></div>
+      <h3 style="margin-top:14px">Cómo usarlo</h3>
+      <ul class="tips">
+        <li>Pulsa cada tecla una vez. Las que se queden en gris no le llegan al ordenador: suele ser el switch, el hot-swap (pin doblado o socket suelto) o una soldadura.</li>
+        <li>Naranja = doble pulsación: el switch ha registrado dos pulsaciones en menos de 40 ms (chatter). Prueba a soplar, recolocar o cambiar ese switch.</li>
+        <li>"Máx. a la vez" sirve para ver el anti-ghosting: aprieta muchas teclas juntas con la mano plana.</li>
+        <li>Fn no se puede detectar (la gestiona el propio teclado). Win/⌘, Impr Pant, F11 o Ctrl+W pueden activar cosas del sistema o del navegador antes de llegar aquí.</li>
+        <li>La rueda se marca al girarla o pulsarla si envía subir/bajar volumen o silencio.</li>
+      </ul></div>
+    <div class="pn"><h3>Registro</h3><div class="log" id="tsLog" aria-live="polite"></div></div>
+  </div>
+</section>
+<div class="wz" id="wz" hidden role="dialog" aria-modal="true" aria-labelledby="wzT">
+  <div class="box">
+    <button class="x" id="wzX" aria-label="Cerrar">×</button>
+    <div id="wzBody"></div>
+  </div>
+</div>
+<!-- three.js r147 + OrbitControls + RoomEnvironment + SVGLoader (MIT, https://threejs.org): van como texto y solo se compilan al abrir el 3D -->
+<script type="text/plain" id="vendor3d">/*@THREE*/
+;/*@ORBIT*/
+;/*@ROOMENV*/
+;/*@SVGLOADER*/</script>
+<script>/*@APP*/</script>
+</body>
+</html>

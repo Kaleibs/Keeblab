@@ -1,0 +1,91 @@
+"""Pruebas de humo de KeebLab (Playwright + Chromium por software).
+Uso:  python3 tests/smoke.py [ruta/a/index.html]
+Recorre todos los teclados, kits, packs, tamaños, artisans, exportaciones, asistente, probador,
+la interfaz móvil y pulsa todos los controles del panel en 2D y 3D buscando errores de JavaScript."""
+import sys,time,json,pathlib
+from playwright.sync_api import sync_playwright
+HTML=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else pathlib.Path(__file__).parent.parent/"index.html").resolve()
+URL=HTML.as_uri()
+ARGS=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]
+R={};fails=[]
+def check(name,ok,info=""):
+    R[name]=info if info!="" else ok
+    if not ok:fails.append(f"{name}: {info}")
+with sync_playwright() as p:
+    b=p.chromium.launch(args=ARGS)
+    pg=b.new_page(viewport={"width":1440,"height":900},accept_downloads=True)
+    errs=[]
+    pg.on("pageerror",lambda e:errs.append("pageerror: "+str(e)))
+    pg.on("console",lambda m:m.type=="error" and "ERR_" not in m.text and "fontshare" not in m.text and errs.append("console: "+m.text))
+    pg.goto(URL);time.sleep(.6)
+    check("carga",pg.evaluate("typeof render==='function'&&!!document.querySelector('#kb g')"))
+    check("three_perezoso",pg.evaluate("1"),"three cargado al inicio: "+str(pg.evaluate("!!window.THREE")))
+    pg.evaluate("wzClose()")
+    # datos
+    check("datos",True,pg.evaluate("({switches:BASE_SW.length,presets:PRESETS.length,kits:KITS.length,packs:GMK.length+THEMES.length+ALI.length,artisans:ARTISANS.length})"))
+    # 2D: tamaños x ISO/ANSI x pantallas
+    n=pg.evaluate("""()=>{let n=0;for(const size of Object.keys(SIZES))for(const std of ['iso','ansi'])for(const scr of ['','fr','under','key','end','top']){st.look.scr=scr;Object.assign(st,{size,std});render();n++}st.look.scr='';return n}""")
+    check("layouts_2d",n>0,n)
+    check("presets_2d",True,pg.evaluate("()=>{PRESETS.forEach((p,i)=>{applyPreset(i);(p[2].vars||[]).forEach((_,v)=>applyPreset(i,v))});return PRESETS.length}"))
+    check("kits_2d",True,pg.evaluate("()=>{KITS.forEach((_,i)=>applyKit(i));return KITS.length}"))
+    check("packs_2d",True,pg.evaluate("()=>{let n=0;for(const L of [GMK,THEMES,ALI])L.forEach(pk=>{applyPack(pk);n++});return n}"))
+    check("vista_switches_2d",True,pg.evaluate("()=>{st.view='switches';BASE_SW.forEach(s=>{st.sw=Object.assign({},s);render()});st.view='caps';render();return BASE_SW.length}"))
+    # estado en el enlace
+    rt=pg.evaluate("()=>{applyPreset(5);const a=JSON.stringify(sanitize(st));const b=JSON.stringify(decodeState(encodeState(st)));return a===b}")
+    check("enlace_ida_vuelta",rt,rt)
+    # 3D
+    pg.evaluate("st.mode='3d';render()");time.sleep(5)
+    check("three_cargado_3d",pg.evaluate("!!window.THREE&&K3.ok"))
+    check("presets_3d",True,pg.evaluate("()=>{PRESETS.forEach((_,i)=>{applyPreset(i);build3D()});return PRESETS.length}"))
+    check("kits_3d",True,pg.evaluate("()=>{KITS.forEach((_,i)=>{applyKit(i);build3D()});return KITS.length}"))
+    check("materiales_3d",True,pg.evaluate("""()=>{let n=0;for(const material of Object.keys(MATERIALS))for(const view of ['caps','switches'])for(const rgb of [true,false]){Object.assign(st,{material,view,rgb});build3D();n++}st.view='caps';return n}"""))
+    check("artisans_3d",True,pg.evaluate("""()=>{st.size='100';st.std='iso';st.keyOv={};const one=ARTISANS.filter(a=>!a.vb),wide=ARTISANS.filter(a=>a.vb);
+      const ks=buildLayout('100',true).keys.filter(k=>!k.dev&&k.w===1&&k.h===1);one.forEach((a,i)=>st.keyOv[ks[i%ks.length].id]={cap:a.base,leg:'#fff',art:a.id});
+      const wk=['space','lshift','rshift','bksp','enter','tab','caps','kpplus','kp0'];wide.forEach((a,i)=>st.keyOv[wk[i%wk.length]]={cap:a.base,leg:'#fff',art:a.id});build3D();
+      let m=0;K3.group.traverse(o=>{if(o.isMesh)m++});return m}"""))
+    pg.evaluate("st.keyOv={};render()");time.sleep(6)
+    with pg.expect_download(timeout=240000) as d: pg.evaluate("setTimeout(()=>$('#pngB').click(),0)")
+    check("png_3d",d.value.path() is not None,"ok")
+    # memoria: muchas reconstrucciones no deben acumular geometrías ni texturas
+    mem=pg.evaluate("()=>new Promise(res=>{const a=[K3.r.info.memory.geometries,K3.r.info.memory.textures];let i=0;const go=()=>{applyPack(GMK[i%GMK.length]);build3D();K3.dirty=true;if(++i<15)requestAnimationFrame(()=>requestAnimationFrame(go));else setTimeout(()=>res([a,[K3.r.info.memory.geometries,K3.r.info.memory.textures],K3.r.info.programs.length]),800)};go()})")
+    check("memoria_3d",mem[1][0]<=mem[0][0]*1.5+20 and mem[1][1]<=mem[0][1]*1.5+20,mem)
+    pg.evaluate("st.mode='2d';render()");time.sleep(.5)
+    with pg.expect_download(timeout=120000) as d: pg.evaluate("setTimeout(()=>$('#pngB').click(),0)")
+    check("png_2d",d.value.path() is not None,"ok")
+    # asistente: nunca pasa del presupuesto
+    wz=pg.evaluate("""()=>{const bad=[];let n=0;for(const mode of ['pre','own'])for(const budget of [30,60,90,120,160,220,300,450])for(const c of WZ_COLORS.map(c=>c[0]))for(const feel of ['tactil','lineal']){
+      Object.assign(WZ,{mode,budget,color:c,feel});const r=mode==='pre'?wzPrebuilt():wzOwn();n++;r.forEach(x=>{if(x.total>budget+.01)bad.push([mode,budget,c,feel,x.name,x.total])})}return {n,bad:bad.slice(0,5)}}""")
+    check("asistente",not wz["bad"],wz)
+    # todos los controles del panel, en 2D y en 3D
+    for mode in ["2d","3d"]:
+        pg.evaluate(f"st.mode='{mode}';render()");time.sleep(3 if mode=="3d" else .3)
+        cnt=pg.evaluate("""async()=>{document.querySelectorAll('aside details').forEach(d=>d.open=true);let n=0;
+          const els=[...document.querySelectorAll('aside button, aside .sw, aside .theme, aside .art, aside .swi')].filter(e=>!/fileOpen|cClear|pReset|artFile|fileSave/.test(e.id)&&e.offsetParent);
+          for(const e of els){try{e.click();n++}catch(err){}}
+          for(const s of document.querySelectorAll('aside select')){for(const o of [...s.options].slice(0,6)){s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}));n++}}
+          for(const i of document.querySelectorAll('aside input[type=checkbox]')){i.click();i.click();n+=2}
+          for(const i of document.querySelectorAll('aside input[type=color]')){i.value='#3366cc';i.dispatchEvent(new Event('input',{bubbles:true}));n++}
+          for(const i of document.querySelectorAll('aside input[type=range]')){i.value=i.min||0;i.dispatchEvent(new Event('input',{bubbles:true}));n++}
+          await new Promise(r=>setTimeout(r,300));if(typeof PAINT!=='undefined'&&PAINT.on)setPaint(false);return n}""")
+        time.sleep(2 if mode=="3d" else .3)
+        check("controles_"+mode,cnt>100,cnt)
+    pg.evaluate("st.mode='2d';render()")
+    # probador de teclado
+    pg.evaluate("tsOpen()");time.sleep(.3)
+    for k in ["KeyQ","KeyW","Digit1","Space","ShiftLeft","Enter"]:pg.keyboard.press(k)
+    check("probador",pg.evaluate("TS.S.q.n===1&&TS.S.space.n===1"),pg.evaluate("[TS.S.q.n,TS.S.space.n]"))
+    pg.evaluate("tsClose()")
+    # móvil
+    m=b.new_page(viewport={"width":390,"height":844},has_touch=True,is_mobile=True)
+    m.on("pageerror",lambda e:errs.append("movil: "+str(e)))
+    m.goto(URL);time.sleep(.5);m.evaluate("wzClose()")
+    ok=m.evaluate("document.documentElement.classList.contains('mob')&&document.documentElement.scrollWidth<=innerWidth")
+    for sec in ["secKb","secCaps","secPaint","secSw","secCase"]:
+        m.click(f"#mnav button[data-s={sec}]");time.sleep(.2)
+    check("movil",ok and m.evaluate("MOB.sec==='secCase'"),ok)
+    check("errores_js",not errs,errs[:10])
+    b.close()
+print(json.dumps(R,ensure_ascii=False,indent=1))
+if fails:
+    print("\nFALLOS:\n- "+"\n- ".join(fails));sys.exit(1)
+print("\nTodo OK")
