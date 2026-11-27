@@ -183,17 +183,46 @@
         <p class="hint" id="profHint"></p>
       </div>
     </details>
-    <details class="sub">
+    <details class="sub cpro" id="cpro">
       <summary><span>Colores a mano</span></summary>
       <div class="sb">
-        <div class="colors">
-          <label><input type="color" data-c="alpha"> Alfas</label>
-          <label><input type="color" data-c="alphaLeg"> Leyenda alfas</label>
-          <label><input type="color" data-c="mod"> Modificadores</label>
-          <label><input type="color" data-c="modLeg"> Leyenda mods</label>
-          <label><input type="color" data-c="accent"> Acento</label>
-          <label><input type="color" data-c="accentLeg"> Leyenda acento</label>
+        <div class="cpPrev" id="cpPrev" aria-hidden="true"></div>
+        <div class="cpHead"><span></span><small>Keycap</small><small>Leyenda</small><small title="Contraste WCAG entre keycap y leyenda">Ratio</small></div>
+        <div class="cpRows">
+          <div class="cpRow" data-g="alpha">
+            <span class="cpN">Alfas</span>
+            <label class="cpSw" title="Color de la keycap"><input type="color" data-c="alpha" aria-label="Alfas: keycap"></label><input class="cpHex" data-h="alpha" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Alfas: hex keycap">
+            <label class="cpSw leg" title="Color de la leyenda"><input type="color" data-c="alphaLeg" aria-label="Alfas: leyenda"></label><input class="cpHex" data-h="alphaLeg" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Alfas: hex leyenda">
+            <button type="button" class="cpCr" data-fix="alpha" aria-label="Contraste de alfas; pulsa para corregir la leyenda"></button>
+          </div>
+          <div class="cpRow" data-g="mod">
+            <span class="cpN">Mods</span>
+            <label class="cpSw" title="Color de la keycap"><input type="color" data-c="mod" aria-label="Mods: keycap"></label><input class="cpHex" data-h="mod" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Mods: hex keycap">
+            <label class="cpSw leg" title="Color de la leyenda"><input type="color" data-c="modLeg" aria-label="Mods: leyenda"></label><input class="cpHex" data-h="modLeg" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Mods: hex leyenda">
+            <button type="button" class="cpCr" data-fix="mod" aria-label="Contraste de mods; pulsa para corregir la leyenda"></button>
+          </div>
+          <div class="cpRow" data-g="accent">
+            <span class="cpN">Acento</span>
+            <label class="cpSw" title="Color de la keycap"><input type="color" data-c="accent" aria-label="Acento: keycap"></label><input class="cpHex" data-h="accent" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Acento: hex keycap">
+            <label class="cpSw leg" title="Color de la leyenda"><input type="color" data-c="accentLeg" aria-label="Acento: leyenda"></label><input class="cpHex" data-h="accentLeg" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Acento: hex leyenda">
+            <button type="button" class="cpCr" data-fix="accent" aria-label="Contraste de acento; pulsa para corregir la leyenda"></button>
+          </div>
         </div>
+        <div class="cpTools">
+          <button type="button" class="btn sm" id="cpSwap" title="Intercambia los colores de alfas y modificadores">⇄ Alfas ↔ mods</button>
+          <button type="button" class="btn sm" id="cpInvert" title="Keycap pasa a leyenda y al revés">◐ Invertir</button>
+          <button type="button" class="btn sm" id="cpFix" title="Ajusta las leyendas que se lean mal">Aa Arreglar contraste</button>
+          <button type="button" class="btn sm" id="cpPick" hidden title="Coge un color de cualquier sitio de la pantalla">⌖ Cuentagotas</button>
+          <button type="button" class="btn sm" id="cpUndo" disabled title="Deshace el último cambio de colores">↶ Deshacer</button>
+        </div>
+        <label class="lbl">Generar paleta desde un color</label>
+        <div class="cpGen"><label class="cpSw big" title="Color base"><input type="color" id="cpBase" value="#7c5cff" aria-label="Color base de la paleta"></label>
+          <div class="chips" id="cpScheme"><button type="button" data-v="mono">Monocromo</button><button type="button" data-v="comp">Complementario</button><button type="button" data-v="ana">Análogo</button><button type="button" data-v="tri">Tríada</button><button type="button" data-v="split">Comp. dividido</button><button type="button" data-v="pastel">Pastel</button><button type="button" data-v="dark">Oscuro</button><button type="button" data-v="retro">Retro</button></div>
+        </div>
+        <button type="button" class="btn" id="cpRand" style="width:100%;margin-top:8px">🎲 Combinación aleatoria que pegue</button>
+        <label class="lbl">Recientes <small class="hint" style="display:inline">· se aplican al hueco que tocaste el último</small></label>
+        <div class="cpRecent" id="cpRecent"></div>
+        <p class="hint">El número es el contraste WCAG entre keycap y leyenda: verde ≥ 4,5 (se lee bien), ámbar ≥ 3, rojo &lt; 3. Púlsalo para arreglar esa leyenda sin perder el tono.</p>
       </div>
     </details>
     <details class="sub">

@@ -36,8 +36,10 @@ with sync_playwright() as p:
     # 3D
     pg.evaluate("st.mode='3d';render()");time.sleep(5)
     check("three_cargado_3d",pg.evaluate("!!window.THREE&&K3.ok"))
-    check("presets_3d",True,pg.evaluate("()=>{PRESETS.forEach((_,i)=>{applyPreset(i);build3D()});return PRESETS.length}"))
-    check("kits_3d",True,pg.evaluate("()=>{KITS.forEach((_,i)=>{applyKit(i);build3D()});return KITS.length}"))
+    pr=pg.evaluate("()=>{build3D();const id=buildLayout(st.size,st.std==='iso').keys.find(k=>k.id&&!k.dev).id;press3D(id,true);const a=K3.press.size;press3D(id,false);return a===1&&K3.press.get(id).down===false}")
+    check("pulsar_3d",pr,pr)
+    check("presets_3d",True,pg.evaluate("()=>{PRESETS.forEach((_,i)=>{applyPreset(i);build3D();emptyTrash()});return PRESETS.length}"))
+    check("kits_3d",True,pg.evaluate("()=>{KITS.forEach((_,i)=>{applyKit(i);build3D();emptyTrash()});return KITS.length}"))
     check("materiales_3d",True,pg.evaluate("""()=>{let n=0;for(const material of Object.keys(MATERIALS))for(const view of ['caps','switches'])for(const rgb of [true,false]){Object.assign(st,{material,view,rgb});build3D();n++}st.view='caps';return n}"""))
     check("artisans_3d",True,pg.evaluate("""()=>{st.size='100';st.std='iso';st.keyOv={};const one=ARTISANS.filter(a=>!a.vb),wide=ARTISANS.filter(a=>a.vb);
       const ks=buildLayout('100',true).keys.filter(k=>!k.dev&&k.w===1&&k.h===1);one.forEach((a,i)=>st.keyOv[ks[i%ks.length].id]={cap:a.base,leg:'#fff',art:a.id});
@@ -56,6 +58,17 @@ with sync_playwright() as p:
     wz=pg.evaluate("""()=>{const bad=[];let n=0;for(const mode of ['pre','own'])for(const budget of [30,60,90,120,160,220,300,450])for(const c of WZ_COLORS.map(c=>c[0]))for(const feel of ['tactil','lineal']){
       Object.assign(WZ,{mode,budget,color:c,feel});const r=mode==='pre'?wzPrebuilt():wzOwn();n++;r.forEach(x=>{if(x.total>budget+.01)bad.push([mode,budget,c,feel,x.name,x.total])})}return {n,bad:bad.slice(0,5)}}""")
     check("asistente",not wz["bad"],wz)
+    # v35: dónde comprar, personalizador de colores, recomendaciones con motivos, aleatorio coherente, pulsar teclas en 3D
+    nb=pg.evaluate("()=>{renderBuy.open=true;render();return document.querySelectorAll('#spec .buyr a.buyb').length}")
+    check("comprar",nb>=4,nb)
+    cp=pg.evaluate("""()=>{const out=[];for(const id of Object.keys(CP_SCHEMES)){const t=cpScheme(id,'#3a7bd5');out.push(['alpha','mod','accent'].every(g=>contrast(t[g],t[g+'Leg'])>=3))}
+      st.theme={alpha:'#777777',alphaLeg:'#808080',mod:'#222222',modLeg:'#2a2a2a',accent:'#ffff00',accentLeg:'#ffff66'};document.querySelector('#cpFix').click();
+      const fixed=['alpha','mod','accent'].every(g=>contrast(st.theme[g],st.theme[g+'Leg'])>=4.5);document.querySelector('#cpUndo').click();return [out.every(Boolean),fixed,st.theme.alphaLeg==='#808080']}""")
+    check("colores",all(cp),cp)
+    why=pg.evaluate("()=>{Object.assign(WZ,{mode:'own',budget:200,color:'azul',feel:'tactil'});const a=wzOwn();Object.assign(WZ,{mode:'pre',budget:120});const b=wzPrebuilt();return a.concat(b).every(x=>x.why&&x.why.length)&&a.length===3&&b.length===3}")
+    check("motivos_asistente",why,why)
+    rb=pg.evaluate("()=>{const r=[];for(let i=0;i<25;i++){randomBuild();r.push(!!SIZES[st.size]&&!!MATERIALS[st.material]&&!['HE','EC','AO'].includes(st.sw.type)&&!!st.themeName)}return r.every(Boolean)}")
+    check("aleatorio",rb,rb)
     # todos los controles del panel, en 2D y en 3D
     for mode in ["2d","3d"]:
         pg.evaluate(f"st.mode='{mode}';render()");time.sleep(3 if mode=="3d" else .3)
