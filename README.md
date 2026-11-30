@@ -58,6 +58,13 @@ Añadiendo `?debug` a la URL se activa la comprobación de shaders de three.js (
 - Las tipografías se cargan sin bloquear el primer pintado.
 
 ## Qué hace
+- **Novedades v36**:
+  - **11 teclados montados nuevos** (78 en total): GravaStar Mercury K1 Pro y Mercury K1, ATK 68 V2, ATK RS6 Ultra y ATK Edge 75 HE, 8BitDo Retro Mechanical Keyboard y Retro 108, Qwertykeys Evo80, Evoworks Evo75, IQUNIX EZ80 y ZX75.
+  - **Carcasas sueltas tipo Tofu** (50 kits): Tofu60 Redux V2 y Tofu60 3.0, y desglose en las Tofu60/65 2.0. En estas fichas sale un aviso de **solo carcasa**: la PCB y la placa se compran aparte, y el precio total ya las suma (carcasa + PCB + placa), también en la lista de compra.
+  - **19 switches nuevos** (194 en total): Gateron Optical Red, Yellow, Silver, White, Black, Brown y Blue (KS-15; solo para PCB ópticas, el asistente y el aleatorio no los ponen en PCB MX); Akko Creamy Yellow, Creamy Purple, Piano y Crystal Silver U1; Gateron Baby Raccoon 2.0, Plus, Snowy Yellow, Snowy Pink y Snowy Silver, Magnetic Jade Silent, Magnetic Jade Attraction y Black Lotus HE. Precios de 25 switches revisados en tiendas de la UE.
+  - **Precio real de los GMK**: cada set GMK muestra su precio original (en tienda si sigue a la venta o, si fue group buy, el de reventa aproximado según Milktooth) y entre paréntesis lo que cuesta un clon PBT en AliExpress. La ficha y el total lo muestran con ambas opciones.
+  - **Mesa en 3D**: los fondos «Escritorio madera», «Escritorio nogal oscuro», «Mármol blanco», «Alfombrilla negra», «Verde mesa» y «Estudio claro» ponen una superficie real bajo el teclado (textura procedural, recibe la sombra y se difumina con el fondo).
+  - **Teclados 100%**: el hueco sobre el numpad ya no queda vacío: lleva el panel de LEDs (Bloq Num, Bloq Mayús, Bloq Despl) en 2D y en 3D.
 - **Novedades v35**:
   - **36 switches nuevos** (175 en total): Akko V3 Creamy Purple Pro, V3 Lavender Purple Pro, V3 Matcha Green Pro, V3 Cream Black Pro, V3 Silver Pro, Cream Yellow/Blue Pro V5, Rosewood, Mirror y Botany; HMX YG Macchiato, Macchiato V2, Ash, Blossom, Toast, Dirty Pink, Sogurt V2, Blue Star, Butter Silent Tactile y Lulu Silent; Durock Ice King (lineal y táctil), Mocha Silk, Mocha Chocolate, POM Piano, Sea Glass, Daybreak y Sunflower (POM T1); y los más vendidos de 2026: Keygeek Y2X y Blue Cheese V2, Huano Sakura V2, Cherry Nixie, Gateron Smoothie, Mint Smoothie y Grape Smoothie, Outemu Cream Yellow Pro. Specs de las fichas de kbd.news y tiendas oficiales.
   - **Dónde comprar**: la ficha lista cada pieza del build (teclado o kit, switches, keycaps, stabs) con botones de búsqueda en Amazon.es y AliExpress; también en la tarjeta de cada kit y en el switch elegido. Son búsquedas, no enlaces de afiliado.

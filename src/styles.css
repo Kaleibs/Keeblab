@@ -453,3 +453,6 @@ html.mob .buyr{grid-template-columns:1fr auto}html.mob .buyr small{grid-column:1
 html.mob .cpHead,html.mob .cpRow{grid-template-columns:48px 34px 1fr 34px 1fr 44px}html.mob .cpSw{width:34px;height:34px}
 .wz .why{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 10px}
 .wz .why span{font-size:11.5px;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--txt);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
+.kitwarn{margin:8px 0;padding:8px 10px;border-radius:9px;background:#3d3418;border:1px solid #6d5a1f;color:#f5d36b;font-size:12.5px}
+.kitwarn b{color:#ffe08a}
+.theme .tprice{display:block;font-size:10px;color:var(--mut);margin-top:2px;white-space:nowrap}
