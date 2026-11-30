@@ -789,7 +789,7 @@ const DEFAULT={name:"Mi teclado",size:"65",std:"iso",lang:"es",material:"alu",ca
   grad:{on:false,c1:"#ff7a59",c2:"#8a5cff",c3:"",dir:"h",leg:"auto"},pat:{id:"none",col:"#ffffff",op:.7},kcPrice:0,
   look:{b:"none",bs:"silver",bt:"",u:"left",w:"plate",wf:"mirror",t:0,ind:"none",e:"auto",f:0,a:0,scr:""}};
 const LOOK_OPT={b:["none","tr","tc","tl","br","arrows","front","back","space"],bs:["silver","gold","black","printed","light"],u:["left","center","right","sl","sr","front"],w:["none","bar","plate","large","glass"],wf:["mirror","brushed","pvd","colored"],ind:["none","tr","arrows","esc"],e:["auto","chamfer","round","sharp"],scr:["","fr","frk","under","key","top","end"]};
-const VERSION="v36 · nov 2026";
+const VERSION="v37 · nov 2026";
 let st=JSON.parse(JSON.stringify(DEFAULT));
 const swF={q:"",type:"all",brand:""};
 
@@ -1721,14 +1721,22 @@ function exportPNG(){
 
 /* ============ modo 3D ============ */
 const K3={ok:false,tried:false,auto:false,raf:0,pending:false,group:null,cam:null,ctl:null,r:null,scene:null,anim:null};
-function ensureTHREE(){ // three.js y sus extras van incrustados como texto: solo se compilan al abrir el 3D
-  if(window.THREE)return true;const src=document.getElementById("vendor3d");if(!src)return false;
+function ensureTHREE(){ // three.js y sus extras: en la versión de un solo archivo van incrustados como texto; en la de varios archivos se descargan aparte. Solo se compilan al abrir el 3D (o con la página libre)
+  if(window.THREE&&THREE.OrbitControls)return true;const src=document.getElementById("vendor3d");if(!src)return !!window.THREE;
+  if(src.dataset.src){
+    if(!ensureTHREE.p)ensureTHREE.p=new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src=src.dataset.src;sc.async=true;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})
+      .then(()=>{src.remove();$("#three").classList.remove("loading");if(st.mode==="3d"&&!K3.ok){K3.tried=false;render()}},
+        ()=>{ensureTHREE.p=null;$("#three").classList.remove("loading");document.querySelectorAll("script[src='"+src.dataset.src+"']").forEach(x=>x.remove());
+          if(st.mode==="3d"){toast("No se pudo descargar el 3D (¿sin conexión?): sigo en 2D");st.mode="2d";K3.tried=false;render()}});
+    return false}
   const sc=document.createElement("script");sc.textContent=src.textContent;src.remove();document.head.appendChild(sc);return !!window.THREE}
 if(document.getElementById("vendor3d")){const pre=()=>{try{ensureTHREE()}catch(e){}};
-  if(window.requestIdleCallback)requestIdleCallback(pre,{timeout:6000});else setTimeout(pre,2500)}
+  const idle=()=>window.requestIdleCallback?requestIdleCallback(pre,{timeout:6000}):setTimeout(pre,2500); // después de cargar la página: no le quita ancho de banda ni CPU al primer pintado
+  if(document.readyState==="complete")idle();else addEventListener("load",idle,{once:true})}
 function init3D(){
   K3.tried=true;
-  try{ensureTHREE();
+  if(!ensureTHREE()&&ensureTHREE.p){K3.tried=false;$("#three").classList.add("loading");return} // se está descargando: al llegar se vuelve a llamar
+  try{
     if(typeof THREE==="undefined")throw new Error("sin three");
     THREE.ColorManagement.legacyMode=false;
     const box=$("#three");

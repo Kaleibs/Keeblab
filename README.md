@@ -2,7 +2,11 @@
 
 Web para diseñar teclados custom en 2D y 3D: teclados de marca y kits barebone con sus datos reales, switches, stabs, packs de keycaps, artisans, precios aproximados en euros, asistente por presupuesto y probador de teclado.
 
-Todo se sirve como **un solo `index.html`** autocontenido (three.js incluido). Solo las tipografías se cargan de Fontshare; sin internet usa las del sistema.
+El build saca dos versiones de la misma web:
+- **`dist/`** para el servidor: un `index.html` ligero y los recursos aparte en `assets/` (app, estilos y three.js). La primera visita baja unos 150 KB con gzip y three.js (160 KB) solo se descarga al abrir el 3D o cuando la página ya ha cargado. En las visitas siguientes el navegador solo pregunta por el `index.html` y el resto lo saca de su caché.
+- **`index.html`** en la raíz: todo en un solo archivo (three.js incluido), para abrirlo con doble clic en el PC sin servidor.
+
+Solo las tipografías se cargan de Fontshare; sin internet usa las del sistema.
 
 <p align="center"><img src="docs/screenshots/app-3d.png" alt="KeebLab en 3D: AULA F75 Max blanco con keycaps estilo Night Sakura" width="900"></p>
 
@@ -19,15 +23,25 @@ Todo se sirve como **un solo `index.html`** autocontenido (three.js incluido). S
 | <img src="docs/screenshots/comprar.png" alt="Búsquedas en Amazon.es y AliExpress de cada pieza" width="440"> | <img src="docs/screenshots/movil.png" alt="Interfaz de móvil" width="220"> |
 
 ## Usarlo en el PC
-Descarga `index.html` y ábrelo con doble clic. Listo.
+Descarga `index.html` (el de la raíz, de un solo archivo) y ábrelo con doble clic. Listo.
 
 ## Montarlo en ZimaOS
-1. Con la app **Files** de ZimaOS crea la carpeta `/DATA/AppData/keeblab` y sube ahí `index.html`.
+1. Con la app **Files** de ZimaOS crea la carpeta `/DATA/AppData/keeblab` y sube ahí **el contenido** de `dist/`: el `index.html`, el `index.html.gz` y la carpeta `assets` entera (que quede `/DATA/AppData/keeblab/index.html` y `/DATA/AppData/keeblab/assets/…`, no `/DATA/AppData/keeblab/dist/…`).
 2. En el dashboard: **App Store → "+" (arriba a la derecha) → Install a customized app → Import** y pega el contenido de `docker-compose.yml`.
 3. Instalar. Queda en `http://IP-DEL-ZIMA:1707`.
 
 Si el puerto 1707 está ocupado, cambia el número de la izquierda en `ports`.
-Para actualizar la web, sustituye `index.html` en esa carpeta y recarga (no hace falta reiniciar el contenedor). El nginx del compose comprime la página con gzip (~1 MB → ~290 KB) y obliga al navegador a comprobar si hay versión nueva en cada visita (si no la hay, responde al momento con un 304). La versión cargada se ve arriba a la izquierda, debajo de "KeebLab".
+
+**Si ya lo tenías instalado** con la versión de un solo archivo: borra el `index.html` viejo, sube el contenido de `dist/` y cambia el compose por el nuevo. Si tu ZimaOS deja editar el YAML de la app, pega ahí el `docker-compose.yml` nuevo; si no, desinstala la app KeebLab y vuelve a importarlo como en el paso 2 (la web está en tu carpeta, no dentro del contenedor, así que no se pierde nada). Con el compose antiguo también funciona, pero sin la caché larga de `assets/` ni los `.gz` ya preparados.
+
+**Para actualizar la web**: borra la carpeta `assets` y el `index.html` viejos, sube los nuevos y recarga. No hace falta reiniciar el contenedor. Si se te olvida borrar `assets`, no pasa nada: los archivos viejos se quedan ahí sin usarse.
+
+Qué hace el nginx del compose:
+- Manda los `.gz` que ya trae el build (comprimidos al máximo, sin gastar CPU del Zima). Si no están, comprime al vuelo.
+- Los archivos de `assets/` llevan un trozo del hash de su contenido en el nombre (`app.7794b772fd.js`), así que el navegador los guarda un año sin volver a preguntar: cuando cambian, cambia el nombre.
+- El `index.html` se revalida en cada visita: si no ha cambiado responde al momento con un 304 y, si hay versión nueva, la ves enseguida.
+
+La versión cargada se ve arriba a la izquierda, debajo de "KeebLab". El `index.html` de un solo archivo también funciona en el servidor, por si lo prefieres.
 
 ## Estructura del repositorio
 ```
@@ -35,8 +49,9 @@ src/index.html     estructura de la página (marcas /*@...*/ donde se inyecta el
 src/styles.css     estilos
 src/app.js         toda la lógica de la app (datos, 2D, 3D, asistente, probador…)
 vendor/            three.js r147 y sus extras OrbitControls, RoomEnvironment y SVGLoader (MIT)
-build.mjs          junta todo en index.html y lo minifica con esbuild
-index.html         la web ya construida: es el único archivo que hay que subir al servidor
+build.mjs          minifica con esbuild y genera las dos versiones
+dist/              la web para el servidor: index.html + assets/ (con sus .gz): es lo que se sube al ZimaOS
+index.html         la web en un solo archivo, para usarla en el PC sin servidor
 tests/smoke.py     pruebas de humo con Playwright
 docker-compose.yml nginx para ZimaOS
 ```
@@ -44,20 +59,23 @@ docker-compose.yml nginx para ZimaOS
 ## Desarrollo
 ```bash
 npm install          # solo instala esbuild
-npm run build        # genera index.html minificado
+npm run build        # genera dist/ e index.html minificados
 npm run build:dev    # sin minificar, para depurar
-python3 tests/smoke.py   # pruebas (necesita: pip install playwright && playwright install chromium)
+python3 tests/smoke.py              # pruebas de la versión de un solo archivo
+python3 tests/smoke.py dist/index.html   # y de la de varios archivos (necesita: pip install playwright && playwright install chromium)
 ```
 Añadiendo `?debug` a la URL se activa la comprobación de shaders de three.js (más lenta).
 
 ## Rendimiento
-- three.js y sus extras van incrustados como texto y solo se compilan al abrir el 3D (o en segundo plano cuando la página está libre): la página carga y se puede usar antes.
+- three.js y sus extras solo se compilan al abrir el 3D o en segundo plano cuando la página ya ha cargado. En `dist/` además van en un archivo aparte que ni se descarga hasta entonces (mientras llega, el 3D muestra «Cargando el 3D…»; si falla la conexión, avisa y sigue en 2D). En el `index.html` de un solo archivo van incrustados como texto.
+- En `dist/` los recursos tienen nombre por contenido y caché de un año: al volver a entrar solo se revalida el `index.html` (8 KB con gzip).
 - En 3D no se redibuja el teclado 2D oculto; arrastrar colores o deslizadores agrupa los cambios en un render por fotograma.
 - La escena 3D anterior se libera después de dibujar la nueva, así los shaders se reutilizan en vez de recompilarse en cada cambio; la sombra de la placa y la de contacto se cachean.
 - Resolución adaptativa: si la gráfica no llega mientras giras la cámara, baja la resolución y la recupera al soltar.
 - Las tipografías se cargan sin bloquear el primer pintado.
 
 ## Qué hace
+- **Novedades v37**: la web se publica en varios archivos (`dist/`) para el servidor, con caché larga, `.gz` precomprimidos y three.js bajo demanda; se mantiene la versión de un solo archivo para el PC. Ver «Montarlo en ZimaOS».
 - **Novedades v36**:
   - **11 teclados montados nuevos** (78 en total): GravaStar Mercury K1 Pro y Mercury K1, ATK 68 V2, ATK RS6 Ultra y ATK Edge 75 HE, 8BitDo Retro Mechanical Keyboard y Retro 108, Qwertykeys Evo80, Evoworks Evo75, IQUNIX EZ80 y ZX75.
   - **Carcasas sueltas tipo Tofu** (50 kits): Tofu60 Redux V2 y Tofu60 3.0, y desglose en las Tofu60/65 2.0. En estas fichas sale un aviso de **solo carcasa**: la PCB y la placa se compran aparte, y el precio total ya las suma (carcasa + PCB + placa), también en la lista de compra.
