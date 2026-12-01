@@ -77,6 +77,14 @@ Añadiendo `?debug` a la URL se activa la comprobación de shaders de three.js (
 - Las tipografías se cargan sin bloquear el primer pintado.
 
 ## Qué hace
+- **Novedades v39**:
+  - **Luz de estudio para los reflejos**: el entorno genérico se sustituye por un estudio de foto con una ventana grande encima, tiras laterales (una cálida y otra fría), contraluz y relleno frontal. Los chaflanes, la rueda y las keycaps reciben brillos alargados como en las fotos de producto.
+  - **Aluminio anodizado** con la capa de óxido sellada (brillo suave encima del metal): las carcasas oscuras ya no se quedan planas.
+  - **Oclusión ambiental horneada** en la carcasa: se oscurece donde toca la mesa y en el fondo del hueco de las teclas.
+  - **GravaStar Mercury rehechos**: nervios en relieve fundidos con los laterales y el frontal (antes parecían cables sueltos) y patas en garra más robustas, con articulación pulida y punta apoyada en la mesa.
+  - **NuPhy Halo75 V2** con sus medidas reales: 21,1 mm de alto delante, 32,8 mm detrás y 134,9 mm de fondo (unos 5° de inclinación).
+  - **Rendimiento**: la base translúcida del diseño Halo ya no usa transmisión (evita una pasada de render extra) y en móviles la nitidez se limita a 2×.
+  - Revisados en 3D y 2D los 78 teclados y los 50 kits, sin errores.
 - **Novedades v38**:
   - **Carcasas modeladas por perfil**: el contorno se barre siguiendo el perfil lateral real, con canto inferior achaflanado, pared, junta entre carcasa superior e inferior, chaflán o filete arriba y bisel en el hueco de las teclas. Las aristas quedan vivas donde las tiene una carcasa mecanizada.
   - **Diseños de carcasa** (selector «Diseño de la carcasa», también para tu propio teclado):

@@ -621,7 +621,7 @@ const PRESETS=[
   ["MonsGeek","M1W V3",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"Carcasa de aluminio; knob 'flotante' separado de la carcasa para no rayarla; selector de sistema escondido bajo la tecla Bloq Mayús; 333x146x32.6 mm, ~1.9 kg; colores Dark Night, Lilac Purple y Moonlight White.",price:120,priceX:0,size:"75k",material:"alu",caseColor:"#2b2c2f",sw:swOf("Akko","V3 Piano Pro"),theme:TH("#2a2b2e","#f1f1f1","#1d1e21","#f1f1f1","#1d1e21","#f1f1f1"),themeName:"Dark Night de serie",profile:"oem",capMat:"PBT",rgb:true}],
   ["Corsair","K70 MAX",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"Chasis de aluminio gris espacial chorreado con tapa superior grabada; rodillo multifunción con botón de silencio; teclas multimedia y botones dedicados de perfil, brillo y bloqueo de Windows; 442x166x39.2 mm.",price:200,priceX:0,size:"100",material:"alu",caseColor:"#55595f",sw:swOf("Corsair","MGX (magnético)"),theme:TH("#3a3d42","#d9d9d9","#3a3d42","#d9d9d9","#3a3d42","#d9d9d9"),themeName:"Steel Grey de serie",capMat:"PBT",floating:true,media:true,wrist:true})],
   ["Ajazz","AK680 MAX",{look:{"b":"br","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"esc","e":"round","f":20,"a":0,"k":"befiu"},lookInfo:"Placa con acabado cepillado brillante; marco de tres capas; USB-C empotrado; patas de dos etapas; 6 colores; 324x115x42.5 mm.",price:60,priceX:0,size:"65",material:"abs",caseColor:"#1f2023",sw:swOf("Ajazz","Magnético AK680 MAX"),theme:TH("#1d1e21","#cfd1d4","#1d1e21","#cfd1d4","#1d1e21","#cfd1d4"),themeName:"Negro de serie",profile:"oem",capMat:"PBT",legStyle:"shine",legendPos:"front",rgb:true,info:"Leyendas en el frontal que se iluminan con el RGB."}],
-  ["NuPhy","Halo75 V2",{look:{"sh":"halo","b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"Barra de luz lateral por todo el borde; placa superior de aluminio con base ABS translúcida; insignia magnética intercambiable; selectores y hueco del dongle (con tapón de goma) en el borde superior; patas de 2 ángulos.",price:140,priceX:0,size:"75",material:"abs",caseColor:"#2a2b2e",sw:swOf("NuPhy","Raspberry (Gateron)"),theme:TH("#1d1e21","#e8e8e8","#3a3b3f","#e8e8e8","#3fb6b0","#1d1e21"),themeName:"Obsidian Black de serie",profile:"ksa",capMat:"PBT",accEsc:true,rgb:true,sideLight:true,keyOv:{enter:{cap:"#d9412f",leg:"#f1f1f1"},space:{cap:"#f0c43a",leg:"#1d1e21"}},info:"Esc turquesa, Enter rojo y espacio amarillo; halo de luz por el borde. Perfil real mSA (aquí KSA, el más parecido)."}],
+  ["NuPhy","Halo75 V2",{look:{"sh":"halo","b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":21.1,"a":5,"k":""},lookInfo:"Barra de luz lateral por todo el borde; placa superior de aluminio con base ABS translúcida; insignia magnética intercambiable; selectores y hueco del dongle (con tapón de goma) en el borde superior; patas de 2 ángulos.",price:140,priceX:0,size:"75",material:"abs",caseColor:"#2a2b2e",sw:swOf("NuPhy","Raspberry (Gateron)"),theme:TH("#1d1e21","#e8e8e8","#3a3b3f","#e8e8e8","#3fb6b0","#1d1e21"),themeName:"Obsidian Black de serie",profile:"ksa",capMat:"PBT",accEsc:true,rgb:true,sideLight:true,keyOv:{enter:{cap:"#d9412f",leg:"#f1f1f1"},space:{cap:"#f0c43a",leg:"#1d1e21"}},info:"Esc turquesa, Enter rojo y espacio amarillo; halo de luz por el borde. Perfil real mSA (aquí KSA, el más parecido)."}],
   ["Razer","Huntsman V3 Pro Mini",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":0,"k":"e"},lookInfo:"Cubierta superior de aluminio 5052 cepillado negro (hace de plate) con bordes biselados; base de plástico con bordes metidos hacia dentro; USB-C en el borde trasero, muy hundido en un túnel; logo serigrafiado solo en la ",price:165,priceX:0,size:"60",material:"alu",caseColor:"#1f2023",sw:swOf("Razer","Analog Optical"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT"})],
   ["Yunzii","AL71 (68%)",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":2,"ind":"none","e":"auto","f":0,"a":0,"k":"t"},lookInfo:"Carcasa CNC de aluminio pesada; dos ventanas laterales por las que sale la luz RGB; hueco del dongle junto a 2 selectores (conexión y Mac/PC) y el USB-C; colores plata, negro, rojo, rosa, morado, verde y azul; 310x100x38",price:90,priceX:0,size:"65",material:"alu",caseColor:"#2a2b2d",sw:SWX("Yunzii","Crystal White de serie"),theme:TH("#1d1e21","#f1f1f1","#1d1e21","#f1f1f1","#1d1e21","#f1f1f1"),themeName:"Negro de serie",profile:"cherry",capMat:"PBT",rgb:true,sideLight:true,info:"Barras de luz translúcidas en los laterales."}],
   ["Newskill","Gungnyr TKL Pro",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"arrows","e":"sharp","f":0,"a":0,"k":"ei"},lookInfo:"Chasis de ABS con bordes finos; iluminación RGB perimetral en todo el contorno salvo el frente; LEDs de Bloq Mayús, Bloq Despl y bloqueo de Windows bajo el bloque de navegación; reposamuñecas magnético acolchado de polip",price:112,priceX:1,size:"tkl",material:"abs",caseColor:"#1d1e21",sw:SWX("Newskill","Gateron Red óptico"),theme:TH_GAME,themeName:"Negro de serie",capMat:"ABS",sideLight:true,wrist:true,info:"Tira RGB por el contorno y reposamuñecas con luz."})],
@@ -789,7 +789,7 @@ const DEFAULT={name:"Mi teclado",size:"65",std:"iso",lang:"es",material:"alu",ca
   grad:{on:false,c1:"#ff7a59",c2:"#8a5cff",c3:"",dir:"h",leg:"auto"},pat:{id:"none",col:"#ffffff",op:.7},kcPrice:0,
   look:{b:"none",bs:"silver",bt:"",u:"left",w:"plate",wf:"mirror",t:0,ind:"none",e:"auto",f:0,a:0,scr:"",sh:"",c2:""}};
 const LOOK_OPT={b:["none","tr","tc","tl","br","arrows","front","back","space"],bs:["silver","gold","black","printed","light"],u:["left","center","right","sl","sr","front"],w:["none","bar","plate","large","glass"],wf:["mirror","brushed","pvd","colored"],ind:["none","tr","arrows","esc"],e:["auto","chamfer","diamond","round","sharp"],sh:["","split","evo","evo75","halo","skel","skel2","retro","rails"],scr:["","fr","frk","under","key","top","end"]};
-const VERSION="v38 · dic 2026";
+const VERSION="v39 · dic 2026";
 let st=JSON.parse(JSON.stringify(DEFAULT));
 const swF={q:"",type:"all",brand:""};
 
@@ -1733,6 +1733,17 @@ function ensureTHREE(){ // three.js y sus extras: en la versión de un solo arch
 if(document.getElementById("vendor3d")){const pre=()=>{try{ensureTHREE()}catch(e){}};
   const idle=()=>window.requestIdleCallback?requestIdleCallback(pre,{timeout:6000}):setTimeout(pre,2500); // después de cargar la página: no le quita ancho de banda ni CPU al primer pintado
   if(document.readyState==="complete")idle();else addEventListener("load",idle,{once:true})}
+/* estudio de fotografía para los reflejos: sala oscura con una ventana grande encima, tiras laterales y un contraluz.
+   Es lo que dibuja los brillos alargados en los chaflanes, la rueda y las keycaps, como en las fotos de producto */
+function studioEnv(){const sc=new THREE.Scene(),room=new THREE.Mesh(new THREE.BoxGeometry(30,16,30),new THREE.MeshBasicMaterial({color:0x2b2b31,side:THREE.BackSide}));room.position.y=6;sc.add(room);
+  const panel=(w,h,col,k,pos,look)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(col).multiplyScalar(k),side:THREE.DoubleSide}));m.position.set(...pos);m.lookAt(...look);sc.add(m)};
+  panel(12,8,0xffffff,5.5,[0,13.5,1],[0,0,0]);        // ventana grande encima (luz principal)
+  panel(2.2,11,0xfff4e8,4,[-13,6,4],[0,2,0]);           // tira izquierda, un poco cálida
+  panel(2.2,11,0xe9f0ff,3,[13,5,-3],[0,2,0]);           // tira derecha, fría
+  panel(14,1.6,0xffffff,4.5,[0,4,-14],[0,2,0]);         // contraluz trasero: perfila el canto de las keycaps
+  panel(18,5,0xffffff,1.7,[0,2.2,14],[0,1.5,0]);         // relleno frontal bajo: las paredes que miran a cámara no se quedan negras
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshBasicMaterial({color:0x5a5a62}));fl.rotation.x=-Math.PI/2;fl.position.y=-1.9;sc.add(fl); // mesa: rebote suave desde abajo
+  return sc}
 function init3D(){
   K3.tried=true;
   if(!ensureTHREE()&&ensureTHREE.p){K3.tried=false;$("#three").classList.add("loading");return} // se está descargando: al llegar se vuelve a llamar
@@ -1747,7 +1758,7 @@ function init3D(){
     r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;
     box.insertBefore(r.domElement,box.firstChild);
     const scene=new THREE.Scene();
-    const pm=new THREE.PMREMGenerator(r);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;
+    const pm=new THREE.PMREMGenerator(r);scene.environment=pm.fromScene(studioEnv(),.03).texture;
     const cam=new THREE.PerspectiveCamera(32,1,.1,400);
     const ctl=new THREE.OrbitControls(cam,r.domElement);
     ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*.485; // la cámara no baja por debajo de la mesa
@@ -1783,7 +1794,7 @@ function resize3D(){if(!K3.ok)return;const b=$("#three"),w=b.clientWidth,h=b.cli
   if(K3.lw===w&&K3.lh===h)return;K3.lw=w;K3.lh=h;
   const kp=!K3.autoFrame&&K3.dims?camKeep():null;
   // nitidez: hasta 2x (o supermuestreo en pantallas de 1x) con tope de ~9 Mpx para que vaya fluido también en 4K
-  {const dpr=window.devicePixelRatio||1;let pr=Math.min(2.5,Math.max(1.75,dpr*1.25));pr=Math.min(pr,Math.sqrt(14e6/(w*h)));K3.basePR=Math.max(1,pr);K3.lowRes=false;K3.r.setPixelRatio(K3.basePR)}
+  {const dpr=window.devicePixelRatio||1;let pr=Math.min(2.5,Math.max(1.75,dpr*1.25));pr=Math.min(pr,Math.sqrt(14e6/(w*h)));if(LOWMEM)pr=Math.min(pr,2);K3.basePR=Math.max(1,pr);K3.lowRes=false;K3.r.setPixelRatio(K3.basePR)}
   K3.r.setSize(w,h,false);K3.cam.aspect=w/h;K3.cam.updateProjectionMatrix();
   if(K3.autoFrame&&K3.dims){K3.anim=null;K3.cam.position.copy(camPos(K3.view));K3.ctl.target.copy(camTarget());K3.ctl.update()}
   else if(kp)camRestore(kp,false);
@@ -2080,6 +2091,7 @@ function caseMaterial(){
   if(m==="wood"){Object.assign(o,{metalness:0,roughness:.75,map:woodTexture(st.caseColor)});o.color=new THREE.Color("#ffffff")}
   o.envMapIntensity=((m==="alu"||m==="brass")?.9:.45)*(1-.45*lum(st.caseColor)); // los colores claros no se queman
   if(m==="alu"||m==="ecoat"||m==="abs"){o.bumpMap=caseGrain();o.bumpScale=m==="alu"?.0015:.0025} // micro-grano del anodizado / del plástico
+  if(m==="alu"||m==="ecoat"){Object.assign(o,{clearcoat:m==="alu"?.32:.12,clearcoatRoughness:m==="alu"?.38:.7});return new THREE.MeshPhysicalMaterial(o)} // capa de óxido sellada del anodizado: brillo suave que marca las formas aunque la carcasa sea negra
   return new THREE.MeshStandardMaterial(o);
 }
 /* resina de artisan: nubes de color dentro de resina transparente (como los artisans de AliExpress) */
@@ -2274,25 +2286,25 @@ function rrRing(cx,cz,w,d,r,NC){r=Math.max(.008,Math.min(r,w/2-.001,d/2-.001));c
   for(let k=0;k<4;k++)for(let i=0;i<=NC;i++){const t=(k+i/NC)*Math.PI/2,c=Math.cos(t),s=Math.sin(t);P.push([cx+C[k][0]+r*c,cz+C[k][1]+r*s])}return P}
 /* o: {W0,D0,R (contorno exterior), hole:{x0,x1,z0,z1,r}, prof:[{k:"o"|"h", d, y, m, s(suave)}], NC}
    cada punto del perfil es un anillo: "o" = contorno exterior metido d hacia dentro; "h" = hueco de las teclas agrandado d */
-function sweepShell(o){const NC=o.NC||10,pos=[],uv=[],byM=new Map(),rings=[];
+function sweepShell(o){const NC=o.NC||10,pos=[],uv=[],col=[],byM=new Map(),rings=[];
   const ringOf=p=>p.k==="h"?rrRing((o.hole.x0+o.hole.x1)/2,(o.hole.z0+o.hole.z1)/2,o.hole.x1-o.hole.x0+2*p.d,o.hole.z1-o.hole.z0+2*p.d,o.hole.r+p.d,NC)
                              :rrRing(0,0,o.W0-2*p.d,o.D0-2*p.d,o.R-p.d,NC);
-  const addRing=(pts,y,top)=>{const base=pos.length/3;let s=0;pts.forEach((q,i)=>{if(i)s+=Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]);pos.push(q[0],y,q[1]);uv.push(top?q[0]:s,top?q[1]:y)});return base};
+  const addRing=(pts,y,top,ao)=>{const base=pos.length/3;let s=0;pts.forEach((q,i)=>{if(i)s+=Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]);pos.push(q[0],y,q[1]);uv.push(top?q[0]:s,top?q[1]:y);col.push(ao,ao,ao)});return base};
   const n=4*(NC+1);let prev=null;
   o.prof.forEach((p,j)=>{const pts=ringOf(p),flat=j>0&&Math.abs(p.y-o.prof[j-1].y)<1e-6&&p.k!==o.prof[j-1].k;
     // anillo "de entrada" (cierra el tramo anterior) y "de salida" (abre el siguiente): si el punto es suave se comparten y la normal se promedia
-    const inR=addRing(pts,p.y,flat),outR=p.s?inR:addRing(pts,p.y,!!(o.prof[j+1]&&Math.abs(o.prof[j+1].y-p.y)<1e-6&&o.prof[j+1].k!==p.k));
+    const ao=p.ao==null?1:p.ao,inR=addRing(pts,p.y,flat,ao),outR=p.s?inR:addRing(pts,p.y,!!(o.prof[j+1]&&Math.abs(o.prof[j+1].y-p.y)<1e-6&&o.prof[j+1].k!==p.k),ao);
     if(prev!==null){const idx=byM.get(p.m)||[];byM.set(p.m,idx);
       for(let i=0;i<n;i++){const i2=(i+1)%n,a=prev+i,b=prev+i2,c=inR+i,d=inR+i2;idx.push(a,c,b,b,c,d)}}
     rings.push(inR);prev=outR});
-  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setAttribute("color",new THREE.Float32BufferAttribute(col,3)); // oclusión ambiental horneada: oscurece donde la carcasa toca la mesa y el fondo del hueco de las teclas
   const all=[];[...byM.keys()].sort((a,b)=>a-b).forEach(m=>{const idx=byM.get(m);g.addGroup(all.length,idx.length,m);all.push(...idx)});g.setIndex(all);return g}
 // cizalla de la inclinación: por encima de yT (la parte superior) todo se inclina igual que la placa; por debajo, en proporción
 function shearDeck(g,yT,zF,tanA){const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);if(y<=0)continue;p.setY(i,y+Math.min(1,y/yT)*(zF-p.getZ(i))*tanA)}p.needsUpdate=true;g.computeVertexNormals()}
 // perfil lateral según el diseño: alturas en unidades de tecla (1 u = 19,05 mm)
-function caseProfile(edge,B,hF,bvt,well,fl){const P=[],top=hF+bvt,o=(d,y,m,s)=>P.push({k:"o",d,y,m,s:!!s});
+function caseProfile(edge,B,hF,bvt,well,fl){const P=[],top=hF+bvt,o=(d,y,m,s,ao)=>P.push({k:"o",d,y,m,s:!!s,ao});
   const split=B.seam?Math.min(top-.2,Math.max(.18,(B.split||.42)*hF)):0,mb=B.seam?1:0;
-  o(.05,0,mb);o(0,.05,mb); // canto inferior achaflanado
+  o(.05,0,mb,false,.45);o(0,.05,mb,false,.72);{const ya=Math.min(.22,B.seam?split-.12:top-.32);if(ya>.08)o(0,ya,mb,false,.95)} // canto inferior achaflanado (más oscuro donde toca la mesa)
   if(B.seam==="groove"){o(0,split-.035,mb);o(.04,split,3);o(0,split+.035,3)}
   else if(B.seam==="scoop"){o(0,split-.09,mb);for(let i=1;i<=5;i++){const t=i/5*Math.PI/2;o(.07*(1-Math.cos(t)),split-.09+.09*Math.sin(t),mb,i<5)} // la base se curva hacia dentro (filete cóncavo)
     o(.075,split+.012,3);o(0,split+.03,0)} // escalón de la carcasa superior
@@ -2304,13 +2316,13 @@ function caseProfile(edge,B,hF,bvt,well,fl){const P=[],top=hF+bvt,o=(d,y,m,s)=>P
   else if(edge==="round"){const r=Math.min(.16,top*.25);o(0,top-r,mt);for(let i=1;i<=7;i++){const t=i/7*Math.PI/2;o(r*(1-Math.cos(t)),top-r+r*Math.sin(t),mt,i<7)}}
   else if(edge==="sharp"){o(0,top-.02,mt);o(.02,top,mt)}
   else{const c=edge==="diamond"?.09:.075;o(0,top-c,mt);o(c,top,edge==="diamond"?2:mt);o(c,top,mt)} // chaflán (pulido a diamante si toca)
-  P.push({k:"h",d:.05,y:top,m:0});P.push({k:"h",d:0,y:top-.05,m:4});P.push({k:"h",d:0,y:Math.max(.02,hF-well-.004),m:4}); // borde del hueco y pared interior
+  P.push({k:"h",d:.05,y:top,m:0});P.push({k:"h",d:0,y:top-.05,m:4});P.push({k:"h",d:0,y:Math.max(.02,hF-well-.004),m:4,ao:.3}); // borde del hueco y pared interior
   return{P,split}}
 function polishMat(col){return new THREE.MeshStandardMaterial({color:new THREE.Color(mixHex(col,"#ffffff",.55)),metalness:1,roughness:.1,envMapIntensity:1.25})}
 function seamMat(B){if(B.seam!=="halo")return new THREE.MeshStandardMaterial({color:0x0a0a0c,roughness:.7});
   if(st.rgb){const t=rgbTexture();t.wrapS=THREE.RepeatWrapping;t.repeat.set(1/24,1);return new THREE.MeshBasicMaterial({map:t,toneMapped:false})}return new THREE.MeshPhysicalMaterial({color:0xf2f4f7,roughness:.35,transparent:true,opacity:.9,emissive:0xffffff,emissiveIntensity:.08})}
 function bottomMat(B,cmat){if(!B.seam)return cmat;
-  if(B.bottom==="frost"){const c=new THREE.Color(st.rgb?"#c9c2e8":"#dfe3e8");return new THREE.MeshPhysicalMaterial({color:c,roughness:.55,transmission:.35,thickness:.4,transparent:true,opacity:.86,envMapIntensity:.5,emissive:st.rgb?new THREE.Color(rgbAt(.5,.5)):new THREE.Color(0),emissiveIntensity:st.rgb?.18:0})}
+  if(B.bottom==="frost"){const c=new THREE.Color(st.rgb?"#c9c2e8":"#dfe3e8");return new THREE.MeshPhysicalMaterial({color:c,roughness:.5,transparent:true,opacity:.88,clearcoat:.3,clearcoatRoughness:.5,envMapIntensity:.5,emissive:st.rgb?new THREE.Color(rgbAt(.5,.5)):new THREE.Color(0),emissiveIntensity:st.rgb?.18:0})}
   const m=cmat.clone();m.color=new THREE.Color(st.look&&st.look.c2?st.look.c2:st.caseColor);if(st.material==="wood"){m.color=new THREE.Color("#ffffff");m.map=woodTexture(bodyC2())}return m}
 /* detalles propios de cada diseño de carcasa (sacados de las fotos y reseñas de cada modelo) */
 function taperTube(curve,r0,r1,seg,rad){const g=new THREE.TubeGeometry(curve,seg,1,rad,false),p=g.attributes.position,C=new THREE.Vector3();
@@ -2333,24 +2345,30 @@ function buildBodyFx(G,deck,d){const B=bodyOf(),fx=B.fx||[];if(!fx.length)return
     const w=Math.min(cw*.62,11),dz=.5,h=Math.max(.35,backH*.5),geo=new THREE.ExtrudeGeometry(rrShape(w,dz,.14),{depth:h-.06,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:3,curveSegments:12});
     geo.rotateX(-Math.PI/2);geo.translate(0,.03,0);const m2=caseMaterial();m2.color=new THREE.Color(bodyC2());
     const m=new THREE.Mesh(geo,m2);m.position.set(0,0,-cd/2-bvs-dz/2+.02);m.castShadow=m.receiveShadow=true;G.add(m)}
-  if(has("ribs")){ // "ramas de mercurio": aluminio pulido que sube por los laterales y rodea las teclas por la tapa (exoesqueleto de los Mercury)
-    const mat=new THREE.MeshStandardMaterial({color:0xd9dde3,metalness:1,roughness:.14,envMapIntensity:1.3}),o=.24,xo=cw/2+bvs-o,zt=-cd/2-bvs+o,zb=cd/2+bvs-o;
-    { // anillo sobre la tapa, a media anchura del marco, con esquinas redondeadas
-      const r=.5,pts=[],add=(x,z)=>pts.push(new THREE.Vector3(x,bvt+.012,DZ(z)));
+  if(has("ribs")){ // exoesqueleto de los Mercury: nervios en relieve que nacen abajo y suben ondulando por los laterales y el frontal hasta un anillo
+    // pulido que rodea las teclas. Van fundidos con la pared (medio hundidos) y del color de la carcasa con brillo de metal pulido
+    const mat=new THREE.MeshPhysicalMaterial({color:new THREE.Color(mixHex(st.caseColor,"#e9edf2",.42)),metalness:1,roughness:.2,clearcoat:.4,clearcoatRoughness:.2,envMapIntensity:1.2}),o=.22,xo=cw/2+bvs-o,zt=-cd/2-bvs+o,zb=cd/2+bvs-o;
+    { // anillo sobre la tapa, a media anchura del marco
+      const r=.45,pts=[],add=(x,z)=>pts.push(new THREE.Vector3(x,bvt+.006,DZ(z)));
       for(let k=0;k<4;k++){const cx=[xo-r,-(xo-r),-(xo-r),xo-r][k],cz=[zb-r,zb-r,zt+r,zt+r][k];for(let i=0;i<=6;i++){const t=(k+i/6)*Math.PI/2;add(cx+r*Math.cos(t),cz+r*Math.sin(t))}}
-      const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),260,.045,10,true),mat);m.castShadow=true;deck.add(m)}
-    // ramas que nacen abajo en los laterales y el frontal y suben hasta el anillo
-    const branch=(p0,p1,p2,r0)=>{const m=new THREE.Mesh(taperTube(new THREE.CatmullRomCurve3([p0,p1,p2]),r0,.04,60,12),mat);m.castShadow=true;G.add(m)};
-    for(const sg of[-1,1])for(const f of[.18,.5,.8]){const z=cd/2-f*cd,yT=topY(z);branch(new THREE.Vector3(sg*(cw/2+bvs+.01),.06,z+.25),new THREE.Vector3(sg*(cw/2+bvs+.02),yT*.6,z+.05),new THREE.Vector3(sg*xo,yT+.01,z),.075)}
-    for(const f of[-.3,.3]){const x=f*cw;branch(new THREE.Vector3(x+.3*Math.sign(f),.06,cd/2+bvs+.01),new THREE.Vector3(x,hF*.6,cd/2+bvs+.02),new THREE.Vector3(x,hF+bvt+.01,zb),.07)}}
-  if(has("claws")){ // patas traseras articuladas en forma de garra (Mercury K1 Pro): muslo, rodilla pulida y espinilla apoyada en la mesa
-    const mat=caseMaterial(),tip=new THREE.MeshStandardMaterial({color:0xd5d9df,metalness:1,roughness:.14,envMapIntensity:1.3});
-    for(const sg of[-1,1]){const zb=-cd/2-bvs,yb=topY(zb),hip=new THREE.Vector3(sg*(cw/2+bvs-.1),yb*.72,zb+.35),knee=new THREE.Vector3(sg*(cw/2+bvs+.42),yb+.32,zb-.45),foot=new THREE.Vector3(sg*(cw/2+bvs+.55),.05,zb-1.15);
-      const thigh=new THREE.CatmullRomCurve3([hip,hip.clone().lerp(knee,.5).add(new THREE.Vector3(0,.12,0)),knee]),shin=new THREE.CatmullRomCurve3([knee,knee.clone().lerp(foot,.45).add(new THREE.Vector3(sg*.08,.1,-.12)),foot]);
-      for(const [cv,r0,r1] of[[thigh,.26,.2],[shin,.2,.07]]){const m=new THREE.Mesh(taperTube(cv,r0,r1,70,16),mat);m.castShadow=true;G.add(m)}
-      const kj=new THREE.Mesh(new THREE.SphereGeometry(.24,24,16),tip);kj.position.copy(knee);kj.castShadow=true;G.add(kj);
-      const hj=new THREE.Mesh(new THREE.SphereGeometry(.28,24,16),tip);hj.position.copy(hip);G.add(hj);
-      const ft=new THREE.Mesh(new THREE.SphereGeometry(.09,16,12),tip);ft.position.copy(foot);G.add(ft)}}
+      const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),300,.04,10,true),mat);m.scale.y=.55;m.castShadow=true;deck.add(m)}
+    // cada nervio es un tubo aplastado contra la pared: queda como un relieve ancho y bajo, medio hundido en la carcasa
+    const vein=(pts,r0,r1,ax,w0)=>{const g=taperTube(new THREE.CatmullRomCurve3(pts),r0,r1,140,14),p=g.attributes.position;
+      for(let i=0;i<p.count;i++){if(ax==="x")p.setX(i,w0+(p.getX(i)-w0)*.32);else p.setZ(i,w0+(p.getZ(i)-w0)*.32)}p.needsUpdate=true;g.computeVertexNormals();
+      const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;G.add(m)};
+    for(const sg of[-1,1]){const xw=sg*(cw/2+bvs); // laterales: tres nervios que suben en diagonal ondulando
+      [[.08,.9,.2,0],[.3,.66,.16,1.3],[.55,.38,.13,2.4]].forEach(([f0,f1,r0,ph])=>{const pts=[];
+        for(let i=0;i<=12;i++){const t=i/12,z=cd/2-.2-(f0+(f1-f0)*t)*(cd-.4),yT=hF+bvt+(zF-z)*tanA;pts.push(new THREE.Vector3(xw,.1+(yT-.28)*Math.pow(t,.85)+.07*Math.sin(t*Math.PI*2+ph),z))}
+        vein(pts,r0,.06,"x",xw)})}
+    for(const f of[-.34,0,.34]){const x=f*(cw-1),zf=cd/2+bvs,pts=[];for(let i=0;i<=10;i++){const t=i/10;pts.push(new THREE.Vector3(x+.4*Math.sin(t*Math.PI)*(f<0?-1:1),.1+(hF+bvt-.3)*t,zf))}
+      vein(pts,.18,.06,"z",zf)}}
+  if(has("claws")){ // patas traseras en forma de garra (Mercury K1 Pro): nacen en las esquinas de atrás, se arquean hacia fuera y apoyan la punta en la mesa
+    const mat=caseMaterial(),pol=new THREE.MeshPhysicalMaterial({color:new THREE.Color(mixHex(st.caseColor,"#e9edf2",.5)),metalness:1,roughness:.15,clearcoat:.5,envMapIntensity:1.3});
+    for(const sg of[-1,1]){const zb=-cd/2-bvs,yb=topY(zb),x0=cw/2+bvs;
+      const P=[[x0-.45,yb-.2,zb+.35],[x0+.05,yb+.18,zb-.25],[x0+.45,yb*.62,zb-.85],[x0+.5,.03,zb-1.12]].map(([x,y,z])=>new THREE.Vector3(sg*x,y,z)),cv=new THREE.CatmullRomCurve3(P);
+      const leg=new THREE.Mesh(taperTube(cv,.3,.05,120,20),mat);leg.castShadow=leg.receiveShadow=true;G.add(leg);
+      const j=new THREE.Mesh(new THREE.TorusGeometry(.28,.05,12,40),pol);j.position.copy(cv.getPointAt(.18));j.lookAt(cv.getPointAt(.24));G.add(j); // articulación
+      const toe=new THREE.Mesh(new THREE.ConeGeometry(.07,.16,16),pol);toe.position.copy(P[3]).add(new THREE.Vector3(0,.04,0));toe.rotation.x=Math.PI;G.add(toe)}}
   if(has("dials")){ // diales giratorios (modo y volumen) arriba a la izquierda y LED rojo de encendido (8BitDo)
     const z=DZ(-cd/2+padT*.48),kn=knobTextures(),dm=new THREE.MeshStandardMaterial({color:new THREE.Color(shade(st.caseColor,-.42)),roughness:.5,bumpMap:kn.knurl,bumpScale:.006});
     [[.75,.36],[1.85,.36]].forEach(([x,r])=>{const g=new THREE.Group(),c=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.04,.24,64),dm);c.position.y=.12;c.castShadow=true;g.add(c);
@@ -2395,7 +2413,8 @@ function build3D(){
   const fg=sweepShell({W0:cw+2*bvs,D0:cd+2*bvs,R:(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,NC:12,prof,
     hole:{x0:-cw/2+pad-.1,x1:-cw/2+pad+W+.1,z0:-cd/2+padT-.1,z1:-cd/2+padT+H+.1,r:.12}});
   shearDeck(fg,Math.max(.02,hF-well-.004),zF,tanA);
-  const frame=new THREE.Mesh(fg,[cmat,bottomMat(B,cmat),polishMat(st.caseColor),seamMat(B),cmat]);frame.castShadow=true;frame.receiveShadow=true;G.add(frame);
+  const cmV=cmat.clone();cmV.vertexColors=true;const fmats=[cmV,bottomMat(B,cmV),polishMat(st.caseColor),seamMat(B),cmV];fmats.forEach(m=>m.vertexColors=true);
+  const frame=new THREE.Mesh(fg,fmats);frame.castShadow=true;frame.receiveShadow=true;G.add(frame);
   // fondo + placa
   const sw=st.view==="switches";
   const plateCol=sw||MATERIALS[st.material].translucent?"#7d838b":shade(st.caseColor,-.45);
