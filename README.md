@@ -12,6 +12,8 @@ Solo las tipografías se cargan de Fontshare; sin internet usa las del sistema.
 
 ## Capturas
 
+<p align="center"><img src="docs/screenshots/comparador.jpg" alt="Comparador: siluetas a escala estilo EloShapes y ficha con precio, comodidad y funciones" width="900"><br><sub>Comparador de teclados</sub></p>
+
 <p align="center"><img src="docs/screenshots/disenos.jpg" alt="Carcasas en 3D: Evo80 con filete convexo y LED frontal, Halo75 V2 con base translúcida y barra de luz, ATK Edge 75 con chaflán diamantado y 8BitDo Retro con diales" width="900"><br><sub>Evo80 · NuPhy Halo75 V2 · ATK Edge 75 HE · 8BitDo Retro</sub></p>
 
 | Montaje animado en 3D | Switches y stabs de cerca |
@@ -77,6 +79,20 @@ Añadiendo `?debug` a la URL se activa la comprobación de shaders de three.js (
 - Las tipografías se cargan sin bloquear el primer pintado.
 
 ## Qué hace
+- **Novedades v40 · comparador de teclados** (botón ⚖ Comparar de la barra superior):
+  - **Qué se puede comparar**: tu build actual, tus builds guardados, cualquiera de los 78 teclados de serie o de los 50 kits, mezclados como quieras.
+  - **Tamaño a escala real, estilo EloShapes**:
+    - Siluetas superpuestas en planta, perfil y frontal sobre una cuadrícula de 10 mm, con las medidas de cada uno.
+    - Se pueden alinear al centro o por la esquina delantera.
+    - Se usan las medidas de la ficha cuando las hay; si no, las estimadas con el modelo 3D, y se indica cuál es cuál.
+  - **Ficha lado a lado**:
+    - Precio, layout, medidas, peso, altura e inclinación, montaje, switches y tecnología (mecánico, magnético u óptico).
+    - Hot-swap (3 o 5 pines, magnético o soldado), firmware y software (QMK/VIA o app propia), si se configura desde el navegador, conexión, polling, batería y RGB.
+    - Resumen de funciones con ✓/✕ y fuentes enlazadas. Lo mejor de cada fila sale en verde.
+  - **Comodidad estimada** (sobre 10): tiene en cuenta la altura a la que escribes (tapa delante + keycap de la fila de abajo), la inclinación real, el montaje, la fuerza del switch y el reposamuñecas. Cada punto que suma o resta se explica.
+  - **Los dos en 3D**: uno al lado del otro a la misma escala, con los frontales alineados y una raya de su color delante de cada uno.
+  - **Fichas técnicas de los 78 teclados de serie**, sacadas de fichas oficiales y reseñas o de los datos generales de cada marca. Lo que no se ha podido confirmar sale como «sin datos».
+  - Corregido el texto del precio del ATK Edge 75 HE, que seguía diciendo 270 €.
 - **Novedades v39**:
   - **Luz de estudio para los reflejos**: el entorno genérico se sustituye por un estudio de foto con una ventana grande encima, tiras laterales (una cálida y otra fría), contraluz y relleno frontal. Los chaflanes, la rueda y las keycaps reciben brillos alargados como en las fotos de producto.
   - **Aluminio anodizado** con la capa de óxido sellada (brillo suave encima del metal): las carcasas oscuras ya no se quedan planas.

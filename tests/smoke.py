@@ -43,6 +43,12 @@ with sync_playwright() as p:
     check("kits_3d",True,pg.evaluate("()=>{KITS.forEach((_,i)=>{applyKit(i);build3D();emptyTrash()});return KITS.length}"))
     mesa=pg.evaluate("()=>{const r=[];BGS.forEach((b,i)=>{st.bg=i;render();r.push(!!b[3]===!!K3.desk&&K3.floor.visible===!b[3])});st.bg=0;render();return r.every(Boolean)&&!K3.desk}")
     check("mesas_3d",mesa,mesa)
+    cmpv=pg.evaluate("""()=>{const ids=['cur',...PRESETS.map((_,i)=>'p:'+i),...KITS.map((_,i)=>'k:'+i)];let bad=[];
+      for(const id of ids){try{const I=cmpInfo(id);if(!I||!(I.price.v>=0)||!(I.geo.w>100))bad.push(id);cmpTable(I,cmpInfo('cur'));cmpShapes(I,cmpInfo('cur'))}catch(e){bad.push(id+':'+e.message)}}
+      return bad.length?bad.slice(0,5).join(' | '):ids.length+' ok'}""")
+    check("comparador_todos",cmpv.endswith(" ok"),cmpv)
+    c3=pg.evaluate("()=>{K3.cmp={a:presetState(0,0,cmpBase()),b:kitState(0,cmpBase()),na:'A',nb:'B'};buildCompare();const n=K3.group.children.length;cmp3DExit();build3D();emptyTrash();return n===2&&!K3.cmp}")
+    check("comparador_3d",c3,c3)
     dis=pg.evaluate("()=>{const r=[];for(const sh of Object.keys(BODIES))for(const sz of ['60','75k','tkl','100']){st.look.sh=sh;st.size=sz;st.rgb=!st.rgb;build3D();emptyTrash();r.push(K3.group.children.length>0)}st.look.sh='';return r.length+':'+r.every(Boolean)}")
     check("disenos_carcasa_3d",dis.endswith(":true"),dis)
     leg=pg.evaluate("()=>{build3D();emptyTrash();const n=LEGC.size;st.caseColor='#123456';build3D();emptyTrash();return [n,LEGC.size]}")

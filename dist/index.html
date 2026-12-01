@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;f[]=clash-display@500,600&amp;display=swap">
 <noscript><link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;f[]=clash-display@500,600&amp;display=swap"></noscript>
-<link rel="stylesheet" href="assets/styles.5357b64384.css">
+<link rel="stylesheet" href="assets/styles.f9139d203e.css">
 </head>
 <body>
 <aside id="side">
@@ -304,12 +304,13 @@
 <span class="sp"></span>
 <button class="btn ic" id="wzB" title="Asistente: te preparamos un teclado según tu presupuesto">🧭<span class="lb"> Asistente</span></button>
 <button class="btn ic" id="testB" title="Probar un teclado de verdad: detecta qué teclas no funcionan">⌨<span class="lb"> Probar teclado</span></button>
+<button class="btn ic" id="cmpOpenB" title="Comparar dos teclados: tamaño, precio, comodidad y funciones">⚖<span class="lb"> Comparar</span></button>
 <button class="btn ic" id="randB" title="Build aleatorio">🎲<span class="lb"> Sorpréndeme</span></button>
 <button class="btn ic" id="presB" title="Modo presentación">⛶<span class="lb"> Presentar</span></button>
 <button class="btn ic" id="shareB" title="Copiar enlace con el build">🔗<span class="lb"> Copiar enlace</span></button>
 <button class="btn primary" id="pngB" title="Exportar imagen PNG con la ficha">⬇ PNG</button>
 </div>
-<div class="stage" id="stage"><svg id="kb" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vista previa del teclado"></svg><div id="three" hidden aria-label="Vista 3D del teclado"><div class="hint3d" id="hint3d">Arrastra para girar · rueda o pellizco para zoom · clic derecho para mover</div></div></div>
+<div class="stage" id="stage"><svg id="kb" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vista previa del teclado"></svg><div id="three" hidden aria-label="Vista 3D del teclado"><div class="cmpbar" id="cmpBar" hidden></div><div class="hint3d" id="hint3d">Arrastra para girar · rueda o pellizco para zoom · clic derecho para mover</div></div></div>
 <section class="spec" id="spec"></section>
 </main>
 <button class="btn exitp" id="exitP">Salir de presentación (Esc)</button>
@@ -357,6 +358,12 @@
 <div class="pn"><h3>Registro</h3><div class="log" id="tsLog" aria-live="polite"></div></div>
 </div>
 </section>
+<div class="wz cmpdlg" id="cmp" hidden role="dialog" aria-modal="true" aria-labelledby="cmpT">
+<div class="box">
+<button class="x" id="cmpX" aria-label="Cerrar">×</button>
+<div id="cmpBody"></div>
+</div>
+</div>
 <div class="wz" id="wz" hidden role="dialog" aria-modal="true" aria-labelledby="wzT">
 <div class="box">
 <button class="x" id="wzX" aria-label="Cerrar">×</button>
@@ -365,6 +372,6 @@
 </div>
 <!-- three.js r147 + OrbitControls + RoomEnvironment + SVGLoader (MIT, https://threejs.org): van como texto y solo se compilan al abrir el 3D -->
 <script type="text/plain" id="vendor3d" data-src="assets/three.db4bf2a387.js"></script>
-<script src="assets/app.634db55473.js"></script>
+<script src="assets/app.08b30ea253.js"></script>
 </body>
 </html>

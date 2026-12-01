@@ -642,7 +642,7 @@ const PRESETS=[
     info:"229,99 $ en Newegg (≈ 210 €)."}],
   ["ATK","Edge 75 HE",{look:{"sh":"split","b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"diamond","f":0,"a":6,"k":""},lookInfo:"75% de 82 teclas con carcasa CNC de aluminio, chaflanes pulidos de alto brillo y acabado por electroforesis; estructura gasket con montaje rápido por 'ball-catch'; 8K de polling y 32 kHz de escaneo; rapid trigger 0,005–3,3 mm.",price:161.95,priceX:1,size:"75",material:"ecoat",caseColor:"#1c1d21",
     sw:Object.assign(SWX("TTC","RGB Magneto de serie","HE"),{force:null,travel:3.5,stem:"#e8e8e8",note:"Magnético lineal TTC."}),theme:TH_GAME,themeName:"Obsidian Black de serie",profile:"cherry",capMat:"PBT",rgb:true,stab:"plate",
-    info:"294,99 $ en Newegg (≈ 270 €).",
+    info:"161,95 € en la tienda europea de ATK (112,95 € en oferta).",
     vars:[{n:"Obsidian Black",c:"#1c1d21"},{n:"Skyline White",c:"#eeeff1",caseColor:"#eeeff1",theme:TH_GAME_W,themeName:"Skyline White de serie"}]}],
   ["8BitDo","Retro Mechanical Keyboard",{look:{"sh":"retro","b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"round","f":0,"a":0,"k":""},lookInfo:"Inspirado en la NES/Famicom: carcasa de plástico con placa de aluminio, LED de encendido clásico, patas plegables magnéticas y dos 'Super Buttons' gigantes programables aparte. PCB hot-swap; Bluetooth, 2,4 GHz y cable.",price:99.99,priceX:1,size:"tkl",material:"abs",caseColor:"#c9c6be",
     sw:Object.assign({},swOf("Kailh","Box White"),{name:"Box White V2 de serie",stock:1}),theme:TH("#e3e0d8","#3b3a3c","#3b3a3c","#e3e0d8","#c8242c","#ffffff"),themeName:"N Edition de serie",profile:"mda",capMat:"PBT",rgb:false,
@@ -757,20 +757,25 @@ function renderKitCard(){const k=KITS[+$("#kitSel").value];const box=$("#kitCard
   {const bl=document.createElement("div");bl.className="buyk";bl.append("Buscar: ");bl.appendChild(buyLinks(`${k.b} ${k.m} barebone`,"sm"));box.appendChild(bl)}
   if(k.src.length){const sr=document.createElement("div");sr.className="hint";sr.append("Fuentes: ");k.src.forEach((u,i)=>{const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";a.textContent=(new URL(u)).hostname.replace(/^www\./,"");sr.append(a);if(i<k.src.length-1)sr.append(" · ")});box.appendChild(sr)}}
 const KITCOL={};
-function applyKit(i){const k=KITS[i];if(!k)return;const col=k.col[KITCOL[k.m]||0][1];
-  Object.assign(st,{size:k.size,material:k.mat,caseColor:"#"+hex6(col),floating:false,media:false,wrist:false,sideLight:k.rgb==="side light",rgb:k.rgb!=="none",kit:`${k.b} ${k.m}`,name:`${k.b} ${k.m}`,retail:0,retailKey:""});
-  st.look=Object.assign({},DEFAULT.look,{w:"none"},k.look||{});delete st.look.k;
-  if(k.stab.type)st.stab=k.stab.type;st.stabModel="";
-  st.plat=/magn/i.test(k.hs||"")?"he":"mx";ensureCompat();
-  K3.refit=true;render();toast(`${k.b} ${k.m} montado: tus switches y keycaps se mantienen${st.look.w!=="none"||st.look.b==="back"?" · elige la vista Trasera en 3D para ver el peso y el USB":""}`)}
-function applyPreset(i,vi){
-  const pr=PRESETS[i];if(!pr)return;const [brand,model,cfg0]=pr;
+function kitState(i,base){const k=KITS[i];if(!k)return null;const col=k.col[KITCOL[k.m]||0][1],s=cloneSt(base||DEFAULT);
+  Object.assign(s,{size:k.size,material:k.mat,caseColor:"#"+hex6(col),floating:false,media:false,wrist:false,sideLight:k.rgb==="side light",rgb:k.rgb!=="none",kit:`${k.b} ${k.m}`,name:`${k.b} ${k.m}`,retail:0,retailKey:""});
+  s.look=Object.assign({},DEFAULT.look,{w:"none"},k.look||{});delete s.look.k;
+  if(k.stab.type)s.stab=k.stab.type;s.stabModel="";
+  s.plat=/magn/i.test(k.hs||"")?"he":"mx";withSt(s,()=>ensureCompat(true));return s}
+function applyKit(i){const k=KITS[i];if(!k)return;const old=`${st.sw.brand} ${st.sw.name}`;replaceSt(kitState(i,st));const nw=`${st.sw.brand} ${st.sw.name}`;
+  K3.refit=true;render();toast(`${k.b} ${k.m} montado: ${old!==nw?`${old} no vale en este teclado, cambiado a ${nw}; `:"tus switches y "}keycaps se mantienen${st.look.w!=="none"||st.look.b==="back"?" · elige la vista Trasera en 3D para ver el peso y el USB":""}`)}
+function presetState(i,vi,base){
+  const pr=PRESETS[i];if(!pr)return null;const [brand,model,cfg0]=pr;
   const vv=cfg0.vars&&cfg0.vars[vi|0],cfg=Object.assign({},cfg0,vv?Object.fromEntries(Object.entries(vv).filter(([k])=>k!=="n"&&k!=="c")):{});delete cfg.vars;
-  Object.assign(st,{profile:"cherry",rgb:false,keyOv:{},accEsc:false,accEnter:false,accArrows:false,spaceColor:"alpha",view:"caps",legendPos:"corner",
+  const s=cloneSt(base||DEFAULT);
+  Object.assign(s,{profile:"cherry",rgb:false,keyOv:{},accEsc:false,accEnter:false,accArrows:false,spaceColor:"alpha",view:"caps",legendPos:"corner",
     legStyle:"print",capMat:"PBT",floating:false,media:false,wrist:false,sideLight:false,rgbMode:"wave",rgbColor:"#ffffff",screen:"clock",stab:"plate",kit:""},JSON.parse(JSON.stringify(cfg)),{name:`${brand} ${model}`});
-  st.look=Object.assign({},DEFAULT.look,{w:"none"},cfg.look||{});delete st.look.k;st.grad=Object.assign({},DEFAULT.grad);st.pat=Object.assign({},DEFAULT.pat);st.kcPrice=0;
-  st.plat=platOfSw(st.sw);
-  delete st.info;delete st.lookInfo;st.retail=cfg.price||0;delete st.price;delete st.priceX;st.retailKey=retailKey();K3.refit=true;
+  s.look=Object.assign({},DEFAULT.look,{w:"none"},cfg.look||{});delete s.look.k;s.grad=Object.assign({},DEFAULT.grad);s.pat=Object.assign({},DEFAULT.pat);s.kcPrice=0;
+  s.plat=platOfSw(s.sw);
+  delete s.info;delete s.lookInfo;s.retail=cfg.price||0;delete s.price;delete s.priceX;s.retailKey=withSt(s,retailKey);return s}
+function applyPreset(i,vi){
+  const pr=PRESETS[i];if(!pr)return;const [brand,model,cfg0]=pr,vv=cfg0.vars&&cfg0.vars[vi|0];
+  replaceSt(presetState(i,vi,st));K3.refit=true;
   $("#presetHint").textContent=presetInfo(pr);
   render();toast(`${brand} ${model}${vv&&vi?" ("+vv.n+")":""} cargado con su configuración de serie`);
 }
@@ -789,7 +794,7 @@ const DEFAULT={name:"Mi teclado",size:"65",std:"iso",lang:"es",material:"alu",ca
   grad:{on:false,c1:"#ff7a59",c2:"#8a5cff",c3:"",dir:"h",leg:"auto"},pat:{id:"none",col:"#ffffff",op:.7},kcPrice:0,
   look:{b:"none",bs:"silver",bt:"",u:"left",w:"plate",wf:"mirror",t:0,ind:"none",e:"auto",f:0,a:0,scr:"",sh:"",c2:""}};
 const LOOK_OPT={b:["none","tr","tc","tl","br","arrows","front","back","space"],bs:["silver","gold","black","printed","light"],u:["left","center","right","sl","sr","front"],w:["none","bar","plate","large","glass"],wf:["mirror","brushed","pvd","colored"],ind:["none","tr","arrows","esc"],e:["auto","chamfer","diamond","round","sharp"],sh:["","split","evo","evo75","halo","skel","skel2","retro","rails"],scr:["","fr","frk","under","key","top","end"]};
-const VERSION="v39 · dic 2026";
+const VERSION="v40 · dic 2026";
 let st=JSON.parse(JSON.stringify(DEFAULT));
 const swF={q:"",type:"all",brand:""};
 
@@ -1825,7 +1830,7 @@ function schedule3D(){
   if(!K3.tried)init3D();if(!K3.ok)return;
   if(!K3.raf)loop3D();
   clearTimeout(K3.pending); // agrupa cambios seguidos (p.ej. arrastrar un selector de color)
-  K3.pending=setTimeout(()=>{K3.pending=0;resize3D();build3D()},K3.group?70:0);
+  K3.pending=setTimeout(()=>{K3.pending=0;resize3D();K3.cmp?buildCompare():build3D()},K3.group?70:0);
 }
 // encuadre por esfera envolvente: cabe entero en cualquier proporción de pantalla y desde cualquier ángulo
 const VIEWS={front:[0,.36,1],side:[1,.32,0],top:[0,1,.002],iso:[-.62,.55,.72],back:[0,.35,-1]};
@@ -2671,7 +2676,7 @@ function render(skipInputs){
   $("#screenBox").hidden=!hasScreen();
   const is3=st.mode==="3d";
   $("#kb").style.display=is3?"none":"";$("#three").hidden=!is3;$("#ctl3d").hidden=!is3;
-  if(is3){if(!(skipInputs&&K3.group))schedule3D()}else stop3D();
+  if(is3){if(!(skipInputs&&K3.group))schedule3D()}else{stop3D();if(K3.cmp){K3.cmp=null;cmpBanner()}}
   $("#caseSw").querySelectorAll(".sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c.toLowerCase()===st.caseColor.toLowerCase())));
   $("#themes").querySelectorAll(".theme").forEach(b=>{const pk=packList(b.dataset.g)[+b.dataset.i];b.setAttribute("aria-pressed",String(!!pk&&pk[0]===st.themeName))});
   $("#pCount").textContent=customCount()?`${customCount()} teclas custom en este layout`:"";
@@ -2699,6 +2704,162 @@ function render(skipInputs){
 }
 function loadFromHash(){const m=location.hash.match(/#b=([^&]+)/);if(m){const s=decodeState(m[1]);if(s){st=s;return true}}return false}
 
+
+/* fichas técnicas de los teclados de serie para el comparador. Con 'src': sacadas de fichas oficiales o reseñas (enlazadas);
+   con 'kn': datos generales de la marca sin medir aquí. Lo que no está, no se ha podido confirmar y sale como «sin datos». */
+const SPECS={"Yunzii AL80":{"w":314.5,"d":137.7,"h":41.1,"g":1440,"conn":"tri","hs":"3/5","fw":"QMK/VIA","soft":"VIA (web) + app de la pantalla (Windows)","poll":1000,"bat":6000,"mount":"gasket","src":["https://root-nation.com/es/pc-es/pc-accessories-es/es-yunzii-al80-review/","https://lumekeebs.com/collections/yunzii-keyboards/products/yunzii-al80-qmk-via-aluminum-lcd-mechanical-keyboard"]},"Yunzii B75 Pro":{"w":330,"d":140,"h":45,"g":900,"conn":"tri","hs":"3/5","fw":"propio","soft":"app propia (Windows)","bat":4000,"mount":"gasket","src":["https://root-nation.com/en/pc-en/pc-accessories-en/en-yunzii-b75pro-review","https://keeb-finder.com/keyboards/yunzii-b75-pro"]},"Glorious GMMK Pro":{"w":332,"d":134.8,"h":32,"g":1510,"ang":6,"conn":"cable","hs":"3/5","fw":"QMK/VIA","soft":"Glorious CORE (Windows) o QMK","poll":1000,"mount":"gasket","src":["https://gloriousgaming.com/en-de/products/glorious-gmmk-pro-75-barebone-black","https://www.tomshardware.com/reviews/glorious-gmmk-pro-keyboard-barebones-kit"]},"Akko 5075B Plus":{"w":335,"d":146,"h":42,"conn":"tri","hs":"3/5","fw":"propio","soft":"Akko Cloud Driver (Windows)","poll":1000,"bat":3000,"mount":"gasket","angs":"5° / 7,5° / 11°","src":["https://computerlounge.co.nz/products/akko-5075b-plus-sp-horizon-75-rgb-wireless-mechanical-keyboard-creamy-blue-switch","https://akkogear.de/en/pages/spec-5075b-en"]},"Akko 3068B Plus":{"w":316,"d":107,"h":39,"g":700,"conn":"tri","hs":"3/5","hsn":"5 pines salvo las teclas 1 y 2 (3 pines)","fw":"propio","soft":"Akko Cloud Driver (Windows)","bat":1800,"src":["https://www.pccasegear.com/products/58002/akko-3068b-plus-black-gold-rgb-hot-swap-wireless-cs-jelly-purple","https://ozbargain.com.au/node/739870"]},"Corsair K70 RGB PRO":{"w":444,"d":166,"h":40,"g":1150,"conn":"cable","hs":"no","fw":"propio","soft":"iCUE (Windows/macOS)","poll":8000,"src":["https://www.overclockers.co.uk/corsair-k70-rgb-pro-usb-mechanical-gaming-keyboard-cherry-mx-red-uk-ch-910-kb-0bj-cs.html","https://www.techspot.com/news/93360-corsair-updated-k70-rgb-pro-keyboard-features-8000.html"]},"Corsair K65 PLUS":{"conn":"tri","hs":"5","fw":"propio","soft":"iCUE","poll":1000,"bat":4200,"mount":"top mount","src":["https://www.corsair.com/explorer/gamer/keyboards/corsair-k65-plus-wireless-everything-you-need-to-know/","https://www.corsair.com/eu/et/explorer/gamer/keyboards/corsair-k65-plus-wireless-everything-you-need-to-know/"]},"Corsair K65 RGB MINI":{"w":294,"d":105,"h":44,"g":580,"conn":"cable","hs":"no","fw":"propio","soft":"iCUE","poll":8000,"src":["https://www.guru3d.com/review/corsair-k65-rgb-mini-keyboard-review/page-2/","https://www.corsair.com/us/en/p/keyboards/ch-9194010-na/k65-rgb-mini-60-mechanical-gaming-keyboard-cherry-mx-red-black-ch-9194010-na"]},"Razer BlackWidow V4 75%":{"w":321,"d":155.5,"h":24,"g":815,"conn":"cable","hs":"3/5","fw":"propio","soft":"Razer Synapse","poll":8000,"src":["https://www.tomshardware.com/reviews/razer-blackwidow-v4-75","https://razer.com/mena-en/gaming-keyboards/razer-blackwidow-v4-75"]},"Razer Huntsman Mini":{"d":103.3,"h":36.8,"g":523,"conn":"cable","hs":"no","fw":"propio","soft":"Razer Synapse","src":["https://mysupport.razer.com/app/answers/detail/a_id/2723","https://www.highgroundgaming.com/razer-huntsman-mini-60-keyboard-review/"]},"Glorious GMMK 2 65%":{"g":900,"conn":"cable","hs":"si","fw":"propio","soft":"Glorious CORE","kn":1},"Razer BlackWidow V3":{"conn":"cable","hs":"no","fw":"propio","soft":"Razer Synapse","kn":1},"Logitech G PRO X TKL":{"conn":"tri","hs":"no","fw":"propio","soft":"Logitech G HUB","kn":1,"connn":"LIGHTSPEED 2,4 GHz, Bluetooth y cable"},"Logitech G512":{"conn":"cable","hs":"no","fw":"propio","soft":"Logitech G HUB","kn":1},"Mars Gaming MK80":{"w":348,"d":119,"h":35,"conn":"cable"},"Mars Gaming MK80 Blanco":{"w":348,"d":119,"h":35,"conn":"cable"},"Newskill Serike V2 TKL":{"conn":"cable"},"Newskill Serike V2 Ivory":{"conn":"cable"},"Redragon K552 Kumara":{"conn":"cable","hf":30},"Redragon K617 Fizz":{"conn":"cable"},"Redragon K556 Devarajas":{"conn":"cable"},"Keychron Q1 Pro":{"g":1736,"conn":"bt","hs":"3/5","fw":"QMK/VIA","soft":"VIA / Keychron Launcher (web)","bat":4000,"mount":"gasket","kn":1},"Ajazz AK820 Pro":{"conn":"tri","hs":"si","fw":"propio","soft":"driver de Ajazz","kn":1},"Keychron K2":{"conn":"bt","hs":"opc","fw":"none","soft":"sin software (atajos de teclado)","kn":1},"Keychron K8":{"conn":"bt","hs":"opc","fw":"none","soft":"sin software (atajos de teclado)","kn":1},"Keychron K6":{"conn":"bt","hs":"opc","fw":"none","soft":"sin software (atajos de teclado)","kn":1},"Keychron V1 (con rueda)":{"conn":"cable","hs":"3/5","fw":"QMK/VIA","soft":"VIA / Keychron Launcher (web)","kn":1},"Keychron Q2":{"conn":"cable","hs":"3/5","fw":"QMK/VIA","soft":"VIA / Keychron Launcher (web)","mount":"gasket","kn":1},"Ducky One 3 Mini":{"conn":"cable","hs":"si","kn":1},"Ducky One 3 SF":{"conn":"cable","hs":"si","kn":1},"Ducky One 3 TKL":{"conn":"cable","hs":"si","kn":1},"Ducky One 3":{"conn":"cable","hs":"si","kn":1},"HyperX Alloy Origins 60":{"w":296,"d":105,"h":37,"conn":"cable","hs":"no","fw":"propio","soft":"HyperX NGENUITY","kn":1},"HyperX Alloy Origins Core":{"conn":"cable","hs":"no","fw":"propio","soft":"HyperX NGENUITY","kn":1,"angs":"3°, 7° y 11°"},"SteelSeries Apex Pro TKL":{"conn":"cable","hs":"no","fw":"propio","soft":"SteelSeries GG","kn":1},"Wooting 60HE":{"conn":"cable","hs":"he","fw":"propio","soft":"Wootility (web y app)","kn":1,"hf":18},"Wooting 80HE":{"conn":"cable","hs":"he","fw":"propio","soft":"Wootility (web y app)","poll":8000,"kn":1},"ASUS ROG Azoth":{"conn":"tri","hs":"si","fw":"propio","soft":"Armoury Crate","mount":"gasket","kn":1},"Epomaker TH80 Pro":{"w":328,"d":142,"h":40,"conn":"tri","hs":"si","fw":"propio","soft":"driver de Epomaker","kn":1},"Epomaker RT100":{"conn":"tri","hs":"si","fw":"propio","soft":"driver de Epomaker","kn":1},"AULA F75":{"w":322.7,"d":143.2,"h":43.1,"conn":"tri","hs":"si","fw":"propio","soft":"driver de AULA","mount":"gasket","kn":1},"MonsGeek FUN60 Pro":{"hs":"he","fw":"propio","soft":"driver web de MonsGeek","poll":8000,"mount":"tray","kn":1},"MonsGeek FUN60 Ultra":{"conn":"inal","hs":"he","hsn":"la versión TMR admite también switches mecánicos de 5 pines","fw":"propio","soft":"driver web de MonsGeek","poll":8000,"kn":1},"Gamakay TK75 Pro":{"conn":"tri","hs":"3/5","bat":4000,"mount":"gasket"},"Gamakay LK75":{"g":847,"conn":"tri","bat":5000,"mount":"top mount"},"Royal Kludge R75":{"hs":"3/5","fw":"QMK/VIA","soft":"VIA","mount":"gasket"},"AULA F75 Max":{"conn":"tri","hs":"si","fw":"propio","soft":"driver de AULA","hf":20,"kn":1},"Royal Kludge RK61":{"fw":"propio","soft":"software de Royal Kludge","kn":1},"Royal Kludge RK84":{"h":44,"conn":"tri","fw":"propio","soft":"software de Royal Kludge","kn":1},"Logitech G PRO X 60":{"conn":"tri","fw":"propio","soft":"Logitech G HUB","kn":1,"connn":"LIGHTSPEED 2,4 GHz, Bluetooth y cable"},"Corsair K100 RGB":{"conn":"cable","hs":"no","fw":"propio","soft":"iCUE","poll":8000,"kn":1},"Razer Huntsman V3 Pro TKL":{"conn":"cable","hs":"no","fw":"propio","soft":"Razer Synapse","kn":1},"Glorious GMMK 3 Pro 75%":{"hs":"si","fw":"propio","soft":"Glorious CORE","kn":1},"Leopold FC900R":{"conn":"cable","hs":"no","fw":"none","soft":"sin software (DIP switches)","kn":1},"Leopold FC750R":{"conn":"cable","hs":"no","fw":"none","soft":"sin software (DIP switches)","kn":1},"Varmilo VA87M":{"conn":"cable","hs":"no","fw":"none","soft":"sin software","kn":1},"Krom Kasic":{"w":425,"d":135,"g":770,"conn":"cable"},"Tempest K20 Beast":{"w":310,"d":101,"h":36},"Trust GXT 865 Asta":{"w":444,"d":133,"h":41,"conn":"cable"},"Keychron Q1 HE":{"conn":"tri","hs":"he","fw":"QMK/VIA","soft":"Keychron Launcher (web)","kn":1},"MonsGeek M1W V3":{"w":333,"d":146,"h":32.6,"g":1900,"conn":"tri","hs":"3/5","kn":1},"Corsair K70 MAX":{"w":442,"d":166,"h":39.2,"conn":"cable","fw":"propio","soft":"iCUE","poll":8000,"kn":1},"Ajazz AK680 MAX":{"w":324,"d":115,"h":42.5,"conn":"cable","fw":"propio","soft":"driver web de Ajazz","kn":1},"NuPhy Halo75 V2":{"w":320,"d":135,"hf":21.1,"h":32.8,"conn":"tri","hs":"3/5","fw":"QMK/VIA","soft":"VIA (web)","mount":"gasket","kn":1,"src":["https://www.tomshardware.com/peripherals/mechanical-keyboards/nuphy-halo75-v2-review"]},"Razer Huntsman V3 Pro Mini":{"conn":"cable","hs":"no","fw":"propio","soft":"Razer Synapse","kn":1},"Yunzii AL71 (68%)":{"w":310,"d":100,"h":38,"conn":"tri"},"Newskill Gungnyr TKL Pro":{"conn":"cable"},"GravaStar Mercury K1 Pro":{"w":415,"d":178.6,"h":57.6,"g":1180,"conn":"tri","hs":"si","fw":"propio","soft":"software de GravaStar","bat":8000,"kn":1,"dimn":"con las patas"},"GravaStar Mercury K1":{"conn":"tri","hs":"si","fw":"propio","soft":"software de GravaStar","bat":8000,"mount":"gasket","kn":1},"ATK 68 V2":{"conn":"cable","hs":"he","fw":"propio","soft":"ATK Hub (web)","poll":8000,"mount":"tray","kn":1},"ATK RS6 Ultra":{"hs":"he","fw":"propio","soft":"ATK Hub (web)","poll":8000,"kn":1},"ATK Edge 75 HE":{"conn":"cable","hs":"he","fw":"propio","soft":"ATK Hub (web)","poll":8000,"mount":"gasket","src":["https://www.atk.store/en-fr/products/atk-edge-75-he-esports-magnetic-keyboard"]},"8BitDo Retro Mechanical Keyboard":{"conn":"tri","hs":"si","fw":"propio","soft":"8BitDo Ultimate Software","kn":1},"8BitDo Retro 108":{"conn":"tri","hs":"si","fw":"propio","soft":"8BitDo Ultimate Software","kn":1},"Qwertykeys Evo80":{"w":357,"d":136.4,"g":1900,"ang":7,"conn":"tri","hs":"si","fw":"QMK/VIA","soft":"VIA (web)","bat":8000,"mount":"leaf-spring gasket","src":["https://www.igorslab.de/en/qwertykeys-evo-80-premium-tkl-keyboard-mit-wireless-features-zum-top-preis/","https://keeb-finder.com/keyboards/compare/evo80-80-percent-tkl-fully-built-mechanical-keyboard-preorder-vs-keychron-q3-he-qmk-wireless-custom-keyboard"]},"Evoworks Evo75":{"w":323,"d":143,"g":2000,"ang":8,"conn":"tri","hs":"si","bat":8000,"batn":"dos baterías de 4000 mAh","mount":"butterfly leaf-spring","src":["https://keeb-finder.com/keyboards/compare/evo80-80-percent-tkl-fully-built-mechanical-keyboard-preorder-vs-evoworks-evo75-keyboard","https://kbd.news/Evoworks-Evo75-review-2725.html"]},"IQUNIX EZ80":{"ang":6.5,"conn":"cable","hs":"he","fw":"propio","soft":"software EZ de IQUNIX","poll":8000,"mount":"gasket","src":["https://www.notebookcheck.net/Iqunix-launches-EZ80-TKL-Hall-effect-gaming-keyboard-with-8-kHz-polling-0-005-mm-RT-and-an-eye-watering-price.1016622.0.html","https://www.rtings.com/keyboard/tools/compare/iqunix-ez80-ez75-qwertykeys-hex80/101121/109857"]},"IQUNIX ZX75":{"conn":"tri","hs":"si","kn":1}};
+/* ============ comparador de teclados ============
+   Dos teclados cualesquiera (tu build, guardados, de serie o kits): siluetas superpuestas a escala real estilo EloShapes
+   (planta, perfil y frontal con medidas), ficha con precio, comodidad y funciones, y los dos juntos en 3D. */
+const CMP={a:"cur",b:"",tab:"shape",align:"c"},CMP_COL=["#a27bff","#ff9f43"],U_MM=19.05;
+function cloneSt(s){return JSON.parse(JSON.stringify(s))}
+function withSt(s,fn){const keep=st;st=s;try{return fn()}finally{st=keep}}
+function replaceSt(s){for(const k of Object.keys(st))delete st[k];Object.assign(st,s)}
+function cmpBase(){return Object.assign(cloneSt(DEFAULT),{std:st.std,lang:st.lang,kana:st.kana})}
+function cmpOptions(){const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");let h=`<optgroup label="Ahora"><option value="cur">Tu build actual · ${esc(st.name||"Mi teclado")}</option></optgroup>`;
+  const sv=store.get("keeblab-builds",[]);if(sv.length)h+=`<optgroup label="Tus builds guardados">${sv.map((b,i)=>`<option value="sv:${i}">${esc(b.name)}</option>`).join("")}</optgroup>`;
+  const bys=(arr,f)=>{const m=new Map();arr.forEach((x,i)=>{const b=f(x);if(!m.has(b))m.set(b,[]);m.get(b).push(i)});return m};
+  bys(PRESETS,p=>p[0]).forEach((ix,b)=>{h+=`<optgroup label="De serie · ${esc(b)}">${ix.map(i=>`<option value="p:${i}">${esc(PRESETS[i][0]+" "+PRESETS[i][1])}</option>`).join("")}</optgroup>`});
+  bys(KITS,k=>k.b).forEach((ix,b)=>{h+=`<optgroup label="Kits · ${esc(b)}">${ix.map(i=>`<option value="k:${i}">${esc(KITS[i].b+" "+KITS[i].m)}${KITS[i].caseOnly?" (solo carcasa)":""}</option>`).join("")}</optgroup>`});
+  return h}
+function cmpState(id){if(id==="cur")return cloneSt(st);const [t,n]=String(id).split(":"),i=+n;
+  if(t==="sv"){const b=store.get("keeblab-builds",[])[i];return b?sanitize(b.state):null}
+  if(t==="p")return presetState(i,0,cmpBase());if(t==="k")return kitState(i,cmpBase());return null}
+// geometría de la carcasa tal y como la dibuja el 3D (misma fórmula que build3D), en milímetros
+function caseGeom(s){return withSt(s,()=>{const {keys,W,H}=buildLayout(s.size,s.std==="iso"),LK=s.look||DEFAULT.look,fl=s.floating;
+  const pad=fl?.22:.5,padB=fl?.26:.62,padT=Math.max(s.media?(fl?1.05:1.2):pad,bodyBand()),cw=W+2*pad,cd=H+padT+padB;
+  const hF=LK.f?Math.max(.6,Math.min(1.6,LK.f/U_MM)):(fl?.7:.9),ang=LK.a||6,tanA=Math.tan(ang*Math.PI/180);
+  const edge=LK.e==="auto"?(["alu","brass","ecoat"].includes(s.material)?"chamfer":"round"):LK.e,bvt=edge==="round"?.1:edge==="sharp"?.025:.07,bvs=edge==="round"?.09:edge==="sharp"?.025:.07;
+  const B=bodyOf(),R=(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,well=fl?.03:.36,P=PROF3[s.profile]||PROF3.cherry,capTop=-well+.33+P.h[5]/U_MM,cap=capTop-bvt; // lo que asoma la keycap sobre la tapa
+  return{keys,W,H,capTop:capTop*U_MM,bvt:bvt*U_MM,w:(cw+2*bvs)*U_MM,d:(cd+2*bvs)*U_MM,hf:(hF+bvt)*U_MM,hb:(hF+bvt+cd*tanA)*U_MM,cap:cap*U_MM,ang,r:R*U_MM,fl,
+    hole:{x:(bvs+pad-.1)*U_MM,y:(bvs+padT-.1)*U_MM,w:(W+.2)*U_MM,h:(H+.2)*U_MM},knob:keys.some(k=>k.id==="knob"),screen:keys.some(k=>k.id==="screen")}})}
+const parseDims=t=>{const m=String(t||"").match(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(mm|cm)/i);if(!m)return null;const f=m[4].toLowerCase()==="cm"?10:1,v=[1,2,3].map(i=>parseFloat(m[i].replace(",","."))*f).sort((a,b)=>b-a);return{w:v[0],d:v[1],h:v[2]}};
+function cmpInfo(id){const s=cmpState(id);if(!s)return null;const [t,ni]=String(id).split(":"),i=+ni;
+  let pr=t==="p"?PRESETS[i]:null,kit=t==="k"?KITS[i]:(s.kit?kitByName(s.kit):null);
+  if(!pr&&!kit&&s.retail)pr=PRESETS.find(p=>`${p[0]} ${p[1]}`===s.name)||null; // build cargado desde un teclado de serie
+  const stock=pr&&s.retail&&withSt(s,()=>s.retailKey===retailKey()),kind=t==="p"?"De serie":t==="k"?(kit&&kit.caseOnly?"Carcasa suelta":"Kit barebone"):(id==="cur"?"Tu build":"Guardado")+(stock?" · tal cual viene de serie":kit?" · sobre el kit "+kit.b+" "+kit.m:"");
+  const spec=pr?(SPECS[`${pr[0]} ${pr[1]}`]||{}):{},geo=caseGeom(s),n=keyCount(geo.keys);
+  const real={};
+  if(spec.w)Object.assign(real,{w:spec.w,d:spec.d,h:spec.h});else if(kit){const p=parseDims(kit.det);if(p)Object.assign(real,p)}
+  real.g=spec.g||(kit&&kit.kg?kit.kg*1000:0);real.hf=spec.hf||(kit&&kit.front)||(s.look&&s.look.f)||0;real.ang=spec.ang||(kit&&kit.ang)||(s.look&&s.look.a)||0;
+  const price=withSt(s,()=>{if(pr&&s.retail&&s.retailKey===retailKey())return{v:s.retail,txt:pr[2].priceX?"precio en tienda":"precio aproximado"};
+    const p=priceInfo(),kc=s.kcPrice||0;return{v:p.total+kc,txt:p.txt+(kc?` + keycaps ~${fmtE(kc)}`:"")}});
+  return{id,s,pr,kit,kind,spec,geo,real,n,price,name:s.name||(pr?pr[0]+" "+pr[1]:kit?kit.b+" "+kit.m:"Mi teclado")}}
+// lo que de verdad cambia al usarlo: altura delante, inclinación, montaje, fuerza del switch y reposamuñecas
+function comfortOf(I){let sc=6;const why=[],add=(v,t)=>{sc+=v;why.push([v,t])};
+  const kt=(I.real.hf||I.geo.hf)-I.geo.bvt+I.geo.capTop,hs=(I.real.hf?"":"≈ ")+Math.round(kt); // altura a la que escribes: tapa delante + lo que asoma la keycap de la fila de abajo
+  if(I.s.wrist)add(1,"trae reposamuñecas");
+  if(kt<=26)add(1.5,`teclas bajas delante (${hs} mm): la muñeca va casi plana`);else if(kt<=31)add(.6,`altura de escritura moderada (${hs} mm)`);else if(kt>=36&&!I.s.wrist)add(-1,`teclas altas delante (${hs} mm): pide reposamuñecas`);else add(0,`altura de escritura normal (${hs} mm)`);
+  const ang=I.real.ang;if(!ang);else if(ang>=4&&ang<=7.5)add(.5,`inclinación cómoda (${String(ang).replace(".",",")}°)`);else if(ang>9)add(-.5,`inclinación pronunciada (${String(ang).replace(".",",")}°)`);
+  const mt=String((I.kit&&I.kit.mount)||I.spec.mount||"").toLowerCase();
+  if(/gasket|leaf|butterfly|o-ring|block/.test(mt))add(1,`montaje ${mt.split(/[ (]/)[0]}: pulsación más amortiguada`);else if(/tray/.test(mt))add(-.5,"montaje tray: tacto más rígido");
+  const f=I.s.sw&&I.s.sw.force;if(f){if(f<=45)add(.5,`switches ligeros (${f} gf)`);else if(f>=60)add(-.5,`switches duros (${f} gf)`)}
+  if(I.s.size==="40")add(-.7,"40%: muchas teclas por capas");
+  return{v:Math.max(1,Math.min(10,Math.round(sc*10)/10)),why}}
+function hsText(I){const h=I.kit?I.kit.hs:I.spec.hs;if(!h)return null;
+  return{"3/5":"Sí · 3 y 5 pines","5":"Sí · 5 pines","3":"Sí · 3 pines",si:"Sí (MX; pines sin especificar)",opc:"Según versión (hay versión hot-swap)",no:"No (switches soldados)",he:"Sí · switches magnéticos",opt:"Sí · switches ópticos"}[h]||String(h).replace(/^5-pin$/,"Sí · 5 pines").replace(/^3-pin y 5-pin$/,"Sí · 3 y 5 pines")}
+function fwText(I){if(I.kit)return I.kit.fw||null;const f=I.spec.fw,so=I.spec.soft;if(!f&&!so)return null;return so||f}
+function connText(I){if(I.kit)return I.kit.conn||null;const c=I.spec.conn;return I.spec.connn||{tri:"Tri-modo: cable, Bluetooth y 2,4 GHz",bt:"Cable y Bluetooth",cable:"Solo cable",inal:"Cable e inalámbrico 2,4 GHz"}[c]||null}
+function platText(s){return{mx:"Mecánico MX",he:"Magnético (Hall effect)",optical:"Óptico",ec:"Electrocapacitivo (EC)"}[s.plat||platOfSw(s.sw)]||"Mecánico MX"}
+function webCfg(I){const t=((fwText(I)||"")+" "+(I.spec.soft||"")).toLowerCase();if(/via|web|launcher|wootility|tofix/.test(t))return"Sí";if(I.spec.fw==="none"||/sin software/.test(t))return"No hace falta";if(t.trim())return"No (programa para instalar)";return null}
+function cmpFeatures(I){const fw=(fwText(I)||"").toLowerCase(),hs=hsText(I)||"",c=(connText(I)||"").toLowerCase();
+  return[["QMK/VIA",/via|qmk/.test(fw)],["Hot-swap",/^sí|según/i.test(hs)],["Config. web",webCfg(I)==="Sí"],["Magnético (HE)",(I.s.plat||platOfSw(I.s.sw))==="he"],["Inalámbrico",/bluetooth|2,4|2\.4|tri|inalámb/.test(c)],["RGB",!!I.s.rgb],["Rueda",I.geo.knob||!!I.s.media],["Pantalla",I.geo.screen]]}
+/* ---------- siluetas a escala (mm) ---------- */
+function cmpShapes(A,B){const L=[A,B],mmW=Math.max(...L.map(I=>I.real.w||I.geo.w)),mmD=Math.max(...L.map(I=>I.real.d||I.geo.d));
+  const dimsOf=I=>{const w=I.real.w||I.geo.w,d=I.real.d||I.geo.d,sx=w/I.geo.w,sy=d/I.geo.d;return{w,d,sx,sy,hf:I.real.hf||I.geo.hf,hb:I.geo.hb*(I.real.hf?I.real.hf/I.geo.hf:1),r:Math.min(I.geo.r,w/2,d/2)}};
+  const D=L.map(dimsOf),M=24,al=CMP.align;
+  const grid=(x0,y0,w,h)=>{let g="";for(let x=0;x<=w;x+=10)g+=`<line x1="${x0+x}" y1="${y0}" x2="${x0+x}" y2="${y0+h}" class="${x%50?"g1":"g5"}"/>`;for(let y=0;y<=h;y+=10)g+=`<line x1="${x0}" y1="${y0+y}" x2="${x0+w}" y2="${y0+y}" class="${y%50?"g1":"g5"}"/>`;return g};
+  const rr=(x,y,w,h,r)=>`M${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h-r}Q${x+w},${y+h} ${x+w-r},${y+h}H${x+r}Q${x},${y+h} ${x},${y+h-r}V${y+r}Q${x},${y} ${x+r},${y}Z`;
+  const W0=mmW+2*M,H0=mmD+2*M+18,FS=(W0/62).toFixed(1);
+  // planta
+  let top=`<svg viewBox="${-M} ${-M-18} ${W0} ${H0}" class="cmpsvg" style="font-size:${FS}px" role="img" aria-label="Siluetas vistas desde arriba">${grid(-M,-M-18,W0,H0)}`;
+  D.forEach((d,i)=>{const x=al==="c"?(mmW-d.w)/2:0,y=al==="c"?(mmD-d.d)/2:mmD-d.d,I=L[i],h=I.geo.hole;
+    top+=`<path d="${rr(x,y,d.w,d.d,d.r)}" fill="${CMP_COL[i]}" fill-opacity=".13" stroke="${CMP_COL[i]}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+    top+=`<rect x="${x+h.x*d.sx}" y="${y+h.y*d.sy}" width="${h.w*d.sx}" height="${h.h*d.sy}" rx="2" fill="none" stroke="${CMP_COL[i]}" stroke-opacity=".55" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`;
+    top+=`<text x="${x+d.w/2}" y="${-M-12+(i?+FS*1.25:0)}" class="dim" fill="${CMP_COL[i]}" text-anchor="middle">${Math.round(d.w)} × ${Math.round(d.d)} mm</text>`});
+  top+=`</svg>`;
+  // perfil (delante a la izquierda)
+  const hMax=Math.max(...D.map(d=>d.hb+L[0].geo.cap+4)),SW=mmD+2*M,SH=hMax+2*M;
+  let side=`<svg viewBox="${-M} ${-hMax-M} ${SW} ${SH}" class="cmpsvg" style="font-size:${FS}px;width:${Math.max(28,SW/W0*100).toFixed(1)}%" role="img" aria-label="Perfiles laterales">${grid(-M,-hMax-M,SW,SH)}<line x1="${-M}" y1="0" x2="${SW-M}" y2="0" class="floor"/>`;
+  D.forEach((d,i)=>{const x=al==="c"?(mmD-d.d)/2:0,I=L[i],cap=I.geo.cap,ins=Math.min(d.d*.06,9);
+    side+=`<path d="M${x},0 L${x+d.d},0 L${x+d.d},${-d.hb} L${x+ins},${-d.hf} Q${x},${-d.hf} ${x},${-d.hf+Math.min(4,d.hf/3)} Z" fill="${CMP_COL[i]}" fill-opacity=".13" stroke="${CMP_COL[i]}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+    const kF=x+d.d-(I.geo.hole.y+I.geo.hole.h)*d.sy,kB=x+d.d-I.geo.hole.y*d.sy,yAt=xx=>-(d.hf+(d.hb-d.hf)*(xx-x)/d.d); // zona de teclas: el hueco se mide desde atrás
+    side+=`<path d="M${kF} ${yAt(kF)-cap} L${kB} ${yAt(kB)-cap}" stroke="${CMP_COL[i]}" stroke-dasharray="5 3" stroke-opacity=".8" vector-effect="non-scaling-stroke"/>`;
+    side+=`<text x="${-M+4}" y="${-hMax-M+FS*1.3*(i+1)}" class="dim" fill="${CMP_COL[i]}">delante ${d.hf.toFixed(0)} mm · detrás ${d.hb.toFixed(0)} mm + keycaps</text>`});
+  side+=`</svg>`;
+  // frontal
+  const FH=hMax+2*M;
+  let front=`<svg viewBox="${-M} ${-hMax-M} ${W0} ${FH}" class="cmpsvg" style="font-size:${FS}px" role="img" aria-label="Vista frontal">${grid(-M,-hMax-M,W0,FH)}<line x1="${-M}" y1="0" x2="${W0-M}" y2="0" class="floor"/>`;
+  D.forEach((d,i)=>{const x=al==="c"?(mmW-d.w)/2:0,cap=L[i].geo.cap,r=Math.min(4,d.hf/3);
+    front+=`<rect x="${x}" y="${-d.hb}" width="${d.w}" height="${d.hb}" rx="${r}" fill="${CMP_COL[i]}" fill-opacity=".07" stroke="${CMP_COL[i]}" stroke-opacity=".5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`;
+    front+=`<rect x="${x}" y="${-d.hf}" width="${d.w}" height="${d.hf}" rx="${r}" fill="${CMP_COL[i]}" fill-opacity=".14" stroke="${CMP_COL[i]}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+    front+=`<line x1="${x+d.w*.06}" y1="${-d.hb-cap}" x2="${x+d.w*.94}" y2="${-d.hb-cap}" stroke="${CMP_COL[i]}" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>`});
+  front+=`</svg>`;
+  const est=L.map((I,i)=>I.real.w?`<span style="color:${CMP_COL[i]}">●</span> medidas de la ficha${I.real.h?` (alto total ${Math.round(I.real.h)} mm)`:""}`:`<span style="color:${CMP_COL[i]}">●</span> medidas estimadas con el modelo 3D`).join(" · ");
+  return`<div class="cmpal"><span>Alinear:</span><button data-al="c" aria-pressed="${al==="c"}">Centrados</button><button data-al="l" aria-pressed="${al==="l"}">Por la esquina delantera</button></div>
+    <h4>Vista superior</h4>${top}<div class="cmprow"><div><h4>Perfil lateral <small>(delante a la izquierda)</small></h4>${side}</div></div><h4>Vista frontal</h4>${front}
+    <p class="hint">Cuadrícula de 10 mm (líneas fuertes cada 5 cm). Trazo continuo: carcasa; discontinuo: zona de teclas y altura de las keycaps. ${est}.</p>`}
+/* ---------- ficha ---------- */
+function cmpTable(A,B){const L=[A,B],esc=t=>String(t==null||t===""?"—":t).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const C=L.map(comfortOf),rows=[];const row=(k,f,better)=>{const v=L.map(f);let cls=["",""];if(better){const n=L.map((I,i)=>better(I,i));if(n[0]!=null&&n[1]!=null&&n[0]!==n[1])cls=n[0]>n[1]?["good",""]:["","good"]}rows.push(`<tr><th>${k}</th>${v.map((x,i)=>`<td class="${cls[i]}">${x==null||x===""?'<span class="nd">sin datos</span>':x}</td>`).join("")}</tr>`)};
+  row("Tipo",I=>esc(I.kind)+(I.kit&&I.kit.caseOnly?' · <span class="nd">PCB y placa aparte</span>':""));
+  row("Precio",I=>`<b>≈ ${fmtE(I.price.v)}</b><br><small>${esc(I.price.txt)}</small>`,I=>-I.price.v);
+  row("Layout",I=>`${esc(SIZES[I.s.size].l)} · ${I.n} teclas · ${I.s.std.toUpperCase()}`);
+  row("Medidas (an × fo × al)",I=>I.real.w?`${Math.round(I.real.w)} × ${Math.round(I.real.d)}${I.real.h?" × "+Math.round(I.real.h):""} mm${I.spec.dimn?` <small>(${esc(I.spec.dimn)})</small>`:""}`:`≈ ${Math.round(I.geo.w)} × ${Math.round(I.geo.d)} mm <small>(estimadas)</small>`);
+  row("Peso",I=>I.real.g?`${(I.real.g/1000).toFixed(2).replace(".",",")} kg`:null);
+  row("Altura delante · inclinación",I=>`${I.real.hf?String(I.real.hf).replace(".",",")+" mm":"≈ "+I.geo.hf.toFixed(0)+" mm"} · ${I.real.ang?String(I.real.ang).replace(".",",")+"°":'<span class="nd">inclinación sin datos</span>'}${I.spec.angs?` <small>(patas: ${esc(I.spec.angs)})</small>`:""}`);
+  row("Comodidad (estimación)",(I,i)=>`<div class="cbar"><i style="width:${C[i].v*10}%;background:${CMP_COL[i]}"></i></div><b>${String(C[i].v).replace(".",",")}/10</b><ul class="why">${C[i].why.map(([v,t])=>`<li class="${v>0?"p":v<0?"m":"z"}">${v>0?"+":v<0?"−":"·"} ${esc(t)}</li>`).join("")}</ul>`,(I,i)=>C[i].v);
+  row("Carcasa",I=>`${esc(MATERIALS[I.s.material].n)}${I.s.look&&I.s.look.sh?" · "+esc(BODIES[I.s.look.sh].n.split(":")[0]):""}`);
+  row("Montaje",I=>{const m=(I.kit&&I.kit.mount)||I.spec.mount;return m?esc(m):null});
+  row("Switches",I=>`${esc(I.s.sw.brand+" "+I.s.sw.name)}<br><small>${esc(swLine(I.s.sw))}</small>`);
+  row("Tecnología",I=>esc(platText(I.s)));
+  row("Hot-swap",I=>{const t=hsText(I);return t?esc(t)+(I.spec.hsn?` <small>(${esc(I.spec.hsn)})</small>`:""):null});
+  row("Firmware / software",I=>{const t=fwText(I);return t?esc(t):null});
+  row("Configurar desde el navegador",I=>{const w=webCfg(I);return w?esc(w)+(w==="Sí"&&/via/i.test(fwText(I)||"")?' <small>(usevia.app)</small>':""):null});
+  row("Conexión",I=>{const t=connText(I);return t?esc(t):null});
+  row("Polling",I=>I.spec.poll?`${I.spec.poll.toLocaleString("es-ES")} Hz`:null,I=>I.spec.poll||null);
+  row("Batería",I=>{const b=I.spec.bat||(I.kit&&I.kit.bat);return b?`${b.toLocaleString("es-ES")} mAh${I.spec.batn?` <small>(${esc(I.spec.batn)})</small>`:""}`:null},I=>I.spec.bat||(I.kit&&I.kit.bat)||null);
+  row("RGB",I=>I.kit?esc({"per-key":"Por tecla",none:"No","side light":"Laterales",underglow:"Inferior"}[I.kit.rgb]||I.kit.rgb):I.s.rgb?"Sí":"No");
+  row("Funciones",I=>`<div class="feat">${cmpFeatures(I).map(([n,ok])=>`<span class="${ok?"on":"off"}">${ok?"✓":"✕"} ${n}</span>`).join("")}</div>`);
+  const src=L.map(I=>{const u=(I.spec.src||[]).concat(I.kit?I.kit.src||[]:[]);return u.length?u.map(x=>`<a href="${x}" target="_blank" rel="noopener">${esc(new URL(x).hostname.replace(/^www\./,""))}</a>`).join(" · "):I.spec.kn?'<span class="nd">datos generales de la marca</span>':'<span class="nd">—</span>'});
+  rows.push(`<tr><th>Fuentes</th>${src.map(x=>`<td><small>${x}</small></td>`).join("")}</tr>`);
+  return`<div class="cmptbl"><table><thead><tr><th></th>${L.map((I,i)=>`<th style="color:${CMP_COL[i]}">${esc(I.name)}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>
+    <p class="hint">La comodidad es una estimación de KeebLab: parte de 6 y suma o resta por altura delantera, inclinación, montaje, fuerza del switch y reposamuñecas. En verde, lo mejor de cada fila cuando se puede comparar. «Sin datos» = no lo hemos podido confirmar.</p>`}
+function cmpOpen(){if(!CMP.b){const i=PRESETS.findIndex(p=>p[1]==="Q1 Pro");CMP.b="p:"+(i<0?0:i)}$("#cmp").hidden=false;cmpRender();setTimeout(()=>{const f=$("#cmpA");f&&f.focus()},30)}
+function cmpClose(){$("#cmp").hidden=true}
+function cmpRender(){const A=cmpInfo(CMP.a)||cmpInfo("cur"),B=cmpInfo(CMP.b)||cmpInfo("cur"),opts=cmpOptions();
+  const sel=(id,v,i)=>`<label class="cmpsel"><span class="dot" style="background:${CMP_COL[i]}"></span><select id="${id}" aria-label="Teclado ${i?"B":"A"}">${opts}</select></label>`;
+  $("#cmpBody").innerHTML=`<h2 id="cmpT">Comparar teclados</h2><div class="cmpsels">${sel("cmpA",CMP.a,0)}<span class="vs">vs</span>${sel("cmpB",CMP.b,1)}</div>
+    <div class="seg cmptabs" role="tablist"><button data-t="shape" aria-pressed="${CMP.tab==="shape"}">Tamaño</button><button data-t="table" aria-pressed="${CMP.tab==="table"}">Ficha y funciones</button><button data-t="3d">Ver los dos en 3D</button></div>
+    <div id="cmpView">${CMP.tab==="table"?cmpTable(A,B):cmpShapes(A,B)}</div>
+    <div class="cmpfoot"><button class="btn" data-load="a">Cargar el A en el editor</button><button class="btn" data-load="b">Cargar el B en el editor</button><button class="btn" id="cmpSwap">⇄ Intercambiar</button></div>`;
+  $("#cmpA").value=CMP.a;$("#cmpB").value=CMP.b;
+  $("#cmpA").onchange=e=>{CMP.a=e.target.value;cmpRender()};$("#cmpB").onchange=e=>{CMP.b=e.target.value;cmpRender()};
+  $("#cmpSwap").onclick=()=>{[CMP.a,CMP.b]=[CMP.b,CMP.a];cmpRender()};
+  $("#cmpBody").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{if(b.dataset.t==="3d"){cmp3DStart(A.s,B.s,A.name,B.name);return}CMP.tab=b.dataset.t;cmpRender()});
+  $("#cmpBody").querySelectorAll("[data-al]").forEach(b=>b.onclick=()=>{CMP.align=b.dataset.al;cmpRender()});
+  $("#cmpBody").querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{const I=b.dataset.load==="a"?A:B;if(I.id!=="cur"){const s=cmpState(I.id);if(s){replaceSt(s);K3.refit=true;render();toast(`${I.name} cargado en el editor`)}}cmpClose()})}
+/* ---------- los dos en 3D, a la misma escala ---------- */
+function cmp3DStart(a,b,na,nb){cmpClose();K3.cmp={a:cloneSt(a),b:cloneSt(b),na,nb};if(st.mode!=="3d"){st.mode="3d"}render();schedule3D();cmpBanner()}
+function cmpBanner(){const el=$("#cmpBar");if(!K3.cmp){el.hidden=true;return}const esc=t=>String(t).replace(/</g,"&lt;");
+  el.innerHTML=`<span><i style="background:${CMP_COL[0]}"></i>${esc(K3.cmp.na)}</span><span class="vs">vs</span><span><i style="background:${CMP_COL[1]}"></i>${esc(K3.cmp.nb)}</span><button class="btn" id="cmpExit">Salir de la comparación</button>`;
+  el.hidden=false;$("#cmpExit").onclick=cmp3DExit}
+function cmp3DExit(){if(!K3.cmp)return;K3.cmp=null;cmpBanner();K3.refit=true;schedule3D()}
+function buildCompare(){const C=K3.cmp,keep=st,used=new Set();let gA,gB,dA;
+  const fin=()=>{if(K3.asm){K3.asm.s-=1e5;stepAsm()}}; // el montaje animado se da por terminado: si no, las teclas del primero se quedarían a medio caer
+  let dB;
+  try{st=C.a;build3D();fin();gA=K3.group;dA=K3.dims;(K3.legUsed||[]).forEach(x=>used.add(x));K3.scene.remove(gA);K3.group=null;
+      st=C.b;build3D();fin();gB=K3.group;dB=K3.dims;(K3.legUsed||[]).forEach(x=>used.add(x));K3.scene.remove(gB)}finally{st=keep}
+  K3.legUsed=used;
+  const P=new THREE.Group(),bA=new THREE.Box3().setFromObject(gA),bB=new THREE.Box3().setFromObject(gB),gap=1.2;
+  // lado a lado, con los frontales alineados: así se ve qué teclado es más ancho y cuál tiene más fondo
+  gA.position.x=-gap/2-bA.max.x;gB.position.x=gap/2-bB.min.x;gA.position.z=-bA.max.z;gB.position.z=-bB.max.z;
+  P.add(gA,gB);const c=new THREE.Box3().setFromObject(P).getCenter(new THREE.Vector3());P.position.set(-c.x,0,-c.z);K3.scene.add(P);K3.group=P;
+  [[gA,dA],[gB,dB]].forEach(([g,d],i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(d.w,.09).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(CMP_COL[i]),transparent:true,opacity:.6,depthWrite:false}));
+    m.position.set(0,.006,d.d/2+.55);g.add(m)}); // raya de color delante de cada uno (en su propio sistema: el teclado está centrado en su grupo)
+  P.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(P);K3.box=box;K3.dims={w:box.max.x-box.min.x,d:box.max.z-box.min.z,h:box.max.y};
+  {const sc=K3.sun.shadow.camera,m=Math.max(K3.dims.w,K3.dims.d)/2+2.5;Object.assign(sc,{left:-m,right:m,top:m,bottom:-m});sc.updateProjectionMatrix()}
+  K3.autoFrame=true;K3.anim=null;K3.cam.position.copy(camPos(K3.view||"iso"));K3.ctl.target.copy(camTarget());K3.ctl.update();K3.lastSize="cmp";K3.r.shadowMap.needsUpdate=true;K3.dirty=true}
 
 /* ============ asistente: ¿qué quieres hacer hoy? ============ */
 const WZ={step:0,mode:null,budget:120,color:null,feel:null};
@@ -2902,6 +3063,9 @@ function tsInit(){
   $("#tsReset").addEventListener("click",e=>{e.currentTarget.blur();tsBuild();toast("Contadores a cero")});
   $("#tsBack").addEventListener("click",()=>tsClose());
   $("#testB").addEventListener("click",()=>tsOpen());
+  $("#cmpOpenB").addEventListener("click",cmpOpen);$("#cmpX").addEventListener("click",cmpClose);
+  $("#cmp").addEventListener("click",e=>{if(e.target.id==="cmp")cmpClose()});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#cmp").hidden)cmpClose()});
   window.addEventListener("keydown",tsDown,true);
   { // escribir con tu teclado real hace que las teclas del 3D se hundan
     const ids=e=>{if(TS.on||st.mode!=="3d"||e.ctrlKey||e.metaKey||e.altKey)return[];const t=e.target;if(t&&t.closest&&t.closest("input,textarea,select,[contenteditable]"))return[];
