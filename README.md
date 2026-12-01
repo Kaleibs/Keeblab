@@ -12,6 +12,8 @@ Solo las tipografías se cargan de Fontshare; sin internet usa las del sistema.
 
 ## Capturas
 
+<p align="center"><img src="docs/screenshots/disenos.jpg" alt="Carcasas en 3D: Evo80 con filete convexo y LED frontal, Halo75 V2 con base translúcida y barra de luz, ATK Edge 75 con chaflán diamantado y 8BitDo Retro con diales" width="900"><br><sub>Evo80 · NuPhy Halo75 V2 · ATK Edge 75 HE · 8BitDo Retro</sub></p>
+
 | Montaje animado en 3D | Switches y stabs de cerca |
 |---|---|
 | <img src="docs/screenshots/montaje.gif" alt="Montaje: carcasa vacía, switches fila a fila y keycaps cayendo" width="440"> | <img src="docs/screenshots/switches-stabs.png" alt="Switches MX y stab de barra espaciadora en 3D" width="440"> |
@@ -75,6 +77,20 @@ Añadiendo `?debug` a la URL se activa la comprobación de shaders de three.js (
 - Las tipografías se cargan sin bloquear el primer pintado.
 
 ## Qué hace
+- **Novedades v38**:
+  - **Carcasas modeladas por perfil**: el contorno se barre siguiendo el perfil lateral real, con canto inferior achaflanado, pared, junta entre carcasa superior e inferior, chaflán o filete arriba y bisel en el hueco de las teclas. Las aristas quedan vivas donde las tiene una carcasa mecanizada.
+  - **Diseños de carcasa** (selector «Diseño de la carcasa», también para tu propio teclado):
+    - Dos piezas con junta (Keychron Q, GMMK Pro, ATK Edge 75).
+    - Evo80: filete convexo, filete cóncavo entre las dos piezas, tira LED frontal, acento espejo con LEDs entre la navegación y las flechas, y trasera de las baterías en otro color.
+    - Evo75: marco superior elevado.
+    - Halo: tapa de aluminio y base translúcida con la barra de luz (NuPhy Halo75 V2).
+    - Exoesqueleto con nervios pulidos y patas traseras articuladas (GravaStar Mercury K1 Pro y K1). Es una aproximación a partir de las descripciones de las reseñas.
+    - Consola retro con diales de modo y volumen, botones y LED rojo de encendido (8BitDo).
+    - Raíles laterales con ventanas mecanizadas y tapa aparte para la fila F (IQUNIX EZ80).
+  - **Chaflán pulido (diamantado)** en el selector de bordes y **color de la base o pieza trasera**.
+  - **Carga del 3D**: las texturas de las leyendas se reutilizan entre reconstrucciones. Cambiar el color o la carcasa pasa de ~100 ms a ~15–30 ms. Las leyendas que no están en pantalla liberan la memoria de la GPU y se arregla una fuga de las texturas de leyendas iluminadas.
+  - **En móviles o equipos con ≤ 4 GB**, sombras y leyendas en resolución más ligera.
+  - **Encuadre** más ajustado al teclado y precio del ATK Edge 75 HE corregido (161,95 € en la tienda europea de ATK).
 - **Novedades v37**: la web se publica en varios archivos (`dist/`) para el servidor, con caché larga, `.gz` precomprimidos y three.js bajo demanda; se mantiene la versión de un solo archivo para el PC. Ver «Montarlo en ZimaOS».
 - **Novedades v36**:
   - **11 teclados montados nuevos** (78 en total): GravaStar Mercury K1 Pro y Mercury K1, ATK 68 V2, ATK RS6 Ultra y ATK Edge 75 HE, 8BitDo Retro Mechanical Keyboard y Retro 108, Qwertykeys Evo80, Evoworks Evo75, IQUNIX EZ80 y ZX75.

@@ -544,7 +544,7 @@ const GAME={legStyle:"shine",legendPos:"top",profile:"oem",rgb:true}; // keycaps
 const PRESETS=[
   ["Yunzii","AL80",{look:{"scr":"under","b":"none","bs":"silver","bt":"","u":"left","w":"plate","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"w"},lookInfo:"Carcasa de aluminio con tornillos Allen; pantalla LCD a la derecha (zona superior derecha) que muestra conexión/batería/hora; rueda junto a Supr; LED de estado grande junto a la flecha izquierda; peso trasero con acabado",price:115,priceX:0,size:"75s",material:"alu",caseColor:"#c9cbce",sw:SWX("Yunzii","Cocoa Cream V2"),theme:TH("#f1f1f1","#2b2b2b","#b9bcc0","#2b2b2b","#b9bcc0","#2b2b2b"),themeName:"Silver de serie",capMat:"PBT",rgb:true,info:"Pantalla LCD y rueda metálica arriba a la derecha."}],
   ["Yunzii","B75 Pro",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":0,"a":0,"k":"itw"},lookInfo:"USB-C, selector de 3 posiciones (BT/cable/2.4G) y hueco para el receptor en el canto trasero; rueda multifunción pulsable arriba a la derecha; carcasa de plástico, colores gris, negro-verde o rosa-morado; 45 mm de alto a",price:55,priceX:0,size:"75k",material:"abs",caseColor:"#c4c5c3",sw:SWX("Yunzii","Milk"),theme:TH("#e3e3e0","#2b2b2b","#9a9c9f","#1d1e21","#9a9c9f","#1d1e21"),themeName:"Gris de serie",capMat:"PBT",rgb:true,info:"Trae keycaps marrones de recambio para Esc, Enter, flechas y espacio (no montadas)."}],
-  ["Glorious","GMMK Pro",{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":6,"k":"abituw"},lookInfo:"Carcasa CNC de aluminio (negro o White Ice) sin patas; rueda de aluminio arriba a la derecha (plata o dorada); tiras RGB laterales a ambos lados (side glow); 32 mm de grosor",price:120,priceX:0,stab:"screw",size:"75k",material:"alu",caseColor:"#2b2c2f",sw:swOf("Glorious","Fox"),theme:TH("#f1f1f1","#1d1e21","#f1f1f1","#1d1e21","#f1f1f1","#1d1e21"),themeName:"Black Slate prebuilt (keycaps blancas)",capMat:"PBT",rgb:true,sideLight:true,info:"Tiras RGB en los laterales y rueda."}],
+  ["Glorious","GMMK Pro",{look:{"sh":"split","b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":6,"k":"abituw"},lookInfo:"Carcasa CNC de aluminio (negro o White Ice) sin patas; rueda de aluminio arriba a la derecha (plata o dorada); tiras RGB laterales a ambos lados (side glow); 32 mm de grosor",price:120,priceX:0,stab:"screw",size:"75k",material:"alu",caseColor:"#2b2c2f",sw:swOf("Glorious","Fox"),theme:TH("#f1f1f1","#1d1e21","#f1f1f1","#1d1e21","#f1f1f1","#1d1e21"),themeName:"Black Slate prebuilt (keycaps blancas)",capMat:"PBT",rgb:true,sideLight:true,info:"Tiras RGB en los laterales y rueda."}],
   ["Glorious","GMMK 2 65%",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"tw"},lookInfo:"Puerto USB-C empotrado en la carcasa; pequeños elementos de luz integrados en los laterales izquierdo y derecho; base de aluminio anodizado; patas traseras plegables; 900 g",price:75,priceX:0,size:"65",material:"alu",caseColor:"#1f2023",sw:swOf("Glorious","Fox"),theme:TH_GAME,themeName:"Negro de serie",capMat:"ABS",sideLight:true,info:"Marco de aluminio, luces laterales difusas."})],
   ["Akko","5075B Plus",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"w"},lookInfo:"Rueda arriba a la derecha (pulsar alterna volumen/luz); carcasa ABS, gasket mount, RGB south-facing; 335x146x42 mm; luz verde de carga en el teclado",price:100,priceX:1,size:"75k",material:"abs",caseColor:"#1f2023",sw:swOf("Akko","V3 Cream Yellow Pro"),theme:TH("#2a2b2e","#c9cbce","#8a8d91","#1d1e21","#8a8d91","#1d1e21"),themeName:"Black & Silver de serie",capMat:"PBT",rgb:true}],
   ["Akko","3068B Plus",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"round","f":0,"a":0,"k":"beiw"},lookInfo:"Único USB-C en el canto trasero; esquinas redondeadas sin bisel superior; teclado bastante alto; patas con dos inclinaciones; teclas bicolor o tricolor según edición; chasis blanco, negro o rosa",price:85,priceX:1,size:"65",material:"abs",caseColor:"#1f2023",sw:swOf("Akko","V3 Cream Yellow Pro"),theme:TH("#1d1e21","#d4a838","#4a4c50","#d4a838","#d9a521","#1d1e21"),themeName:"Black & Gold de serie",capMat:"PBT",accEsc:true,accEnter:true,rgb:true}],
@@ -563,13 +563,13 @@ const PRESETS=[
   ["Redragon","K552 Kumara",Object.assign({},GAME,{look:{"b":"arrows","bs":"printed","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"arrows","e":"auto","f":30,"a":0,"k":"bfituw"},lookInfo:"Caja sobresaliente encima de las flechas con la marca Redragon y los LEDs de Bloq Mayús/Bloq Despl; cable fijo saliendo por el centro de atrás; base metálica cubierta de ABS negro; alto 30 mm delante y 35 mm detrás (con ",price:40,priceX:0,size:"tkl",material:"alu",caseColor:"#1d1e21",sw:swOf("Outemu","Red"),theme:TH_GAME,themeName:"Negro de serie",capMat:"ABS",legendPos:"corner",floating:true,info:"También existe con luz roja o rainbow y switch Outemu Blue."})],
   ["Redragon","K617 Fizz",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":3,"k":"atw"},lookInfo:"60% con cable USB-C extraíble; edición blanco/gris en dos tonos; patas para 3°/8°",price:35,priceX:0,size:"60",material:"abs",caseColor:"#9a9ca0",sw:swOf("Outemu","Red"),theme:TH("#f1f1f1","#3a3b3f","#9a9ca0","#f1f1f1","#9a9ca0","#f1f1f1"),themeName:"Blanco y gris de serie",capMat:"ABS",legendPos:"corner"})],
   ["Redragon","K556 Devarajas",Object.assign({},GAME,{look:{"b":"arrows","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":0,"k":"betw"},lookInfo:"Placas superior y laterales metálicas con cantos biselados pulidos y base de plástico; placa metálica con el logo Redragon encima de las flechas",price:60,priceX:0,size:"100",material:"alu",caseColor:"#2a2b2e",sw:swOf("Outemu","Brown"),theme:TH_GAME,themeName:"Negro de serie",capMat:"ABS",legendPos:"corner",floating:true})],
-  ["Keychron","Q1 Pro",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":2,"ind":"none","e":"auto","f":22.6,"a":5.2,"k":"aftuw"},lookInfo:"Carcasa CNC de aluminio pulido, anodizado y arenado; rueda de aluminio arriba a la derecha; selector de modo y selector Mac/Win junto al USB-C; 35,8 mm detrás (sin teclas); 1736 g",price:207,priceX:1,stab:"screw",size:"75k",material:"alu",caseColor:"#1f2023",sw:swOf("Keychron","K Pro Red"),theme:TH("#4b514f","#e8e8e8","#1d1e21","#e8e8e8","#7f9db5","#f1f1f1"),themeName:"Carbon Black de serie",profile:"ksa",capMat:"PBT",accEsc:true,accEnter:true,rgb:true}],
+  ["Keychron","Q1 Pro",{look:{"sh":"split","b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":2,"ind":"none","e":"auto","f":22.6,"a":5.2,"k":"aftuw"},lookInfo:"Carcasa CNC de aluminio pulido, anodizado y arenado; rueda de aluminio arriba a la derecha; selector de modo y selector Mac/Win junto al USB-C; 35,8 mm detrás (sin teclas); 1736 g",price:207,priceX:1,stab:"screw",size:"75k",material:"alu",caseColor:"#1f2023",sw:swOf("Keychron","K Pro Red"),theme:TH("#4b514f","#e8e8e8","#1d1e21","#e8e8e8","#7f9db5","#f1f1f1"),themeName:"Carbon Black de serie",profile:"ksa",capMat:"PBT",accEsc:true,accEnter:true,rgb:true}],
   ["Ajazz","AK820 Pro",{look:{"scr":"end","b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"iw"},lookInfo:"Pantalla TFT pequeña (fecha, hora, batería, SO, conexión) y rueda metálica de volumen; carcasa de ABS; selectores Win/Mac y BT/2.4G en la base",price:60,priceX:0,size:"75s",material:"abs",caseColor:"#1f2023",sw:SWX("Ajazz","Gift (lineal)"),theme:TH("#d6d7d9","#1d1e21","#7d8086","#1d1e21","#e8b923","#1d1e21"),themeName:"Negro y gris de serie",profile:"oem",capMat:"PBT",accEsc:true,accEnter:true,rgb:true,info:"Pantalla TFT de 0,85\" y rueda metálica."}],
   ["Keychron","K2",{look:{"b":"none","bs":"silver","bt":"","u":"sl","w":"none","wf":"mirror","t":2,"ind":"none","e":"auto","f":0,"a":0,"k":"btuw"},lookInfo:"USB-C y dos selectores (cable/off/BT y Win/Mac) en el lateral izquierdo; carcasa de plástico muy alta; marco lateral de aluminio opcional; patas de unos 9°",price:90,priceX:0,size:"75",material:"abs",caseColor:"#2b2b2d",sw:swOf("Keychron","K Pro Brown"),theme:TH("#3b3d40","#e6e6e6","#6b6e72","#e6e6e6","#e8642c","#f1f1f1"),themeName:"De serie (Esc y tecla de luz naranjas)",profile:"oem",capMat:"ABS",legStyle:"shine",accEsc:true,rgb:true,keyOv:{del:{cap:"#e8642c",leg:"#f1f1f1",txt:"Luz"}}}],
   ["Keychron","K8",{look:{"b":"none","bs":"silver","bt":"","u":"sl","w":"none","wf":"mirror","t":2,"ind":"none","e":"auto","f":35,"a":0,"k":"bftuw"},lookInfo:"TKL inalámbrico; 35 mm delante y 42 mm detrás con teclas; marco de plástico o aluminio",price:95,priceX:0,size:"tkl",material:"abs",caseColor:"#2b2b2d",sw:swOf("Keychron","K Pro Red"),theme:TH("#3b3d40","#e6e6e6","#6b6e72","#e6e6e6","#e8642c","#f1f1f1"),themeName:"De serie (Esc y tecla de luz naranjas)",profile:"oem",capMat:"ABS",legStyle:"shine",accEsc:true,rgb:true,keyOv:{pause:{cap:"#e8642c",leg:"#f1f1f1",txt:"Luz"}}}],
   ["Keychron","K6",{look:{"b":"none","bs":"silver","bt":"","u":"sl","w":"none","wf":"mirror","t":2,"ind":"none","e":"auto","f":30,"a":0,"k":"bftuw"},lookInfo:"65% inalámbrico con marco inferior inclinado; 30 mm delante y 37 mm detrás con teclas",price:85,priceX:0,size:"65",material:"abs",caseColor:"#2b2b2d",sw:swOf("Keychron","K Pro Red"),theme:TH("#3b3d40","#e6e6e6","#6b6e72","#e6e6e6","#e8642c","#f1f1f1"),themeName:"De serie (Esc y tecla de luz naranjas)",profile:"oem",capMat:"ABS",legStyle:"shine",accEsc:true,rgb:true,keyOv:{del:{cap:"#e8642c",leg:"#f1f1f1",txt:"Luz"}}}],
   ["Keychron","V1 (con rueda)",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":17.9,"a":3.5,"k":"abftuw"},lookInfo:"Carcasa de ABS, versión Frosted Black translúcida o Carbon Black opaca; rueda de aluminio arriba a la derecha; selector Mac/Win; 25,8 mm detrás (sin teclas); patas para 7,08° y 9,52°",price:100,priceX:0,stab:"screw",size:"75k",material:"abs",caseColor:"#1e1f22",sw:swOf("Keychron","K Pro Red"),theme:TH("#8c8f93","#f1f1f1","#1d1e21","#e8e8e8","#e5602a","#f1f1f1"),themeName:"Carbon Black de serie",profile:"osa",capMat:"PBT",accEsc:true,accEnter:true,rgb:true,info:"Existe también en Frosted Black (carcasa translúcida ahumada)."}],
-  ["Keychron","Q2",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":20,"a":6.5,"k":"abftuw"},lookInfo:"65% de aluminio CNC con rueda arriba a la derecha; selector Mac/Win; 33,8 mm detrás (sin teclas)",price:180,priceX:0,stab:"screw",size:"65k",material:"alu",caseColor:"#1f2023",sw:swOf("Keychron","K Pro Red"),theme:TH("#5d6064","#f1f1f1","#2a2b2e","#e8e8e8","#e5602a","#f1f1f1"),themeName:"Carbon Black (gris y negro)",profile:"osa",capMat:"PBT",accEsc:true,accEnter:true,rgb:true,info:"Reparto exacto de colores sin confirmar."}],
+  ["Keychron","Q2",{look:{"sh":"split","b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":20,"a":6.5,"k":"abftuw"},lookInfo:"65% de aluminio CNC con rueda arriba a la derecha; selector Mac/Win; 33,8 mm detrás (sin teclas)",price:180,priceX:0,stab:"screw",size:"65k",material:"alu",caseColor:"#1f2023",sw:swOf("Keychron","K Pro Red"),theme:TH("#5d6064","#f1f1f1","#2a2b2e","#e8e8e8","#e5602a","#f1f1f1"),themeName:"Carbon Black (gris y negro)",profile:"osa",capMat:"PBT",accEsc:true,accEnter:true,rgb:true,info:"Reparto exacto de colores sin confirmar."}],
   ["Ducky","One 3 Mini",{look:{"b":"space","bs":"printed","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"biw"},lookInfo:"60% de plástico; logo Ducky en el frontal de la barra espaciadora; interruptores DIP para configurar; patas de varias alturas",price:125,priceX:0,size:"60",material:"abs",caseColor:"#1d1d1f",sw:swOf("Cherry","MX2A Red"),theme:TH_GAME,themeName:"Classic Black de serie",profile:"cherry",capMat:"PBT",legStyle:"shine",rgb:true,info:"Logo de Ducky en el frontal de la barra; suele traer keycaps de colores sueltas."}],
   ["Ducky","One 3 SF",{look:{"b":"space","bs":"printed","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"biuw"},lookInfo:"USB-C enrasado en la esquina trasera izquierda; logo Ducky en el frontal de la barra y 'Ducky One 3 SF' en el canto trasero; 4 interruptores DIP a la derecha; parte superior iridiscente con aspecto metálico; laterales de",price:139,priceX:1,size:"65",material:"abs",caseColor:"#1d1d1f",sw:swOf("Cherry","MX2A Brown"),theme:TH_GAME,themeName:"Classic Black de serie",profile:"cherry",capMat:"PBT",legStyle:"shine",rgb:true}],
   ["Ducky","One 3 TKL",{look:{"b":"arrows","bs":"printed","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"arrows","e":"auto","f":0,"a":0,"k":"biw"},lookInfo:"LEDs Num/Caps/Scroll entre los dos bloques de teclas con el logo 'Ducky One3' al lado; Esc con logo Ducky en relieve; teclas con laterales translúcidos (Aura); carcasa más baja que en modelos anteriores; dos juegos de pa",price:150,priceX:0,size:"tkl",material:"abs",caseColor:"#ececec",sw:swOf("Cherry","MX2A Red"),theme:TH_GAME_W,themeName:"Classic Pure White",profile:"cherry",capMat:"PBT",legStyle:"shine",rgb:true}],
@@ -617,19 +617,19 @@ const PRESETS=[
   ["Krom","Kasic",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":30,"a":0,"k":"fu"},lookInfo:"Base y teclas negro brillante; márgenes de la base mínimos; flechas impresas en WASD; sin reposamuñecas; 425x135 mm, 770 g; con patas llega a 45 mm de altura.",price:30,priceX:1,size:"100",material:"abs",caseColor:"#1d1e21",sw:SWX("Krom","Rojo de serie (clon MX Red)"),theme:TH_GAME,themeName:"Negro de serie",capMat:"ABS",floating:true,info:"Luz arcoíris fija por zonas (no RGB por tecla)."})],
   ["Tempest","K20 Beast",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"Negro o blanco, 68 teclas, 310x101x36 mm; según usuarios la barra espaciadora parpadea con batería baja.",price:35,priceX:1,size:"65",material:"abs",caseColor:"#1d1e21",sw:SWX("Tempest","Azul de serie","C"),theme:TH_GAME,themeName:"Negro de serie",capMat:"ABS",floating:true})],
   ["Trust","GXT 865 Asta",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"Negro sobrio, casi todo de plástico; canal para el cable en la trasera; extractor de teclas integrado en la trasera; iluminación de color fijo por filas; 444x133x41 mm.",price:40,priceX:0,size:"100",material:"alu",caseColor:"#1d1e21",sw:swOf("Trust","GXT-RED"),theme:TH_GAME,themeName:"Negro de serie",capMat:"ABS",floating:true,rgbMode:"rows",info:"Luz fija por filas: blanco, rojo, naranja, verde, azul y morado."})],
-  ["Keychron","Q1 HE",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":2,"ind":"none","e":"auto","f":0,"a":0,"k":"t"},lookInfo:"Carcasa de aluminio 6063 sin patas plegables; knob metálico texturizado arriba a la derecha; en la trasera selector Windows/macOS y selector BT/cable/2.4 GHz; colores Carbon Black y Shell White.",price:200,priceX:1,stab:"screw",size:"75k",material:"alu",caseColor:"#1f2023",sw:swOf("Gateron","Double-Rail Magnetic Nebula"),theme:TH("#f1f1f1","#1d1e21","#1d1e21","#f1f1f1","#c8322f","#f1f1f1"),themeName:"Carbon Black de serie",profile:"osa",capMat:"PBT",accEsc:true,rgb:true,info:"Esc roja (trae una negra de recambio)."}],
+  ["Keychron","Q1 HE",{look:{"sh":"split","b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":2,"ind":"none","e":"auto","f":0,"a":0,"k":"t"},lookInfo:"Carcasa de aluminio 6063 sin patas plegables; knob metálico texturizado arriba a la derecha; en la trasera selector Windows/macOS y selector BT/cable/2.4 GHz; colores Carbon Black y Shell White.",price:200,priceX:1,stab:"screw",size:"75k",material:"alu",caseColor:"#1f2023",sw:swOf("Gateron","Double-Rail Magnetic Nebula"),theme:TH("#f1f1f1","#1d1e21","#1d1e21","#f1f1f1","#c8322f","#f1f1f1"),themeName:"Carbon Black de serie",profile:"osa",capMat:"PBT",accEsc:true,rgb:true,info:"Esc roja (trae una negra de recambio)."}],
   ["MonsGeek","M1W V3",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"Carcasa de aluminio; knob 'flotante' separado de la carcasa para no rayarla; selector de sistema escondido bajo la tecla Bloq Mayús; 333x146x32.6 mm, ~1.9 kg; colores Dark Night, Lilac Purple y Moonlight White.",price:120,priceX:0,size:"75k",material:"alu",caseColor:"#2b2c2f",sw:swOf("Akko","V3 Piano Pro"),theme:TH("#2a2b2e","#f1f1f1","#1d1e21","#f1f1f1","#1d1e21","#f1f1f1"),themeName:"Dark Night de serie",profile:"oem",capMat:"PBT",rgb:true}],
   ["Corsair","K70 MAX",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"Chasis de aluminio gris espacial chorreado con tapa superior grabada; rodillo multifunción con botón de silencio; teclas multimedia y botones dedicados de perfil, brillo y bloqueo de Windows; 442x166x39.2 mm.",price:200,priceX:0,size:"100",material:"alu",caseColor:"#55595f",sw:swOf("Corsair","MGX (magnético)"),theme:TH("#3a3d42","#d9d9d9","#3a3d42","#d9d9d9","#3a3d42","#d9d9d9"),themeName:"Steel Grey de serie",capMat:"PBT",floating:true,media:true,wrist:true})],
   ["Ajazz","AK680 MAX",{look:{"b":"br","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"esc","e":"round","f":20,"a":0,"k":"befiu"},lookInfo:"Placa con acabado cepillado brillante; marco de tres capas; USB-C empotrado; patas de dos etapas; 6 colores; 324x115x42.5 mm.",price:60,priceX:0,size:"65",material:"abs",caseColor:"#1f2023",sw:swOf("Ajazz","Magnético AK680 MAX"),theme:TH("#1d1e21","#cfd1d4","#1d1e21","#cfd1d4","#1d1e21","#cfd1d4"),themeName:"Negro de serie",profile:"oem",capMat:"PBT",legStyle:"shine",legendPos:"front",rgb:true,info:"Leyendas en el frontal que se iluminan con el RGB."}],
-  ["NuPhy","Halo75 V2",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"Barra de luz lateral por todo el borde; placa superior de aluminio con base ABS translúcida; insignia magnética intercambiable; selectores y hueco del dongle (con tapón de goma) en el borde superior; patas de 2 ángulos.",price:140,priceX:0,size:"75",material:"abs",caseColor:"#2a2b2e",sw:swOf("NuPhy","Raspberry (Gateron)"),theme:TH("#1d1e21","#e8e8e8","#3a3b3f","#e8e8e8","#3fb6b0","#1d1e21"),themeName:"Obsidian Black de serie",profile:"ksa",capMat:"PBT",accEsc:true,rgb:true,sideLight:true,keyOv:{enter:{cap:"#d9412f",leg:"#f1f1f1"},space:{cap:"#f0c43a",leg:"#1d1e21"}},info:"Esc turquesa, Enter rojo y espacio amarillo; halo de luz por el borde. Perfil real mSA (aquí KSA, el más parecido)."}],
+  ["NuPhy","Halo75 V2",{look:{"sh":"halo","b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"Barra de luz lateral por todo el borde; placa superior de aluminio con base ABS translúcida; insignia magnética intercambiable; selectores y hueco del dongle (con tapón de goma) en el borde superior; patas de 2 ángulos.",price:140,priceX:0,size:"75",material:"abs",caseColor:"#2a2b2e",sw:swOf("NuPhy","Raspberry (Gateron)"),theme:TH("#1d1e21","#e8e8e8","#3a3b3f","#e8e8e8","#3fb6b0","#1d1e21"),themeName:"Obsidian Black de serie",profile:"ksa",capMat:"PBT",accEsc:true,rgb:true,sideLight:true,keyOv:{enter:{cap:"#d9412f",leg:"#f1f1f1"},space:{cap:"#f0c43a",leg:"#1d1e21"}},info:"Esc turquesa, Enter rojo y espacio amarillo; halo de luz por el borde. Perfil real mSA (aquí KSA, el más parecido)."}],
   ["Razer","Huntsman V3 Pro Mini",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":0,"k":"e"},lookInfo:"Cubierta superior de aluminio 5052 cepillado negro (hace de plate) con bordes biselados; base de plástico con bordes metidos hacia dentro; USB-C en el borde trasero, muy hundido en un túnel; logo serigrafiado solo en la ",price:165,priceX:0,size:"60",material:"alu",caseColor:"#1f2023",sw:swOf("Razer","Analog Optical"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT"})],
   ["Yunzii","AL71 (68%)",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":2,"ind":"none","e":"auto","f":0,"a":0,"k":"t"},lookInfo:"Carcasa CNC de aluminio pesada; dos ventanas laterales por las que sale la luz RGB; hueco del dongle junto a 2 selectores (conexión y Mac/PC) y el USB-C; colores plata, negro, rojo, rosa, morado, verde y azul; 310x100x38",price:90,priceX:0,size:"65",material:"alu",caseColor:"#2a2b2d",sw:SWX("Yunzii","Crystal White de serie"),theme:TH("#1d1e21","#f1f1f1","#1d1e21","#f1f1f1","#1d1e21","#f1f1f1"),themeName:"Negro de serie",profile:"cherry",capMat:"PBT",rgb:true,sideLight:true,info:"Barras de luz translúcidas en los laterales."}],
   ["Newskill","Gungnyr TKL Pro",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"arrows","e":"sharp","f":0,"a":0,"k":"ei"},lookInfo:"Chasis de ABS con bordes finos; iluminación RGB perimetral en todo el contorno salvo el frente; LEDs de Bloq Mayús, Bloq Despl y bloqueo de Windows bajo el bloque de navegación; reposamuñecas magnético acolchado de polip",price:112,priceX:1,size:"tkl",material:"abs",caseColor:"#1d1e21",sw:SWX("Newskill","Gateron Red óptico"),theme:TH_GAME,themeName:"Negro de serie",capMat:"ABS",sideLight:true,wrist:true,info:"Tira RGB por el contorno y reposamuñecas con luz."})],
-  ["GravaStar","Mercury K1 Pro",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":6,"k":""},lookInfo:"Exoesqueleto de aleación de aluminio con el marco 'esqueleto' y las patas 'alien' traseras que lo distinguen; 75% de 79 teclas + rueda; doble sistema RGB independiente; pieza decorativa con el logo GravaStar encima de la flecha derecha (también iluminada); tri-modo (cable, BT y 2,4 GHz). 415 × 178,6 × 57,6 mm, 1,18 kg.",price:150,priceX:0,size:"75k",material:"alu",caseColor:"#232326",
+  ["GravaStar","Mercury K1 Pro",{look:{"sh":"skel","b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":6,"k":""},lookInfo:"Exoesqueleto de aleación de aluminio con el marco 'esqueleto' y las patas 'alien' traseras que lo distinguen; 75% de 79 teclas + rueda; doble sistema RGB independiente; pieza decorativa con el logo GravaStar encima de la flecha derecha (también iluminada); tri-modo (cable, BT y 2,4 GHz). 415 × 178,6 × 57,6 mm, 1,18 kg.",price:150,priceX:0,size:"75k",material:"alu",caseColor:"#232326",
     sw:Object.assign(SWX("GravaStar x Kailh","Speedy Mint de serie","L"),{force:45,pre:1.2,travel:3.5,stem:"#7fe0c0",note:"Lineal 45 gf, pre-recorrido 1,2 mm; diseñado con Kailh para la serie Mercury."}),theme:TH("#2a2b2f","#e8e8e8","#3a3b40","#ff7a2f","#ff7a2f","#1d1d1f"),themeName:"Galaxy Black de serie",profile:"cherry",capMat:"PBT",rgb:true,stab:"plate",
     info:"Precio de lanzamiento 149 $ (≈ 150 €; en Europa varía según tienda y acabado).",
     vars:[{n:"Galaxy Black",c:"#232326"},{n:"Cement Gray",c:"#8b8c8e",caseColor:"#7c7d80",theme:TH("#a7a8aa","#2a2b2e","#8b8c8e","#2a2b2e","#3a3b3f","#e9e9ea"),themeName:"Cement Gray de serie"},{n:"Battle-Worn Yellow",c:"#d8b23a",caseColor:"#c9a53a",theme:TH("#2a2b2f","#e9c64a","#d8b23a","#1d1d1f","#d8b23a","#1d1d1f"),themeName:"Battle-Worn Yellow de serie"},{n:"Interstellar Silver",c:"#c9cacc",caseColor:"#c9cacc",theme:TH("#e9e9ea","#2a2b2e","#bfc1c4","#2a2b2e","#5a5c61","#e9e9ea"),themeName:"Interstellar Silver de serie"}]}],
-  ["GravaStar","Mercury K1",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"round","f":0,"a":6,"k":""},lookInfo:"Exoesqueleto de aluminio con curvas (sin las patas del K1 Pro), 75% de 79 teclas + rueda, gasket y hot-swap; doble RGB independiente; batería de 8000 mAh; tri-modo.",price:130,priceX:0,size:"75k",material:"alu",caseColor:"#26272b",
+  ["GravaStar","Mercury K1",{look:{"sh":"skel2","b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"round","f":0,"a":6,"k":""},lookInfo:"Exoesqueleto de aluminio con curvas (sin las patas del K1 Pro), 75% de 79 teclas + rueda, gasket y hot-swap; doble RGB independiente; batería de 8000 mAh; tri-modo.",price:130,priceX:0,size:"75k",material:"alu",caseColor:"#26272b",
     sw:Object.assign(SWX("GravaStar x Kailh","Cherry Pink de serie","L"),{force:40,pre:1.5,travel:3.5,stem:"#f2a7c1",note:"Lineal 40 gf de actuación con 1,5 mm de pre-recorrido."}),theme:TH("#2c2d31","#e9e9ea","#47484d","#e9e9ea","#8a8c92","#1d1e21"),themeName:"Gradient Black de serie",profile:"cherry",capMat:"PBT",rgb:true,stab:"plate",
     info:"Keycaps PBT de doble inyección. Precio de lanzamiento 129 $ / 129 £ (≈ 130 €).",
     vars:[{n:"Gradient Black",c:"#26272b"},{n:"Pink",c:"#f2b8c9",caseColor:"#f2c9d6",theme:TH("#fbe3ea","#b9566f","#f2b8c9","#7a2f45","#e58aa5","#ffffff"),themeName:"Pink de serie"}]}],
@@ -640,26 +640,26 @@ const PRESETS=[
   ["ATK","RS6 Ultra",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":0,"k":""},lookInfo:"65% magnético de 68 teclas con carcasa de aluminio; rapid trigger ajustable en pasos de 0,001 mm, 8K de polling; hot-swap para switches magnéticos.",price:210,priceX:0,size:"65",material:"alu",caseColor:"#1e1f23",
     sw:Object.assign(SWX("TTC","RGB Magneto de serie","HE"),{force:null,travel:3.5,stem:"#e8e8e8",note:"Magnético lineal TTC con difusor para RGB."}),theme:TH_GAME,themeName:"Negro de serie",profile:"cherry",capMat:"PBT",rgb:true,stab:"plate",
     info:"229,99 $ en Newegg (≈ 210 €)."}],
-  ["ATK","Edge 75 HE",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":6,"k":""},lookInfo:"75% de 82 teclas con carcasa CNC de aluminio, chaflanes pulidos de alto brillo y acabado por electroforesis; estructura gasket con montaje rápido por 'ball-catch'; 8K de polling y 32 kHz de escaneo; rapid trigger 0,005–3,3 mm.",price:270,priceX:0,size:"75",material:"ecoat",caseColor:"#1c1d21",
+  ["ATK","Edge 75 HE",{look:{"sh":"split","b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"diamond","f":0,"a":6,"k":""},lookInfo:"75% de 82 teclas con carcasa CNC de aluminio, chaflanes pulidos de alto brillo y acabado por electroforesis; estructura gasket con montaje rápido por 'ball-catch'; 8K de polling y 32 kHz de escaneo; rapid trigger 0,005–3,3 mm.",price:161.95,priceX:1,size:"75",material:"ecoat",caseColor:"#1c1d21",
     sw:Object.assign(SWX("TTC","RGB Magneto de serie","HE"),{force:null,travel:3.5,stem:"#e8e8e8",note:"Magnético lineal TTC."}),theme:TH_GAME,themeName:"Obsidian Black de serie",profile:"cherry",capMat:"PBT",rgb:true,stab:"plate",
     info:"294,99 $ en Newegg (≈ 270 €).",
     vars:[{n:"Obsidian Black",c:"#1c1d21"},{n:"Skyline White",c:"#eeeff1",caseColor:"#eeeff1",theme:TH_GAME_W,themeName:"Skyline White de serie"}]}],
-  ["8BitDo","Retro Mechanical Keyboard",{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"round","f":0,"a":0,"k":""},lookInfo:"Inspirado en la NES/Famicom: carcasa de plástico con placa de aluminio, LED de encendido clásico, patas plegables magnéticas y dos 'Super Buttons' gigantes programables aparte. PCB hot-swap; Bluetooth, 2,4 GHz y cable.",price:99.99,priceX:1,size:"tkl",material:"abs",caseColor:"#c9c6be",
+  ["8BitDo","Retro Mechanical Keyboard",{look:{"sh":"retro","b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"round","f":0,"a":0,"k":""},lookInfo:"Inspirado en la NES/Famicom: carcasa de plástico con placa de aluminio, LED de encendido clásico, patas plegables magnéticas y dos 'Super Buttons' gigantes programables aparte. PCB hot-swap; Bluetooth, 2,4 GHz y cable.",price:99.99,priceX:1,size:"tkl",material:"abs",caseColor:"#c9c6be",
     sw:Object.assign({},swOf("Kailh","Box White"),{name:"Box White V2 de serie",stock:1}),theme:TH("#e3e0d8","#3b3a3c","#3b3a3c","#e3e0d8","#c8242c","#ffffff"),themeName:"N Edition de serie",profile:"mda",capMat:"PBT",rgb:false,
     info:"Keycaps PBT sublimadas de altura tipo MDA. 99,99 € en Amazon (Alemania).",
     vars:[{n:"N Edition",c:"#c9c6be"},{n:"Fami Edition",c:"#efe6d2",caseColor:"#efe6d2",theme:TH("#f4ecdb","#7a1f24","#9c2a2f","#f4ecdb","#d4a43a","#3a2a1a"),themeName:"Fami Edition de serie"}]}],
-  ["8BitDo","Retro 108",{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"round","f":0,"a":0,"k":""},lookInfo:"Versión completa (108 teclas con numérico) del teclado retro de 8BitDo: placa de aluminio, PCB hot-swap, LED de encendido clásico, patas plegables magnéticas, atajos de Windows, calculadora y bloqueo de Fn; compatible con los Super Buttons.",price:124.90,priceX:1,size:"100",material:"abs",caseColor:"#c9c6be",
+  ["8BitDo","Retro 108",{look:{"sh":"retro","b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"round","f":0,"a":0,"k":""},lookInfo:"Versión completa (108 teclas con numérico) del teclado retro de 8BitDo: placa de aluminio, PCB hot-swap, LED de encendido clásico, patas plegables magnéticas, atajos de Windows, calculadora y bloqueo de Fn; compatible con los Super Buttons.",price:124.90,priceX:1,size:"100",material:"abs",caseColor:"#c9c6be",
     sw:Object.assign({},swOf("Kailh","Box White"),{name:"Box White V2 de serie",stock:1}),theme:TH("#e3e0d8","#3b3a3c","#3b3a3c","#e3e0d8","#c8242c","#ffffff"),themeName:"N Edition de serie",profile:"mda",capMat:"PBT",rgb:false,
     info:"Unos 200 h de batería. Desde 124,90 € (comparador Geizhals).",
     vars:[{n:"N Edition",c:"#c9c6be"},{n:"Fami Edition",c:"#efe6d2",caseColor:"#efe6d2",theme:TH("#f4ecdb","#7a1f24","#9c2a2f","#f4ecdb","#d4a43a","#3a2a1a"),themeName:"Fami Edition de serie"}]}],
-  ["Qwertykeys","Evo80",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":7,"k":"w"},lookInfo:"TKL con fila F13, montaje leaf-spring gasket, carcasa de aluminio 6063 con acento de acero SUS304 en la trasera, 7° de inclinación, 357 × 136,4 mm y 1,9 kg; PCB hot-swap flex-cut de 1,2 mm, tri-modo y VIA.",price:185,priceX:0,size:"tkl",material:"alu",caseColor:"#2a2b2f",
+  ["Qwertykeys","Evo80",{look:{"sh":"evo","b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":7,"k":"w"},lookInfo:"TKL con fila F13, montaje leaf-spring gasket, carcasa de aluminio 6063 con acento de acero SUS304 en la trasera, 7° de inclinación, 357 × 136,4 mm y 1,9 kg; PCB hot-swap flex-cut de 1,2 mm, tri-modo y VIA.",price:185,priceX:0,size:"tkl",material:"alu",caseColor:"#2a2b2f",
     sw:SWX("Qwertykeys","Azure lineal de serie","L"),theme:TH("#2f3034","#e8e8e8","#4a4b50","#e8e8e8","#7aa7d9","#1d1e21"),themeName:"Ink de serie",profile:"cherry",capMat:"PBT",rgb:true,stab:"screw",
     info:"Desde 169 $ (≈ 185 € en Europa con IVA).",
     vars:[{n:"Ink",c:"#2a2b2f"},{n:"Tyrian",c:"#5b2a5e",caseColor:"#5b2a5e",theme:TH("#ece6ee","#4a2550","#5b2a5e","#ece6ee","#c9a0d6","#2a1630"),themeName:"Tyrian de serie"},{n:"Sandgold",c:"#cbb58c",caseColor:"#cbb58c",theme:TH("#f1ebdd","#5a4a2e","#cbb58c","#3a2f1c","#3a2f1c","#f1ebdd"),themeName:"Sandgold de serie"}]}],
-  ["Evoworks","Evo75",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":8,"k":"w"},lookInfo:"75% de 80 teclas, montaje 'butterfly' leaf-spring sin tornillos (ball-catch y conectores magnéticos), carcasa CNC de aluminio 6063 con peso de acero inoxidable, 8° de inclinación, ~2 kg, dos baterías de 4000 mAh.",price:179.99,priceX:1,size:"75",material:"alu",caseColor:"#3a3c47",
+  ["Evoworks","Evo75",{look:{"sh":"evo75","b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":8,"k":"w"},lookInfo:"75% de 80 teclas, montaje 'butterfly' leaf-spring sin tornillos (ball-catch y conectores magnéticos), carcasa CNC de aluminio 6063 con peso de acero inoxidable, 8° de inclinación, ~2 kg, dos baterías de 4000 mAh.",price:179.99,priceX:1,size:"75",material:"alu",caseColor:"#3a3c47",
     sw:SWX("Qwertykeys","Neo Amber de serie","L"),theme:TH("#e9e6ef","#3a3c47","#3a3c47","#e9e6ef","#8c7bd9","#ffffff"),themeName:"Nebula de serie",profile:"cherry",capMat:"PBT",rgb:true,stab:"screw",
     info:"Keycaps PBT sublimadas por 5 caras de 1,7 mm. 179,99 € (precio europeo del análisis de Igor's Lab)."}],
-  ["IQUNIX","EZ80",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":6,"k":""},lookInfo:"TKL magnético (Hall effect) con carcasa CNC de aluminio, gasket y placa de aluminio; 8 kHz de polling y rapid trigger desde 0,005 mm; solo por cable. Versión Dark Side RS con otro acabado.",price:250,priceX:0,size:"tkl",material:"alu",caseColor:"#1f2024",
+  ["IQUNIX","EZ80",{look:{"sh":"rails","b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":6,"k":""},lookInfo:"TKL magnético (Hall effect) con carcasa CNC de aluminio, gasket y placa de aluminio; 8 kHz de polling y rapid trigger desde 0,005 mm; solo por cable. Versión Dark Side RS con otro acabado.",price:250,priceX:0,size:"tkl",material:"alu",caseColor:"#1f2024",
     sw:Object.assign({},swOf("Gateron","Magnetic Jade Pro"),{name:"Magnetic Jade Pro de serie",stock:1}),theme:TH("#f1f2f4","#2a4a8a","#1f2024","#e8e8e8","#3a6fd8","#ffffff"),themeName:"Negro y azul de serie",profile:"cherry",capMat:"PBT",rgb:true,stab:"plate",
     info:"269 $ con Gateron Jade Pro, 289 $ con los X Magnetic (≈ 250–270 €).",
     vars:[{n:"Negro y azul",c:"#1f2024"},{n:"Dark Side RS",c:"#2b2b30",caseColor:"#2b2b30",theme:TH("#2b2b30","#e05a3a","#2b2b30","#e8e8e8","#e05a3a","#1b1b1e"),themeName:"Dark Side RS de serie"}]}],
@@ -787,9 +787,9 @@ const DEFAULT={name:"Mi teclado",size:"65",std:"iso",lang:"es",material:"alu",ca
   profile:"cherry",legendPos:"corner",spaceColor:"alpha",accEsc:true,accEnter:true,accArrows:false,view:"caps",mode:"2d",bg:0,keyOv:{},screen:"clock",rgb:false,
   legStyle:"print",capMat:"PBT",floating:false,media:false,wrist:false,sideLight:false,rgbMode:"wave",rgbColor:"#ffffff",stab:"screw",stabModel:"",kit:"",retail:0,retailKey:"",plat:"mx",kana:"off",kanaCol:"",
   grad:{on:false,c1:"#ff7a59",c2:"#8a5cff",c3:"",dir:"h",leg:"auto"},pat:{id:"none",col:"#ffffff",op:.7},kcPrice:0,
-  look:{b:"none",bs:"silver",bt:"",u:"left",w:"plate",wf:"mirror",t:0,ind:"none",e:"auto",f:0,a:0,scr:""}};
-const LOOK_OPT={b:["none","tr","tc","tl","br","arrows","front","back","space"],bs:["silver","gold","black","printed","light"],u:["left","center","right","sl","sr","front"],w:["none","bar","plate","large","glass"],wf:["mirror","brushed","pvd","colored"],ind:["none","tr","arrows","esc"],e:["auto","chamfer","round","sharp"],scr:["","fr","frk","under","key","top","end"]};
-const VERSION="v37 · nov 2026";
+  look:{b:"none",bs:"silver",bt:"",u:"left",w:"plate",wf:"mirror",t:0,ind:"none",e:"auto",f:0,a:0,scr:"",sh:"",c2:""}};
+const LOOK_OPT={b:["none","tr","tc","tl","br","arrows","front","back","space"],bs:["silver","gold","black","printed","light"],u:["left","center","right","sl","sr","front"],w:["none","bar","plate","large","glass"],wf:["mirror","brushed","pvd","colored"],ind:["none","tr","arrows","esc"],e:["auto","chamfer","diamond","round","sharp"],sh:["","split","evo","evo75","halo","skel","skel2","retro","rails"],scr:["","fr","frk","under","key","top","end"]};
+const VERSION="v38 · dic 2026";
 let st=JSON.parse(JSON.stringify(DEFAULT));
 const swF={q:"",type:"all",brand:""};
 
@@ -823,7 +823,7 @@ function sanitize(o){
   {const l=o.look&&typeof o.look==="object"?o.look:{},d=DEFAULT.look;n.look={};
    for(const k in LOOK_OPT)n.look[k]=LOOK_OPT[k].includes(l[k])?l[k]:d[k];
    n.look.bt=String(l.bt||"").slice(0,16);n.look.t=Math.max(0,Math.min(3,Math.round(Number(l.t)||0)));
-   n.look.f=Number(l.f)>=12&&Number(l.f)<=40?Number(l.f):0;n.look.a=Number(l.a)>0&&Number(l.a)<=15?Number(l.a):0}
+   n.look.f=Number(l.f)>=12&&Number(l.f)<=40?Number(l.f):0;n.look.c2=/^#[0-9a-f]{6}$/i.test(l.c2||"")?l.c2:"";n.look.a=Number(l.a)>0&&Number(l.a)<=15?Number(l.a):0}
   if(!["caps","switches"].includes(n.view))n.view="caps";
   if(!["2d","3d"].includes(n.mode))n.mode="2d";
   if(!["clock","name","img","off"].includes(n.screen))n.screen="clock";
@@ -1077,11 +1077,11 @@ function drawDevice(p,k,x,y,U){
 function renderKeyboard(){
   const svg=$("#kb");while(svg.firstChild)svg.removeChild(svg.firstChild);
   const U=54,{keys,W,H}=buildLayout(st.size,st.std==="iso");KB_WH=[W,H];
-  const fl=st.floating,pad=U*(fl?.22:.5),padB=U*(fl?.26:.62),padT=st.media?U*(fl?1.05:1.2):pad,cw=W*U+pad*2,ch=H*U+padT+padB,sh=26;
+  const fl=st.floating,pad=U*(fl?.22:.5),padB=U*(fl?.26:.62),padT=Math.max(st.media?U*(fl?1.05:1.2):pad,U*bodyBand()),cw=W*U+pad*2,ch=H*U+padT+padB,sh=26;
   const wrH=st.wrist?U*1.75:0,wrG=U*.3,chT=ch+(st.wrist?wrG+wrH:0),tvTop=st.size==="98s"&&scrMode()==="top"?U*1.5:0;
   svg.setAttribute("viewBox",`-10 ${-6-tvTop} ${cw+20} ${chT+sh+6+tvTop}`);
   const defs=el("defs",{},svg);
-  lg(defs,"capGloss",[[0,"#ffffff",.16],[.55,"#ffffff",0],[1,"#000000",.07]]);
+  lg(defs,"capGloss",[[0,"#ffffff",.16],[.55,"#ffffff",0],[1,"#000000",.07]]);lg(defs,"mirrorG",[[0,"#f6f7f9",1],[.45,"#9ea3ab",1],[1,"#e6e8ec",1]]);
   lg(defs,"artShine",[[0,"#ffffff",.5],[.4,"#ffffff",.08],[.7,"#000000",0],[1,"#000000",.22]]);
   {const g=el("linearGradient",{id:"dishCyl",x1:0,y1:0,x2:1,y2:0},defs);[[0,"#ffffff",.13],[.5,"#000000",.09],[1,"#ffffff",.13]].forEach(([o,c,a])=>el("stop",{offset:o,"stop-color":c,"stop-opacity":a},g));
    const r=el("radialGradient",{id:"dishSph",cx:.5,cy:.48,r:.6},defs);[[0,"#000000",.12],[.6,"#000000",.03],[1,"#ffffff",.14]].forEach(([o,c,a])=>el("stop",{offset:o,"stop-color":c,"stop-opacity":a},r));}
@@ -1134,7 +1134,7 @@ function numGap(keys){const nl=keys.find(k=>k.id==="numlk"),km=keys.find(k=>k.id
   if(keys.some(k=>k.y<nl.y-.01&&k.x+k.w>nl.x+.01))return null;const top=Math.min(...keys.filter(k=>!k.dev).map(k=>k.y));if(nl.y-top<.99)return null;
   return{x:nl.x,y:top,w:km.x+km.w-nl.x,h:1}}
 const GAP_ICONS=["1","A","⇣"];
-function draw2DLook(p,keys,cw,ch,pad,padT,padB,U){const L=st.look,gap=numGap(keys);
+function draw2DLook(p,keys,cw,ch,pad,padT,padB,U){const L=st.look,gap=numGap(keys);draw2DBody(p,keys,cw,ch,pad,padT,U);
   if(gap){const x=pad+gap.x*U+U*.08,y=padT+gap.y*U+U*.1,w=gap.w*U-U*.16,h=U*.8;
     el("rect",{x,y,width:w,height:h,rx:U*.12,fill:"#0c0d10","fill-opacity":.82,stroke:"#fff","stroke-opacity":.08},p);
     const cx0=x+w-U*1.55;for(let i=0;i<3;i++){const cx=cx0+i*U*.6,on=i===0;
@@ -1754,7 +1754,8 @@ function init3D(){
     ctl.dampingFactor=.08;ctl.autoRotateSpeed=1.4;ctl.minDistance=4;ctl.maxDistance=120;
     scene.add(new THREE.HemisphereLight(0xf6f6ff,0x2c2a30,.28));
     const sun=new THREE.DirectionalLight(0xfff6ee,.95);sun.position.set(-8,22,14);sun.castShadow=true;
-    sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-20,right:20,top:14,bottom:-14,near:1,far:70});sun.shadow.bias=-.00025;sun.shadow.normalBias=.012;sun.shadow.radius=4;
+    { // móviles y equipos con poca memoria: mapa de sombras de 2048 (48 MB menos de GPU)
+     const n=Math.min(LOWMEM?2048:4096,r.capabilities.maxTextureSize||4096);sun.shadow.mapSize.set(n,n)}Object.assign(sun.shadow.camera,{left:-20,right:20,top:14,bottom:-14,near:1,far:70});sun.shadow.bias=-.00025;sun.shadow.normalBias=.012;sun.shadow.radius=4;
     scene.add(sun);
     const fill=new THREE.DirectionalLight(0xf0f2ff,.22);fill.position.set(12,8,-10);scene.add(fill);
     const rim=new THREE.DirectionalLight(0xffffff,.2);
@@ -1807,7 +1808,7 @@ function adaptRes(){ // mide el ritmo real de fotogramas mientras hay movimiento
   if(!K3.lowRes&&K3.ft>30&&K3.basePR>1.05&&(K3.drag||K3.anim||K3.asm)){K3.lowRes=true;K3.r.setPixelRatio(Math.max(1,K3.basePR*.6));K3.dirty=true}
   clearTimeout(K3.hiT);K3.hiT=setTimeout(restoreRes,300)}
 function restoreRes(){if(K3.lowRes&&!K3.drag){K3.lowRes=false;K3.ft=0;K3.r.setPixelRatio(K3.basePR);K3.r.shadowMap.needsUpdate=true;K3.dirty=true}}
-function emptyTrash(){if(K3.trash&&K3.trash.length){const t=K3.trash;K3.trash=[];t.forEach(dispose3D)}}
+function emptyTrash(){if(K3.trash&&K3.trash.length){const t=K3.trash;K3.trash=[];t.forEach(dispose3D);const u=K3.legUsed||new Set();LEGC.forEach((tx,k)=>{if(!u.has(k))tx.dispose()})}}
 function stop3D(){emptyTrash();if(K3.raf){cancelAnimationFrame(K3.raf);K3.raf=0}}
 function schedule3D(){
   if(!K3.tried)init3D();if(!K3.ok)return;
@@ -1819,18 +1820,18 @@ function schedule3D(){
 const VIEWS={front:[0,.36,1],side:[1,.32,0],top:[0,1,.002],iso:[-.62,.55,.72],back:[0,.35,-1]};
 function camTarget(){return K3.box?K3.box.getCenter(new THREE.Vector3()):new THREE.Vector3(0,.7,0)}
 function camPos(view){return camTarget().addScaledVector(new THREE.Vector3(...(VIEWS[view]||VIEWS.iso)).normalize(),fitDist(new THREE.Vector3(...(VIEWS[view]||VIEWS.iso)).normalize(),camTarget()))}
-function fitDist(dir,t){ // ajuste exacto con perspectiva: todas las esquinas del modelo dentro del 88% de la imagen
+function fitDist(dir,t){ // ajuste exacto con perspectiva: todas las esquinas de la caja del modelo dentro del 93% de la imagen (la caja sobresale de la silueta real)
   const box=K3.box||new THREE.Box3(new THREE.Vector3(-8,0,-3.3),new THREE.Vector3(8,1.5,3.3));
   const c=K3.cam.clone(),pts=[];
   for(const x of[box.min.x,box.max.x])for(const y of[box.min.y,box.max.y])for(const z of[box.min.z,box.max.z])pts.push(new THREE.Vector3(x,y,z));
   let d=box.getSize(new THREE.Vector3()).length()*1.2;
   for(let it=0;it<10;it++){c.position.copy(t).addScaledVector(dir,d);c.up.set(0,1,0);c.lookAt(t);c.updateMatrixWorld(true);
     let mx=0;for(const q of pts){const v=q.clone().project(c);mx=Math.max(mx,Math.abs(v.x),Math.abs(v.y))}
-    const r=mx/.88;if(Math.abs(r-1)<.004)break;d*=1+(r-1)*.85}
+    const r=mx/.93;if(Math.abs(r-1)<.004)break;d*=1+(r-1)*.85}
   return d;
 }
 function camTo(view){if(!K3.ok)return;K3.view=view;const cs=$("#camSel");if(cs&&cs.value!==view&&VIEWS[view])cs.value=view;K3.autoFrame=true;K3.anim={t:0,s:performance.now(),p0:K3.cam.position.clone(),p1:camPos(view),t0:K3.ctl.target.clone(),t1:camTarget()};K3.dirty=true}
-function dispose3D(o){o.traverse(m=>{if(m.geometry&&!m.geometry.userData.keep)m.geometry.dispose();const ms=Array.isArray(m.material)?m.material:(m.material?[m.material]:[]);ms.forEach(x=>{if(x.map)x.map.dispose();x.dispose()})})}
+function dispose3D(o){o.traverse(m=>{if(m.geometry&&!m.geometry.userData.keep)m.geometry.dispose();const ms=Array.isArray(m.material)?m.material:(m.material?[m.material]:[]);ms.forEach(x=>{for(const t of[x.map,x.emissiveMap,x.alphaMap])if(t&&!(t.userData&&t.userData.keep))t.dispose();x.dispose()})})}
 function rrShape(w,d,r){const s=new THREE.Shape(),x=-w/2,y=-d/2;r=Math.min(r,w/2,d/2);
   s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+d-r);s.quadraticCurveTo(x+w,y+d,x+w-r,y+d);
   s.lineTo(x+r,y+d);s.quadraticCurveTo(x,y+d,x,y+d-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
@@ -1981,8 +1982,18 @@ function addArt3D(mesh,a,cg,inside){
       :new THREE.MeshPhysicalMaterial({color:new THREE.Color(ly.c),transparent:true,opacity:ly.o*.85,roughness:.12,clearcoat:1,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));
     G.add(m)});
 }
+/* las texturas de las leyendas se guardan entre reconstrucciones: cambiar el color de la carcasa, el peso o el fondo no las vuelve a dibujar
+   (es lo más caro de cada reconstrucción). Se reconocen por todo lo que cambia su dibujo; las menos usadas se liberan. */
+const LEGC=new Map(),LOWMEM=!!((navigator.deviceMemory&&navigator.deviceMemory<=4)||(window.matchMedia&&matchMedia("(pointer:coarse)").matches)); // móviles y equipos justos de memoria: texturas más ligeras
+function legendTextureC(k,top,leg,cg,art){
+  const sig=[k.id,k.x,k.y,k.w,k.h,k.iso?1:0,top,leg,cg.topW,cg.topD,cg.isoTopD,art?[art.id,art.el?1:0,art.print?1:0].join(","):"",art?"":JSON.stringify(keyLegend(k)),
+    st.legendPos,st.kanaCol,st.pat.id!=="none"?[st.pat.id,st.pat.col,st.pat.op,KB_WH].join(","):"",document.fonts?document.fonts.status:""].join("|");
+  let t=LEGC.get(sig);(K3.legUsed||(K3.legUsed=new Set())).add(sig);if(t){LEGC.delete(sig);LEGC.set(sig,t);return t}
+  t=legendTexture(k,top,leg,cg,art);t.userData.keep=1;LEGC.set(sig,t);
+  if(LEGC.size>(LOWMEM?100:180)){const [k0,t0]=LEGC.entries().next().value;LEGC.delete(k0);t0.dispose()}
+  return t}
 function legendTexture(k,top,leg,cg,art){
-  const PX=384,cw=Math.max(48,Math.round(cg.topW*PX)),ch=Math.max(48,Math.round(cg.topD*PX)); // más píxeles: leyendas y estampados nítidos de cerca
+  const PX=LOWMEM?256:384,cw=Math.max(48,Math.round(cg.topW*PX)),ch=Math.max(48,Math.round(cg.topD*PX)); // más píxeles: leyendas y estampados nítidos de cerca
   const cv=document.createElement("canvas");cv.width=cw;cv.height=ch;const c=cv.getContext("2d");
   c.fillStyle=top;c.fillRect(0,0,cw,ch);
   if(art&&!art.img&&!art.print){ // resina: el color tiene profundidad, más claro en el centro y más denso en los bordes
@@ -2033,7 +2044,7 @@ function knobTextures(){ // relieve del moleteado y cepillado circular de la tap
   const b=document.createElement("canvas");b.width=b.height=256;const d=b.getContext("2d");d.fillStyle="#c9ccd2";d.fillRect(0,0,256,256);
   for(let r2=4;r2<128;r2+=1.2){d.strokeStyle=`rgba(${Math.random()<.5?255:60},${Math.random()<.5?255:60},${Math.random()<.5?255:60},.10)`;d.beginPath();d.arc(128,128,r2,0,Math.PI*2);d.stroke()}
   const brushed=new THREE.CanvasTexture(b);brushed.encoding=THREE.sRGBEncoding;
-  return(K3.knobTex={knurl,brushed})}
+  knurl.userData.keep=brushed.userData.keep=1;return(K3.knobTex={knurl,brushed})}
 function frontLegend(k,cg,col,glow){ // plano pegado a la cara frontal de la keycap con la leyenda
   const L=keyLegend(k);if(!L||!cg.front)return null;const F=cg.front;
   let s2=L.t==="mod"?L.m:L.t==="sym"?(L.s?L.s+" "+L.b:L.b):L.t==="letter"?L.b:L.m;if(!s2)return null;if(L.k)s2+=" "+L.k;
@@ -2241,28 +2252,150 @@ function buildRear(G,d){const L=st.look,dark=new THREE.MeshStandardMaterial({col
     {const pp=wgeo.attributes.position,uv=wgeo.attributes.uv;for(let i=0;i<pp.count;i++)uv.setXY(i,(pp.getX(i)+W2/2)/W2,(pp.getY(i)+H2/2)/H2);uv.needsUpdate=true} // UV 0..1 para que el reflejo y el texto ocupen el peso entero
     wgeo.rotateY(Math.PI);const wg=new THREE.Mesh(wgeo,mat); // con bisel para que pille los reflejos como uno de verdad
     wg.position.set(L.w==="plate"&&L.u==="left"?d.cw*.12:L.w==="plate"&&L.u==="right"?-d.cw*.12:0,L.w==="bar"?d.backH*.3:d.backH*.47,-d.cd/2-d.bvs-.018);wg.castShadow=true;G.add(wg)}}
+/* ============ carcasa 3D por barrido de perfil ============
+   El contorno redondeado de la carcasa se "barre" siguiendo un perfil lateral: canto inferior, pared, junta entre carcasa superior e
+   inferior, chaflán o filete superior, tapa y pared interior hasta la placa. Así cada diseño (dos piezas, chaflán pulido, filete
+   convexo, marco elevado…) sale de los mismos datos y con aristas vivas donde las tiene una carcasa de verdad. */
+const BODIES={
+  "":{n:"Una pieza (bañera)"},
+  split:{n:"Dos piezas con junta",seam:"groove"},
+  evo:{n:"Evo80: filete convexo, LED frontal, acento espejo y trasera aparte",seam:"scoop",top:"fillet",fx:["frontLed","mirror","backpiece"]},
+  evo75:{n:"Evo75: marco superior elevado y trasera aparte",seam:"scoop",top:"raised",fx:["backpiece"]},
+  halo:{n:"Halo: tapa de aluminio y base translúcida con barra de luz",seam:"halo",bottom:"frost",split:.52},
+  skel:{n:"Exoesqueleto con patas traseras (Mercury K1 Pro)",top:"fillet",fx:["ribs","claws"]},
+  skel2:{n:"Exoesqueleto (Mercury K1)",top:"fillet",fx:["ribs"]},
+  retro:{n:"Consola retro: diales y LED de encendido (8BitDo)",band:1.3,fx:["dials","power"]},
+  rails:{n:"Raíles laterales con ventanas y tapa de la fila F (IQUNIX EZ)",seam:"groove",fx:["sideCuts","fcover"]}};
+function bodyOf(){return BODIES[(st.look&&st.look.sh)||""]||BODIES[""]}
+function bodyC2(){const L=st.look||{};return /^#[0-9a-f]{6}$/i.test(L.c2||"")?L.c2:shade(st.caseColor,lum(st.caseColor)>.5?-.12:.14)}
+function bodyBand(){return bodyOf().band||0}
+// anillo de un rectángulo redondeado: 4 esquinas de NC tramos (el mismo número de puntos en todos los anillos para unirlos con quads)
+function rrRing(cx,cz,w,d,r,NC){r=Math.max(.008,Math.min(r,w/2-.001,d/2-.001));const P=[],hx=w/2-r,hz=d/2-r,C=[[hx,hz],[-hx,hz],[-hx,-hz],[hx,-hz]];
+  for(let k=0;k<4;k++)for(let i=0;i<=NC;i++){const t=(k+i/NC)*Math.PI/2,c=Math.cos(t),s=Math.sin(t);P.push([cx+C[k][0]+r*c,cz+C[k][1]+r*s])}return P}
+/* o: {W0,D0,R (contorno exterior), hole:{x0,x1,z0,z1,r}, prof:[{k:"o"|"h", d, y, m, s(suave)}], NC}
+   cada punto del perfil es un anillo: "o" = contorno exterior metido d hacia dentro; "h" = hueco de las teclas agrandado d */
+function sweepShell(o){const NC=o.NC||10,pos=[],uv=[],byM=new Map(),rings=[];
+  const ringOf=p=>p.k==="h"?rrRing((o.hole.x0+o.hole.x1)/2,(o.hole.z0+o.hole.z1)/2,o.hole.x1-o.hole.x0+2*p.d,o.hole.z1-o.hole.z0+2*p.d,o.hole.r+p.d,NC)
+                             :rrRing(0,0,o.W0-2*p.d,o.D0-2*p.d,o.R-p.d,NC);
+  const addRing=(pts,y,top)=>{const base=pos.length/3;let s=0;pts.forEach((q,i)=>{if(i)s+=Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]);pos.push(q[0],y,q[1]);uv.push(top?q[0]:s,top?q[1]:y)});return base};
+  const n=4*(NC+1);let prev=null;
+  o.prof.forEach((p,j)=>{const pts=ringOf(p),flat=j>0&&Math.abs(p.y-o.prof[j-1].y)<1e-6&&p.k!==o.prof[j-1].k;
+    // anillo "de entrada" (cierra el tramo anterior) y "de salida" (abre el siguiente): si el punto es suave se comparten y la normal se promedia
+    const inR=addRing(pts,p.y,flat),outR=p.s?inR:addRing(pts,p.y,!!(o.prof[j+1]&&Math.abs(o.prof[j+1].y-p.y)<1e-6&&o.prof[j+1].k!==p.k));
+    if(prev!==null){const idx=byM.get(p.m)||[];byM.set(p.m,idx);
+      for(let i=0;i<n;i++){const i2=(i+1)%n,a=prev+i,b=prev+i2,c=inR+i,d=inR+i2;idx.push(a,c,b,b,c,d)}}
+    rings.push(inR);prev=outR});
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+  const all=[];[...byM.keys()].sort((a,b)=>a-b).forEach(m=>{const idx=byM.get(m);g.addGroup(all.length,idx.length,m);all.push(...idx)});g.setIndex(all);return g}
+// cizalla de la inclinación: por encima de yT (la parte superior) todo se inclina igual que la placa; por debajo, en proporción
+function shearDeck(g,yT,zF,tanA){const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);if(y<=0)continue;p.setY(i,y+Math.min(1,y/yT)*(zF-p.getZ(i))*tanA)}p.needsUpdate=true;g.computeVertexNormals()}
+// perfil lateral según el diseño: alturas en unidades de tecla (1 u = 19,05 mm)
+function caseProfile(edge,B,hF,bvt,well,fl){const P=[],top=hF+bvt,o=(d,y,m,s)=>P.push({k:"o",d,y,m,s:!!s});
+  const split=B.seam?Math.min(top-.2,Math.max(.18,(B.split||.42)*hF)):0,mb=B.seam?1:0;
+  o(.05,0,mb);o(0,.05,mb); // canto inferior achaflanado
+  if(B.seam==="groove"){o(0,split-.035,mb);o(.04,split,3);o(0,split+.035,3)}
+  else if(B.seam==="scoop"){o(0,split-.09,mb);for(let i=1;i<=5;i++){const t=i/5*Math.PI/2;o(.07*(1-Math.cos(t)),split-.09+.09*Math.sin(t),mb,i<5)} // la base se curva hacia dentro (filete cóncavo)
+    o(.075,split+.012,3);o(0,split+.03,0)} // escalón de la carcasa superior
+  else if(B.seam==="halo"){o(0,split-.07,1);o(0,split-.07,3);o(0,split+.02,3);o(0,split+.02,0)} // banda de luz entre la base translúcida y la tapa
+  const mt=B.seam?0:0;
+  if(B.top==="fillet"){const r=Math.min(.24,top*.3);o(0,top-r,mt);for(let i=1;i<=8;i++){const t=i/8*Math.PI/2;o(r*(1-Math.cos(t)),top-r+r*Math.sin(t),mt,i<8)}}
+  else if(B.top==="raised"){const r=.12;o(0,top+.06-r,mt);for(let i=1;i<=6;i++){const t=i/6*Math.PI/2;o(r*(1-Math.cos(t)),top+.06-r+r*Math.sin(t),mt,i<6)}
+    for(let i=1;i<=6;i++){const t=i/6;o(r+t*.3,top+.06-.06*(1-Math.cos(t*Math.PI))/2,mt,i<6)}} // el marco baja suave hasta la tapa
+  else if(edge==="round"){const r=Math.min(.16,top*.25);o(0,top-r,mt);for(let i=1;i<=7;i++){const t=i/7*Math.PI/2;o(r*(1-Math.cos(t)),top-r+r*Math.sin(t),mt,i<7)}}
+  else if(edge==="sharp"){o(0,top-.02,mt);o(.02,top,mt)}
+  else{const c=edge==="diamond"?.09:.075;o(0,top-c,mt);o(c,top,edge==="diamond"?2:mt);o(c,top,mt)} // chaflán (pulido a diamante si toca)
+  P.push({k:"h",d:.05,y:top,m:0});P.push({k:"h",d:0,y:top-.05,m:4});P.push({k:"h",d:0,y:Math.max(.02,hF-well-.004),m:4}); // borde del hueco y pared interior
+  return{P,split}}
+function polishMat(col){return new THREE.MeshStandardMaterial({color:new THREE.Color(mixHex(col,"#ffffff",.55)),metalness:1,roughness:.1,envMapIntensity:1.25})}
+function seamMat(B){if(B.seam!=="halo")return new THREE.MeshStandardMaterial({color:0x0a0a0c,roughness:.7});
+  if(st.rgb){const t=rgbTexture();t.wrapS=THREE.RepeatWrapping;t.repeat.set(1/24,1);return new THREE.MeshBasicMaterial({map:t,toneMapped:false})}return new THREE.MeshPhysicalMaterial({color:0xf2f4f7,roughness:.35,transparent:true,opacity:.9,emissive:0xffffff,emissiveIntensity:.08})}
+function bottomMat(B,cmat){if(!B.seam)return cmat;
+  if(B.bottom==="frost"){const c=new THREE.Color(st.rgb?"#c9c2e8":"#dfe3e8");return new THREE.MeshPhysicalMaterial({color:c,roughness:.55,transmission:.35,thickness:.4,transparent:true,opacity:.86,envMapIntensity:.5,emissive:st.rgb?new THREE.Color(rgbAt(.5,.5)):new THREE.Color(0),emissiveIntensity:st.rgb?.18:0})}
+  const m=cmat.clone();m.color=new THREE.Color(st.look&&st.look.c2?st.look.c2:st.caseColor);if(st.material==="wood"){m.color=new THREE.Color("#ffffff");m.map=woodTexture(bodyC2())}return m}
+/* detalles propios de cada diseño de carcasa (sacados de las fotos y reseñas de cada modelo) */
+function taperTube(curve,r0,r1,seg,rad){const g=new THREE.TubeGeometry(curve,seg,1,rad,false),p=g.attributes.position,C=new THREE.Vector3();
+  for(let i=0;i<=seg;i++){const t=i/seg,r=r0+(r1-r0)*t;curve.getPointAt(t,C);for(let j=0;j<=rad;j++){const k=i*(rad+1)+j;p.setXYZ(k,C.x+(p.getX(k)-C.x)*r,C.y+(p.getY(k)-C.y)*r,C.z+(p.getZ(k)-C.z)*r)}}
+  p.needsUpdate=true;g.computeVertexNormals();return g}
+function buildBodyFx(G,deck,d){const B=bodyOf(),fx=B.fx||[];if(!fx.length)return;
+  const {cw,cd,pad,padT,hF,backH,bvs,bvt,zF,a,keys,well,W,split,tanA}=d,X=x=>-cw/2+pad+x,Z=z=>-cd/2+padT+z,DZ=z=>(z-zF)/Math.cos(a),has=f=>fx.includes(f);
+  const chrome=()=>new THREE.MeshStandardMaterial({color:0xe9ecf1,metalness:1,roughness:.08,envMapIntensity:1.35});
+  const ledMat=(u)=>st.rgb?new THREE.MeshBasicMaterial({color:new THREE.Color(rgbAt(u,.5)),toneMapped:false}):new THREE.MeshPhysicalMaterial({color:0x1a1b1f,roughness:.15,clearcoat:1,transparent:true,opacity:.92});
+  const topY=z=>hF+bvt+(zF-z)*tanA; // altura de la tapa en una z del mundo
+  if(has("frontLed")){ // tira LED en el frontal (Evo80)
+    const w=Math.min(cw*.46,8),m=new THREE.Mesh(new THREE.BoxGeometry(w,.045,.03),st.rgb?new THREE.MeshBasicMaterial({map:rgbTexture(),toneMapped:false}):ledMat(.5));
+    m.position.set(0,hF*.66,cd/2+bvs+.006);G.add(m)}
+  if(has("mirror")){const up=keys.find(k=>k.id==="up"); // acento pulido a espejo con LEDs entre el bloque de navegación y las flechas (Evo80)
+    if(up&&!keys.some(k=>!k.dev&&k.y<up.y-.01&&k.y+k.h>up.y-1+.01&&k.x+k.w>up.x-1+.01&&k.x<up.x+2-.01)){
+      const g=new THREE.Group(),bar=new THREE.Mesh(new THREE.BoxGeometry(2.7,.06,.62),chrome());bar.castShadow=true;g.add(bar);
+      for(let i=0;i<3;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.012,20),st.rgb?new THREE.MeshBasicMaterial({color:new THREE.Color(rgbAt((up.x+i)/W,.6)),toneMapped:false}):new THREE.MeshStandardMaterial({color:0x2a2c31,roughness:.3}));l.position.set((i-1)*.6,.036,0);g.add(l)}
+      g.position.set(X(up.x+.5),-well+.04,DZ(Z(up.y-.5)));deck.add(g)}}
+  if(has("backpiece")){ // trasera aparte con las baterías, en otro color (Evo)
+    const w=Math.min(cw*.62,11),dz=.5,h=Math.max(.35,backH*.5),geo=new THREE.ExtrudeGeometry(rrShape(w,dz,.14),{depth:h-.06,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:3,curveSegments:12});
+    geo.rotateX(-Math.PI/2);geo.translate(0,.03,0);const m2=caseMaterial();m2.color=new THREE.Color(bodyC2());
+    const m=new THREE.Mesh(geo,m2);m.position.set(0,0,-cd/2-bvs-dz/2+.02);m.castShadow=m.receiveShadow=true;G.add(m)}
+  if(has("ribs")){ // "ramas de mercurio": aluminio pulido que sube por los laterales y rodea las teclas por la tapa (exoesqueleto de los Mercury)
+    const mat=new THREE.MeshStandardMaterial({color:0xd9dde3,metalness:1,roughness:.14,envMapIntensity:1.3}),o=.24,xo=cw/2+bvs-o,zt=-cd/2-bvs+o,zb=cd/2+bvs-o;
+    { // anillo sobre la tapa, a media anchura del marco, con esquinas redondeadas
+      const r=.5,pts=[],add=(x,z)=>pts.push(new THREE.Vector3(x,bvt+.012,DZ(z)));
+      for(let k=0;k<4;k++){const cx=[xo-r,-(xo-r),-(xo-r),xo-r][k],cz=[zb-r,zb-r,zt+r,zt+r][k];for(let i=0;i<=6;i++){const t=(k+i/6)*Math.PI/2;add(cx+r*Math.cos(t),cz+r*Math.sin(t))}}
+      const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),260,.045,10,true),mat);m.castShadow=true;deck.add(m)}
+    // ramas que nacen abajo en los laterales y el frontal y suben hasta el anillo
+    const branch=(p0,p1,p2,r0)=>{const m=new THREE.Mesh(taperTube(new THREE.CatmullRomCurve3([p0,p1,p2]),r0,.04,60,12),mat);m.castShadow=true;G.add(m)};
+    for(const sg of[-1,1])for(const f of[.18,.5,.8]){const z=cd/2-f*cd,yT=topY(z);branch(new THREE.Vector3(sg*(cw/2+bvs+.01),.06,z+.25),new THREE.Vector3(sg*(cw/2+bvs+.02),yT*.6,z+.05),new THREE.Vector3(sg*xo,yT+.01,z),.075)}
+    for(const f of[-.3,.3]){const x=f*cw;branch(new THREE.Vector3(x+.3*Math.sign(f),.06,cd/2+bvs+.01),new THREE.Vector3(x,hF*.6,cd/2+bvs+.02),new THREE.Vector3(x,hF+bvt+.01,zb),.07)}}
+  if(has("claws")){ // patas traseras articuladas en forma de garra (Mercury K1 Pro): muslo, rodilla pulida y espinilla apoyada en la mesa
+    const mat=caseMaterial(),tip=new THREE.MeshStandardMaterial({color:0xd5d9df,metalness:1,roughness:.14,envMapIntensity:1.3});
+    for(const sg of[-1,1]){const zb=-cd/2-bvs,yb=topY(zb),hip=new THREE.Vector3(sg*(cw/2+bvs-.1),yb*.72,zb+.35),knee=new THREE.Vector3(sg*(cw/2+bvs+.42),yb+.32,zb-.45),foot=new THREE.Vector3(sg*(cw/2+bvs+.55),.05,zb-1.15);
+      const thigh=new THREE.CatmullRomCurve3([hip,hip.clone().lerp(knee,.5).add(new THREE.Vector3(0,.12,0)),knee]),shin=new THREE.CatmullRomCurve3([knee,knee.clone().lerp(foot,.45).add(new THREE.Vector3(sg*.08,.1,-.12)),foot]);
+      for(const [cv,r0,r1] of[[thigh,.26,.2],[shin,.2,.07]]){const m=new THREE.Mesh(taperTube(cv,r0,r1,70,16),mat);m.castShadow=true;G.add(m)}
+      const kj=new THREE.Mesh(new THREE.SphereGeometry(.24,24,16),tip);kj.position.copy(knee);kj.castShadow=true;G.add(kj);
+      const hj=new THREE.Mesh(new THREE.SphereGeometry(.28,24,16),tip);hj.position.copy(hip);G.add(hj);
+      const ft=new THREE.Mesh(new THREE.SphereGeometry(.09,16,12),tip);ft.position.copy(foot);G.add(ft)}}
+  if(has("dials")){ // diales giratorios (modo y volumen) arriba a la izquierda y LED rojo de encendido (8BitDo)
+    const z=DZ(-cd/2+padT*.48),kn=knobTextures(),dm=new THREE.MeshStandardMaterial({color:new THREE.Color(shade(st.caseColor,-.42)),roughness:.5,bumpMap:kn.knurl,bumpScale:.006});
+    [[.75,.36],[1.85,.36]].forEach(([x,r])=>{const g=new THREE.Group(),c=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.04,.24,64),dm);c.position.y=.12;c.castShadow=true;g.add(c);
+      const cap=new THREE.Mesh(new THREE.CylinderGeometry(r*.8,r*.8,.012,48),new THREE.MeshStandardMaterial({color:new THREE.Color(shade(st.caseColor,-.3)),roughness:.35}));cap.position.y=.246;g.add(cap);
+      const mk=new THREE.Mesh(new THREE.BoxGeometry(.04,.01,r*.6),new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:.4}));mk.position.set(0,.255,-r*.45);mk.rotation.y=x>1?-.8:.6;g.add(mk);
+      g.position.set(X(x),bvt,z);deck.add(g)});
+    for(let i=0;i<3;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.1,.3),new THREE.MeshStandardMaterial({color:new THREE.Color(shade(st.caseColor,-.35)),roughness:.45}));b.position.set(X(2.9+i*.68),bvt+.05,z);b.castShadow=true;deck.add(b)}
+    const led=new THREE.Mesh(new THREE.SphereGeometry(.075,20,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:0xff2a2a,toneMapped:false}));led.position.set(X(W-.45),bvt,z);deck.add(led);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.1,.018,8,28).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:0x3a3b3f,roughness:.4,metalness:.3}));ring.position.set(X(W-.45),bvt+.005,z);deck.add(ring)}
+  if(has("sideCuts")){ // ventanas mecanizadas en los raíles laterales (IQUNIX EZ)
+    const dark=new THREE.MeshStandardMaterial({color:0x0d0e10,roughness:.85}),rim=new THREE.MeshStandardMaterial({color:new THREE.Color(mixHex(st.caseColor,"#ffffff",.35)),metalness:.9,roughness:.2});
+    for(const sg of[-1,1])for(let i=0;i<3;i++){const L=cd*.2,h=Math.min(.22,(split||hF*.45)*.5),zc=cd/2-cd*(.22+i*.28),yc=(split||hF*.45)*.55;
+      const s=new THREE.Mesh(new THREE.ShapeGeometry(rrShape(L,h,h/2),12),dark);s.rotation.y=sg*Math.PI/2;s.position.set(sg*(cw/2+bvs+.004),yc,zc);G.add(s);
+      const r=new THREE.Mesh(new THREE.ShapeGeometry((()=>{const o=rrShape(L+.05,h+.05,(h+.05)/2);o.holes.push(rrShape(L,h,h/2));return o})(),12),rim);r.rotation.y=sg*Math.PI/2;r.position.set(sg*(cw/2+bvs+.005),yc,zc);G.add(r)}}
+  if(has("fcover")){const f=keys.filter(k=>!k.dev&&k.y<.01),nx=keys.filter(k=>!k.dev&&k.y>.5).reduce((m,k)=>Math.min(m,k.y),9); // la tapa de la fila F es otra pieza: junta que cruza la carcasa
+    if(f.length&&nx<9){const zl=Z((1+nx)/2),gm=new THREE.MeshStandardMaterial({color:0x08080a,roughness:.8}),th=pad+bvs-.08;
+      for(const sg of[-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(th,.006,.022),gm);m.position.set(sg*(cw/2+bvs-th/2),bvt+.002,DZ(zl));deck.add(m);
+        const hh=topY(zl)-(split||hF*.4),v=new THREE.Mesh(new THREE.BoxGeometry(.006,hh,.022),gm);v.position.set(sg*(cw/2+bvs+.002),(split||hF*.4)+hh/2,zl);G.add(v)}}}
+}
+function draw2DBody(p,keys,cw,ch,pad,padT,U){const B=bodyOf(),fx=B.fx||[];
+  if(fx.includes("dials")){const cy=padT*.48;[[.75,.36],[1.85,.36]].forEach(([x,r])=>{el("circle",{cx:pad+x*U,cy,r:r*U,fill:shade(st.caseColor,-.42),stroke:"#000","stroke-opacity":.35},p);el("line",{x1:pad+x*U,y1:cy,x2:pad+x*U+r*U*.5,y2:cy-r*U*.5,stroke:"#f2f2f2","stroke-width":2.2,"stroke-linecap":"round"},p)});
+    for(let i=0;i<3;i++)el("rect",{x:pad+(2.9+i*.68-.25)*U,y:cy-.15*U,width:.5*U,height:.3*U,rx:4,fill:shade(st.caseColor,-.35)},p);
+    el("circle",{cx:pad+(keys.reduce((m,k)=>Math.max(m,k.x+k.w),0)-.45)*U,cy,r:.08*U,fill:"#ff2a2a",stroke:"#ff9a9a","stroke-opacity":.6},p)}
+  if(fx.includes("mirror")){const up=keys.find(k=>k.id==="up");if(up&&!keys.some(k=>!k.dev&&k.y<up.y-.01&&k.y+k.h>up.y-1+.01&&k.x+k.w>up.x-1+.01&&k.x<up.x+2-.01)){
+    const x=pad+(up.x+.5-1.35)*U,y=padT+(up.y-.5-.31)*U;el("rect",{x,y,width:2.7*U,height:.62*U,rx:5,fill:"url(#mirrorG)",stroke:"#fff","stroke-opacity":.35},p)}}}
 function build3D(){
   if(!K3.ok)return;
   // la escena anterior se libera después de dibujar la nueva: así los shaders compilados se reutilizan en vez de recompilarse en cada cambio
   if(K3.group){K3.scene.remove(K3.group);(K3.trash=K3.trash||[]).push(K3.group)}
-  const G0=new THREE.Group();K3.group=G0;K3.scene.add(G0);K3.swInst=[];K3.stabG=[];K3.press&&K3.press.clear();
+  const G0=new THREE.Group();K3.group=G0;K3.scene.add(G0);K3.legUsed=new Set();K3.swInst=[];K3.stabG=[];K3.press&&K3.press.clear();
   const G=new THREE.Group();G.position.y=.07;G0.add(G);
   const {keys,W,H}=buildLayout(st.size,st.std==="iso");
-  KB_WH=[W,H];const LK=st.look||DEFAULT.look,fl=st.floating,pad=fl?.22:.5,padB=fl?.26:.62,padT=st.media?(fl?1.05:1.2):pad,cw=W+2*pad,cd=H+padT+padB,hF=LK.f?Math.max(.6,Math.min(1.6,LK.f/19.05)):(fl?.7:.9),tanA=Math.tan((LK.a||6)*Math.PI/180),zF=cd/2,well=fl?.03:.36;
+  KB_WH=[W,H];const LK=st.look||DEFAULT.look,fl=st.floating,pad=fl?.22:.5,padB=fl?.26:.62,padT=Math.max(st.media?(fl?1.05:1.2):pad,bodyBand()),cw=W+2*pad,cd=H+padT+padB,hF=LK.f?Math.max(.6,Math.min(1.6,LK.f/19.05)):(fl?.7:.9),tanA=Math.tan((LK.a||6)*Math.PI/180),zF=cd/2,well=fl?.03:.36;
   const first=K3.size===undefined;K3.size=cw;
   {const sc=K3.sun.shadow.camera,m=Math.max(cw,cd)/2+2.5;Object.assign(sc,{left:-m,right:m,top:m,bottom:-m});sc.updateProjectionMatrix()}
   G0.add(contactShadow(cw*1.12,cd*1.35));{const cs2=contactShadow(cw*1.01,cd*1.05);cs2.material.opacity=.55;cs2.position.y=.004;G0.add(cs2)}
   const cmat=caseMaterial();
   // marco con hueco para las teclas
   const edge=LK.e==="auto"?(["alu","brass","ecoat"].includes(st.material)?"chamfer":"round"):LK.e;
-  const outer=rrShape(cw,cd,edge==="round"?.55:edge==="sharp"?.14:.32);const hole=new THREE.Path();
-  const hx=-cw/2+pad-.1,hy=-(-cd/2+padT-.1)-(H+.2); // coordenadas de forma: y hacia el fondo = -z
-  hole.moveTo(hx,hy);hole.lineTo(hx,hy+H+.2);hole.lineTo(hx+W+.2,hy+H+.2);hole.lineTo(hx+W+.2,hy);hole.lineTo(hx,hy);
-  outer.holes.push(hole);
-  const bvt=edge==="round"?.1:edge==="sharp"?.025:.07,bvs=edge==="round"?.09:edge==="sharp"?.025:.07;
-  const fg=new THREE.ExtrudeGeometry(outer,{depth:hF-bvt,bevelEnabled:true,bevelThickness:bvt,bevelSize:bvs,bevelSegments:edge==="round"?8:2,curveSegments:32});
-  fg.rotateX(-Math.PI/2);fg.translate(0,bvt,0);wedge(fg,hF,zF,tanA);
-  const frame=new THREE.Mesh(fg,cmat);frame.castShadow=true;frame.receiveShadow=true;G.add(frame);
+  const bvt=edge==="round"?.1:edge==="sharp"?.025:.07,bvs=edge==="round"?.09:edge==="sharp"?.025:.07,B=bodyOf();
+  const {P:prof,split}=caseProfile(edge,B,hF,bvt,well,fl);
+  const fg=sweepShell({W0:cw+2*bvs,D0:cd+2*bvs,R:(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,NC:12,prof,
+    hole:{x0:-cw/2+pad-.1,x1:-cw/2+pad+W+.1,z0:-cd/2+padT-.1,z1:-cd/2+padT+H+.1,r:.12}});
+  shearDeck(fg,Math.max(.02,hF-well-.004),zF,tanA);
+  const frame=new THREE.Mesh(fg,[cmat,bottomMat(B,cmat),polishMat(st.caseColor),seamMat(B),cmat]);frame.castShadow=true;frame.receiveShadow=true;G.add(frame);
   // fondo + placa
   const sw=st.view==="switches";
   const plateCol=sw||MATERIALS[st.material].translucent?"#7d838b":shade(st.caseColor,-.45);
@@ -2375,7 +2508,7 @@ function build3D(){
       const row=rowOf(k.y),ck=[k.iso?"iso":k.w,k.h,row].join("|");
       if(!cache.has(ck))cache.set(ck,capGeo(k,row));
       const cg=cache.get(ck),{cap,leg}=capColors(k),ov=st.keyOv[k.id],art=ov&&loadArtImg(artById(ov.art));
-      const lc=art?leg:legColor(k,leg),tx=legendTexture(k,cap,lc,cg,art),abs=st.capMat==="ABS";
+      const lc=art?leg:legColor(k,leg),tx=legendTextureC(k,cap,lc,cg,art),abs=st.capMat==="ABS";
       const resinKey=art&&!art.print,clearResin=resinKey&&!art.img; // los artisans de diseño: resina transparente con el dibujo dentro
       const top=clearResin?new THREE.MeshPhysicalMaterial({color:new THREE.Color(mixHex(cap,"#ffffff",.45)),transparent:true,opacity:.19,roughness:.02,clearcoat:1,clearcoatRoughness:.01,ior:1.52,specularIntensity:1,envMapIntensity:1.7,depthWrite:false}) // resina transparente: deja ver el interior y brilla en los cantos
         :resinKey?new THREE.MeshPhysicalMaterial({map:tx,roughness:.1,clearcoat:1,clearcoatRoughness:.03,ior:1.5,specularIntensity:1,envMapIntensity:.95,vertexColors:true}) // artisan: keycap entera de resina pulida
@@ -2386,7 +2519,7 @@ function build3D(){
         if(st.capMat==="JEL"){Object.assign(top,{transparent:true,opacity:.72,roughness:.18,envMapIntensity:.6});if(glowC){top.emissive=glowC;top.emissiveIntensity=.35}}
         sideOverride=new THREE.MeshStandardMaterial({color:new THREE.Color(st.capMat==="PUD"?"#f1f3f5":shade(cap,-.04)),transparent:true,opacity:st.capMat==="PUD"?.78:.62,roughness:.22,metalness:0,envMapIntensity:.5,vertexColors:true});
         if(glowC){sideOverride.emissive=glowC;sideOverride.emissiveIntensity=st.capMat==="PUD"?.55:.4}}
-      if(!art&&lc!==leg&&lum(cap)<=.6){top.emissive=new THREE.Color(0xffffff);top.emissiveMap=legendTexture(k,"#000000",lc,cg,null);top.emissiveIntensity=.9}
+      if(!art&&lc!==leg&&lum(cap)<=.6){top.emissive=new THREE.Color(0xffffff);top.emissiveMap=legendTextureC(k,"#000000",lc,cg,null);top.emissiveIntensity=.9}
       const sk=shade(cap,-.06)+(abs?"a":"");if(!sideM.has(sk))sideM.set(sk,new THREE.MeshPhysicalMaterial(Object.assign({color:new THREE.Color(shade(cap,-.06)),roughness:abs?.46:.78,metalness:0,envMapIntensity:(abs?.38:.32)*(1-.5*lum(cap)),vertexColors:true},abs?{clearcoat:.3,clearcoatRoughness:.35}:{bumpMap:pbtNoise(),bumpScale:.0022,sheen:.06+.4*(1-lum(cap)),sheenRoughness:.75,sheenColor:new THREE.Color(shade(cap,.3))})));
       const side=sideM.get(sk);
       const m=new THREE.Mesh(cg.geo,[top,sideOverride||side]);if(st.capMat==="JEL")m.castShadow=false;
@@ -2418,7 +2551,7 @@ function build3D(){
     cyl.computeVertexNormals();cyl.rotateZ(Math.PI/2);
     const roll=new THREE.Mesh(cyl,new THREE.MeshStandardMaterial({color:0x8a8e95,metalness:.9,roughness:.3,envMapIntensity:1}));roll.position.set(xr,ft+.06,zt);roll.castShadow=true;deck.add(roll);
     const slot=new THREE.Mesh(new THREE.BoxGeometry(.72,.02,.62),new THREE.MeshStandardMaterial({color:0x050506,roughness:.9}));slot.position.set(xr,ft+.004,zt);deck.add(slot)}
-  if(st.sideLight){for(const sg of[-1,1]){const col=st.rgb?rgbAt(sg>0?1:0,.5):"#d9dce2";
+  if(st.sideLight&&bodyOf().seam!=="halo"){for(const sg of[-1,1]){const col=st.rgb?rgbAt(sg>0?1:0,.5):"#d9dce2";
     const m=new THREE.Mesh(new THREE.BoxGeometry(.05,.16,cd*.62),st.rgb?new THREE.MeshBasicMaterial({color:new THREE.Color(col),toneMapped:false}):new THREE.MeshStandardMaterial({color:0xd9dce2,roughness:.3,transparent:true,opacity:.7}));
     m.position.set(sg*(cw/2+bvs+.005),hF*.42,0);G.add(m)}}
   if(st.wrist){const wc=wristColor(),wd=1.75,wh=.42,ws=rrShape(cw-.4,wd,.45);
@@ -2428,6 +2561,7 @@ function build3D(){
     wr.position.set(0,-.07,cd/2+bvs+.3+wd/2);wr.castShadow=true;wr.receiveShadow=true;G.add(wr);
     const sh2=contactShadow((cw-.4)*1.1,wd*1.6);sh2.position.z=cd/2+bvs+.3+wd/2;G0.add(sh2)}
   buildBadge(G,deck,{cw,cd,pad,padT,padB,hF,backH,bvs,bvt,zF,a,keys,well});
+  buildBodyFx(G,deck,{cw,cd,pad,padT,hF,backH,bvs,bvt,zF,a,keys,well,W,split,tanA});
   if(st.size==="98s"&&scrMode()==="top"){const tv=new THREE.Group(),z=-cd/2+.12,y0=hF+(zF-z)*tanA;
     const body=new THREE.Mesh(new THREE.BoxGeometry(2.7,1.65,.7),new THREE.MeshStandardMaterial({color:0x5a3d2b,roughness:.55}));body.position.y=.82;body.castShadow=true;tv.add(body);
     const cv=document.createElement("canvas");cv.width=440;cv.height=260;drawScreen(cv);const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;K3.tvTex={tx,cv};
@@ -2531,7 +2665,7 @@ function render(skipInputs){
     $("#rgbMode").value=st.rgbMode;$("#rgbColor").value=st.rgbColor;$("#plat").value=st.plat;
     $("#gradOn").checked=st.grad.on;$("#gradC1").value=st.grad.c1;$("#gradC2").value=st.grad.c2;$("#gradC3on").checked=!!st.grad.c3;$("#gradC3").value=st.grad.c3||"#ffffff";
     $("#patId").value=st.pat.id;$("#patCol").value=st.pat.col;$("#patOp").value=st.pat.op;
-    document.querySelectorAll("[data-l]").forEach(e=>{const v=st.look[e.dataset.l];e.value=(e.dataset.l==="f"||e.dataset.l==="a")?(v||""):String(v)});
+    document.querySelectorAll("[data-l]").forEach(e=>{const v=st.look[e.dataset.l];e.value=e.dataset.l==="c2"?(v||bodyC2()):(e.dataset.l==="f"||e.dataset.l==="a")?(v||""):String(v)});
   }
   const hint={es:{iso:"Distribución española estándar (con Ñ, Ç y tecla < >).",ansi:"Español en ANSI: poco común, la Ç va en la tecla de la barra y no hay tecla < >."},
               en:{iso:"Inglés UK (ISO): Enter en L invertida, £ en el 3 y tecla \\ junto al Shift.",ansi:"Inglés US (ANSI): el layout más común en teclados custom."}};

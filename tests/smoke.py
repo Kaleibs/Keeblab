@@ -43,6 +43,10 @@ with sync_playwright() as p:
     check("kits_3d",True,pg.evaluate("()=>{KITS.forEach((_,i)=>{applyKit(i);build3D();emptyTrash()});return KITS.length}"))
     mesa=pg.evaluate("()=>{const r=[];BGS.forEach((b,i)=>{st.bg=i;render();r.push(!!b[3]===!!K3.desk&&K3.floor.visible===!b[3])});st.bg=0;render();return r.every(Boolean)&&!K3.desk}")
     check("mesas_3d",mesa,mesa)
+    dis=pg.evaluate("()=>{const r=[];for(const sh of Object.keys(BODIES))for(const sz of ['60','75k','tkl','100']){st.look.sh=sh;st.size=sz;st.rgb=!st.rgb;build3D();emptyTrash();r.push(K3.group.children.length>0)}st.look.sh='';return r.length+':'+r.every(Boolean)}")
+    check("disenos_carcasa_3d",dis.endswith(":true"),dis)
+    leg=pg.evaluate("()=>{build3D();emptyTrash();const n=LEGC.size;st.caseColor='#123456';build3D();emptyTrash();return [n,LEGC.size]}")
+    check("leyendas_reutilizadas",leg[0]==leg[1],leg)
     check("materiales_3d",True,pg.evaluate("""()=>{let n=0;for(const material of Object.keys(MATERIALS))for(const view of ['caps','switches'])for(const rgb of [true,false]){Object.assign(st,{material,view,rgb});build3D();n++}st.view='caps';return n}"""))
     check("artisans_3d",True,pg.evaluate("""()=>{st.size='100';st.std='iso';st.keyOv={};const one=ARTISANS.filter(a=>!a.vb),wide=ARTISANS.filter(a=>a.vb);
       const ks=buildLayout('100',true).keys.filter(k=>!k.dev&&k.w===1&&k.h===1);one.forEach((a,i)=>st.keyOv[ks[i%ks.length].id]={cap:a.base,leg:'#fff',art:a.id});
