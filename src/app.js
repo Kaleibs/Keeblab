@@ -794,7 +794,7 @@ const DEFAULT={name:"Mi teclado",size:"65",std:"iso",lang:"es",material:"alu",ca
   grad:{on:false,c1:"#ff7a59",c2:"#8a5cff",c3:"",dir:"h",leg:"auto"},pat:{id:"none",col:"#ffffff",op:.7},kcPrice:0,
   look:{b:"none",bs:"silver",bt:"",u:"left",w:"plate",wf:"mirror",t:0,ind:"none",e:"auto",f:0,a:0,scr:"",sh:"",c2:""}};
 const LOOK_OPT={b:["none","tr","tc","tl","br","arrows","front","back","space"],bs:["silver","gold","black","printed","light"],u:["left","center","right","sl","sr","front"],w:["none","bar","plate","large","glass"],wf:["mirror","brushed","pvd","colored"],ind:["none","tr","arrows","esc"],e:["auto","chamfer","diamond","round","sharp"],sh:["","split","evo","evo75","halo","skel","skel2","retro","rails"],scr:["","fr","frk","under","key","top","end"]};
-const VERSION="v40 · dic 2026";
+const VERSION="v40.1 · dic 2026";
 let st=JSON.parse(JSON.stringify(DEFAULT));
 const swF={q:"",type:"all",brand:""};
 
@@ -2767,7 +2767,7 @@ function cmpFeatures(I){const fw=(fwText(I)||"").toLowerCase(),hs=hsText(I)||"",
 /* ---------- siluetas a escala (mm) ---------- */
 function cmpShapes(A,B){const L=[A,B],mmW=Math.max(...L.map(I=>I.real.w||I.geo.w)),mmD=Math.max(...L.map(I=>I.real.d||I.geo.d));
   const dimsOf=I=>{const w=I.real.w||I.geo.w,d=I.real.d||I.geo.d,sx=w/I.geo.w,sy=d/I.geo.d;return{w,d,sx,sy,hf:I.real.hf||I.geo.hf,hb:I.geo.hb*(I.real.hf?I.real.hf/I.geo.hf:1),r:Math.min(I.geo.r,w/2,d/2)}};
-  const D=L.map(dimsOf),M=24,al=CMP.align;
+  const D=L.map(dimsOf),M=24,al=CMP.align,escN=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;"),nm=L.map(I=>escN(I.name.length>28?I.name.slice(0,27)+"…":I.name));
   const grid=(x0,y0,w,h)=>{let g="";for(let x=0;x<=w;x+=10)g+=`<line x1="${x0+x}" y1="${y0}" x2="${x0+x}" y2="${y0+h}" class="${x%50?"g1":"g5"}"/>`;for(let y=0;y<=h;y+=10)g+=`<line x1="${x0}" y1="${y0+y}" x2="${x0+w}" y2="${y0+y}" class="${y%50?"g1":"g5"}"/>`;return g};
   const rr=(x,y,w,h,r)=>`M${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h-r}Q${x+w},${y+h} ${x+w-r},${y+h}H${x+r}Q${x},${y+h} ${x},${y+h-r}V${y+r}Q${x},${y} ${x+r},${y}Z`;
   const W0=mmW+2*M,H0=mmD+2*M+18,FS=(W0/62).toFixed(1);
@@ -2776,16 +2776,16 @@ function cmpShapes(A,B){const L=[A,B],mmW=Math.max(...L.map(I=>I.real.w||I.geo.w
   D.forEach((d,i)=>{const x=al==="c"?(mmW-d.w)/2:0,y=al==="c"?(mmD-d.d)/2:mmD-d.d,I=L[i],h=I.geo.hole;
     top+=`<path d="${rr(x,y,d.w,d.d,d.r)}" fill="${CMP_COL[i]}" fill-opacity=".13" stroke="${CMP_COL[i]}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
     top+=`<rect x="${x+h.x*d.sx}" y="${y+h.y*d.sy}" width="${h.w*d.sx}" height="${h.h*d.sy}" rx="2" fill="none" stroke="${CMP_COL[i]}" stroke-opacity=".55" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`;
-    top+=`<text x="${x+d.w/2}" y="${-M-12+(i?+FS*1.25:0)}" class="dim" fill="${CMP_COL[i]}" text-anchor="middle">${Math.round(d.w)} × ${Math.round(d.d)} mm</text>`});
+    top+=`<text x="${x+d.w/2}" y="${-M-12+(i?+FS*1.25:0)}" class="dim" fill="${CMP_COL[i]}" text-anchor="middle">${nm[i]} · ${Math.round(d.w)} × ${Math.round(d.d)} mm</text>`});
   top+=`</svg>`;
   // perfil (delante a la izquierda)
   const hMax=Math.max(...D.map(d=>d.hb+L[0].geo.cap+4)),SW=mmD+2*M,SH=hMax+2*M;
-  let side=`<svg viewBox="${-M} ${-hMax-M} ${SW} ${SH}" class="cmpsvg" style="font-size:${FS}px;width:${Math.max(28,SW/W0*100).toFixed(1)}%" role="img" aria-label="Perfiles laterales">${grid(-M,-hMax-M,SW,SH)}<line x1="${-M}" y1="0" x2="${SW-M}" y2="0" class="floor"/>`;
+  let side=`<svg viewBox="${-M} ${-hMax-M} ${SW} ${SH}" class="cmpsvg" style="font-size:${FS}px;width:${Math.max(48,SW/W0*100).toFixed(1)}%" role="img" aria-label="Perfiles laterales">${grid(-M,-hMax-M,SW,SH)}<line x1="${-M}" y1="0" x2="${SW-M}" y2="0" class="floor"/>`;
   D.forEach((d,i)=>{const x=al==="c"?(mmD-d.d)/2:0,I=L[i],cap=I.geo.cap,ins=Math.min(d.d*.06,9);
     side+=`<path d="M${x},0 L${x+d.d},0 L${x+d.d},${-d.hb} L${x+ins},${-d.hf} Q${x},${-d.hf} ${x},${-d.hf+Math.min(4,d.hf/3)} Z" fill="${CMP_COL[i]}" fill-opacity=".13" stroke="${CMP_COL[i]}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
     const kF=x+d.d-(I.geo.hole.y+I.geo.hole.h)*d.sy,kB=x+d.d-I.geo.hole.y*d.sy,yAt=xx=>-(d.hf+(d.hb-d.hf)*(xx-x)/d.d); // zona de teclas: el hueco se mide desde atrás
     side+=`<path d="M${kF} ${yAt(kF)-cap} L${kB} ${yAt(kB)-cap}" stroke="${CMP_COL[i]}" stroke-dasharray="5 3" stroke-opacity=".8" vector-effect="non-scaling-stroke"/>`;
-    side+=`<text x="${-M+4}" y="${-hMax-M+FS*1.3*(i+1)}" class="dim" fill="${CMP_COL[i]}">delante ${d.hf.toFixed(0)} mm · detrás ${d.hb.toFixed(0)} mm + keycaps</text>`});
+    side+=`<text x="${-M+4}" y="${-hMax-M+FS*1.3*(i+1)}" class="dim" fill="${CMP_COL[i]}">${nm[i]}: ${d.hf.toFixed(0)} mm delante · ${d.hb.toFixed(0)} mm detrás</text>`});
   side+=`</svg>`;
   // frontal
   const FH=hMax+2*M;
@@ -2796,7 +2796,8 @@ function cmpShapes(A,B){const L=[A,B],mmW=Math.max(...L.map(I=>I.real.w||I.geo.w
     front+=`<line x1="${x+d.w*.06}" y1="${-d.hb-cap}" x2="${x+d.w*.94}" y2="${-d.hb-cap}" stroke="${CMP_COL[i]}" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>`});
   front+=`</svg>`;
   const est=L.map((I,i)=>I.real.w?`<span style="color:${CMP_COL[i]}">●</span> medidas de la ficha${I.real.h?` (alto total ${Math.round(I.real.h)} mm)`:""}`:`<span style="color:${CMP_COL[i]}">●</span> medidas estimadas con el modelo 3D`).join(" · ");
-  return`<div class="cmpal"><span>Alinear:</span><button data-al="c" aria-pressed="${al==="c"}">Centrados</button><button data-al="l" aria-pressed="${al==="l"}">Por la esquina delantera</button></div>
+  const legend=`<div class="cmplegend" aria-label="Colores">${L.map((I,i)=>`<span><i style="background:${CMP_COL[i]};box-shadow:0 0 0 2px ${CMP_COL[i]}55"></i><b style="color:${CMP_COL[i]}">${i?"B":"A"}</b> ${escN(I.name)}</span>`).join("")}</div>`;
+  return`${legend}<div class="cmpal"><span>Alinear:</span><button data-al="c" aria-pressed="${al==="c"}">Centrados</button><button data-al="l" aria-pressed="${al==="l"}">Por la esquina delantera</button></div>
     <h4>Vista superior</h4>${top}<div class="cmprow"><div><h4>Perfil lateral <small>(delante a la izquierda)</small></h4>${side}</div></div><h4>Vista frontal</h4>${front}
     <p class="hint">Cuadrícula de 10 mm (líneas fuertes cada 5 cm). Trazo continuo: carcasa; discontinuo: zona de teclas y altura de las keycaps. ${est}.</p>`}
 /* ---------- ficha ---------- */
@@ -2827,10 +2828,11 @@ function cmpTable(A,B){const L=[A,B],esc=t=>String(t==null||t===""?"—":t).repl
     <p class="hint">La comodidad es una estimación de KeebLab: parte de 6 y suma o resta por altura delantera, inclinación, montaje, fuerza del switch y reposamuñecas. En verde, lo mejor de cada fila cuando se puede comparar. «Sin datos» = no lo hemos podido confirmar.</p>`}
 function cmpOpen(){if(!CMP.b){const i=PRESETS.findIndex(p=>p[1]==="Q1 Pro");CMP.b="p:"+(i<0?0:i)}$("#cmp").hidden=false;cmpRender();setTimeout(()=>{const f=$("#cmpA");f&&f.focus()},30)}
 function cmpClose(){$("#cmp").hidden=true}
-function cmpRender(){const A=cmpInfo(CMP.a)||cmpInfo("cur"),B=cmpInfo(CMP.b)||cmpInfo("cur"),opts=cmpOptions();
-  const sel=(id,v,i)=>`<label class="cmpsel"><span class="dot" style="background:${CMP_COL[i]}"></span><select id="${id}" aria-label="Teclado ${i?"B":"A"}">${opts}</select></label>`;
-  $("#cmpBody").innerHTML=`<h2 id="cmpT">Comparar teclados</h2><div class="cmpsels">${sel("cmpA",CMP.a,0)}<span class="vs">vs</span>${sel("cmpB",CMP.b,1)}</div>
-    <div class="seg cmptabs" role="tablist"><button data-t="shape" aria-pressed="${CMP.tab==="shape"}">Tamaño</button><button data-t="table" aria-pressed="${CMP.tab==="table"}">Ficha y funciones</button><button data-t="3d">Ver los dos en 3D</button></div>
+function cmpRender(){if(!cmpState(CMP.a))CMP.a="cur";if(!cmpState(CMP.b))CMP.b="cur"; // un guardado borrado o un id viejo no deja el selector en blanco
+  const A=cmpInfo(CMP.a),B=cmpInfo(CMP.b),opts=cmpOptions();
+  const sel=(id,v,i)=>`<label class="cmpsel"><span class="dot" style="background:${CMP_COL[i]}"></span><b class="ab" style="color:${CMP_COL[i]}">${i?"B":"A"}</b><select id="${id}" aria-label="Teclado ${i?"B":"A"}">${opts}</select></label>`;
+  $("#cmpBody").innerHTML=`<div class="cmphead"><h2 id="cmpT">Comparar teclados</h2><p class="cmphow">Elige aquí arriba los dos teclados que quieres comparar:</p><div class="cmpsels">${sel("cmpA",CMP.a,0)}<span class="vs">vs</span>${sel("cmpB",CMP.b,1)}</div>
+    <div class="seg cmptabs" role="tablist"><button data-t="shape" aria-pressed="${CMP.tab==="shape"}">Tamaño</button><button data-t="table" aria-pressed="${CMP.tab==="table"}">Ficha y funciones</button><button data-t="3d">Ver los dos en 3D</button></div></div>
     <div id="cmpView">${CMP.tab==="table"?cmpTable(A,B):cmpShapes(A,B)}</div>
     <div class="cmpfoot"><button class="btn" data-load="a">Cargar el A en el editor</button><button class="btn" data-load="b">Cargar el B en el editor</button><button class="btn" id="cmpSwap">⇄ Intercambiar</button></div>`;
   $("#cmpA").value=CMP.a;$("#cmpB").value=CMP.b;

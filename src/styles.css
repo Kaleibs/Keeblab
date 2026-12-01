@@ -460,7 +460,14 @@ html.mob .cpHead,html.mob .cpRow{grid-template-columns:48px 34px 1fr 34px 1fr 44
 .theme .tprice{display:block;font-size:10px;color:var(--mut);margin-top:2px;white-space:nowrap}
 
 /* comparador */
-.cmpdlg .box{width:min(1080px,100%)}
+.cmpdlg .box{width:min(1080px,100%);display:flex;flex-direction:column;overflow:hidden}
+#cmpBody{display:flex;flex-direction:column;min-height:0;flex:1}
+#cmpView{overflow:auto;min-height:0;flex:1;margin:0 -8px;padding:0 8px 4px}
+.cmphow{margin:-8px 0 10px;color:var(--mut);font-size:12.5px}
+.cmpsel .ab{font-size:13px;flex:none}
+.cmplegend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:2px 0 10px;font-size:13.5px}
+.cmplegend span{display:flex;align-items:center;gap:7px}
+.cmplegend i{width:14px;height:14px;border-radius:4px;display:inline-block}
 .cmpdlg h2{margin:0 0 14px;font-size:22px}
 .cmpsels{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .cmpsel{display:flex;align-items:center;gap:8px;flex:1 1 300px;min-width:0}

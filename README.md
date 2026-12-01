@@ -79,6 +79,7 @@ Añadiendo `?debug` a la URL se activa la comprobación de shaders de three.js (
 - Las tipografías se cargan sin bloquear el primer pintado.
 
 ## Qué hace
+- **v40.1**: en el comparador, los selectores A/B y las pestañas se quedan siempre visibles arriba (solo se desplaza el contenido). En «Tamaño» hay una leyenda de colores y cada cota lleva el nombre de su teclado.
 - **Novedades v40 · comparador de teclados** (botón ⚖ Comparar de la barra superior):
   - **Qué se puede comparar**: tu build actual, tus builds guardados, cualquiera de los 78 teclados de serie o de los 50 kits, mezclados como quieras.
   - **Tamaño a escala real, estilo EloShapes**:
