@@ -544,3 +544,7 @@ details.ctl>summary{position:relative}
 details.ctl>summary::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;border-radius:2px;background:var(--grad);transform:scaleY(0);transition:transform .5s var(--e-out-expo)}
 details.ctl[open]>summary::before{transform:scaleY(1)}
 @media (prefers-reduced-motion:reduce){#autoRot[aria-pressed=true] .ico{animation:none}}
+/* barra inferior del móvil: cada apartado con su propio hueco, sin que las palabras se toquen */
+html.mob .mnav{gap:4px;padding-left:6px;padding-right:6px}
+.mnav button{min-width:46px;padding:7px 0 6px;font:600 10px/1.1 var(--font-ui);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:370px){.mnav button{font-size:9.5px;letter-spacing:-.02em}}
