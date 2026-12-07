@@ -28,13 +28,18 @@ const three=[rd("./vendor/three.min.js"),          // ya viene minificado: no se
   await min(rd("./vendor/RoomEnvironment.js"),"js"),
   await min(rd("./vendor/SVGLoader.js"),"js")].join("\n;");
 const tpl=rd("./src/index.html");
+// tipografías incluidas (OFL): en el archivo único van en base64; en dist/ como woff2 con hash y precarga
+// (subset latín + español con pyftsubset y pesos recortados con fonttools varLib.instancer: ver vendor/fonts/README.txt)
+const FONTS=[["Geist","geist","400 700",1],["Bricolage Grotesque","bricolage-grotesque","500 700",1],["Geist Mono","geist-mono","400 600",0]];
+const fontBin=f=>readFileSync(new URL(`./vendor/fonts/${f}.woff2`,import.meta.url));
+const fontCss=url=>FONTS.map(([fam,f,w])=>`@font-face{font-family:"${fam}";src:url(${url(f)}) format("woff2");font-weight:${w};font-style:normal;font-display:swap}`).join("");
 const tidy=h=>!dev&&esbuild?h.replace(/>\s*\n\s*</g,">\n<"):h;
 const VENDOR=/<script type="text\/plain" id="vendor3d">[\s\S]*?<\/script>/;
-for(const m of ["/*@CSS*/","/*@APP*/"])if(!tpl.includes(m))throw new Error("Falta la marca "+m);
+for(const m of ["/*@CSS*/","/*@APP*/","/*@FONTS*/"])if(!tpl.includes(m))throw new Error("Falta la marca "+m);
 if(!VENDOR.test(tpl))throw new Error("Falta el bloque vendor3d");
 
 // 1) un solo archivo
-const single=tidy(tpl.replace("/*@CSS*/",()=>css)
+const single=tidy(tpl.replace("/*@FONTS*/",()=>fontCss(f=>"data:font/woff2;base64,"+fontBin(f).toString("base64"))).replace("/*@CSS*/",()=>css)
   .replace(VENDOR,()=>`<script type="text/plain" id="vendor3d">${noClose(three)}</script>`)
   .replace("/*@APP*/",()=>noClose(app)));
 writeFileSync(out("./index.html"),single);
@@ -43,13 +48,16 @@ console.log(`index.html: ${kb(Buffer.byteLength(single))} (${kb(gz(single).lengt
 // 2) varios archivos: nombre con hash del contenido -> el navegador los guarda un año y solo baja lo que cambia
 rmSync(out("./dist/"),{recursive:true,force:true});mkdirSync(out("./dist/assets/"),{recursive:true});
 const files=[];
-const put=(rel,data)=>{writeFileSync(out("./dist/"+rel),data);const z=gz(data);writeFileSync(out("./dist/"+rel+".gz"),z);files.push([rel,Buffer.byteLength(data),z.length])};
+const put=(rel,data)=>{writeFileSync(out("./dist/"+rel),data);if(rel.endsWith(".woff2")){files.push([rel,data.length,data.length]);return} // woff2 ya va comprimido
+  const z=gz(data);writeFileSync(out("./dist/"+rel+".gz"),z);files.push([rel,Buffer.byteLength(data),z.length])};
 const asset=(name,ext,data)=>{const h=createHash("sha256").update(data).digest("hex").slice(0,10);const rel=`assets/${name}.${h}.${ext}`;put(rel,data);return rel};
+const aFont={};for(const [,f] of FONTS)aFont[f]=asset(f,"woff2",fontBin(f));
+const preload=FONTS.filter(x=>x[3]).map(([,f])=>`<link rel="preload" href="${aFont[f]}" as="font" type="font/woff2" crossorigin>`).join("\n");
 const aCss=asset("styles","css",css),aApp=asset("app","js",app),aThree=asset("three","js",three);
-const multi=tidy(tpl.replace("<style>/*@CSS*/</style>",()=>`<link rel="stylesheet" href="${aCss}">`)
+const multi=tidy(tpl.replace(`<style id="fontcss">/*@FONTS*/</style>`,()=>preload+`\n<style id="fontcss">${fontCss(f=>aFont[f])}</style>`).replace("<style>/*@CSS*/</style>",()=>`<link rel="stylesheet" href="${aCss}">`)
   .replace(VENDOR,()=>`<script type="text/plain" id="vendor3d" data-src="${aThree}"></script>`)
   .replace("<script>/*@APP*/</script>",()=>`<script src="${aApp}"></script>`));
 if(multi.includes("/*@"))throw new Error("dist/index.html: quedó una marca sin sustituir");
 put("index.html",multi);
-const first=files.filter(f=>!f[0].includes("three.")).reduce((a,f)=>a+f[2],0);
+const first=files.filter(f=>!f[0].includes("three.")&&!f[0].includes("geist-mono")).reduce((a,f)=>a+f[2],0);
 console.log("dist/: "+files.map(([r,n,z])=>`${r} ${kb(n)} (${kb(z)} gzip)`).join(" · ")+` · primera carga sin 3D ≈ ${kb(first)} gzip`);

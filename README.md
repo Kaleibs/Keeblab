@@ -3,10 +3,10 @@
 Web para diseñar teclados custom en 2D y 3D: teclados de marca y kits barebone con sus datos reales, switches, stabs, packs de keycaps, artisans, precios aproximados en euros, asistente por presupuesto y probador de teclado.
 
 El build saca dos versiones de la misma web:
-- **`dist/`** para el servidor: un `index.html` ligero y los recursos aparte en `assets/` (app, estilos y three.js). La primera visita baja unos 150 KB con gzip y three.js (160 KB) solo se descarga al abrir el 3D o cuando la página ya ha cargado. En las visitas siguientes el navegador solo pregunta por el `index.html` y el resto lo saca de su caché.
+- **`dist/`** para el servidor: un `index.html` ligero y los recursos aparte en `assets/` (app, estilos y three.js). La primera visita baja unos 220 KB con gzip (tipografías incluidas) y three.js (160 KB) solo se descarga al abrir el 3D o cuando la página ya ha cargado. En las visitas siguientes el navegador solo pregunta por el `index.html` y el resto lo saca de su caché.
 - **`index.html`** en la raíz: todo en un solo archivo (three.js incluido), para abrirlo con doble clic en el PC sin servidor.
 
-Solo las tipografías se cargan de Fontshare; sin internet usa las del sistema.
+No depende de internet para nada: tipografías e iconos van incluidos en la propia web.
 
 <p align="center"><img src="docs/screenshots/app-3d.png" alt="KeebLab en 3D: AULA F75 Max blanco con keycaps estilo Night Sakura" width="900"></p>
 
@@ -53,6 +53,7 @@ src/index.html     estructura de la página (marcas /*@...*/ donde se inyecta el
 src/styles.css     estilos
 src/app.js         toda la lógica de la app (datos, 2D, 3D, asistente, probador…)
 vendor/            three.js r147 y sus extras OrbitControls, RoomEnvironment y SVGLoader (MIT)
+vendor/fonts/      tipografías Geist, Geist Mono y Bricolage Grotesque recortadas a latín (OFL, ver README.txt)
 build.mjs          minifica con esbuild y genera las dos versiones
 dist/              la web para el servidor: index.html + assets/ (con sus .gz): es lo que se sube al ZimaOS
 index.html         la web en un solo archivo, para usarla en el PC sin servidor
@@ -76,9 +77,11 @@ Añadiendo `?debug` a la URL se activa la comprobación de shaders de three.js (
 - En 3D no se redibuja el teclado 2D oculto; arrastrar colores o deslizadores agrupa los cambios en un render por fotograma.
 - La escena 3D anterior se libera después de dibujar la nueva, así los shaders se reutilizan en vez de recompilarse en cada cambio; la sombra de la placa y la de contacto se cachean.
 - Resolución adaptativa: si la gráfica no llega mientras giras la cámara, baja la resolución y la recupera al soltar.
-- Las tipografías se cargan sin bloquear el primer pintado.
+- Las tipografías van incluidas (recortadas a latín y a los pesos que se usan, ~62 KB en total) y se cargan sin bloquear el primer pintado; en `dist/` se precargan y quedan en caché un año.
+- El fondo con degradado y grano va en una capa fija detrás de todo (antes era una capa con mezcla encima de la página, que obligaba a repintar la pantalla entera en cada fotograma del 3D).
 
 ## Qué hace
+- **v41 · pulido visual y sin internet**: tipografías nuevas incluidas en la web (Geist para la interfaz y las leyendas, Bricolage Grotesque para títulos y Geist Mono para las etiquetas), así que se ve igual con o sin conexión y ya no se llama a ningún servidor externo. Los emojis de la barra, la navegación del móvil y los botones pasan a iconos SVG (Lucide) que se ven igual en Windows, Mac, Android e iPhone. Cifras tabulares en precios, acordeón abierto marcado con una barra de color, icono de giro automático que gira. Los PNG exportados usan la misma letra que la web y los textos largos de la ficha (precio, sensación…) bajan de línea en vez de pisarse.
 - **v40.1**: en el comparador, los selectores A/B y las pestañas se quedan siempre visibles arriba (solo se desplaza el contenido). En «Tamaño» hay una leyenda de colores y cada cota lleva el nombre de su teclado.
 - **Novedades v40 · comparador de teclados** (botón ⚖ Comparar de la barra superior):
   - **Qué se puede comparar**: tu build actual, tus builds guardados, cualquiera de los 78 teclados de serie o de los 50 kits, mezclados como quieras.

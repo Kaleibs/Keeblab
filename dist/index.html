@@ -4,14 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>KeebLab · Configurador de teclados</title>
-<!-- Tipografías de Fontshare (ITF): se sirven desde su CDN, como pide su licencia; sin internet se usan las del sistema -->
-<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
-<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;f[]=clash-display@500,600&amp;display=swap">
-<noscript><link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;f[]=clash-display@500,600&amp;display=swap"></noscript>
-<link rel="stylesheet" href="assets/styles.d81191074d.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect x='1' y='6' width='32' height='22' rx='5' fill='%239d5cff'/%3E%3Cg fill='%23120d1f'%3E%3Crect x='5' y='10' width='5' height='5' rx='1.2'/%3E%3Crect x='11.5' y='10' width='5' height='5' rx='1.2'/%3E%3Crect x='18' y='10' width='5' height='5' rx='1.2'/%3E%3Crect x='24.5' y='10' width='5' height='5' rx='1.2'/%3E%3Crect x='5' y='17' width='8' height='5' rx='1.2'/%3E%3Crect x='14.5' y='17' width='15' height='5' rx='1.2'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b0a11">
+<meta name="color-scheme" content="dark">
+<!-- Tipografías incluidas (Geist, Geist Mono y Bricolage Grotesque, licencia SIL OFL 1.1): funcionan sin internet -->
+<link rel="preload" href="assets/geist.c8397d9e0d.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/bricolage-grotesque.b33bd7c319.woff2" as="font" type="font/woff2" crossorigin>
+<style id="fontcss">@font-face{font-family:"Geist";src:url(assets/geist.c8397d9e0d.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}@font-face{font-family:"Bricolage Grotesque";src:url(assets/bricolage-grotesque.b33bd7c319.woff2) format("woff2");font-weight:500 700;font-style:normal;font-display:swap}@font-face{font-family:"Geist Mono";src:url(assets/geist-mono.300ab8ba3f.woff2) format("woff2");font-weight:400 600;font-style:normal;font-display:swap}</style>
+<link rel="stylesheet" href="assets/styles.82a7ee4610.css">
 </head>
 <body>
+<!-- iconos: Lucide (ISC, https://lucide.dev) -->
+<svg class="isprite" aria-hidden="true" focusable="false"><defs><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /></symbol><symbol id="i-keyboard" viewBox="0 0 24 24"><path d="M10 8h.01" /><path d="M12 12h.01" /><path d="M14 8h.01" /><path d="M16 12h.01" /><path d="M18 8h.01" /><path d="M6 8h.01" /><path d="M7 16h10" /><path d="M8 12h.01" /><rect width="20" height="16" x="2" y="4" rx="2" /></symbol><symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18" /><path d="m19 8 3 8a5 5 0 0 1-6 0zV7" /><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1" /><path d="m5 8 3 8a5 5 0 0 1-6 0zV7" /><path d="M7 21h10" /></symbol><symbol id="i-dices" viewBox="0 0 24 24"><rect width="12" height="12" x="2" y="10" rx="2" ry="2" /><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6" /><path d="M6 18h.01" /><path d="M10 14h.01" /><path d="M15 6h.01" /><path d="M18 9h.01" /></symbol><symbol id="i-presentation" viewBox="0 0 24 24"><path d="M2 3h20" /><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /><path d="m7 21 5-5 5 5" /></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /><path d="m9 15 6-6" /></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol><symbol id="i-rotate-cw" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /></symbol><symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /><path d="M12 22V12" /><polyline points="3.29 7 12 12 20.71 7" /><path d="m7.5 4.27 9 5.15" /></symbol><symbol id="i-rectangle-horizontal" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" /></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></symbol><symbol id="i-circle-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /><circle cx="12" cy="12" r="10" /></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></symbol><symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol><symbol id="i-brush" viewBox="0 0 24 24"><path d="m11 10 3 3" /><path d="M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z" /><path d="M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031" /></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol><symbol id="i-arrow-left-right" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4" /><path d="M4 7h16" /><path d="m16 21 4-4-4-4" /><path d="M20 17H4" /></symbol><symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 18a6 6 0 0 0 0-12z" /></symbol><symbol id="i-pipette" viewBox="0 0 24 24"><path d="m12 9-8.414 8.414A2 2 0 0 0 3 18.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 3.828 21h1.344a2 2 0 0 0 1.414-.586L15 12" /><path d="m18 9 .4.4a1 1 0 1 1-3 3l-3.8-3.8a1 1 0 1 1 3-3l.4.4 3.4-3.4a1 1 0 1 1 3 3z" /><path d="m2 22 .414-.414" /></symbol><symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol></defs></svg>
 <aside id="side">
 <div class="mhead" id="mhead"><span class="grab"></span><b id="mTitle"></b><button class="mx" id="mClose" aria-label="Cerrar panel">×</button></div>
 <div class="brand">
@@ -33,8 +37,8 @@
 </div>
 <label class="lbl">Compartir como archivo</label>
 <div class="row">
-<button class="btn" id="fileSave">⬇ Guardar archivo</button>
-<label class="btn upl">⬆ Abrir archivo<input type="file" id="fileOpen" accept=".keeblab,.json,application/json" hidden></label>
+<button class="btn" id="fileSave"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>Guardar archivo</button>
+<label class="btn upl"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg>Abrir archivo<input type="file" id="fileOpen" accept=".keeblab,.json,application/json" hidden></label>
 </div>
 <p class="hint">Genera un archivo <b>.keeblab</b> con todo el build (incluidas tus fotos de artisans y de la pantalla). También puedes arrastrarlo encima de la web.</p>
 <label class="lbl">Partir de un teclado de marca</label>
@@ -205,17 +209,17 @@
 </div>
 </div>
 <div class="cpTools">
-<button type="button" class="btn sm" id="cpSwap" title="Intercambia los colores de alfas y modificadores">⇄ Alfas ↔ mods</button>
-<button type="button" class="btn sm" id="cpInvert" title="Keycap pasa a leyenda y al revés">◐ Invertir</button>
+<button type="button" class="btn sm" id="cpSwap" title="Intercambia los colores de alfas y modificadores"><svg class="ico" aria-hidden="true"><use href="#i-arrow-left-right"/></svg>Alfas ↔ mods</button>
+<button type="button" class="btn sm" id="cpInvert" title="Keycap pasa a leyenda y al revés"><svg class="ico" aria-hidden="true"><use href="#i-contrast"/></svg>Invertir</button>
 <button type="button" class="btn sm" id="cpFix" title="Ajusta las leyendas que se lean mal">Aa Arreglar contraste</button>
-<button type="button" class="btn sm" id="cpPick" hidden title="Coge un color de cualquier sitio de la pantalla">⌖ Cuentagotas</button>
-<button type="button" class="btn sm" id="cpUndo" disabled title="Deshace el último cambio de colores">↶ Deshacer</button>
+<button type="button" class="btn sm" id="cpPick" hidden title="Coge un color de cualquier sitio de la pantalla"><svg class="ico" aria-hidden="true"><use href="#i-pipette"/></svg>Cuentagotas</button>
+<button type="button" class="btn sm" id="cpUndo" disabled title="Deshace el último cambio de colores"><svg class="ico" aria-hidden="true"><use href="#i-undo-2"/></svg>Deshacer</button>
 </div>
 <label class="lbl">Generar paleta desde un color</label>
 <div class="cpGen"><label class="cpSw big" title="Color base"><input type="color" id="cpBase" value="#7c5cff" aria-label="Color base de la paleta"></label>
 <div class="chips" id="cpScheme"><button type="button" data-v="mono">Monocromo</button><button type="button" data-v="comp">Complementario</button><button type="button" data-v="ana">Análogo</button><button type="button" data-v="tri">Tríada</button><button type="button" data-v="split">Comp. dividido</button><button type="button" data-v="pastel">Pastel</button><button type="button" data-v="dark">Oscuro</button><button type="button" data-v="retro">Retro</button></div>
 </div>
-<button type="button" class="btn" id="cpRand" style="width:100%;margin-top:8px">🎲 Combinación aleatoria que pegue</button>
+<button type="button" class="btn" id="cpRand" style="width:100%;margin-top:8px"><svg class="ico" aria-hidden="true"><use href="#i-dices"/></svg>Combinación aleatoria que pegue</button>
 <label class="lbl">Recientes <small class="hint" style="display:inline">· se aplican al hueco que tocaste el último</small></label>
 <div class="cpRecent" id="cpRecent"></div>
 <p class="hint">El número es el contraste WCAG entre keycap y leyenda: verde ≥ 4,5 (se lee bien), ámbar ≥ 3, rojo &lt; 3. Púlsalo para arreglar esa leyenda sin perder el tono.</p>
@@ -262,7 +266,7 @@
 <summary><h2><span class="n">5</span>Artisans y teclas sueltas</h2></summary>
 <div class="body">
 <div class="paintbox" id="paintbox" style="margin-top:0">
-<button class="btn primary" id="paintB" style="width:100%">🖌 Activar pincel</button>
+<button class="btn primary" id="paintB" style="width:100%"><svg class="ico" aria-hidden="true"><use href="#i-brush"/></svg>Activar pincel</button>
 <p class="hint">Con el pincel activo, haz clic en cualquier tecla (en 2D o en 3D) y le pones lo que elijas aquí abajo.</p>
 <div class="seg" id="pMode" style="margin-top:10px"><button data-v="art">Artisan</button><button data-v="color">Color</button><button data-v="erase">Borrar</button></div>
 <div id="pArtBox">
@@ -271,7 +275,7 @@
 <div class="row" id="artBgRow" style="margin-top:8px;justify-content:flex-start;gap:10px">
 <input type="color" id="artBg" style="flex:none" aria-label="Color de fondo del artisan">
 <span class="hint" style="margin:0;flex:1">Fondo de resina (cambia también los que ya has puesto)</span>
-<button class="btn" id="artBgX" style="flex:none;width:auto" title="Volver al color original">↺</button>
+<button class="btn" id="artBgX" style="flex:none;width:auto" title="Volver al color original" aria-label="Volver al color original"><svg class="ico" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button>
 </div>
 <label class="btn upl" style="margin-top:8px;width:100%">+ Artisan desde una foto tuya<input type="file" id="artFile" accept="image/*" hidden></label>
 </div>
@@ -298,17 +302,17 @@
 <select id="bg" aria-label="Fondo"></select>
 <div class="ctl3d" id="ctl3d" hidden>
 <select id="camSel" aria-label="Vista de cámara" title="Vista de cámara"><option value="iso">Vista 3/4</option><option value="front">Frontal</option><option value="side">Lateral</option><option value="top">Cenital</option><option value="back">Trasera</option></select>
-<button class="btn ic" id="autoRot" title="Girar solo">↻<span class="lb"> Auto</span></button>
-<button class="btn ic" id="camFit" title="Volver a encuadrar el teclado entero">⤢<span class="lb"> Encuadrar</span></button>
+<button class="btn ic" id="autoRot" title="Girar solo"><svg class="ico" aria-hidden="true"><use href="#i-rotate-cw"/></svg><span class="lb"> Auto</span></button>
+<button class="btn ic" id="camFit" title="Volver a encuadrar el teclado entero"><svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg><span class="lb"> Encuadrar</span></button>
 </div>
 <span class="sp"></span>
-<button class="btn ic" id="wzB" title="Asistente: te preparamos un teclado según tu presupuesto">🧭<span class="lb"> Asistente</span></button>
-<button class="btn ic" id="testB" title="Probar un teclado de verdad: detecta qué teclas no funcionan">⌨<span class="lb"> Probar teclado</span></button>
-<button class="btn ic" id="cmpOpenB" title="Comparar dos teclados: tamaño, precio, comodidad y funciones">⚖<span class="lb"> Comparar</span></button>
-<button class="btn ic" id="randB" title="Build aleatorio">🎲<span class="lb"> Sorpréndeme</span></button>
-<button class="btn ic" id="presB" title="Modo presentación">⛶<span class="lb"> Presentar</span></button>
-<button class="btn ic" id="shareB" title="Copiar enlace con el build">🔗<span class="lb"> Copiar enlace</span></button>
-<button class="btn primary" id="pngB" title="Exportar imagen PNG con la ficha">⬇ PNG</button>
+<button class="btn ic" id="wzB" title="Asistente: te preparamos un teclado según tu presupuesto"><svg class="ico" aria-hidden="true"><use href="#i-compass"/></svg><span class="lb"> Asistente</span></button>
+<button class="btn ic" id="testB" title="Probar un teclado de verdad: detecta qué teclas no funcionan"><svg class="ico" aria-hidden="true"><use href="#i-keyboard"/></svg><span class="lb"> Probar teclado</span></button>
+<button class="btn ic" id="cmpOpenB" title="Comparar dos teclados: tamaño, precio, comodidad y funciones"><svg class="ico" aria-hidden="true"><use href="#i-scale"/></svg><span class="lb"> Comparar</span></button>
+<button class="btn ic" id="randB" title="Build aleatorio"><svg class="ico" aria-hidden="true"><use href="#i-dices"/></svg><span class="lb"> Sorpréndeme</span></button>
+<button class="btn ic" id="presB" title="Modo presentación"><svg class="ico" aria-hidden="true"><use href="#i-presentation"/></svg><span class="lb"> Presentar</span></button>
+<button class="btn ic" id="shareB" title="Copiar enlace con el build"><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg><span class="lb"> Copiar enlace</span></button>
+<button class="btn primary" id="pngB" title="Exportar imagen PNG con la ficha"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>PNG</button>
 </div>
 <div class="stage" id="stage"><svg id="kb" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vista previa del teclado"></svg><div id="three" hidden aria-label="Vista 3D del teclado"><div class="cmpbar" id="cmpBar" hidden></div><div class="hint3d" id="hint3d">Arrastra para girar · rueda o pellizco para zoom · clic derecho para mover</div></div></div>
 <section class="spec" id="spec"></section>
@@ -332,13 +336,13 @@
 </div>
 <section class="tester" id="tester" hidden aria-labelledby="tsT">
 <div class="th">
-<h2 id="tsT">⌨ Probador de teclado</h2>
+<h2 id="tsT"><svg class="ico" aria-hidden="true"><use href="#i-keyboard"/></svg>Probador de teclado</h2>
 <select id="tsSize" aria-label="Tamaño del teclado"></select>
 <div class="seg" id="tsStd"><button data-v="iso">ISO</button><button data-v="ansi">ANSI</button></div>
 <div class="seg" id="tsLang"><button data-v="es">Español</button><button data-v="en">Inglés</button></div>
 <span class="sp"></span>
-<button class="btn" id="tsReset" style="flex:none">↺ Empezar de nuevo</button>
-<button class="btn primary" id="tsBack" style="flex:none">← Volver al configurador</button>
+<button class="btn" id="tsReset" style="flex:none"><svg class="ico" aria-hidden="true"><use href="#i-rotate-ccw"/></svg>Empezar de nuevo</button>
+<button class="btn primary" id="tsBack" style="flex:none"><svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg>Volver al configurador</button>
 </div>
 <div class="touch" id="tsTouch" hidden>Conecta un teclado físico (USB o Bluetooth) para probarlo: el teclado de la pantalla del móvil o la tablet no sirve para esto.</div>
 <div class="stats" id="tsStats"></div>
@@ -372,6 +376,6 @@
 </div>
 <!-- three.js r147 + OrbitControls + RoomEnvironment + SVGLoader (MIT, https://threejs.org): van como texto y solo se compilan al abrir el 3D -->
 <script type="text/plain" id="vendor3d" data-src="assets/three.db4bf2a387.js"></script>
-<script src="assets/app.df1f42bf1f.js"></script>
+<script src="assets/app.8fe9d10ea7.js"></script>
 </body>
 </html>

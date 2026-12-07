@@ -182,7 +182,7 @@ body.painting #kb [data-id]:hover{opacity:.82}
 .exitp{display:none;position:fixed;top:16px;right:16px;z-index:10}
 body.present{grid-template-columns:1fr}
 body.present aside,body.present .toolbar{display:none}
-body.present .exitp{display:block}
+body.present .exitp{display:inline-flex;align-items:center;gap:7px}
 body.present #kb{max-height:calc(100vh - 220px)}
 body.present .stage{padding:60px 40px 30px}
 @media (min-width:1800px){body{grid-template-columns:420px 1fr}#three,#kb{max-width:2000px}#three{height:min(70vh,52vw)}}
@@ -288,20 +288,21 @@ html.mob .mtop{display:flex}
 html.mob body.present .mnav,html.mob body.present aside{display:none}
 
 /* ================= v31 · presentación y movimiento =================
-   Curvas de easings.net · tipografías Satoshi + Clash Display (Fontshare) · estética sobria con un solo acento */
+   Curvas de easings.net · tipografías Geist + Bricolage Grotesque (incluidas, OFL) · estética sobria con un solo acento */
 :root{
   --e-out-quint:cubic-bezier(.22,1,.36,1);--e-out-expo:cubic-bezier(.16,1,.3,1);--e-out-back:cubic-bezier(.34,1.56,.64,1);
   --e-inout-cubic:cubic-bezier(.65,0,.35,1);--e-out-circ:cubic-bezier(0,.55,.45,1);--e-inout-quart:cubic-bezier(.76,0,.24,1);
-  --font-ui:"Satoshi","Inter","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
-  --font-d:"Clash Display","Satoshi","Inter","Segoe UI",system-ui,-apple-system,sans-serif;
-  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  --font-ui:"Geist","Inter","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  --font-d:"Bricolage Grotesque","Geist","Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"Geist Mono",ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
   --bg:#0b0a11;--panel:#13111b;--panel2:#1b1826;--line:#29243a;--hair:rgba(255,255,255,.065);--txt:#f1eef9;--mut:#9d96b8;
   --acc:#a26bff;--acc2:#6e5bff;--grad:linear-gradient(135deg,#b583ff 0%,#8a5cff 55%,#6e5bff 100%);--sel:rgba(162,107,255,.14);
   accent-color:var(--acc);
 }
-body{font:14px/1.5 var(--font-ui);font-feature-settings:"ss01","cv11";-webkit-font-smoothing:antialiased;
-  background:radial-gradient(1200px 700px at 85% -10%,rgba(140,90,255,.16),transparent 60%),radial-gradient(900px 600px at -10% 110%,rgba(80,110,255,.08),transparent 60%),var(--bg);background-attachment:fixed}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:200;opacity:.05;mix-blend-mode:overlay;
+/* fondo y grano en una capa fija detrás de todo: sin background-attachment:fixed ni mix-blend-mode encima del 3D (que obligaban a repintar la pantalla entera en cada fotograma) */
+body{font:14px/1.5 var(--font-ui);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(1200px 700px at 85% -10%,rgba(140,90,255,.16),transparent 60%),radial-gradient(900px 600px at -10% 110%,rgba(80,110,255,.08),transparent 60%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.035;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.12) transparent}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
@@ -512,3 +513,34 @@ html.mob .cpHead,html.mob .cpRow{grid-template-columns:48px 34px 1fr 34px 1fr 44
 .toolbar select{max-width:150px}
 .toolbar .btn.ic{min-width:34px;padding:7px 8px}
 @media (max-width:640px){.cmptbl tbody th{white-space:normal;width:30%}.cmpbar{border-radius:14px}}
+
+/* ================= v41 · iconos, tipografía y detalles =================
+   Iconos SVG (Lucide) en vez de emojis: se ven igual en Windows, Mac, Android e iPhone */
+.isprite{position:absolute;width:0;height:0;overflow:hidden}
+.ico{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;display:inline-block}
+.btn:not(.exitp),.chips button,.seg button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn[hidden],.chips button[hidden],.seg button[hidden]{display:none}
+.toolbar .btn.ic .ico{width:17px;height:17px;transition:transform .5s var(--e-out-back)}
+.toolbar .btn.ic:hover .ico{transform:scale(1.12) rotate(-6deg)}
+#autoRot[aria-pressed=true] .ico{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mnav button .i{filter:none;display:grid;place-items:center;height:22px}
+.mnav button .i .ico{width:21px;height:21px;stroke-width:1.8}
+.mnav button[aria-pressed=true] .i{color:#c9adff}
+.ico.star{fill:#ffc94d;stroke:#ffc94d;margin-right:6px}
+.wz .opt b .ico{margin-right:7px;color:var(--mut)}
+.tester h2{display:flex;align-items:center;gap:10px}.tester h2 .ico{color:#c9adff}
+.swcur .snd .ico{width:15px;height:15px}
+/* tipografía: cifras tabulares en precios y medidas, títulos con algo más de carácter */
+.spec .it span,.wz .ri .top span,.wz .bud output,.kitcard dd,.tester .st b{font-variant-numeric:tabular-nums}
+.brand b,.spec h3,.wz h3{font-variation-settings:"wdth" 100;letter-spacing:-.025em}
+.brand b{font-weight:700}
+.spec h3{font-weight:700;font-size:30px}
+.wz h3{font-weight:700}
+h1,h2,h3{text-wrap:balance}.hint,.wz .card p{text-wrap:pretty}
+/* la selección del acordeón se ve más clara */
+details.ctl[open]>summary{background:linear-gradient(90deg,rgba(162,107,255,.07),transparent 70%)}
+details.ctl>summary{position:relative}
+details.ctl>summary::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;border-radius:2px;background:var(--grad);transform:scaleY(0);transition:transform .5s var(--e-out-expo)}
+details.ctl[open]>summary::before{transform:scaleY(1)}
+@media (prefers-reduced-motion:reduce){#autoRot[aria-pressed=true] .ico{animation:none}}

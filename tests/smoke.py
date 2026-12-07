@@ -6,6 +6,11 @@ import sys,time,json,pathlib
 from playwright.sync_api import sync_playwright
 HTML=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else pathlib.Path(__file__).parent.parent/"index.html").resolve()
 URL=HTML.as_uri()
+if HTML.parent.name=="dist":  # la versión de varios archivos es para servidor: por file:// el navegador bloquea las fuentes (CORS)
+    import http.server,threading,functools
+    srv=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(HTML.parent)))
+    srv.RequestHandlerClass.log_message=lambda *a:None
+    threading.Thread(target=srv.serve_forever,daemon=True).start();URL=f"http://127.0.0.1:{srv.server_port}/{HTML.name}"
 ARGS=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]
 R={};fails=[]
 def check(name,ok,info=""):
@@ -16,7 +21,7 @@ with sync_playwright() as p:
     pg=b.new_page(viewport={"width":1440,"height":900},accept_downloads=True)
     errs=[]
     pg.on("pageerror",lambda e:errs.append("pageerror: "+str(e)))
-    pg.on("console",lambda m:m.type=="error" and "ERR_" not in m.text and "fontshare" not in m.text and errs.append("console: "+m.text))
+    pg.on("console",lambda m:m.type=="error" and "ERR_" not in m.text and errs.append("console: "+m.text))
     pg.goto(URL);time.sleep(.6)
     check("carga",pg.evaluate("typeof render==='function'&&!!document.querySelector('#kb g')"))
     check("three_perezoso",pg.evaluate("1"),"three cargado al inicio: "+str(pg.evaluate("!!window.THREE")))
