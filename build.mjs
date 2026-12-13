@@ -1,7 +1,8 @@
 // KeebLab · build: genera las dos versiones de la web a partir de src/ y vendor/
-//   index.html  -> un solo archivo autocontenido (para abrirlo con doble clic en el PC)
+//   index.html  -> un solo archivo autocontenido (para abrirlo con doble clic en el PC), con la traducción inglesa incrustada
 //   dist/       -> versión para el servidor en varios archivos: index.html ligero + assets/ con nombre por contenido
-//                  (app, estilos y three.js aparte; three.js solo se descarga al abrir el 3D o con la página libre)
+//                  (app, estilos y three.js aparte; three.js solo se descarga al abrir el 3D o con la página libre;
+//                   la traducción inglesa, assets/en.*.js, solo se descarga si la web está en inglés)
 //   node build.mjs            -> minificado (lo que se sube al servidor)
 //   node build.mjs --dev      -> sin minificar (para depurar)
 import {readFileSync,writeFileSync,mkdirSync,rmSync} from "node:fs";
@@ -22,7 +23,9 @@ const kb=n=>(n/1024).toFixed(0)+" KB";
 
 // piezas (una sola vez: se usan en las dos versiones)
 const css=await min(rd("./src/styles.css"),"css");
-const app=await min(rd("./src/app.js"),"js");
+// la capa de idioma va delante de la app (la app ya usa T() e I18N al arrancar)
+const app=await min('"use strict";\n'+rd("./src/i18n.js")+"\n"+rd("./src/app.js"),"js");
+const enJson=JSON.stringify(JSON.parse(rd("./src/i18n-en.json")));   // traducción inglesa, compacta
 const three=[rd("./vendor/three.min.js"),          // ya viene minificado: no se toca
   await min(rd("./vendor/OrbitControls.js"),"js"),
   await min(rd("./vendor/RoomEnvironment.js"),"js"),
@@ -35,12 +38,13 @@ const fontBin=f=>readFileSync(new URL(`./vendor/fonts/${f}.woff2`,import.meta.ur
 const fontCss=url=>FONTS.map(([fam,f,w])=>`@font-face{font-family:"${fam}";src:url(${url(f)}) format("woff2");font-weight:${w};font-style:normal;font-display:swap}`).join("");
 const tidy=h=>!dev&&esbuild?h.replace(/>\s*\n\s*</g,">\n<"):h;
 const VENDOR=/<script type="text\/plain" id="vendor3d">[\s\S]*?<\/script>/;
-for(const m of ["/*@CSS*/","/*@APP*/","/*@FONTS*/"])if(!tpl.includes(m))throw new Error("Falta la marca "+m);
+for(const m of ["/*@CSS*/","/*@APP*/","/*@FONTS*/","/*@I18N*/"])if(!tpl.includes(m))throw new Error("Falta la marca "+m);
 if(!VENDOR.test(tpl))throw new Error("Falta el bloque vendor3d");
 
 // 1) un solo archivo
 const single=tidy(tpl.replace("/*@FONTS*/",()=>fontCss(f=>"data:font/woff2;base64,"+fontBin(f).toString("base64"))).replace("/*@CSS*/",()=>css)
   .replace(VENDOR,()=>`<script type="text/plain" id="vendor3d">${noClose(three)}</script>`)
+  .replace("/*@I18N*/",()=>noClose(enJson))
   .replace("/*@APP*/",()=>noClose(app)));
 writeFileSync(out("./index.html"),single);
 console.log(`index.html: ${kb(Buffer.byteLength(single))} (${kb(gz(single).length)} con gzip)${dev?" · dev":""}`);
@@ -53,11 +57,12 @@ const put=(rel,data)=>{writeFileSync(out("./dist/"+rel),data);if(rel.endsWith(".
 const asset=(name,ext,data)=>{const h=createHash("sha256").update(data).digest("hex").slice(0,10);const rel=`assets/${name}.${h}.${ext}`;put(rel,data);return rel};
 const aFont={};for(const [,f] of FONTS)aFont[f]=asset(f,"woff2",fontBin(f));
 const preload=FONTS.filter(x=>x[3]).map(([,f])=>`<link rel="preload" href="${aFont[f]}" as="font" type="font/woff2" crossorigin>`).join("\n");
-const aCss=asset("styles","css",css),aApp=asset("app","js",app),aThree=asset("three","js",three);
+const aCss=asset("styles","css",css),aApp=asset("app","js",app),aThree=asset("three","js",three),aEn=asset("en","js","window.I18N_EN="+enJson+";");
 const multi=tidy(tpl.replace(`<style id="fontcss">/*@FONTS*/</style>`,()=>preload+`\n<style id="fontcss">${fontCss(f=>aFont[f])}</style>`).replace("<style>/*@CSS*/</style>",()=>`<link rel="stylesheet" href="${aCss}">`)
   .replace(VENDOR,()=>`<script type="text/plain" id="vendor3d" data-src="${aThree}"></script>`)
+  .replace(`<script type="application/json" id="i18nEn">/*@I18N*/</script>`,()=>`<script>if(document.documentElement.dataset.lang==="en")document.write('<script src="${aEn}"><\\/script>')</script>`)
   .replace("<script>/*@APP*/</script>",()=>`<script src="${aApp}"></script>`));
 if(multi.includes("/*@"))throw new Error("dist/index.html: quedó una marca sin sustituir");
 put("index.html",multi);
-const first=files.filter(f=>!f[0].includes("three.")&&!f[0].includes("geist-mono")).reduce((a,f)=>a+f[2],0);
+const first=files.filter(f=>!f[0].includes("three.")&&!f[0].includes("geist-mono")&&!f[0].includes("/en.")).reduce((a,f)=>a+f[2],0);
 console.log("dist/: "+files.map(([r,n,z])=>`${r} ${kb(n)} (${kb(z)} gzip)`).join(" · ")+` · primera carga sin 3D ≈ ${kb(first)} gzip`);

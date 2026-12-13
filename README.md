@@ -1,174 +1,185 @@
-# KeebLab — configurador de teclados custom
+# KeebLab — custom keyboard configurator
 
-Web para diseñar teclados custom en 2D y 3D: teclados de marca y kits barebone con sus datos reales, switches, stabs, packs de keycaps, artisans, precios aproximados en euros, asistente por presupuesto y probador de teclado.
+[Español](README.es.md) · **English**
 
-El build saca dos versiones de la misma web:
-- **`dist/`** para el servidor: un `index.html` ligero y los recursos aparte en `assets/` (app, estilos y three.js). La primera visita baja unos 220 KB con gzip (tipografías incluidas) y three.js (160 KB) solo se descarga al abrir el 3D o cuando la página ya ha cargado. En las visitas siguientes el navegador solo pregunta por el `index.html` y el resto lo saca de su caché.
-- **`index.html`** en la raíz: todo en un solo archivo (three.js incluido), para abrirlo con doble clic en el PC sin servidor.
+A web app for designing custom keyboards in 2D and 3D: brand keyboards and barebone kits with their real specs, switches, stabilizers, keycap sets, artisans, approximate prices in euros, a budget wizard and a keyboard tester.
 
-No depende de internet para nada: tipografías e iconos van incluidos en la propia web.
+The build produces two versions of the same site:
+- **`dist/`** for a server: a light `index.html` with the resources split into `assets/` (app, styles and three.js). The first visit downloads about 220 KB gzipped (fonts included), and three.js (160 KB) is only fetched when you open the 3D view or once the page has finished loading. On later visits the browser only revalidates `index.html` and takes everything else from its cache.
+- **`index.html`** at the repo root: everything in a single file (three.js included), so you can open it with a double click on your PC without a server.
 
-<p align="center"><img src="docs/screenshots/app-3d.png" alt="KeebLab en 3D: AULA F75 Max blanco con keycaps estilo Night Sakura" width="900"></p>
+It doesn't need the internet at all: fonts and icons are bundled into the site.
 
-## Capturas
+The site is available in **English and Spanish**. Use the **ES / EN** switch at the top left (top right on mobile). On the first visit it follows your browser language, and after that it remembers your choice. You can also force a language with `?lang=en` or `?lang=es` in the URL.
 
-<p align="center"><img src="docs/screenshots/comparador.jpg" alt="Comparador: siluetas a escala estilo EloShapes y ficha con precio, comodidad y funciones" width="900"><br><sub>Comparador de teclados</sub></p>
+> Prices are approximate, in euros, taken from Spanish/EU stores (VAT included), and the "where to buy" buttons search Amazon.es and AliExpress.
 
-<p align="center"><img src="docs/screenshots/disenos.jpg" alt="Carcasas en 3D: Evo80 con filete convexo y LED frontal, Halo75 V2 con base translúcida y barra de luz, ATK Edge 75 con chaflán diamantado y 8BitDo Retro con diales" width="900"><br><sub>Evo80 · NuPhy Halo75 V2 · ATK Edge 75 HE · 8BitDo Retro</sub></p>
+<p align="center"><img src="docs/screenshots/app-3d.png" alt="KeebLab in 3D: white AULA F75 Max with Night Sakura style keycaps" width="900"></p>
 
-| Montaje animado en 3D | Switches y stabs de cerca |
+## Screenshots
+
+> The screenshots show the Spanish interface.
+
+<p align="center"><img src="docs/screenshots/comparador.jpg" alt="Comparator: to-scale silhouettes in the style of EloShapes and a spec sheet with price, comfort and features" width="900"><br><sub>Keyboard comparator</sub></p>
+
+<p align="center"><img src="docs/screenshots/disenos.jpg" alt="3D cases: Evo80 with convex fillet and front LED, Halo75 V2 with translucent base and light bar, ATK Edge 75 with diamond-cut chamfer and 8BitDo Retro with dials" width="900"><br><sub>Evo80 · NuPhy Halo75 V2 · ATK Edge 75 HE · 8BitDo Retro</sub></p>
+
+| Animated 3D assembly | Switches and stabs up close |
 |---|---|
-| <img src="docs/screenshots/montaje.gif" alt="Montaje: carcasa vacía, switches fila a fila y keycaps cayendo" width="440"> | <img src="docs/screenshots/switches-stabs.png" alt="Switches MX y stab de barra espaciadora en 3D" width="440"> |
-| **Vista 2D** | **Personalizador de colores** |
-| <img src="docs/screenshots/app-2d.png" alt="Editor en 2D" width="440"> | <img src="docs/screenshots/colores.png" alt="Colores a mano con contraste WCAG y paletas" width="440"> |
-| **Asistente por presupuesto** | **Probador de teclado** |
-| <img src="docs/screenshots/asistente.png" alt="Recomendaciones del asistente con motivos" width="440"> | <img src="docs/screenshots/probador.png" alt="Probador tecla a tecla" width="440"> |
-| **Dónde comprar** | **Móvil** |
-| <img src="docs/screenshots/comprar.png" alt="Búsquedas en Amazon.es y AliExpress de cada pieza" width="440"> | <img src="docs/screenshots/movil.png" alt="Interfaz de móvil" width="220"> |
+| <img src="docs/screenshots/montaje.gif" alt="Assembly: empty case, switches row by row and keycaps dropping in" width="440"> | <img src="docs/screenshots/switches-stabs.png" alt="MX switches and spacebar stabilizer in 3D" width="440"> |
+| **2D view** | **Color customizer** |
+| <img src="docs/screenshots/app-2d.png" alt="2D editor" width="440"> | <img src="docs/screenshots/colores.png" alt="Manual colors with WCAG contrast and palettes" width="440"> |
+| **Budget wizard** | **Keyboard tester** |
+| <img src="docs/screenshots/asistente.png" alt="Wizard recommendations with reasons" width="440"> | <img src="docs/screenshots/probador.png" alt="Key-by-key tester" width="440"> |
+| **Where to buy** | **Mobile** |
+| <img src="docs/screenshots/comprar.png" alt="Amazon.es and AliExpress searches for each part" width="440"> | <img src="docs/screenshots/movil.png" alt="Mobile interface" width="220"> |
 
-## Usarlo en el PC
-Descarga `index.html` (el de la raíz, de un solo archivo) y ábrelo con doble clic. Listo.
+## Using it on your PC
+Download `index.html` (the single-file one at the repo root) and open it with a double click. That's it.
 
-## Montarlo en ZimaOS
-1. Con la app **Files** de ZimaOS crea la carpeta `/DATA/AppData/keeblab` y sube ahí **el contenido** de `dist/`: el `index.html`, el `index.html.gz` y la carpeta `assets` entera (que quede `/DATA/AppData/keeblab/index.html` y `/DATA/AppData/keeblab/assets/…`, no `/DATA/AppData/keeblab/dist/…`).
-2. En el dashboard: **App Store → "+" (arriba a la derecha) → Install a customized app → Import** y pega el contenido de `docker-compose.yml`.
-3. Instalar. Queda en `http://IP-DEL-ZIMA:1707`.
+## Hosting it on ZimaOS
+1. With the ZimaOS **Files** app, create the folder `/DATA/AppData/keeblab` and upload **the contents** of `dist/` there: `index.html`, `index.html.gz` and the whole `assets` folder. You should end up with `/DATA/AppData/keeblab/index.html` and `/DATA/AppData/keeblab/assets/…`, not `/DATA/AppData/keeblab/dist/…`.
+2. In the dashboard: **App Store → "+" (top right) → Install a customized app → Import**, and paste the contents of `docker-compose.yml`.
+3. Install. It will be at `http://ZIMA-IP:1707`.
 
-Si el puerto 1707 está ocupado, cambia el número de la izquierda en `ports`.
+If port 1707 is taken, change the number on the left in `ports`.
 
-**Si ya lo tenías instalado** con la versión de un solo archivo: borra el `index.html` viejo, sube el contenido de `dist/` y cambia el compose por el nuevo. Si tu ZimaOS deja editar el YAML de la app, pega ahí el `docker-compose.yml` nuevo; si no, desinstala la app KeebLab y vuelve a importarlo como en el paso 2 (la web está en tu carpeta, no dentro del contenedor, así que no se pierde nada). Con el compose antiguo también funciona, pero sin la caché larga de `assets/` ni los `.gz` ya preparados.
+**If you already had the single-file version installed**: delete the old `index.html`, upload the contents of `dist/` and replace the compose file with the new one. If your ZimaOS lets you edit the app's YAML, paste the new `docker-compose.yml` there; if not, uninstall the KeebLab app and import it again as in step 2. Nothing is lost, because the site lives in your folder, not inside the container. The old compose file also works, but without the long cache for `assets/` or the precompressed `.gz` files.
 
-**Para actualizar la web**: borra la carpeta `assets` y el `index.html` viejos, sube los nuevos y recarga. No hace falta reiniciar el contenedor. Si se te olvida borrar `assets`, no pasa nada: los archivos viejos se quedan ahí sin usarse.
+**To update the site**: delete the old `assets` folder and `index.html`, upload the new ones and reload. There's no need to restart the container. If you forget to delete `assets`, nothing breaks: the old files just sit there unused.
 
-Qué hace el nginx del compose:
-- Manda los `.gz` que ya trae el build (comprimidos al máximo, sin gastar CPU del Zima). Si no están, comprime al vuelo.
-- Los archivos de `assets/` llevan un trozo del hash de su contenido en el nombre (`app.7794b772fd.js`), así que el navegador los guarda un año sin volver a preguntar: cuando cambian, cambia el nombre.
-- El `index.html` se revalida en cada visita: si no ha cambiado responde al momento con un 304 y, si hay versión nueva, la ves enseguida.
+What the nginx in the compose file does:
+- It serves the `.gz` files the build already ships (maximum compression, without using the Zima's CPU). If they're missing, it compresses on the fly.
+- Files in `assets/` carry part of their content hash in the name (`app.7794b772fd.js`), so the browser keeps them for a year without asking again: when they change, the name changes.
+- `index.html` is revalidated on every visit. If it hasn't changed, the server answers right away with a 304, and if there's a new version you see it immediately.
 
-La versión cargada se ve arriba a la izquierda, debajo de "KeebLab". El `index.html` de un solo archivo también funciona en el servidor, por si lo prefieres.
+The loaded version is shown at the top left, under "KeebLab". The single-file `index.html` also works on the server, if you prefer it.
 
-## Estructura del repositorio
+## Repository layout
 ```
-src/index.html     estructura de la página (marcas /*@...*/ donde se inyecta el resto)
-src/styles.css     estilos
-src/app.js         toda la lógica de la app (datos, 2D, 3D, asistente, probador…)
-vendor/            three.js r147 y sus extras OrbitControls, RoomEnvironment y SVGLoader (MIT)
-vendor/fonts/      tipografías Geist, Geist Mono y Bricolage Grotesque recortadas a latín (OFL, ver README.txt)
-build.mjs          minifica con esbuild y genera las dos versiones
-dist/              la web para el servidor: index.html + assets/ (con sus .gz): es lo que se sube al ZimaOS
-index.html         la web en un solo archivo, para usarla en el PC sin servidor
-tests/smoke.py     pruebas de humo con Playwright
-docker-compose.yml nginx para ZimaOS
+src/index.html     page structure (/*@...*/ markers where the rest is injected)
+src/styles.css     styles
+src/app.js         all of the app logic (data, 2D, 3D, wizard, tester…)
+src/i18n.js        language switch and English translation of the interface
+src/i18n-en.json   Spanish → English dictionary (supports {} templates)
+vendor/            three.js r147 plus its OrbitControls, RoomEnvironment and SVGLoader extras (MIT)
+vendor/fonts/      Geist, Geist Mono and Bricolage Grotesque fonts, subset to Latin (OFL, see README.txt)
+build.mjs          minifies with esbuild and generates both versions
+dist/              the site for a server: index.html + assets/ (with their .gz); this is what goes on ZimaOS
+index.html         the site in a single file, for use on a PC without a server
+tests/smoke.py     Playwright smoke tests
+docker-compose.yml nginx for ZimaOS
 ```
 
-## Desarrollo
+## Development
 ```bash
-npm install          # solo instala esbuild
-npm run build        # genera dist/ e index.html minificados
-npm run build:dev    # sin minificar, para depurar
-python3 tests/smoke.py              # pruebas de la versión de un solo archivo
-python3 tests/smoke.py dist/index.html   # y de la de varios archivos (necesita: pip install playwright && playwright install chromium)
+npm install          # only installs esbuild
+npm run build        # builds minified dist/ and index.html
+npm run build:dev    # unminified, for debugging
+python3 tests/smoke.py                    # tests the single-file version
+python3 tests/smoke.py dist/index.html    # and the multi-file one (needs: pip install playwright && playwright install chromium)
 ```
-Añadiendo `?debug` a la URL se activa la comprobación de shaders de three.js (más lenta).
+Adding `?debug` to the URL turns on three.js shader checking (slower).
 
-## Rendimiento
-- three.js y sus extras solo se compilan al abrir el 3D o en segundo plano cuando la página ya ha cargado. En `dist/` además van en un archivo aparte que ni se descarga hasta entonces (mientras llega, el 3D muestra «Cargando el 3D…»; si falla la conexión, avisa y sigue en 2D). En el `index.html` de un solo archivo van incrustados como texto.
-- En `dist/` los recursos tienen nombre por contenido y caché de un año: al volver a entrar solo se revalida el `index.html` (8 KB con gzip).
-- En 3D no se redibuja el teclado 2D oculto; arrastrar colores o deslizadores agrupa los cambios en un render por fotograma.
-- La escena 3D anterior se libera después de dibujar la nueva, así los shaders se reutilizan en vez de recompilarse en cada cambio; la sombra de la placa y la de contacto se cachean.
-- Resolución adaptativa: si la gráfica no llega mientras giras la cámara, baja la resolución y la recupera al soltar.
-- Las tipografías van incluidas (recortadas a latín y a los pesos que se usan, ~62 KB en total) y se cargan sin bloquear el primer pintado; en `dist/` se precargan y quedan en caché un año.
-- El fondo con degradado y grano va en una capa fija detrás de todo (antes era una capa con mezcla encima de la página, que obligaba a repintar la pantalla entera en cada fotograma del 3D).
+## Translations
+Spanish is the source language: all text is written in Spanish in `src/app.js` and `src/index.html`. In English, `src/i18n.js` translates the page on the fly using the dictionary in `src/i18n-en.json`:
+- Each key is the Spanish text and its value is the English text. Keys can contain `{}` for the parts that change (names, prices, numbers): `"{} teclas": "{} keys"`. The value can use `{1}`, `{2}`… to reorder them.
+- If a text isn't in the dictionary as-is, it is tried sentence by sentence and in pieces split on ` · `, ` — `, ` + `, `: `… Anything without a translation stays in Spanish.
+- Keyboard legends are not translated (the legend language is a separate build setting), and neither is anything inside `data-noi18n`.
+- In `dist/` the dictionary is a separate file (`assets/en.*.js`, ~49 KB gzipped) that is only downloaded in English; in the single-file `index.html` it is embedded.
 
-## Qué hace
-- **v41 · pulido visual y sin internet**: tipografías nuevas incluidas en la web (Geist para la interfaz y las leyendas, Bricolage Grotesque para títulos y Geist Mono para las etiquetas), así que se ve igual con o sin conexión y ya no se llama a ningún servidor externo. Los emojis de la barra, la navegación del móvil y los botones pasan a iconos SVG (Lucide) que se ven igual en Windows, Mac, Android e iPhone. Cifras tabulares en precios, acordeón abierto marcado con una barra de color, icono de giro automático que gira. Los PNG exportados usan la misma letra que la web y los textos largos de la ficha (precio, sensación…) bajan de línea en vez de pisarse.
-- **v40.1**: en el comparador, los selectores A/B y las pestañas se quedan siempre visibles arriba (solo se desplaza el contenido). En «Tamaño» hay una leyenda de colores y cada cota lleva el nombre de su teclado.
-- **Novedades v40 · comparador de teclados** (botón ⚖ Comparar de la barra superior):
-  - **Qué se puede comparar**: tu build actual, tus builds guardados, cualquiera de los 78 teclados de serie o de los 50 kits, mezclados como quieras.
-  - **Tamaño a escala real, estilo EloShapes**:
-    - Siluetas superpuestas en planta, perfil y frontal sobre una cuadrícula de 10 mm, con las medidas de cada uno.
-    - Se pueden alinear al centro o por la esquina delantera.
-    - Se usan las medidas de la ficha cuando las hay; si no, las estimadas con el modelo 3D, y se indica cuál es cuál.
-  - **Ficha lado a lado**:
-    - Precio, layout, medidas, peso, altura e inclinación, montaje, switches y tecnología (mecánico, magnético u óptico).
-    - Hot-swap (3 o 5 pines, magnético o soldado), firmware y software (QMK/VIA o app propia), si se configura desde el navegador, conexión, polling, batería y RGB.
-    - Resumen de funciones con ✓/✕ y fuentes enlazadas. Lo mejor de cada fila sale en verde.
-  - **Comodidad estimada** (sobre 10): tiene en cuenta la altura a la que escribes (tapa delante + keycap de la fila de abajo), la inclinación real, el montaje, la fuerza del switch y el reposamuñecas. Cada punto que suma o resta se explica.
-  - **Los dos en 3D**: uno al lado del otro a la misma escala, con los frontales alineados y una raya de su color delante de cada uno.
-  - **Fichas técnicas de los 78 teclados de serie**, sacadas de fichas oficiales y reseñas o de los datos generales de cada marca. Lo que no se ha podido confirmar sale como «sin datos».
-  - Corregido el texto del precio del ATK Edge 75 HE, que seguía diciendo 270 €.
-- **Novedades v39**:
-  - **Luz de estudio para los reflejos**: el entorno genérico se sustituye por un estudio de foto con una ventana grande encima, tiras laterales (una cálida y otra fría), contraluz y relleno frontal. Los chaflanes, la rueda y las keycaps reciben brillos alargados como en las fotos de producto.
-  - **Aluminio anodizado** con la capa de óxido sellada (brillo suave encima del metal): las carcasas oscuras ya no se quedan planas.
-  - **Oclusión ambiental horneada** en la carcasa: se oscurece donde toca la mesa y en el fondo del hueco de las teclas.
-  - **GravaStar Mercury rehechos**: nervios en relieve fundidos con los laterales y el frontal (antes parecían cables sueltos) y patas en garra más robustas, con articulación pulida y punta apoyada en la mesa.
-  - **NuPhy Halo75 V2** con sus medidas reales: 21,1 mm de alto delante, 32,8 mm detrás y 134,9 mm de fondo (unos 5° de inclinación).
-  - **Rendimiento**: la base translúcida del diseño Halo ya no usa transmisión (evita una pasada de render extra) y en móviles la nitidez se limita a 2×.
-  - Revisados en 3D y 2D los 78 teclados y los 50 kits, sin errores.
-- **Novedades v38**:
-  - **Carcasas modeladas por perfil**: el contorno se barre siguiendo el perfil lateral real, con canto inferior achaflanado, pared, junta entre carcasa superior e inferior, chaflán o filete arriba y bisel en el hueco de las teclas. Las aristas quedan vivas donde las tiene una carcasa mecanizada.
-  - **Diseños de carcasa** (selector «Diseño de la carcasa», también para tu propio teclado):
-    - Dos piezas con junta (Keychron Q, GMMK Pro, ATK Edge 75).
-    - Evo80: filete convexo, filete cóncavo entre las dos piezas, tira LED frontal, acento espejo con LEDs entre la navegación y las flechas, y trasera de las baterías en otro color.
-    - Evo75: marco superior elevado.
-    - Halo: tapa de aluminio y base translúcida con la barra de luz (NuPhy Halo75 V2).
-    - Exoesqueleto con nervios pulidos y patas traseras articuladas (GravaStar Mercury K1 Pro y K1). Es una aproximación a partir de las descripciones de las reseñas.
-    - Consola retro con diales de modo y volumen, botones y LED rojo de encendido (8BitDo).
-    - Raíles laterales con ventanas mecanizadas y tapa aparte para la fila F (IQUNIX EZ80).
-  - **Chaflán pulido (diamantado)** en el selector de bordes y **color de la base o pieza trasera**.
-  - **Carga del 3D**: las texturas de las leyendas se reutilizan entre reconstrucciones. Cambiar el color o la carcasa pasa de ~100 ms a ~15–30 ms. Las leyendas que no están en pantalla liberan la memoria de la GPU y se arregla una fuga de las texturas de leyendas iluminadas.
-  - **En móviles o equipos con ≤ 4 GB**, sombras y leyendas en resolución más ligera.
-  - **Encuadre** más ajustado al teclado y precio del ATK Edge 75 HE corregido (161,95 € en la tienda europea de ATK).
-- **Novedades v37**: la web se publica en varios archivos (`dist/`) para el servidor, con caché larga, `.gz` precomprimidos y three.js bajo demanda; se mantiene la versión de un solo archivo para el PC. Ver «Montarlo en ZimaOS».
-- **Novedades v36**:
-  - **11 teclados montados nuevos** (78 en total): GravaStar Mercury K1 Pro y Mercury K1, ATK 68 V2, ATK RS6 Ultra y ATK Edge 75 HE, 8BitDo Retro Mechanical Keyboard y Retro 108, Qwertykeys Evo80, Evoworks Evo75, IQUNIX EZ80 y ZX75.
-  - **Carcasas sueltas tipo Tofu** (50 kits): Tofu60 Redux V2 y Tofu60 3.0, y desglose en las Tofu60/65 2.0. En estas fichas sale un aviso de **solo carcasa**: la PCB y la placa se compran aparte, y el precio total ya las suma (carcasa + PCB + placa), también en la lista de compra.
-  - **19 switches nuevos** (194 en total): Gateron Optical Red, Yellow, Silver, White, Black, Brown y Blue (KS-15; solo para PCB ópticas, el asistente y el aleatorio no los ponen en PCB MX); Akko Creamy Yellow, Creamy Purple, Piano y Crystal Silver U1; Gateron Baby Raccoon 2.0, Plus, Snowy Yellow, Snowy Pink y Snowy Silver, Magnetic Jade Silent, Magnetic Jade Attraction y Black Lotus HE. Precios de 25 switches revisados en tiendas de la UE.
-  - **Precio real de los GMK**: cada set GMK muestra su precio original (en tienda si sigue a la venta o, si fue group buy, el de reventa aproximado según Milktooth) y entre paréntesis lo que cuesta un clon PBT en AliExpress. La ficha y el total lo muestran con ambas opciones.
-  - **Mesa en 3D**: los fondos «Escritorio madera», «Escritorio nogal oscuro», «Mármol blanco», «Alfombrilla negra», «Verde mesa» y «Estudio claro» ponen una superficie real bajo el teclado (textura procedural, recibe la sombra y se difumina con el fondo).
-  - **Teclados 100%**: el hueco sobre el numpad ya no queda vacío: lleva el panel de LEDs (Bloq Num, Bloq Mayús, Bloq Despl) en 2D y en 3D.
-- **Novedades v35**:
-  - **36 switches nuevos** (175 en total): Akko V3 Creamy Purple Pro, V3 Lavender Purple Pro, V3 Matcha Green Pro, V3 Cream Black Pro, V3 Silver Pro, Cream Yellow/Blue Pro V5, Rosewood, Mirror y Botany; HMX YG Macchiato, Macchiato V2, Ash, Blossom, Toast, Dirty Pink, Sogurt V2, Blue Star, Butter Silent Tactile y Lulu Silent; Durock Ice King (lineal y táctil), Mocha Silk, Mocha Chocolate, POM Piano, Sea Glass, Daybreak y Sunflower (POM T1); y los más vendidos de 2026: Keygeek Y2X y Blue Cheese V2, Huano Sakura V2, Cherry Nixie, Gateron Smoothie, Mint Smoothie y Grape Smoothie, Outemu Cream Yellow Pro. Specs de las fichas de kbd.news y tiendas oficiales.
-  - **Dónde comprar**: la ficha lista cada pieza del build (teclado o kit, switches, keycaps, stabs) con botones de búsqueda en Amazon.es y AliExpress; también en la tarjeta de cada kit y en el switch elegido. Son búsquedas, no enlaces de afiliado.
-  - **Personalizador de colores nuevo**: vista previa con teclas de muestra, códigos hex editables, contraste WCAG de cada leyenda con arreglo de un clic (mantiene el tono), intercambiar alfas/mods, invertir, deshacer, cuentagotas (Chrome/Edge), colores recientes y generador de paletas desde un color (monocromo, complementario, análogo, tríada, complementario dividido, pastel, oscuro y retro) o al azar.
-  - **Switches y stabs remodelados**: carcasa MX con falda recta y tejado en chaflán, ventanas de los cierres laterales, ventana esmerilada del LED, stem de cantos redondeados con la cruz MX a medida real (4 mm, brazos de 1,17/1,31 mm) y muelle de 7 espiras en carcasas transparentes. Stabs con carcasa de tamaño real, slider en el eje de la tecla con su cruz, alambre en U con curvas suaves que pasa por detrás y, en los atornillados, por debajo de la placa.
-  - **Animaciones**: cada switch cae como una pieza y hace "clic" al encajar; las keycaps bajan algo ladeadas y se asientan con un vaivén; el montaje ya no se corta si la escena se reconstruye a mitad. En 3D puedes **pulsar teclas** con un clic o escribiendo con tu teclado real: baja el recorrido del switch elegido y vuelve con rebote (con el stem, el muelle y los sliders de los stabs).
-  - **Recomendaciones**: el asistente puntúa color (carcasa y keycaps), aprovechamiento del presupuesto, tacto, switches más vendidos y comprobados y calidad del kit (gasket, aluminio), mira también los colores de serie de cada teclado, evita repetir marca y explica por qué recomienda cada opción. En la build propia elige un pack de keycaps concreto con precio que combine con la carcasa. El **modo aleatorio** ahora monta builds con sentido: pack → carcasa que combine (o un kit real del catálogo en su mejor color) → switch popular con el tallo a juego → perfil, acentos y material con pesos realistas.
-- **Presentación y movimiento (v31)**: tipografías Satoshi y Clash Display de Fontshare (se cargan desde su CDN; sin internet usa las del sistema), panel y barra con efecto cristal, ficha con etiquetas finas sobre filetes y grano sutil de fondo. Animaciones con curvas de easings.net: entrada escalonada de la página, acordeones que se abren suaves, teclas que caen en su sitio al cambiar de teclado o pack (en 2D en cascada y en 3D bajando sobre los switches con un pequeño rebote), cámara 3D con easeOutExpo, asistente y avisos con easeOutBack. Si el sistema tiene activado «reducir movimiento», se desactivan.
-- **Montaje animado en 3D (v33)**: al cambiar de teclado (de marca, kit, tamaño, build aleatorio o asistente) se ve primero la carcasa vacía, luego los switches y stabs colocándose fila a fila (1–3 s según el tamaño) y después las keycaps igual. Al cambiar solo las keycaps (pack, perfil, material, leyendas, idioma, kana, acentos…) o al pasar de la vista Switches a Keycaps, se ven las keycaps nuevas poniéndose sobre los switches. La primera vez que abres el 3D también se monta.
-- **Transiciones sin saltos (v32)**: cualquier cambio en 3D se funde con el fotograma anterior en vez de cambiar de golpe; en 2D el dibujo anterior se desvanece sobre el nuevo y la altura cambia suave; la primera vez que abres el 3D la cámara entra girando. **Más realismo en todos los teclados**: los switches se ven entre keycap y keycap, la placa tiene sombras de contacto suaves bajo cada tecla y junto a las paredes, el teclado tiene una sombra ceñida sobre la mesa y los cantos de la carcasa son más suaves.
-- **Probador de teclado** (botón ⌨ Probar teclado, o directamente `http://IP:1707/?probar`): enchufa tu teclado y pulsa cada tecla. Se ve cuáles funcionan (verde), cuáles faltan, las que hacen **doble pulsación** (chatter, en naranja), cuántas teclas lee a la vez (rollover) y un registro con el código de cada tecla y cuánto tiempo estuvo pulsada. Elige tamaño, ISO/ANSI e idioma para que coincida con el tuyo; Fn sale como no detectable y la rueda se marca si manda volumen.
-- **Asistente** (sale la primera vez y con el botón 🧭 Asistente): "¿Qué quieres hacer hoy?" → mirar una build pre-hecha o hacer la tuya; luego presupuesto, colores y táctil/lineal, y prepara el teclado (o te da 3 opciones) sin pasarse del presupuesto. En la build propia suma kit + switches + stabs + keycaps aproximadas.
-- Tamaños: 100%, TKL, 75%, 65%, 60%, 40%, **65/75%/TKL/96% + rueda**, **75% + pantalla** (estilo Ajazz AK820 Pro / Yunzii AL80) y **98% + pantalla**, con rueda metálica. La pantalla puede mostrar reloj, el nombre del build, una imagen tuya o ir apagada · ISO/ANSI · leyendas en español o inglés (UK en ISO, US en ANSI) · **subleyenda japonesa** (hiragana en posición JIS, como los kits Gaijin/Hiragana de GMK Red Samurai): latín + kana o solo kana, en 2D y 3D, con una fuente japonesa incluida (subset de Noto Sans CJK JP, licencia OFL) y color propio para el kana (p. ej. rojo).
-- Carcasa: material/acabado + 16 colores o uno personalizado.
-- 175 switches para montar (incluye MMD Vivian V2, Wuque WS Morandi, Keygeek Y2, Gateron Baby Kangaroo 2.0, Gateron x Sillyworks Type R, TTC Silent Frozen V2, Akko Penguin Silent, Gateron Magnetic Jade Pro y TTC KOM POM) con filtro por tipo, marca y buscador; 167 contrastados (✓). Los switches propietarios de marcas comerciales (Razer, Logitech, Corsair, SteelSeries…) ya no salen en la lista: solo vienen montados en su teclado. **Compatibilidad**: cada teclado tiene su PCB (MX mecánico, magnético Hall effect, óptico propietario o EC) y solo deja elegir switches que funcionan en él. Botón **🔊 Sonido** para oír cada switch en YouTube.
-- **Stabs**: atornillados al PCB (screw-in), clip-in o de placa, con explicación de cada tipo y cuántos lleva el layout (2u y barra espaciadora). En la vista Switches se ven los tornillos o el anclaje a la placa.
-- **Teclados de marca**: 67 modelos de serie (incluye MonsGeek FUN60 Pro y FUN60 Ultra magnéticos, Gamakay TK75 Pro y LK75 y Royal Kludge R75, todos hot-swap) (Krom, Tempest, Trust, MonsGeek, NuPhy, Yunzii, Glorious, Akko, Corsair, Razer, Logitech, Mars Gaming, Newskill, Redragon, Keychron, Ajazz, Ducky, HyperX, SteelSeries, Wooting, ASUS ROG, Epomaker, AULA, Royal Kludge, Leopold, Varmilo) para cargar y modificar. Los que se venden en varios colores lo enseñan con **Color de serie** (p. ej. AULA F75 Max en negro side-printed, blanco side-printed, Glacier Blue o blanco y azul). Cada uno carga sus keycaps de serie (colores, teclas de acento como la Esc naranja de Keychron o el Enter rojo de NuPhy, PBT/ABS, leyendas retroiluminadas o impresas, perfil) y lo característico de la carcasa: teclas flotantes, multimedia con rueda, luces laterales, reposamuñecas, tipo de luz (arcoíris, por filas, de un color o sin luz). Colores aproximados a partir de fichas oficiales, tiendas y reviews.
-- **Kits (barebones)**: 48 kits (47 contrastados; el BM40 se vende solo como PCB) con todos sus datos (layout, material y acabado, colores, montaje, placas, PCB, conexión y batería, firmware, ángulo y peso, stabs, espumas y precio aproximado, con enlaces a las fuentes): Weikav Nut65/Lucky65/Nut75, Leobog Hi8, MonsGeek M2, Qwertykeys Neo60/QK80 MK2, Chilkey ND75, Wuque Zoom TKL Dyna, Zuoya GMK67/GMK81/GMK87, MonsGeek M1 V5/M1W/M3W/M5W/M7W, Akko MOD007, Leobog Hi75, KiiBOOM, Epomaker, Feker, CIDOO, KBDfans (Tofu65/Tofu60/KBD67 Lite/KBD75/Tiger Lite), Keychron (Q1 Max, Q2 Pro, Q3 Pro, V1 Max, Q5 Max, Q6 Max), GMMK Pro/3 Pro, Wuque Zoom65/Zoom75/Zoom98, Qwertykeys QK65/QK75N/Neo65/Neo80, Mode Sonnet/Envoy, Bakeneko65 y BM40. "Montar este kit" cambia carcasa, layout, color y stabs y mantiene tus switches y keycaps.
-- **Precios en euros** (nov. 2026, IVA incluido, tiendas de España/UE; "~" = estimado por serie): precio por switch y por el total que necesita el layout, teclados de marca, kits y juegos de stabs. La ficha calcula el **precio aproximado del build sin keycaps** (kit + switches + stabs si el kit no los trae, o el precio del teclado de serie).
-- **Modelos de stabs** con precio medio: Durock V2, TX AP (screw-in y clip-in), C³ Equalz V3, Owlab V3, WS V3.1, Gateron Ink, GMK, Zeal V2, Akko, Cherry clip-in y plate-mount, Everglide Panda V3, Gateron plate-mount V2.
-- **Pantallas en su sitio**: debajo de la rueda (Yunzii AL80), del tamaño de una tecla junto a las flechas (Ajazz AK820 Pro), rueda + pantalla (ROG Azoth), del tamaño de una tecla (AULA F75 Max), tele aparte encima (Epomaker RT100), TKL con pantalla (Apex Pro TKL, GMK87, QK80 MK2…).
-- **Interfaz para móvil**: se activa sola en móviles (pantalla estrecha o táctil pequeña, también en horizontal). Barra inferior con Marcas, Kits, Teclado, Carcasa, Switches, Keycaps y Artisans; cada una abre un panel deslizable desde abajo (se cierra con × o deslizando hacia abajo) y el teclado queda a la vista arriba para ver los cambios al momento y pintar teclas con el dedo.
-- **Se adapta a cualquier pantalla**: móvil, tablet, 1080p, 1440p (2560×1440) y 4K; el 3D se renderiza hasta a 2,5× de resolución (con tope para que vaya fluido) y el PNG 3D se exporta a muy alta resolución (hasta ~36 Mpx).
-- **Detalles realistas** (Carcasa → Detalles realistas): placa/badge (posición, acabado y texto propio), puerto USB-C, interruptores traseros, peso trasero (barra, placa, placa grande o cristal; espejo, cepillado, PVD o del color de la carcasa), LEDs de estado, bordes, altura frontal y ángulo reales. Los teclados de marca y los kits los cargan cuando están documentados. Los logos de marca no se reproducen.
-- **Archivos .keeblab**: guarda el build en un archivo (con tus fotos de artisans y pantalla) y ábrelo o arrástralo a la web para compartirlo.
-- **RGB** opcional en arcoíris, por filas o de un color; con carcasa de acrílico o policarbonato se ven por dentro los switches, la placa, el PCB y la tira LED.
-- **Detalles de carcasa**: teclas flotantes (sin marco, con los switches a la vista), teclas multimedia con rueda de volumen, tiras de luz laterales y reposamuñecas.
-- **Leyendas**: en esquina, arriba centradas (estilo gaming), centradas o impresas en la cara frontal de la tecla (también en 3D); impresas o retroiluminadas (toman el color del LED). Keycaps PBT (mate) o ABS (con brillo).
-- **Packs estilo AliExpress** (44): **Carbon Purple** (morado oscuro, mods morado claro, Esc/Intro/flechas/espacio crema), **TAPTEMPO negro** (leyendas blancas, kana en rojo, Esc/Intro/flechas/espacio blancos), **MoonLight** (crema, morado y rosa, con F1–F4 y F9–F12 claras), degradados (atardecer, océano, aurora, sakura, fuego, lavanda… y uno con los colores que tú elijas), pudding, gelatina/cristal translúcidas, MOA pastel tipo "casita de caramelo", morado y verde estilo mecha, neón y noche cyberpunk, perla blanca/negra tipo skin, telaraña, galaxia, ola japonesa, pétalos de sakura, camuflaje, vaporwave, circuito, café, matcha… con precio orientativo de AliExpress. Diseños propios inspirados en esos estilos, sin logos ni personajes.
-- **Degradado y estampado** a mano: 2 o 3 colores en horizontal, vertical, diagonal o desde el centro, y 10 estampados (telaraña, mármol, glitch, circuito, estrellas, olas, sakura, camuflaje, rejilla, rayas) con su color e intensidad. Material de keycap PBT, ABS, **pudding** o **gelatina**, y perfil **MOA**.
-- Packs de keycaps: 25 estilo GMK (Night Sakura con sus dibujos impresos: Fuji en Retroceso y rama de sakura en Intro, Olivia, Botanical, Laser, 8008, 9009, Bento, Samurai, Dracula…, colores aproximados), los básicos y **Mis packs** (los tuyos, guardados en el navegador).
-- **Pack desde foto**: subes o pegas (Ctrl+V) la foto de un set (AliExpress, Amazon…), haces clic en los colores y se guarda como pack.
-- **Artisans**: 19 diseños de 1u (ángel, demonio, hada y dragón con alas, corazón, corazones, calavera gótica, murciélago, luna, cruz, rosa, gatito, slime, fantasmita, estrella, seta, sakura, rayo, patita) que se ponen en la tecla que quieras con el pincel, y 9 largos para barra espaciadora, shifts, Enter o Retroceso (alas de ángel, alas de dragón, katana, rama de sakura, ola japonesa, luna y montañas, ciudad neón, bambú y koi). En 3D salen esculpidos en resina: cada pieza apoya en la tecla (nada flota), siguen la inclinación de la fila y el dish, los trazos (bigotes, nervios de las alas, bocas) son cordones en relieve, los brillos van barnizados encima, los huecos (ojos de la calavera) van pintados, y los artisans largos se giran solos en teclas verticales (Enter ISO, + del numérico). También puedes subir la foto de un artisan tuyo (esa se queda en tu navegador, no viaja en el enlace).
-- **Artisans de resina** (como los de AliExpress): la keycap entera es de resina transparente y el diseño va encapsulado dentro, a media altura, esculpido en relieve redondeado (no recortes planos), sobre nubes de resina de color con purpurina. El **color de la resina** se elige por artisan (p. ej. la katana en amarillo, verde o rojo) y se aplica también a los que ya has puesto. Las fotos tuyas siguen saliendo impresas encima.
-- **Switches y stabs fieles**: carcasa MX de 14 mm con chaflán, ranura del stem, ventana del LED, pestañas laterales y stem + cruz a la altura real; en carcasas transparentes se ve el muelle. Stabs tipo Cherry con su carcasa, slider con cruz a la altura del stem, alambre doblado en U y hueco en la placa (los de placa llevan pestañas).
-- **Pincel de keycaps sueltas**: pinta teclas concretas con su color o leyenda propia, en 2D o en 3D. Se guardan en el pack y viajan en el enlace.
-- **Perfiles con medidas reales** por fila (Cherry, OEM, SA, MT3, KAT, XDA, DSA; OSA, KSA y MDA aproximados): altura, inclinación y dish cilíndrico o esférico, con vista lateral en el panel.
-- Keycaps: 12 temas básicos, colores a mano (alfas, mods, acento + leyendas), perfil (Cherry, OEM, OSA, KSA, MDA, SA, MT3, KAT, XDA, DSA), Esc/Enter/flechas/espacio en acento.
-- Vista **Switches**: enseña la placa con los switches y stabs.
-- **Modo 3D** (botón 2D/3D): se encuadra solo para que el teclado quepa entero en cualquier pantalla (también al cambiar el tamaño de la ventana, cargar un teclado o poner el reposamuñecas; si has girado o hecho zoom, respeta tu vista) y el botón **⤢ Encuadrar** lo recoloca entero. Solo redibuja cuando algo cambia (no gasta GPU en reposo). gira el teclado con el ratón o el dedo, zoom con la rueda o pellizco, clic derecho para moverlo. Botones de vista Frontal, Lateral, Cenital y 3/4, y giro automático. Las keycaps salen con su altura y escultura por filas según el perfil (canto superior suavizado y dish con más detalle), leyendas y estampados en alta resolución (nítidos aunque acerques la cámara), la carcasa con la inclinación típica y el material (metal, translúcido, madera…). "Exportar PNG" en 3D guarda la vista actual con la ficha. Usa three.js (MIT), incluido dentro del propio HTML, así que sigue funcionando sin internet.
-- **Copiar enlace**: la URL lleva el build completo, quien la abra ve exactamente lo mismo.
-- **Exportar PNG** con la ficha técnica debajo · modo **Presentar** · builds guardados.
+To add or fix a translation, edit `src/i18n-en.json` and run `npm run build` again.
 
-Nota: los enlaces con la IP local solo funcionan dentro de tu red, salvo que expongas el servidor (Tailscale, Cloudflare Tunnel…).
-Fuerzas y recorridos de switches son orientativos: cada fabricante mide distinto (actuación vs. fondo).
+## Performance
+- three.js and its extras are only compiled when you open the 3D view, or in the background once the page has loaded. In `dist/` they also live in a separate file that isn't even downloaded until then. While it arrives, the 3D view shows "Loading 3D…", and if the connection fails it warns you and stays in 2D. In the single-file `index.html` they are embedded as text.
+- In `dist/` resources are named by content and cached for a year: on return visits only `index.html` (8 KB gzipped) is revalidated.
+- In 3D the hidden 2D keyboard isn't redrawn, and dragging colors or sliders batches the changes into one render per frame.
+- The previous 3D scene is released after the new one is drawn, so shaders are reused instead of recompiled on every change. The plate shadow and the contact shadow are cached.
+- Adaptive resolution: if the GPU can't keep up while you rotate the camera, the resolution drops and recovers when you let go.
+- Fonts are bundled (subset to Latin and to the weights in use, ~62 KB in total) and load without blocking the first paint; in `dist/` they're preloaded and cached for a year.
+- The gradient-and-grain background is a fixed layer behind everything. It used to be a blended layer on top of the page, which forced the whole screen to repaint on every 3D frame.
+
+## Features
+- **v42 · English**: the site and the README are now also in English, with an ES / EN switch (remembered in the browser; your build is kept when you switch). In English, dates and decimals use English formatting and a new keyboard starts as ANSI with US legends.
+- **v41 · visual polish, fully offline**: new fonts bundled into the site (Geist for the interface and legends, Bricolage Grotesque for headings and Geist Mono for labels), so it looks the same with or without a connection and no external server is ever contacted. The emojis in the top bar, the mobile navigation and the buttons are now SVG icons (Lucide) that look the same on Windows, Mac, Android and iPhone. Tabular figures in prices, the open accordion is marked with a colored bar, and the auto-rotate icon spins. Exported PNGs use the same typeface as the site, and long spec lines (price, feel…) wrap instead of overlapping.
+- **v40.1**: in the comparator, the A/B selectors and tabs always stay visible at the top (only the content scrolls). "Size" has a color legend, and each dimension is labeled with its keyboard's name.
+- **v40 · keyboard comparator** (⚖ Compare button in the top bar):
+  - **What you can compare**: your current build, your saved builds, any of the 78 stock keyboards or the 50 kits, mixed however you like.
+  - **True-scale size, EloShapes style**:
+    - Overlaid silhouettes in top, side and front view on a 10 mm grid, with each keyboard's measurements.
+    - They can be aligned by the center or by the front corner.
+    - Spec-sheet measurements are used where available; otherwise they're estimated from the 3D model, and it says which is which.
+  - **Side-by-side spec sheet**:
+    - Price, layout, dimensions, weight, height and typing angle, mounting, switches and technology (mechanical, magnetic or optical).
+    - Hot-swap (3 or 5 pin, magnetic or soldered), firmware and software (QMK/VIA or the brand's own app), whether it can be configured from the browser, connectivity, polling rate, battery and RGB.
+    - A ✓/✕ feature summary with linked sources. The best value in each row is shown in green.
+  - **Estimated comfort** (out of 10): it takes into account the height you type at (front lip + bottom-row keycap), the real typing angle, the mounting style, the switch force and the wrist rest. Every point added or taken away is explained.
+  - **Both in 3D**: side by side at the same scale, with their fronts aligned and a stripe in each one's color in front.
+  - **Spec sheets for all 78 stock keyboards**, taken from official spec sheets and reviews or from each brand's general data. Anything that couldn't be confirmed is shown as "no data".
+  - Fixed the ATK Edge 75 HE price text, which still said 270 €.
+- **v39**:
+  - **Studio lighting for reflections**: the generic environment is replaced by a photo studio with a large window overhead, side strips (one warm, one cool), a back light and a front fill. Chamfers, the knob and the keycaps get long highlights like in product photos.
+  - **Anodized aluminum** with a sealed oxide layer (a soft sheen over the metal): dark cases no longer look flat.
+  - **Baked ambient occlusion** on the case: it darkens where it touches the desk and at the bottom of the key well.
+  - **GravaStar Mercury rebuilt**: raised ribs blended into the sides and front (they used to look like loose cables) and sturdier claw feet, with a polished joint and the tip resting on the desk.
+  - **NuPhy Halo75 V2** with its real dimensions: 21.1 mm high at the front, 32.8 mm at the back and 134.9 mm deep (about 5° of tilt).
+  - **Performance**: the translucent base of the Halo design no longer uses transmission (saving an extra render pass), and on phones the pixel ratio is capped at 2×.
+  - All 78 keyboards and 50 kits checked in 3D and 2D, with no errors.
+- **v38**:
+  - **Cases modeled from their profile**: the outline is swept along the real side profile, with a chamfered bottom edge, the wall, the seam between top and bottom case, a chamfer or fillet on top and a bevel around the key well. Edges stay crisp where a machined case has them.
+  - **Case designs** ("Case design" selector, also available for your own keyboard):
+    - Two pieces with a seam (Keychron Q, GMMK Pro, ATK Edge 75).
+    - Evo80: convex fillet, concave fillet between the two pieces, front LED strip, mirror accent with LEDs between the navigation cluster and the arrows, and a battery back in another color.
+    - Evo75: raised top frame.
+    - Halo: aluminum top and translucent base with the light bar (NuPhy Halo75 V2).
+    - Exoskeleton with polished ribs and articulated rear feet (GravaStar Mercury K1 Pro and K1). It's an approximation based on review descriptions.
+    - Retro console with mode and volume dials, buttons and a red power LED (8BitDo).
+    - Side rails with machined windows and a separate cover for the F row (IQUNIX EZ80).
+  - **Polished (diamond-cut) chamfer** in the edge selector, and a **color for the base or back piece**.
+  - **3D loading**: legend textures are reused between rebuilds. Changing a color or the case went from ~100 ms to ~15–30 ms. Off-screen legends free their GPU memory, and a leak in backlit legend textures is fixed.
+  - **On phones or devices with ≤ 4 GB of memory**, lighter-resolution shadows and legends.
+  - Tighter **framing** of the keyboard, and the ATK Edge 75 HE price fixed (161.95 € at ATK's European store).
+- **v37**: the site is published as several files (`dist/`) for servers, with long caching, precompressed `.gz` files and three.js on demand; the single-file version is kept for PCs. See "Hosting it on ZimaOS".
+- **v36**:
+  - **11 new assembled keyboards** (78 in total): GravaStar Mercury K1 Pro and Mercury K1, ATK 68 V2, ATK RS6 Ultra and ATK Edge 75 HE, 8BitDo Retro Mechanical Keyboard and Retro 108, Qwertykeys Evo80, Evoworks Evo75, IQUNIX EZ80 and ZX75.
+  - **Tofu-style standalone cases** (50 kits): Tofu60 Redux V2 and Tofu60 3.0, plus a breakdown for the Tofu60/65 2.0. These show a **case only** notice: the PCB and plate are bought separately, and the total price already includes them (case + PCB + plate), also in the shopping list.
+  - **19 new switches** (194 in total): Gateron Optical Red, Yellow, Silver, White, Black, Brown and Blue (KS-15; only for optical PCBs, and the wizard and random mode never put them on MX PCBs); Akko Creamy Yellow, Creamy Purple, Piano and Crystal Silver U1; Gateron Baby Raccoon 2.0, Plus, Snowy Yellow, Snowy Pink and Snowy Silver, Magnetic Jade Silent, Magnetic Jade Attraction and Black Lotus HE. Prices for 25 switches rechecked in EU stores.
+  - **Real GMK prices**: each GMK set shows its original price (in store if it's still on sale or, if it was a group buy, the approximate resale price according to Milktooth) and, in brackets, what a PBT clone costs on AliExpress. The spec sheet and the total show both options.
+  - **3D desk**: the "Wooden desk", "Dark walnut desk", "White marble", "Black desk mat", "Table green" and "Bright studio" backgrounds put a real surface under the keyboard (procedural texture that receives the shadow and fades into the background).
+  - **100% keyboards**: the gap above the numpad is no longer empty; it has the LED panel (Num Lock, Caps Lock, Scroll Lock) in 2D and 3D.
+- **v35**:
+  - **36 new switches** (175 in total) from Akko, HMX, Durock, Keygeek, Huano, Cherry, Gateron and Outemu, including the best sellers of 2026. Specs from kbd.news spec sheets and official stores.
+  - **Where to buy**: the spec sheet lists every part of the build (keyboard or kit, switches, keycaps, stabs) with search buttons for Amazon.es and AliExpress; also on each kit card and on the chosen switch. These are searches, not affiliate links.
+  - **New color customizer**: a preview with sample keys, editable hex codes, the WCAG contrast of each legend with a one-click fix (keeping the hue), swap alphas/mods, invert, undo, eyedropper (Chrome/Edge), recent colors and a palette generator from one color (monochrome, complementary, analogous, triad, split complementary, pastel, dark and retro) or at random.
+  - **Remodeled switches and stabs**: MX housing with a straight skirt and chamfered roof, side latch windows, a frosted LED window, a stem with rounded edges and an MX cross at real size (4 mm, 1.17/1.31 mm arms) and a 7-coil spring in clear housings. Stabs with a real-size housing, a slider on the key's axis with its cross, and a U-shaped wire with smooth bends that runs behind and, for screw-in ones, under the plate.
+  - **Animations**: each switch drops in as one piece and "clicks" into place; keycaps come down slightly tilted and settle with a wobble; the assembly no longer stops if the scene is rebuilt halfway. In 3D you can **press keys** with a click or by typing on your real keyboard: the chosen switch travels down and springs back (with the stem, the spring and the stab sliders).
+  - **Recommendations**: the wizard scores color (case and keycaps), use of the budget, feel, best-selling and verified switches and kit quality (gasket, aluminum). It also looks at each keyboard's stock colors, avoids repeating brands and explains why it recommends each option. For your own build it picks a specific keycap set with a price that matches the case. **Random mode** now builds sensible setups: keycap set → a matching case (or a real kit from the catalog in its best color) → a popular switch with a matching stem → profile, accents and material with realistic weights.
+- **Animated 3D assembly (v33)**: when you change keyboard (brand, kit, size, random build or wizard) you first see the empty case, then the switches and stabs placed row by row (1–3 s depending on size), then the keycaps the same way. When only the keycaps change, you see the new keycaps going onto the switches. The first time you open the 3D view it is assembled too.
+- **Seamless transitions (v32)**: any change in 3D crossfades from the previous frame instead of switching abruptly; in 2D the previous drawing fades out over the new one. **More realism on every keyboard**: switches are visible between keycaps, the plate has soft contact shadows and the keyboard casts a tight shadow on the desk.
+- **Motion (v31)**: staggered page entrance, smoothly opening accordions, keys dropping into place when you change keyboard or keycap set, an eased 3D camera, and the wizard and notices with a springy entrance. They're turned off if the system has "reduce motion" enabled.
+- **Keyboard tester** (⌨ Test keyboard button, or directly at `http://IP:1707/?probar`): plug in your keyboard and press every key. It shows which ones work (green), which are missing, which **double-press** (chatter, in orange), how many keys it reads at once (rollover) and a log with each key's code and how long it was held. Choose the size, ISO/ANSI and language to match yours; Fn is shown as undetectable, and the knob is marked if it sends volume.
+- **Wizard** (shown on the first visit and with the 🧭 Wizard button): "What do you want to do today?" → browse a ready-made build or make your own; then budget, colors and tactile/linear, and it sets up the keyboard (or gives you 3 options) without going over budget. For your own build it adds up kit + switches + stabs + approximate keycaps.
+- Sizes: 100%, TKL, 75%, 65%, 60%, 40%, **65/75%/TKL/96% + knob**, **75% + screen** (Ajazz AK820 Pro / Yunzii AL80 style) and **98% + screen**, with a metal knob. The screen can show a clock, the build's name, your own image or be off · ISO/ANSI · Spanish or English legends (UK on ISO, US on ANSI) · **Japanese sublegends** (hiragana in JIS positions): Latin + kana or kana only, in 2D and 3D, with a bundled Japanese font (a subset of Noto Sans CJK JP, OFL licence) and its own color for the kana.
+- Case: material/finish + 16 colors or a custom one.
+- **194 switches** to build with, with filters by type and brand and a search box; verified ones are marked ✓. Proprietary switches from commercial brands (Razer, Logitech, Corsair, SteelSeries…) only come fitted to their keyboard. **Compatibility**: each keyboard has its own PCB (mechanical MX, magnetic Hall effect, proprietary optical or EC) and only lets you choose switches that work on it. A **🔊 Sound** button lets you hear each switch on YouTube.
+- **Stabs**: screw-in, clip-in or plate-mount, with an explanation of each type and how many the layout needs (2u and spacebar). In the Switches view you can see the screws or the plate mounting. Stab models with an average price: Durock V2, TX AP, C³ Equalz V3, Owlab V3, WS V3.1, Gateron Ink, GMK, Zeal V2, Akko, Cherry, Everglide Panda V3 and Gateron plate-mount V2.
+- **78 brand keyboards** (Krom, Tempest, Trust, MonsGeek, NuPhy, Yunzii, Glorious, Akko, Corsair, Razer, Logitech, Mars Gaming, Newskill, Redragon, Keychron, Ajazz, Ducky, HyperX, SteelSeries, Wooting, ASUS ROG, Epomaker, AULA, Royal Kludge, Leopold, Varmilo, GravaStar, ATK, 8BitDo, IQUNIX…) to load and modify. Those sold in several colors offer a **Stock color** choice. Each one loads its stock keycaps (colors, accent keys like Keychron's orange Esc or NuPhy's red Enter, PBT/ABS, backlit or printed legends, profile) and the defining features of its case: floating keys, media keys with a knob, side lights, wrist rest, lighting type. Colors are approximated from official spec sheets, stores and reviews.
+- **50 barebone kits** with all their data (layout, material and finish, colors, mounting, plates, PCB, connectivity and battery, firmware, angle and weight, stabs, foams and approximate price, with links to the sources). "Build this kit" changes the case, layout, color and stabs and keeps your switches and keycaps.
+- **Prices in euros** (Nov 2026, VAT included, Spanish/EU stores; "~" = estimated from the series): price per switch and for the total the layout needs, brand keyboards, kits and stab sets. The spec sheet works out the **approximate build price without keycaps**.
+- **Screens where they belong**: under the knob (Yunzii AL80), key-sized next to the arrows (Ajazz AK820 Pro), knob + screen (ROG Azoth), a separate TV on top (Epomaker RT100), TKL with a screen (Apex Pro TKL, GMK87, QK80 MK2…).
+- **Mobile interface**: switches on automatically on phones. A bottom bar with Brands, Kits, Keyboard, Case, Switches, Keycaps and Artisans; each opens a sheet that slides up from the bottom, and the keyboard stays visible at the top so you can see changes instantly and paint keys with your finger.
+- **Fits any screen**, from phones to 4K; the 3D view renders at up to 2.5× resolution and the 3D PNG is exported at up to ~36 MP.
+- **Realistic details** (Case → Realistic details): badge, USB-C port, rear switches, rear weight, status LEDs, edges, real front height and angle. Brand logos are not reproduced.
+- **.keeblab files**: save the build to a file (with your artisan and screen photos) and open it or drag it onto the site to share it.
+- Optional **RGB** in rainbow, per row or a single color; with an acrylic or polycarbonate case you can see the switches, plate, PCB and LED strip inside.
+- **Legends**: in the corner, top-centered, centered or on the front face; printed or backlit. PBT (matte) or ABS (glossy) keycaps.
+- **Keycap sets**: GMK-style sets (colors approximate), basics, 44 AliExpress-style sets (original designs, no logos or characters), **My sets** saved in the browser, and **set from a photo** (upload or paste a photo and click on its colors). Plus hand-made **gradients and patterns**, pudding and jelly materials and the MOA profile.
+- **Artisans**: 19 1u designs and 9 long ones for the spacebar, shifts, Enter or Backspace, placed with the brush and sculpted in resin in 3D, plus **resin artisans** with the design encapsulated inside and a selectable resin color. You can also upload a photo of your own artisan.
+- **Single-keycap brush**: paint specific keys with their own color or legend, in 2D or 3D.
+- **Profiles with real measurements** per row (Cherry, OEM, SA, MT3, KAT, XDA, DSA; OSA, KSA and MDA approximated), with a side view in the panel.
+- **3D mode**: auto-framing, Front/Side/Top/3/4 views, auto-rotate, press keys with the mouse or your real keyboard, and "Export PNG" with the spec sheet. It only redraws when something changes.
+- **Copy link**: the URL contains the full build, so whoever opens it sees exactly the same thing.
+- **Export PNG** with the spec sheet underneath · **Present** mode · saved builds.
+
+Note: links with your local IP only work inside your network, unless you expose the server (Tailscale, Cloudflare Tunnel…).
+Switch forces and travel are approximate: every manufacturer measures differently (actuation vs. bottom-out).

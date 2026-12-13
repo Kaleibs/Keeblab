@@ -2,6 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>/* idioma: ?lang=en|es > el último elegido > el del navegador. En inglés se oculta la página hasta traducirla (nunca más de 4 s) */
+(function(){var d=document.documentElement,l;try{l=new URLSearchParams(location.search).get("lang");if(l==="en"||l==="es")localStorage.setItem("keeblab-lang",l);else l=localStorage.getItem("keeblab-lang")}catch(e){}
+if(l!=="en"&&l!=="es")l=/^es\b/i.test(navigator.language||"es")?"es":"en";d.dataset.lang=l;d.lang=l;
+if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remove("i18n-wait")},4000)}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>KeebLab · Configurador de teclados</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect x='1' y='6' width='32' height='22' rx='5' fill='%239d5cff'/%3E%3Cg fill='%23120d1f'%3E%3Crect x='5' y='10' width='5' height='5' rx='1.2'/%3E%3Crect x='11.5' y='10' width='5' height='5' rx='1.2'/%3E%3Crect x='18' y='10' width='5' height='5' rx='1.2'/%3E%3Crect x='24.5' y='10' width='5' height='5' rx='1.2'/%3E%3Crect x='5' y='17' width='8' height='5' rx='1.2'/%3E%3Crect x='14.5' y='17' width='15' height='5' rx='1.2'/%3E%3C/g%3E%3C/svg%3E">
@@ -19,6 +23,7 @@
   <div class="brand">
     <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="6" width="32" height="22" rx="5" fill="#9d5cff"/><g fill="#120d1f"><rect x="5" y="10" width="5" height="5" rx="1.2"/><rect x="11.5" y="10" width="5" height="5" rx="1.2"/><rect x="18" y="10" width="5" height="5" rx="1.2"/><rect x="24.5" y="10" width="5" height="5" rx="1.2"/><rect x="5" y="17" width="8" height="5" rx="1.2"/><rect x="14.5" y="17" width="15" height="5" rx="1.2"/></g></svg>
     <div><b>KeebLab</b><small>Configurador de teclados custom · <span id="ver"></span></small></div>
+    <div class="langsw" role="group" aria-label="Idioma · Language" data-noi18n><button type="button" data-setlang="es" lang="es" title="Español">ES</button><button type="button" data-setlang="en" lang="en" title="English">EN</button></div>
   </div>
 
   <details class="ctl" id="secBuild">
@@ -301,7 +306,7 @@
 <nav class="mnav" id="mnav" aria-label="Secciones"></nav>
 
 <main>
-  <div class="mtop"><b>KeebLab</b><span id="verM"></span></div>
+  <div class="mtop"><b>KeebLab</b><span id="verM"></span><div class="langsw" role="group" aria-label="Idioma · Language" data-noi18n><button type="button" data-setlang="es" lang="es" title="Español">ES</button><button type="button" data-setlang="en" lang="en" title="English">EN</button></div></div>
   <div class="toolbar">
     <div class="seg" id="mode"><button data-v="2d">2D</button><button data-v="3d">3D</button></div>
     <div class="seg" id="view"><button data-v="caps">Keycaps</button><button data-v="switches">Switches</button></div>
@@ -388,6 +393,8 @@
 ;/*@ORBIT*/
 ;/*@ROOMENV*/
 ;/*@SVGLOADER*/</script>
+<!-- traducción inglesa (src/i18n-en.json): incrustada aquí en el archivo único; en dist/ va aparte y solo se descarga en inglés -->
+<script type="application/json" id="i18nEn">/*@I18N*/</script>
 <script>/*@APP*/</script>
 </body>
 </html>

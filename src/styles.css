@@ -548,3 +548,10 @@ details.ctl[open]>summary::before{transform:scaleY(1)}
 html.mob .mnav{gap:4px;padding-left:6px;padding-right:6px}
 .mnav button{min-width:46px;padding:7px 0 6px;font:600 10px/1.1 var(--font-ui);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:370px){.mnav button{font-size:9.5px;letter-spacing:-.02em}}
+
+/* ============ selector de idioma ============ */
+html.i18n-wait body{visibility:hidden}
+.langsw{display:flex;gap:2px;margin-left:auto;flex:none;border:1px solid var(--line);border-radius:9px;padding:2px}
+.langsw button{background:none;border:0;color:var(--mut);font:inherit;font-size:11px;font-weight:600;letter-spacing:.05em;padding:4px 7px;border-radius:7px;cursor:pointer;transition:background .15s,color .15s}
+.langsw button:hover{color:var(--txt)}
+.langsw button[aria-pressed=true]{background:var(--acc);color:var(--accTxt)}
