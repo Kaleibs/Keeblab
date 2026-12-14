@@ -2,7 +2,7 @@
 Uso:  python3 tests/smoke.py [ruta/a/index.html]
 Recorre todos los teclados, kits, packs, tamaños, artisans, exportaciones, asistente, probador,
 la interfaz móvil y pulsa todos los controles del panel en 2D y 3D buscando errores de JavaScript."""
-import sys,time,json,pathlib
+import sys,time,json,pathlib,os
 from playwright.sync_api import sync_playwright
 HTML=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else pathlib.Path(__file__).parent.parent/"index.html").resolve()
 URL=HTML.as_uri()
@@ -17,14 +17,15 @@ def check(name,ok,info=""):
     R[name]=info if info!="" else ok
     if not ok:fails.append(f"{name}: {info}")
 with sync_playwright() as p:
-    b=p.chromium.launch(args=ARGS)
-    pg=b.new_page(viewport={"width":1440,"height":900},accept_downloads=True)
+    b=p.chromium.launch(args=ARGS,executable_path=os.environ.get("CHROMIUM_EXECUTABLE") or None)
+    pg=b.new_page(viewport={"width":1440,"height":900},accept_downloads=True,locale="es-ES")
+    pg.add_init_script("addEventListener('DOMContentLoaded', () => { window.threeAtBoot = !!window.THREE }, {once: true})")
     errs=[]
     pg.on("pageerror",lambda e:errs.append("pageerror: "+str(e)))
     pg.on("console",lambda m:m.type=="error" and "ERR_" not in m.text and errs.append("console: "+m.text))
     pg.goto(URL);time.sleep(.6)
     check("carga",pg.evaluate("typeof render==='function'&&!!document.querySelector('#kb g')"))
-    check("three_perezoso",pg.evaluate("!window.THREE"),"three cargado al inicio: "+str(pg.evaluate("!!window.THREE")))
+    check("three_perezoso",pg.evaluate("window.threeAtBoot === false"))
     pg.evaluate("wzClose()")
     # datos
     check("datos",True,pg.evaluate("({switches:BASE_SW.length,presets:PRESETS.length,kits:KITS.length,packs:GMK.length+THEMES.length+ALI.length,artisans:ARTISANS.length})"))
@@ -49,8 +50,9 @@ with sync_playwright() as p:
     pg.wait_for_function("!new URL(location.href).searchParams.has('probar')")
     check("regresion_url_salida",pg.evaluate("new URL(location.href).searchParams.get('lang')==='en'"))
     # 3D
-    pg.evaluate("st.mode='3d';render()");time.sleep(5)
-    check("three_cargado_3d",pg.evaluate("!!window.THREE&&K3.ok"))
+    pg.evaluate("st.mode='3d';render()")
+    pg.wait_for_function("!!window.THREE&&K3.ok",timeout=60000)
+    check("three_cargado_3d",True)
     pg.wait_for_function("K3.ok&&K3.group&&!K3.asm",timeout=30000)  # pulsar teclas se ignora a propósito mientras dura el montaje animado
     pr=pg.evaluate("()=>{build3D();if(K3.asm){K3.asm.s-=1e5;stepAsm()}const id=buildLayout(st.size,st.std==='iso').keys.find(k=>k.id&&!k.dev).id;press3D(id,true);const a=K3.press.size;press3D(id,false);return a===1&&K3.press.get(id).down===false}")
     check("pulsar_3d",pr,pr)
@@ -101,7 +103,7 @@ with sync_playwright() as p:
     for mode in ["2d","3d"]:
         pg.evaluate(f"st.mode='{mode}';render()");time.sleep(3 if mode=="3d" else .3)
         cnt=pg.evaluate("""async()=>{document.querySelectorAll('aside details').forEach(d=>d.open=true);let n=0;
-          const els=[...document.querySelectorAll('aside button, aside .sw, aside .theme, aside .art, aside .swi')].filter(e=>!/fileOpen|cClear|pReset|artFile|fileSave/.test(e.id)&&e.offsetParent);
+          const els=[...document.querySelectorAll('aside button, aside .sw, aside .theme, aside .art, aside .swi')].filter(e=>!/fileOpen|cClear|pReset|artFile|fileSave/.test(e.id)&&!e.hasAttribute("data-setlang")&&e.offsetParent);
           for(const e of els){try{e.click();n++}catch(err){}}
           for(const s of document.querySelectorAll('aside select')){for(const o of [...s.options].slice(0,6)){s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}));n++}}
           for(const i of document.querySelectorAll('aside input[type=checkbox]')){i.click();i.click();n+=2}

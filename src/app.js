@@ -1628,7 +1628,7 @@ function loadPhoto(file){
       PHOTO.cols[PHOTO.slot]="#"+[R,G,B].map(v=>Math.round(v/n).toString(16).padStart(2,"0")).join("");
       const idx=SLOTS.findIndex(s=>s[0]===PHOTO.slot);PHOTO.slot=SLOTS[(idx+1)%SLOTS.length][0];drawSlots()});
     box.appendChild(cv)};
-  img.onerror=()=>toast("No se pudo abrir la imagen");img.src=url;
+  img.onerror=()=>{URL.revokeObjectURL(url);toast("No se pudo abrir la imagen")};img.src=url;
 }
 /* builds */
 function fillSaved(){const b=store.get("keeblab-builds",[]);$("#saved").innerHTML=`<option value="">— ${b.length?"Elige uno":"Ninguno"} —</option>`+b.map((x,i)=>`<option value="${i}">${String(x.name).replace(/</g,"&lt;")}</option>`).join("")}
@@ -1660,7 +1660,7 @@ function openFile(f){
 /* compartir */
 function share(){
   if(Object.values(st.keyOv).some(v=>v.art&&v.art.startsWith("img:"))||(hasScreen()&&st.screen==="img"&&SCREEN.img)){if(!confirm(I18N.T("El enlace no incluye imágenes propias. Exporta un archivo .keeblab para compartirlas. ¿Copiar el enlace igualmente?")))return;}
-  try{history.replaceState(null,"","#b="+encodeState(st))}catch(e){}
+  try{history.replaceState(history.state,"","#b="+encodeState(st))}catch(e){}
   const url=location.href;
   const done=()=>toast("Enlace copiado");
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(url).then(done,()=>fallbackCopy(url));else fallbackCopy(url);
@@ -2726,7 +2726,7 @@ function render(skipInputs){
   const [,c1,c2]=BGS[st.bg];$("#stage").style.background=`linear-gradient(180deg,${c1},${c2})`;
   if(st.mode==="3d"&&K3.ok)updateDesk();
   renderSwCur();updateSwSel();
-  clearTimeout(render.h);render.h=setTimeout(()=>{try{history.replaceState(null,"","#b="+encodeState(st))}catch(e){}},250);
+  clearTimeout(render.h);render.h=setTimeout(()=>{try{history.replaceState(history.state,"","#b="+encodeState(st))}catch(e){}},250);
 }
 function loadFromHash(){const m=location.hash.match(/#b=([^&]+)/);if(m){const s=decodeState(m[1]);if(s){st=s;return true}}return false}
 
@@ -3014,7 +3014,7 @@ for(let i=0;i<10;i++){TS_CODE[String(i)]="Digit"+i;TS_CODE["kp"+i]="Numpad"+i}
 for(let i=1;i<=12;i++)TS_CODE["f"+i]="F"+i;
 for(const c of "abcdefghijklmnopqrstuvwxyz")TS_CODE[c]="Key"+c.toUpperCase();
 const TS_KNOB=new Set(["AudioVolumeUp","AudioVolumeDown","AudioVolumeMute"]);
-const TS={on:false,size:"65",iso:true,lang:"es",keys:[],byCode:new Map(),S:{},held:new Map(),max:0,log:[],extra:new Set(),pushed:false,CH:40};
+const TS={on:false,size:"65",iso:true,lang:"es",keys:[],byCode:new Map(),S:{},held:new Map(),max:0,log:[],extra:new Set(),CH:40};
 function tsLabel(k){if(k.id==="knob")return["Rueda"];if(k.id==="screen")return["Pantalla"];if(k.id==="space")return["Espacio"];
   const L=legendFor(k.id,TS.lang,TS.iso);if(!L)return[k.id];if(L.t==="sym")return L.s?[L.s,L.b]:[L.b];return[L.t==="mod"||L.t==="arrow"?L.m:L.b]}
 function tsName(k){const l=tsLabel(k);return l.length>1?l.join(" "):l[0]}
@@ -3072,15 +3072,16 @@ function tsUp(e){if(!TS.on)return;e.preventDefault();e.stopPropagation();
   TS.held.delete(key);tsAddLog("▲",e,ids,ms,"u");ids.forEach(tsPaint);tsStats();tsLog()}
 function tsClearHeld(){if(!TS.held.size)return;const ids=[...TS.held.values()].flat();TS.held.clear();ids.forEach(tsPaint);tsStats()}
 function tsSync(){$("#tsSize").value=TS.size;setPressed($("#tsStd"),TS.iso?"iso":"ansi");setPressed($("#tsLang"),TS.lang)}
+const testerInURL=()=>new URLSearchParams(location.search).has("probar");
 function tsOpen(fromLoad){
   if(!TS.on){TS.size=st.size;TS.iso=st.std==="iso";TS.lang=st.lang}
   TS.on=true;$("#tester").hidden=false;document.body.style.overflow="hidden";
   $("#tsTouch").hidden=!(matchMedia("(pointer:coarse)").matches&&!matchMedia("(pointer:fine)").matches);
   tsSync();tsBuild();if(document.activeElement)document.activeElement.blur();
-  if(!fromLoad&&!/[?&]probar\b/.test(location.search)){try{const u=new URL(location.href);u.searchParams.set("probar","");history.pushState({ts:1},"",u.href);TS.pushed=true}catch(e){}}
+  if(!fromLoad&&!testerInURL()){try{const u=new URL(location.href);u.searchParams.set("probar","");history.pushState({...history.state,keeblabTester:true},"",u.href)}catch(e){}}
   document.title="Probador de teclado · KeebLab"}
 function tsClose(fromPop){if(!TS.on)return;TS.on=false;$("#tester").hidden=true;document.body.style.overflow="";document.title=tsClose.title||document.title;
-  if(!fromPop){if(TS.pushed){TS.pushed=false;history.back()}else{try{const u=new URL(location.href);u.searchParams.delete("probar");history.replaceState(null,"",u.href)}catch(e){}}}
+  if(!fromPop){if(testerInURL()&&history.state?.keeblabTester){history.back()}else{try{const u=new URL(location.href);u.searchParams.delete("probar");history.replaceState(history.state,"",u.href)}catch(e){}}}
   render()}
 function tsInit(){
   tsClose.title=document.title;
@@ -3103,7 +3104,7 @@ function tsInit(){
     window.addEventListener("blur",()=>{if(K3.press)for(const id of K3.press.keys())press3D(id,false)})}
   $("#kanaCol").addEventListener("input",e=>{st.kanaCol=e.target.value;render()});$("#kanaColX").addEventListener("click",()=>{st.kanaCol="";render()});window.addEventListener("keyup",tsUp,true);
   window.addEventListener("blur",tsClearHeld);
-  window.addEventListener("popstate",()=>{if(/[?&]probar\b/.test(location.search))tsOpen(true);else tsClose(true)});
+  window.addEventListener("popstate",()=>{if(testerInURL())tsOpen(true);else tsClose(true)});
 }
 
 /* ============ interfaz móvil ============ */
@@ -3281,7 +3282,7 @@ document.body.classList.add("boot");setTimeout(()=>document.body.classList.remov
   KANIM.until=performance.now()+400}
 const fromLink=loadFromHash();
 render();
-const toTest=/[?&]probar\b/.test(location.search);
+const toTest=testerInURL();
 if(toTest)tsOpen(true);
 else if(!fromLink&&!store.get("keeblab-wz-seen",0))wzOpen(); // primera visita: asistente
 window.addEventListener("hashchange",()=>{if(loadFromHash())render()});

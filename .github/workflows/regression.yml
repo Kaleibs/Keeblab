@@ -19,7 +19,10 @@ jobs:
           python-version: '3.12'
       - run: npm ci
       - run: npm run build
+      - run: test -z "$(git status --porcelain -- index.html dist/)"
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium
       - run: python tests/smoke.py index.html
       - run: python tests/smoke.py dist/index.html
+      - run: python tests/qa.py index.html
+      - run: python tests/qa.py dist/index.html
