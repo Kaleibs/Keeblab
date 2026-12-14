@@ -724,7 +724,7 @@ const STABS={
   plate:{n:"De placa (plate-mounted)",c:"De placa",d:"Se enganchan a la placa, no al PCB. Muy típicos en kits económicos y gasket: se cambian sin sacar el PCB, pero suelen tener más juego y ruido si no van bien lubricados. No sirven en montajes sin placa."}};
 const STAB_PROD=[{"id":"durock_v2","n":"Durock V2 Screw-in (Clear/White/Smokey)","t":"screw","eur":18.95,"ex":1,"lube":false,"note":"El clásico de referencia: sonido limpio y poco ruido de cable una vez lubricado; set 4x2u + 1x6.25u."},{"id":"tx_ap_screw","n":"TX AP Screw-in (Rev.4)","t":"screw","eur":19.4,"ex":0,"lube":false,"note":"AP = 'Almost Perfect': tolerancias muy ajustadas, casi sin wobble ni rattle; base kit 4x2u + 6.25u + 7u ($18)."},{"id":"c3_equalz_v3","n":"C³ Equalz V3 Screw-in","t":"screw","eur":16.1,"ex":0,"lube":false,"note":"Muy buena relación calidad-precio, incluye kit de tuning 'Soulmate' con almohadillas para el holee mod; 4x2u + 6.25u + 7u ($15)."},{"id":"owlab_v3","n":"Owlab Owlstab V3 Screw-in","t":"screw","eur":22.6,"ex":0,"lube":false,"note":"Todo POM con cables 'Liquidmetal' que recuperan la forma; muy suaves y estables; 4x2u + 6.25u o 7u (Ozo, 19,50 GBP)."},{"id":"ws_v31","n":"Wuque Studio WS Stabs V3.1 Screw-in","t":"screw","eur":12.95,"ex":1,"lube":false,"note":"Llevan silicona integrada en el stem y carcasa de TPE, por eso suenan apagados y 'thocky'; set regular 4x2u."},{"id":"gateron_ink","n":"Gateron Ink Screw-in","t":"screw","eur":34.95,"ex":1,"lube":false,"note":"Carcasa del mismo material que los switches Box Ink Black V2 y cables bañados en oro; gama premium; 4x2u + 6.25u + 7u."},{"id":"gmk_screw","n":"GMK Screw-in (PCB)","t":"screw","eur":20.4,"ex":0,"lube":false,"note":"Estabilizadores tipo Cherry de calidad sólida y sobrios, vienen desmontados; 4x2u + 6.25u ($19)."},{"id":"zeal_v2","n":"Zeal Transparent Gold-Plated Screw-in V2","t":"screw","eur":24.2,"ex":0,"lube":false,"note":"Un clásico 'endgame' de toda la vida: carcasa transparente y cables bañados en oro; 4x2u + 6.25u ($22,50)."},{"id":"akko_screw","n":"Akko Screw-in","t":"screw","eur":17.84,"ex":1,"lube":false,"note":"Opción económica con cables bañados en oro y almohadilla de teflón; trae de sobra para teclado completo (9x2u + 6.25u + 7u), sin arandelas."},{"id":"cherry_clip","n":"Cherry Clip-in (PCB)","t":"clip","eur":10.8,"ex":0,"lube":false,"note":"El estándar original de encaje a presión en PCB: barato y fiable pero hay que lubricarlo para quitar el traqueteo; 4x2u + 6.25u + cable 7u ($10)."},{"id":"tx_ap_clip","n":"TX AP Clip-in (Rev.4)","t":"clip","eur":17.5,"ex":0,"lube":false,"note":"La versión clip-in de los 'Almost Perfect' para PCBs sin agujero de tornillo; kit TKL 4x2u + 6.25u + 7u (15 GBP)."},{"id":"everglide_panda_v3","n":"Everglide Panda V3 Plate-mount","t":"plate","eur":11.95,"ex":1,"lube":false,"note":"Los plate-mount baratos más populares, buen sonido tras lubricarlos; set 4x2u + 6.25u."},{"id":"gateron_plate_v2","n":"Gateron Plate-mount V2","t":"plate","eur":12.95,"ex":1,"lube":true,"note":"Vienen lubricados de fábrica (según color), listos para montar en placa; versión Silver para switches de recorrido corto."},{"id":"cherry_plate_gold","n":"Cherry Plate-mount Gold-Plated","t":"plate","eur":20.2,"ex":0,"lube":false,"note":"Cherry auténticos con cables bañados en oro para montar en placa; 4x2u + 6.25u o 7u ($18,75 en Zeal)."}]; // precios medios en € (oct. 2026), juego para 60–75%
 const stabProd=()=>STAB_PROD.find(p=>p.id===st.stabModel&&p.t===st.stab)||null;
-function stabCount(){const {keys}=buildLayout(st.size,st.std==="iso");let s2=0,sp=0;for(const k of keys){if(k.dev||k.iso)continue;if(k.w>=6)sp++;else if(k.w>=2||k.h>=2)s2++}return{s2,sp}}
+function stabCount(){const {keys}=buildLayout(st.size,st.std==="iso");let s2=0,sp=0;for(const k of keys){if(hasStab(k)){if(k.w>=6)sp++;else s2++}}return{s2,sp}}
 function stabLine(){const {s2,sp}=stabCount(),p=[],en=I18N.lang==="en";if(s2)p.push(en?`${s2}× 2u`:`${s2} de 2u`);if(sp)p.push(en?`${sp}× spacebar`:`${sp} de barra espaciadora`);return p.length?p.join(" + "):en?"none":"ninguno"}
 // La clave histórica guarda tamaño, formato, material, color, marca y modelo del switch.
 function originalSwitch(){return !!st.retail&&st.retailKey.split("|").slice(4).join("|")===st.sw.brand+"|"+st.sw.name}
@@ -951,7 +951,8 @@ function drawKey(p,k,x,y,U){
     ix=x+g+P.l;iy=y+g+P.t;iw=w-2*g-P.l-P.r;ih=h-2*g-P.t-P.b;
     el("rect",{x:ix,y:iy,width:iw,height:ih,rx:P.ri,fill:top},grp);
     el("rect",{x:ix,y:iy,width:iw,height:ih,rx:P.ri,fill:"url(#capGloss)"},grp);
-    el("rect",{x:ix,y:iy,width:iw,height:ih,rx:P.ri,fill:P.cyl&&k.h<2?"url(#dishCyl)":"url(#dishSph)"},grp);
+    el("rect",{x:ix,y:iy,width:iw,height:ih,rx:P.ri,fill:k.id==="space"?"url(#capGloss)":P.cyl&&k.h<2?"url(#dishCyl)":"url(#dishSph)"},grp);
+    if(!ra&&["f","j","kp5"].includes(k.id))el("rect",{x:ix+iw/2-5,y:iy+ih-6,width:10,height:1.55,rx:.7,fill:shade(cap,.22),stroke:shade(cap,-.16),"stroke-width":.6},grp);
     if(st.pat.id!=="none"&&!(st.keyOv[k.id]&&st.keyOv[k.id].art))el("rect",{x:ix,y:iy,width:iw,height:ih,rx:P.ri,fill:"url(#kbPat)",opacity:st.pat.op},grp);
   }
   const ov=st.keyOv[k.id],art=ov&&artById(ov.art);
@@ -1022,11 +1023,12 @@ function drawLegend(p,k,ix,iy,iw,ih,c){
   lines.forEach((s,i)=>{if(ctr)txt(p,cx,cy+fs*.35+(i-(lines.length-1)/2)*(fs+2),s,fs,c,"middle");else txt(p,ix+pad,iy+11+i*(fs+2),s,fs,c)});
 }
 function drawSwitch(p,k,x,y,U){
+  p=el("g",{"data-id":k.id},p);
   const s=st.sw;let cx=x+k.w*U/2,cy=y+k.h*U/2;
   if(k.iso){cx=x+.875*U;cy=y+U}
   const co=.735*U;el("rect",{x:cx-co/2,y:cy-co/2,width:co,height:co,rx:1.2,fill:"#26282c"},p); // hueco de la placa
-  if(!k.iso&&(k.w>=2||k.h>=2)){ // stabs con su alambre
-    const off=(k.w>=6?2.62:.62)*U,v=k.h>=2;
+  if(hasStab(k)){ // stabs con su alambre
+    const off=stabOffset(k)*U,v=k.h>=2;
     for(const sg of[-1,1]){const sx=v?cx:cx+sg*off,sy=v?cy+sg*off:cy;
       el("rect",{x:sx-(v?10:6.5),y:sy-(v?6.5:10),width:v?20:13,height:v?13:20,rx:1.5,fill:"#26282c"},p);
       el("rect",{x:sx-(v?8:5),y:sy-(v?5:8),width:v?16:10,height:v?10:16,rx:2,fill:"#1d1d21",stroke:"#3a3a40","stroke-width":.8},p);
@@ -1047,8 +1049,11 @@ function drawSwitch(p,k,x,y,U){
   el("rect",{x:cx-6,y:cy-ts/2+2.5,width:12,height:5,rx:1.2,fill:"rgba(0,0,0,0.42)"},p); // ventana LED
   if(clear)el("circle",{cx,cy,r:9.5,fill:"none",stroke:"#c9ccd2","stroke-width":1.2,"stroke-dasharray":"2.2 1.2",opacity:.85},p); // muelle a la vista
   // stem: columna + cruz
+  el("rect",{x:cx-h2,y:cy-h2,width:hs,height:hs,rx:4,fill:"url(#capGloss)"},p);
+  el("rect",{x:cx-9,y:cy-8.5,width:18,height:17,rx:2,fill:"#10121b",stroke:edge,"stroke-width":1},p);
   const st0=shade(s.stem,lum(s.stem)<.2?.22:-.18);
   el("rect",{x:cx-8,y:cy-7,width:16,height:14,rx:2,fill:st0},p);
+  el("rect",{x:cx-8,y:cy-7,width:16,height:14,rx:2,fill:"url(#artShine)"},p);
   el("rect",{x:cx-1.9,y:cy-6,width:3.8,height:12,rx:.6,fill:s.stem},p);
   el("rect",{x:cx-6,y:cy-1.9,width:12,height:3.8,rx:.6,fill:s.stem},p);
 }
@@ -1099,10 +1104,10 @@ function renderKeyboard(){
   const wrH=st.wrist?U*1.75:0,wrG=U*.3,chT=ch+(st.wrist?wrG+wrH:0),tvTop=st.size==="98s"&&scrMode()==="top"?U*1.5:0;
   svg.setAttribute("viewBox",`-10 ${-6-tvTop} ${cw+20} ${chT+sh+6+tvTop}`);
   const defs=el("defs",{},svg);
-  lg(defs,"capGloss",[[0,"#ffffff",.16],[.55,"#ffffff",0],[1,"#000000",.07]]);lg(defs,"mirrorG",[[0,"#f6f7f9",1],[.45,"#9ea3ab",1],[1,"#e6e8ec",1]]);
+  lg(defs,"capGloss",[[0,"#ffffff",.095],[.45,"#ffffff",.012],[1,"#000000",.06]]);lg(defs,"mirrorG",[[0,"#f6f7f9",1],[.45,"#9ea3ab",1],[1,"#e6e8ec",1]]);
   lg(defs,"artShine",[[0,"#ffffff",.5],[.4,"#ffffff",.08],[.7,"#000000",0],[1,"#000000",.22]]);
-  {const g=el("linearGradient",{id:"dishCyl",x1:0,y1:0,x2:1,y2:0},defs);[[0,"#ffffff",.13],[.5,"#000000",.09],[1,"#ffffff",.13]].forEach(([o,c,a])=>el("stop",{offset:o,"stop-color":c,"stop-opacity":a},g));
-   const r=el("radialGradient",{id:"dishSph",cx:.5,cy:.48,r:.6},defs);[[0,"#000000",.12],[.6,"#000000",.03],[1,"#ffffff",.14]].forEach(([o,c,a])=>el("stop",{offset:o,"stop-color":c,"stop-opacity":a},r));}
+  {const g=el("linearGradient",{id:"dishCyl",x1:0,y1:0,x2:1,y2:0},defs);[[0,"#ffffff",.055],[.45,"#000000",.056],[1,"#ffffff",.04]].forEach(([o,c,a])=>el("stop",{offset:o,"stop-color":c,"stop-opacity":a},g));
+   const r=el("radialGradient",{id:"dishSph",cx:.5,cy:.48,r:.6},defs);[[0,"#000000",.08],[.6,"#000000",.025],[1,"#ffffff",.05]].forEach(([o,c,a])=>el("stop",{offset:o,"stop-color":c,"stop-opacity":a},r));}
   {const kg=el("radialGradient",{id:"knobG",cx:.38,cy:.32,r:.85},defs);const mc=lum(st.caseColor)<.18?"#b9bcc2":shade(st.caseColor,.12);[[0,shade(mc,.6)],[.35,shade(mc,.2)],[.7,mc],[1,shade(mc,-.4)]].forEach(([o,c])=>el("stop",{offset:o,"stop-color":c},kg));}
   lg(defs,"caseGloss",[[0,"#ffffff",.25],[.1,"#ffffff",.06],[.8,"#000000",0],[1,"#000000",.28]]);
   const fb=el("filter",{id:"kbBlur",x:"-10%",y:"-80%",width:"120%",height:"260%"},defs);el("feGaussianBlur",{stdDeviation:9},fb);
@@ -1210,7 +1215,12 @@ function specItems(n){
 }
 function renderSpec(n){
   const box=$("#spec");box.textContent="";
-  const h=document.createElement("h3");h.textContent=st.name||"Mi teclado";box.appendChild(h);
+  const head=document.createElement("div");head.className="specHead";
+  const h=document.createElement("h3");h.textContent=st.name||"Mi teclado";head.appendChild(h);
+  const info=document.createElement("span");info.className="specPrice";info.dataset.noi18n="";
+  const en=I18N.lang==="en",partial=!st.retail&&(!st.kit||!st.kcPrice);
+  info.textContent=(partial?"Subtotal":(en?"Estimate":"Estimación"))+" ≈ "+fmtE(priceInfo().total+st.kcPrice);
+  head.appendChild(info);box.appendChild(head);
   const g=document.createElement("div");g.className="grid";box.appendChild(g);
   for(const [k,v,c] of specItems(n)){
     const it=document.createElement("div");it.className="it";
@@ -1321,7 +1331,25 @@ function cpInit(){
 function setPressed(container,val){container.querySelectorAll("button[data-v]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===String(val))))}
 function bindSeg(id,key){const c=$("#"+id);c.addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;st[key]=b.dataset.v;render()})}
 
+// Crea los catálogos al abrir el panel, antes de medir su altura para el acordeón.
+function lazyPanel(id,draw){
+  const section=document.getElementById(id);
+  const once=()=>{if(section.pendingDraw){section.pendingDraw=null;draw()}};
+  section.pendingDraw=once;
+  if(section.open)once();
+  section.addEventListener("toggle",()=>{
+    if(!section.open)return;
+    once();
+    if(id==="secSw"){
+      if(renderSwList.plat!==st.plat)renderSwList();
+      else updateSwSel();
+    }
+    if(id==="secCaps")syncThemes();
+  });
+}
 function buildStaticUI(){
+  lazyPanel("secSw",renderSwList);
+  initTools();
   $("#size").innerHTML=Object.keys(SIZES).map(k=>`<button data-v="${k}">${SIZES[k].c}</button>`).join("");
   ["size","std","lang","kana","legendPos","spaceColor","view","mode","screen","legStyle","capMat","stab"].forEach(id=>bindSeg(id,id));
   $("#stabModel").addEventListener("change",e=>{st.stabModel=e.target.value;render()});
@@ -1361,7 +1389,7 @@ function buildStaticUI(){
   cs.addEventListener("click",e=>{const b=e.target.closest(".sw");if(!b)return;st.caseColor=b.dataset.c;render()});
   $("#caseColor").addEventListener("input",e=>{st.caseColor=e.target.value;renderSoon(true)});
   const th=$("#themes");
-  renderThemes();
+  lazyPanel("secCaps",()=>{renderThemes();syncThemes()});
   th.addEventListener("click",e=>{
     const x=e.target.closest(".x");
     if(x){const i=+x.dataset.i,pk=myPacks[i];if(pk&&confirm(I18N.T(`¿Borrar el pack "${pk.name}"?`))){myPacks.splice(i,1);store.set("keeblab-packs",myPacks);renderThemes();render()}return}
@@ -1391,7 +1419,7 @@ function buildStaticUI(){
   $("#cHousing").innerHTML=Object.entries(HOUSING_N).map(([k,n])=>`<option value="${k}">${n}</option>`).join("");
   $("#cAdd").addEventListener("click",addCustom);
   $("#cClear").addEventListener("click",()=>{if(!customSw.length)return toast("No tienes switches propios");if(!confirm(I18N.T("¿Borrar todos tus switches personalizados?")))return;customSw=[];store.set("keeblab-custom-sw",customSw);fillBrands();renderSwList();toast("Switches propios borrados")});
-  fillBrands();renderSwList();
+  fillBrands();
   // toolbar
   $("#shareB").addEventListener("click",share);
   $("#pngB").addEventListener("click",exportPNG);
@@ -1427,6 +1455,7 @@ function fillBrands(){
 }
 function renderSwList(){
   setPressed($("#swType"),swF.type);
+  renderSwList.plat=st.plat;
   const list=$("#swList");list.textContent="";
   const all=allSw();let n=0;
   all.forEach((s,i)=>{
@@ -1448,7 +1477,14 @@ function renderSwList(){
   });
   $("#swCount").textContent=`${n} de ${all.length} switches · ✓ = datos comprobados con ficha del fabricante o tienda; el resto son orientativos. "act." es la fuerza de actuación y "fondo" la de tope. Precio por switch en tiendas de la UE (nov 2026); "~" = estimado (convertido de tiendas de fuera de la UE o por serie).`;
 }
-function updateSwSel(){$("#swList").querySelectorAll(".swi").forEach(b=>{const s=allSw()[+b.dataset.i];b.setAttribute("aria-pressed",String(!!s&&s.brand===st.sw.brand&&s.name===st.sw.name))})}
+function updateSwSel(){
+  if(!$("#secSw").open)return;
+  const all=allSw();
+  for(const b of $("#swList").children){
+    const s=all[+b.dataset.i],sel=String(!!s&&s.brand===st.sw.brand&&s.name===st.sw.name);
+    if(b.getAttribute("aria-pressed")!==sel)b.setAttribute("aria-pressed",sel);
+  }
+}
 function renderSwCur(){
   const s=st.sw,c=$("#swCur");c.textContent="";
   const d=document.createElement("i");d.className="dot";d.style.background=s.stem;c.appendChild(d);
@@ -1488,6 +1524,9 @@ const gmkKey=n=>String(n||"").replace(/^GMK /,"");
 function gmkInfo(n){const p=GMK_PRICE[gmkKey(n)];return p&&GMK.some(g=>gmkKey(g[0])===gmkKey(n))?p:null}
 function gmkLabel(n){const p=gmkInfo(n);if(!p)return"";return`${p.m||"GMK"} original ${p.r?"≈ "+fmtE(p.r):"sin precio fiable"} (${p.m==="JTK"?"ABS":"ABS doble inyección"}; clon PBT en AliExpress ~${fmtE(p.c)})`}
 function packList(g){return g==="b"?THEMES:g==="g"?GMK:g==="a"?ALI:myPacks.map(p=>[p.name,p.theme,p])}
+function syncThemes(){
+  $("#themes").querySelectorAll(".theme").forEach(b=>{const pk=packList(b.dataset.g)[+b.dataset.i];b.setAttribute("aria-pressed",String(!!pk&&pk[0]===st.themeName))});
+}
 function renderThemes(){
   const th=$("#themes");th.textContent="";
   const add=(title,g,list)=>{if(!list.length)return;const h=document.createElement("div");h.className="tgroup";h.textContent=title;th.appendChild(h);
@@ -1540,13 +1579,13 @@ function initPaint(){
   box.addEventListener("pointerdown",e=>{PAINT.down=[e.clientX,e.clientY]});
   box.addEventListener("pointerup",e=>{if(!PAINT.on&&PAINT.down&&K3.ok&&K3.group){const [x0,y0]=PAINT.down;if(Math.hypot(e.clientX-x0,e.clientY-y0)<=5){ // sin pintar: el clic pulsa la tecla
       const r=K3.r.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,K3.cam);
-      for(const h of rc.intersectObjects(K3.group.children,true)){let o=h.object;while(o&&!(o.userData&&o.userData.kid))o=o.parent;if(o){const id=o.userData.kid;press3D(id,true);setTimeout(()=>press3D(id,false),120);break}}}}
+      const id=mechanismHit(rc);if(id){press3D(id,true);setTimeout(()=>press3D(id,false),125)}}}
     if(!PAINT.on||!PAINT.down||!K3.ok)return;const [x0,y0]=PAINT.down;PAINT.down=null;
     if(Math.hypot(e.clientX-x0,e.clientY-y0)>5)return;
     const r=K3.r.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
     const rc=new THREE.Raycaster();rc.setFromCamera(v,K3.cam);
     for(const h of rc.intersectObjects(K3.group?K3.group.children:[],true)){let o=h.object;while(o&&!o.userData.kid)o=o.parent;if(o){paintKey(o.userData.kid);break}}});
-  renderArts();paintUI();
+  lazyPanel("secPaint",renderArts);paintUI();
 }
 function paintUI(){
   setPressed($("#pMode"),PAINT.mode);
@@ -1763,7 +1802,7 @@ function exportPNG(){
 
 /* ============ modo 3D ============ */
 const K3={ok:false,tried:false,auto:false,raf:0,pending:false,group:null,cam:null,ctl:null,r:null,scene:null,anim:null};
-function ensureTHREE(){ // three.js y sus extras: en la versión de un solo archivo van incrustados como texto; en la de varios archivos se descargan aparte. Solo se compilan al abrir el 3D (o con la página libre)
+function ensureTHREE(){ // three.js y sus extras: en la versión de un solo archivo van incrustados como texto; en la de varios archivos se descargan aparte. Solo se compilan al abrir el 3D
   if(window.THREE&&THREE.OrbitControls)return true;const src=document.getElementById("vendor3d");if(!src)return !!window.THREE;
   if(src.dataset.src){
     if(!ensureTHREE.p)ensureTHREE.p=new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src=src.dataset.src;sc.async=true;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})
@@ -1772,9 +1811,7 @@ function ensureTHREE(){ // three.js y sus extras: en la versión de un solo arch
           if(st.mode==="3d"){toast("No se pudo descargar el 3D (¿sin conexión?): sigo en 2D");st.mode="2d";K3.tried=false;render()}});
     return false}
   const sc=document.createElement("script");sc.textContent=src.textContent;src.remove();document.head.appendChild(sc);return !!window.THREE}
-if(document.getElementById("vendor3d")){const pre=()=>{try{ensureTHREE()}catch(e){}};
-  const idle=()=>window.requestIdleCallback?requestIdleCallback(pre,{timeout:6000}):setTimeout(pre,2500); // después de cargar la página: no le quita ancho de banda ni CPU al primer pintado
-  if(document.readyState==="complete")idle();else addEventListener("load",idle,{once:true})}
+// El motor sólo se pide al entrar en 3D. Una visita en 2D no compila Three.
 /* estudio de fotografía para los reflejos: sala oscura con una ventana grande encima, tiras laterales y un contraluz.
    Es lo que dibuja los brillos alargados en los chaflanes, la rueda y las keycaps, como en las fotos de producto */
 function studioEnv(){const sc=new THREE.Scene(),room=new THREE.Mesh(new THREE.BoxGeometry(30,16,30),new THREE.MeshBasicMaterial({color:0x2b2b31,side:THREE.BackSide}));room.position.y=6;sc.add(room);
@@ -1850,7 +1887,7 @@ function resize3D(){if(!K3.ok)return;const b=$("#three"),w=b.clientWidth,h=b.cli
 function loop3D(){ // solo dibuja cuando algo cambia (cámara, animación, giro auto o escena nueva)
   K3.raf=requestAnimationFrame(loop3D);
   let need=K3.dirty;
-  if(K3.anim){const a=K3.anim;a.t=Math.min(1,(performance.now()-a.s)/(RM.matches?1:(a.dur||1050)));const e=a.dur?EASE.inOutCubic(a.t)*.35+EASE.outExpo(a.t)*.65:EASE.outExpo(a.t);
+  if(K3.anim){const a=K3.anim;a.t=Math.min(1,(performance.now()-a.s)/(RM.matches?1:(a.dur||620)));const e=a.dur?EASE.inOutCubic(a.t)*.35+EASE.outExpo(a.t)*.65:EASE.outExpo(a.t);
     K3.cam.position.lerpVectors(a.p0,a.p1,e);K3.ctl.target.lerpVectors(a.t0,a.t1,e);if(a.t>=1)K3.anim=null;need=true}
   if(stepAsm())need=true;
   if(stepPress())need=true;
@@ -1872,7 +1909,7 @@ function stop3D(){clearTimeout(K3.pending);K3.pending=0;emptyTrash();if(K3.raf){
 function schedule3D(){
   if(st.mode!=="3d")return;
   if(!K3.tried)init3D();if(!K3.ok)return;
-  if(!K3.raf)loop3D();
+  if(!K3.raf)K3.raf=requestAnimationFrame(loop3D);
   clearTimeout(K3.pending); // agrupa cambios seguidos (p.ej. arrastrar un selector de color)
   K3.pending=setTimeout(()=>{K3.pending=0;resize3D();K3.cmp?buildCompare():build3D()},K3.group?70:0);
 }
@@ -1891,7 +1928,7 @@ function fitDist(dir,t){ // ajuste exacto con perspectiva: todas las esquinas de
   return d;
 }
 function camTo(view){if(!K3.ok)return;K3.view=view;const cs=$("#camSel");if(cs&&cs.value!==view&&VIEWS[view])cs.value=view;K3.autoFrame=true;K3.anim={t:0,s:performance.now(),p0:K3.cam.position.clone(),p1:camPos(view),t0:K3.ctl.target.clone(),t1:camTarget()};K3.dirty=true}
-function dispose3D(o){o.traverse(m=>{if(m.geometry&&!m.geometry.userData.keep)m.geometry.dispose();const ms=Array.isArray(m.material)?m.material:(m.material?[m.material]:[]);ms.forEach(x=>{for(const t of[x.map,x.emissiveMap,x.alphaMap])if(t&&!(t.userData&&t.userData.keep))t.dispose();x.dispose()})})}
+function dispose3D(o){o.traverse(m=>{if(m.isInstancedMesh)m.dispose();if(m.geometry&&!m.geometry.userData.keep)m.geometry.dispose();const ms=Array.isArray(m.material)?m.material:(m.material?[m.material]:[]);ms.forEach(x=>{for(const t of[x.map,x.emissiveMap,x.alphaMap])if(t&&!(t.userData&&t.userData.keep))t.dispose();x.dispose()})})}
 function rrShape(w,d,r){const s=new THREE.Shape(),x=-w/2,y=-d/2;r=Math.min(r,w/2,d/2);
   s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+d-r);s.quadraticCurveTo(x+w,y+d,x+w-r,y+d);
   s.lineTo(x+r,y+d);s.quadraticCurveTo(x,y+d,x,y+d-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
@@ -2497,77 +2534,7 @@ function build3D(){
         const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),lm);m.position.set(x,-well-.17,zc+z);deck.add(m)});
       const pl=new THREE.PointLight(0xb98cff,.6,cw);pl.position.set(0,.25,0);G.add(pl)}
   }
-  { // los switches siempre están: entre keycap y keycap se ve su carcasa (como en un teclado de verdad)
-    const cheap=!(sw||trans||fl)||!studioDetail();
-    const hc=HOUSING[st.sw.housing]||"#1d1d1f",clear=hc==="clear";
-    const hm=clear&&cheap?new THREE.MeshStandardMaterial({color:0xdde4ec,transparent:true,opacity:.6,roughness:.15,envMapIntensity:.8})
-      :clear?new THREE.MeshPhysicalMaterial({color:0xf4f8ff,transmission:.9,thickness:.25,roughness:.12,ior:1.45,transparent:true,opacity:.75,envMapIntensity:.8,clearcoat:.6})
-                  :new THREE.MeshPhysicalMaterial({color:new THREE.Color(hc),roughness:.38,clearcoat:.35,clearcoatRoughness:.35,envMapIntensity:.45}); // policarbonato/nylon con algo de brillo
-    if(!sw&&!fl&&!trans){hm.color.multiplyScalar(.14);hm.envMapIntensity=.1}
-    const clipM=clear?new THREE.MeshStandardMaterial({color:0xb7c0ca,roughness:.35,transparent:true,opacity:.7}):new THREE.MeshPhysicalMaterial({color:new THREE.Color(shade(hc,-.18)),roughness:.45,clearcoat:.2});
-    const sm=new THREE.MeshPhysicalMaterial({color:new THREE.Color(st.sw.stem),roughness:.32,clearcoat:.45,clearcoatRoughness:.28,envMapIntensity:.5}); // POM/nylon: algo brillante
-    // MX real: carcasa superior de 14 mm con falda recta (donde asoman los cierres laterales) y tejado en chaflán hasta ~11 mm,
-    // ranura rectangular del stem, ventana del LED al norte, stem con cuerpo de cantos redondeados y la cruz MX (4 mm, brazos 1,17/1,31 mm)
-    const KG=(k,f)=>{const C=K3.geoC||(K3.geoC=new Map());if(!C.has(k)){const g=f();g.userData.keep=1;C.set(k,g)}return C.get(k)}; // geometrías fijas: se crean una vez y se reutilizan en cada reconstrucción
-    const RP=(w,d,r)=>roundPoly(rectPoly(w,d),r,6,2);
-    const hSkirt=KG("hSkirt",()=>{const g=buildCap(RP(.735,.735,.03),RP(.735,.735,.03),[0,0],.165,0,0,false).geo;g.clearGroups();return g});
-    const hRoof=KG("hRoof",()=>{const g=buildCap(RP(.735,.735,.03),RP(.575,.6,.07),[0,0],.135,0,0,false).geo;g.clearGroups();return g});
-    const holeG=KG("hole",()=>new THREE.PlaneGeometry(.74,.74).rotateX(-Math.PI/2)),holeM=new THREE.MeshStandardMaterial({color:0x17171a,roughness:.9});
-    const ext=(shape,depth,bev)=>new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:2,curveSegments:4}).rotateX(-Math.PI/2);
-    const rrShape=(w,d,r)=>{const sh=new THREE.Shape(),x=-w/2,y=-d/2;sh.moveTo(x+r,y);sh.lineTo(x+w-r,y);sh.quadraticCurveTo(x+w,y,x+w,y+r);sh.lineTo(x+w,y+d-r);sh.quadraticCurveTo(x+w,y+d,x+w-r,y+d);sh.lineTo(x+r,y+d);sh.quadraticCurveTo(x,y+d,x,y+d-r);sh.lineTo(x,y+r);sh.quadraticCurveTo(x,y,x+r,y);return sh};
-    const crossG=KG("cross",()=>{const a=.105,t1=.0307,t2=.0344,sh=new THREE.Shape();[[-a,-t1],[-t2,-t1],[-t2,-a],[t2,-a],[t2,-t1],[a,-t1],[a,t1],[t2,t1],[t2,a],[-t2,a],[-t2,t1],[-a,t1]].forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));return ext(sh,.115,.006)});
-    const stemG=KG("stem",()=>ext(rrShape(.27,.2,.03),.13,.009));
-    const slotG=KG("slot",()=>ext(rrShape(.33,.27,.035),.004,.002)),slotM=new THREE.MeshStandardMaterial({color:clear?0x8f98a3:new THREE.Color(shade(hc,-.5)),roughness:.7,transparent:clear,opacity:clear?.5:1});
-    const ledG=KG("led",()=>ext(rrShape(.21,.08,.012),.004,.002)),ledM=clear&&!cheap?new THREE.MeshPhysicalMaterial({color:0xffffff,transmission:.6,roughness:.1,transparent:true,opacity:.6}):new THREE.MeshPhysicalMaterial({color:0xe9edf2,roughness:.55,transparent:true,opacity:.85,envMapIntensity:.3}); // ventana esmerilada del LED
-    const winG=KG("win",()=>new THREE.BoxGeometry(.012,.07,.2)),winM=new THREE.MeshStandardMaterial({color:0x0b0b0d,roughness:.9}); // hueco del cierre en la falda
-    const clipG=KG("clip",()=>new THREE.BoxGeometry(.026,.06,.15));
-    const springG=KG("spring",()=>{const sp=[];for(let i=0;i<=150;i++){const t=i/150,an=t*Math.PI*2*7,r=i<10||i>140?.09:.097;sp.push(new THREE.Vector3(Math.cos(an)*r,.03+t*.235,Math.sin(an)*r))}return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sp),300,.0075,6,false)}),springM=new THREE.MeshStandardMaterial({color:/gold|oro|dorad/i.test(st.sw.note||"")?0xd8b45a:0xc9ccd2,metalness:1,roughness:.28});
-    // stabs tipo Cherry: carcasa de ~6,5 × 12 mm con el slider a la altura del stem de la tecla, cruz MX arriba,
-    // y el alambre en "U" con las puntas dobladas que entran en el slider; la barra pasa por detrás (norte), por las pinzas traseras
-    const stabHM=new THREE.MeshPhysicalMaterial({color:0x1b1b1f,roughness:.4,clearcoat:.35,clearcoatRoughness:.35}),slidM=new THREE.MeshPhysicalMaterial({color:0xeeeef0,roughness:.34,clearcoat:.3,clearcoatRoughness:.3}),
-          wireM=new THREE.MeshStandardMaterial({color:/gold|oro/i.test((stabProd()||{}).n||"")?0xd8b45a:0xd6d9de,metalness:1,roughness:.2}),screwM=new THREE.MeshStandardMaterial({color:0xb9bdc4,metalness:1,roughness:.3}),darkM=new THREE.MeshStandardMaterial({color:0x050506,roughness:.85});
-    const stabBody=KG("stabBody",()=>{const g=buildCap(RP(.34,.64,.04),RP(.3,.6,.055),[0,0],.19,0,0,false).geo;g.clearGroups();return g});
-    const stabSlot=KG("stabSlot",()=>ext(rrShape(.15,.15,.02),.004,.002)),stabNub=KG("stabNub",()=>new THREE.CylinderGeometry(.03,.03,.006,16)),stabEar=KG("stabEar",()=>new THREE.BoxGeometry(.4,.022,.7)),stabHole=KG("stabHole",()=>new THREE.PlaneGeometry(.38,.72).rotateX(-Math.PI/2)),screwG=KG("screw",()=>new THREE.CylinderGeometry(.045,.045,.025,20));
-    const slidG=h=>KG("slid"+h.toFixed(4),()=>ext(rrShape(.12,.12,.018),h,.008));
-    const wirePath=(P,r)=>{const cp=new THREE.CurvePath();let prev=P[0];for(let i=1;i<P.length-1;i++){const a=P[i-1],bb=P[i],c=P[i+1],d1=bb.clone().sub(a),d2=c.clone().sub(bb),rr=Math.min(r,d1.length()/2,d2.length()/2);
-        const p0=bb.clone().addScaledVector(d1.normalize(),-rr),p1=bb.clone().addScaledVector(d2.normalize(),rr);cp.add(new THREE.LineCurve3(prev,p0));cp.add(new THREE.QuadraticBezierCurve3(p0,bb,p1));prev=p1}
-      cp.add(new THREE.LineCurve3(prev,P[P.length-1]));return cp};
-    const pos=[];K3.swIdx={};
-    for(const k of keys){if(k.dev)continue;
-      let cx=-cw/2+pad+k.x+k.w/2,cz=-cd/2+padT+k.y+k.h/2;if(k.iso){cx=-cw/2+pad+k.x+.875;cz=-cd/2+padT+k.y+1}
-      K3.swIdx[k.id]=pos.length;pos.push([cx,(cz-zF)/Math.cos(a),k]);
-      if(!k.iso&&(k.w>=2||k.h>=2)){const off=k.w>=6?2.62:.62,sg=new THREE.Group(),plateM=st.stab==="plate",y0=plateM?.02:-.05;
-        sg.position.set(cx,-well,(cz-zF)/Math.cos(a));if(k.h>=2)sg.rotation.y=Math.PI/2;sg.userData.stab=k.id;deck.add(sg);K3.stabG.push(sg);
-        const ht=y0+.19,sh=.47-(ht-.05),ys=ht-.02; // el slider sube hasta la altura del stem del switch: la keycap apoya en los tres a la vez
-        for(const q of[-1,1]){const x=q*off;
-          if(sw){const ho=new THREE.Mesh(stabHole,holeM);ho.position.set(x,.003,-.04);sg.add(ho)} // hueco del stab en la placa
-          const hb=new THREE.Mesh(stabBody,stabHM);hb.position.set(x,y0,-.04);hb.castShadow=true;sg.add(hb);
-          const slot=new THREE.Mesh(stabSlot,darkM);slot.position.set(x,ht+.001,0);sg.add(slot);
-          const nub=new THREE.Mesh(stabNub,darkM);nub.position.set(x,ht+.003,-.27);sg.add(nub); // agujero del inserto / remache trasero
-          const sl=new THREE.Mesh(slidG(sh),slidM);sl.position.set(x,ht-.05,0);sl.castShadow=true;sl.userData.mv=1;sg.add(sl); // slider
-          const cr=new THREE.Mesh(crossG,slidM);cr.position.set(x,ht-.05+sh,0);cr.userData.mv=1;sg.add(cr);
-          if(plateM){const ear=new THREE.Mesh(stabEar,stabHM);ear.position.set(x,y0+.011,-.04);sg.add(ear)} // pestañas que agarran la placa
-          if(st.stab==="screw"){const sc=new THREE.Mesh(screwG,screwM);sc.position.set(x,-.02,.2);sg.add(sc)} // tornillo (se ve por el hueco de la placa)
-        }
-        const wy=plateM?y0+.045:-.035,L=off+.1,T=off-.02,wp=[[-T,ys,.0],[-L,ys,.0],[-L,wy,-.3],[L,wy,-.3],[L,ys,.0],[T,ys,.0]].map(([x,y,z])=>new THREE.Vector3(x,y,z));
-        const wire=new THREE.Mesh(KG(`wire${off}|${plateM}`,()=>new THREE.TubeGeometry(wirePath(wp,.06),Math.round(60+off*40),.016,10,false)),wireM);wire.castShadow=true;sg.add(wire)}}
-    const M4=new THREE.Matrix4(),Qz=new THREE.Quaternion(),Pv=new THREE.Vector3(),S1=new THREE.Vector3(1,1,1),ZA=new THREE.Vector3(0,0,1);
-    // cada pieza guarda el centro del switch y su desplazamiento: el montaje y la pulsación mueven el switch entero como una unidad
-    const inst=(geo,mat,parts,shadow,mv)=>{const im=new THREE.InstancedMesh(geo,mat,pos.length*parts.length),items=[];let n=0;
-      for(const [x,z] of pos)for(const [ox,oy,oz,rz] of parts){items.push({x,y:-well,z,ox,oy,oz,rz:rz||0});Qz.setFromAxisAngle(ZA,rz||0);Pv.set(x+ox,-well+oy,z+oz);M4.compose(Pv,Qz,S1);im.setMatrixAt(n++,M4)}
-      im.instanceMatrix.needsUpdate=true;im.castShadow=!!shadow;im.receiveShadow=true;im.userData.items=items;im.userData.np=parts.length;im.userData.mv=mv||0;deck.add(im);K3.swInst.push(im);return im};
-    if(sw){inst(holeG,holeM,[[0,.003,0]]);K3.swInst.pop()} // los huecos de la placa no se "montan"
-    inst(hSkirt,hm,[[0,0,0]],true);inst(hRoof,hm,[[0,.165,0]],true);
-    if(sw||!cheap){
-    inst(winG,winM,[[-.3685,.07,0],[.3685,.07,0]]);
-    inst(clipG,clipM,[[-.376,.065,0,-.22],[.376,.065,0,.22]]);
-    }
-    if(clear&&!cheap)inst(springG,springM,[[0,0,0]],false,2);
-    inst(slotG,slotM,[[0,.3,.01]]);
-    inst(ledG,ledM,[[0,.3,-.205]]);
-    inst(stemG,sm,[[0,.272,.01]],sw,1);
-    inst(crossG,sm,[[0,.41,.01]],sw,1);
-  }
+  mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl});
   if(!sw){
     for(const k of keys){
       if(k.dev)continue;
@@ -2716,14 +2683,15 @@ function render(skipInputs){
    $("#stabHint").textContent=`${STABS[st.stab].d} Este layout lleva: ${stabLine()}.${pm?` ${pm.n}: ${pm.note}${pm.lube?" Vienen lubricados.":""}`:""}`;}
   $("#rgbRow").style.display=st.rgb?"":"none";
   $("#platHint").textContent={mx:"Admite switches mecánicos MX de 3/5 pines. Los magnéticos no funcionan aquí.",he:"Solo switches magnéticos (Hall effect): los mecánicos no se detectan en este PCB.",optical:"PCB óptico propietario: solo valen los switches de serie de la marca.",ec:"Capacitivo: solo switches EC."}[st.plat]+(swCompat(st.sw)?"":" ⚠ El switch actual no es compatible.");
-  if(render.lastPlat!==st.plat){render.lastPlat=st.plat;renderSwList()}
+  if($("#secSw").open&&renderSwList.plat!==st.plat)renderSwList()
   setPressed($("#gradDir"),st.grad.dir);setPressed($("#gradLeg"),st.grad.leg);
   $("#screenBox").hidden=!hasScreen();
   const is3=st.mode==="3d";
+  $("#macro").hidden=!is3||st.view!=="switches"||!!K3.cmp;
   $("#kb").style.display=is3?"none":"";$("#three").hidden=!is3;$("#ctl3d").hidden=!is3;
   if(is3){schedule3D()}else{stop3D();if(K3.cmp){K3.cmp=null;cmpBanner()}}
   $("#caseSw").querySelectorAll(".sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c.toLowerCase()===st.caseColor.toLowerCase())));
-  $("#themes").querySelectorAll(".theme").forEach(b=>{const pk=packList(b.dataset.g)[+b.dataset.i];b.setAttribute("aria-pressed",String(!!pk&&pk[0]===st.themeName))});
+  if($("#secCaps").open)syncThemes();
   $("#pCount").textContent=customCount()?`${customCount()} teclas custom en este layout`:"";
   renderProfPrev();
   if(!skipInputs){
@@ -2888,7 +2856,8 @@ function cmpRender(){if(!cmpState(CMP.a))CMP.a="cur";if(!cmpState(CMP.b))CMP.b="
   $("#cmpBody").querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{const I=b.dataset.load==="a"?A:B;if(I.id!=="cur"){const s=cmpState(I.id);if(s){replaceSt(s);K3.refit=true;render();toast(`${I.name} cargado en el editor`)}}cmpClose()})}
 /* ---------- los dos en 3D, a la misma escala ---------- */
 function cmp3DStart(a,b,na,nb){cmpClose();K3.cmp={a:cloneSt(a),b:cloneSt(b),na,nb};if(st.mode!=="3d"){st.mode="3d"}render();schedule3D();cmpBanner()}
-function cmpBanner(){const el=$("#cmpBar");if(!K3.cmp){el.hidden=true;return}const esc=t=>String(t).replace(/</g,"&lt;");
+function cmpBanner(){
+  $("#macro").hidden=!!K3.cmp||st.view!=="switches"||st.mode!=="3d";const el=$("#cmpBar");if(!K3.cmp){el.hidden=true;return}const esc=t=>String(t).replace(/</g,"&lt;");
   el.innerHTML=`<span><i style="background:${CMP_COL[0]}"></i>${esc(K3.cmp.na)}</span><span class="vs">vs</span><span><i style="background:${CMP_COL[1]}"></i>${esc(K3.cmp.nb)}</span><button class="btn" id="cmpExit">Salir de la comparación</button>`;
   el.hidden=false;$("#cmpExit").onclick=cmp3DExit}
 function cmp3DExit(){if(!K3.cmp)return;K3.cmp=null;cmpBanner();K3.refit=true;schedule3D()}
@@ -2911,19 +2880,6 @@ function buildCompare(){const C=K3.cmp,keep=st,used=new Set();let gA,gB,dA;
 /* ============ asistente: ¿qué quieres hacer hoy? ============ */
 const WZ={step:0,mode:null,budget:120,color:null,feel:null};
 const WZ_COLORS=[["negro","Negro","#1e1f22"],["blanco","Blanco","#efefef"],["gris","Gris / plata","#9a9da3"],["beige","Beige retro","#e4dcc8"],["rosa","Rosa / pastel","#f2b8c9"],["azul","Azul","#4f86d9"],["verde","Verde","#8fcfa6"],["morado","Morado","#8a6cd6"],["rojo","Rojo","#c8333a"],["igual","Me da igual",null]];
-const WZ_ART={
- pre:`<svg viewBox="0 0 320 170" aria-hidden="true"><defs><linearGradient id="wzg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b3e45"/><stop offset="1" stop-color="#1b1c20"/></linearGradient><linearGradient id="wzr" x1="0" x2="1"><stop offset="0" stop-color="#ff2d55"/><stop offset=".25" stop-color="#ffd60a"/><stop offset=".5" stop-color="#30d158"/><stop offset=".75" stop-color="#0ac8ff"/><stop offset="1" stop-color="#bf5af2"/></linearGradient></defs>
-  <ellipse cx="160" cy="142" rx="130" ry="10" fill="#000" opacity=".45"/>
-  <g transform="translate(36 52) skewX(-14)"><rect width="250" height="84" rx="9" fill="url(#wzg1)"/><rect x="8" y="78" width="234" height="3" rx="1.5" fill="url(#wzr)" opacity=".9"/>
-  ${Array.from({length:4},(_,r)=>Array.from({length:14},(_,c)=>`<rect x="${10+c*16.6}" y="${8+r*17}" width="14" height="14" rx="2.5" fill="${(r+c)%7===0?'#9d5cff':'#2b2d33'}" stroke="#4a4d55" stroke-width=".8"/>`).join("")).join("")}</g>
-  <rect x="226" y="18" width="70" height="26" rx="13" fill="#9d5cff"/><text x="261" y="35.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle" font-family="${FONT}">DE SERIE</text></svg>`,
- own:`<svg viewBox="0 0 320 170" aria-hidden="true"><defs><linearGradient id="wzg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9dbe0"/><stop offset="1" stop-color="#8d9098"/></linearGradient></defs>
-  <ellipse cx="160" cy="150" rx="130" ry="9" fill="#000" opacity=".45"/>
-  <g transform="translate(30 104) skewX(-14)"><rect width="200" height="38" rx="8" fill="url(#wzg2)"/><rect x="8" y="6" width="184" height="26" rx="4" fill="#5d6068"/></g>
-  <g transform="translate(40 66) skewX(-14)" opacity=".95"><rect width="180" height="22" rx="3" fill="#2a6b45"/>${Array.from({length:10},(_,c)=>`<rect x="${8+c*17}" y="5" width="11" height="11" rx="1.5" fill="#d9a43a"/>`).join("")}</g>
-  <g transform="translate(232 40)"><rect x="0" y="18" width="38" height="30" rx="5" fill="#1d1d1f"/><rect x="6" y="6" width="26" height="18" rx="3" fill="#e53935"/><rect x="16" y="0" width="6" height="10" fill="#e53935"/><rect x="13" y="3" width="12" height="4" fill="#e53935"/></g>
-  <g transform="translate(244 100)"><path d="M0 26 L6 0 H40 L46 26 Z" fill="#f2b8c9"/><path d="M8 6 H38 L41 20 H5 Z" fill="#f7cfdb"/></g>
-  <path d="M226 60 C210 70 205 80 214 92" stroke="#9d5cff" stroke-width="2.5" fill="none" stroke-dasharray="4 4"/><path d="M240 112 C226 118 222 124 220 128" stroke="#9d5cff" stroke-width="2.5" fill="none" stroke-dasharray="4 4"/></svg>`};
 function colDist(a,b){const A=[0,2,4].map(i=>parseInt(hex6(a).slice(i,i+2),16)),B=[0,2,4].map(i=>parseInt(hex6(b).slice(i,i+2),16));
   const rm=(A[0]+B[0])/2,dr=A[0]-B[0],dg=A[1]-B[1],db=A[2]-B[2];return Math.sqrt((2+rm/256)*dr*dr+4*dg*dg+(2+(255-rm)/256)*db*db)/765}
 function colScore(hexes){const t=WZ_COLORS.find(c=>c[0]===WZ.color);if(!t||!t[2])return .6;return Math.max(...hexes.filter(Boolean).map(h=>1-Math.min(1,colDist(h,t[2])*1.6)))}
@@ -2989,10 +2945,22 @@ function wzClose(){$("#wz").hidden=true;store.set("keeblab-wz-seen",1)}
 function wzRender(){const B=$("#wzBody");
   const dots=n=>`<div class="dots">${[1,2,3].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</div>`;
   const foot=(next)=>`<div class="foot"><button class="btn" data-wz="back">← Atrás</button>${next?`<button class="btn primary" data-wz="next">${next}</button>`:""}</div>`;
-  if(WZ.step===0){B.innerHTML=`<h3 id="wzT">¿Qué quieres hacer hoy?</h3><p class="sub">Responde 3 preguntas y te preparamos un teclado que no pase de tu presupuesto.</p>
-    <div class="cards"><button class="card" data-mode="pre">${WZ_ART.pre}<div class="cb"><b>Mirar una build pre-hecha</b><p>Teclados de marca listos para usar: te enseñamos los que mejor encajan con tu presupuesto, tus colores y el tacto que buscas.</p><span class="go">Seleccionar</span></div></button>
-    <button class="card" data-mode="own">${WZ_ART.own}<div class="cb"><b>Hacer mi propia build</b><p>Kit barebone + switches + stabs + keycaps: montamos la combinación que más rinde con tu dinero y luego la tocas a tu gusto.</p><span class="go">Seleccionar</span></div></button></div>
-    <p style="text-align:center;margin:16px 0 0"><button class="btn" data-wz="test" style="width:auto">${ico("keyboard")}¿Ya tienes teclado? Pruébalo tecla a tecla</button></p>`}
+  if(WZ.step===0){
+    const en=I18N.lang==="en";
+    const card=(id,img,title,copy,cta)=>`<button class="card" data-mode="${id}">
+      <div class="wzImage"><img width="560" height="271" src="${img}" alt=""></div>
+      <div class="cb"><b>${title}</b><p>${copy}</p><span class="go">${cta} <span aria-hidden="true">→</span></span></div></button>`;
+    B.innerHTML=`<h3 id="wzT">${en?"Choose your keyboard":"Elige tu teclado"}</h3>
+      <p class="sub">${en?"Tell us your budget, favourite colour and switch feel.":"Dinos tu presupuesto, tu color favorito y el tacto que buscas."}</p>
+      <div class="cards">
+        ${card("pre",B.dataset.pre,en?"Ready to use":"Teclado de serie",en?"Find a complete keyboard you can use straight out of the box.":"Busca un modelo de marca que puedas usar nada más sacarlo de la caja.",en?"Find a keyboard":"Buscar teclado")}
+        ${card("own",B.dataset.parts,en?"Build your own":"Por piezas",en?"Start with a kit and choose compatible switches, stabilizers and keycaps.":"Parte de un kit y combina switches, estabilizadores y teclas compatibles.",en?"Choose parts":"Elegir piezas")}
+      </div>
+      <div class="wzLinks">
+        <button class="btn" data-wz="editor">${en?"Open configurator":"Ir al configurador"}</button>
+        <button class="btn" data-wz="test">${ico("keyboard")}${en?"Test my keyboard":"Probar mi teclado"}</button>
+      </div>`
+  }
   else if(WZ.step===1){const max=WZ.mode==="pre"?300:450,min=WZ.mode==="pre"?25:60;WZ.budget=Math.max(min,Math.min(max,WZ.budget));
     B.innerHTML=`${dots(1)}<h3 id="wzT">¿Qué presupuesto tienes?</h3><p class="sub">Máximo en euros${WZ.mode==="own"?", contando también keycaps aproximadas":""}.</p>
     <div class="bud"><input type="range" id="wzR" min="${min}" max="${max}" step="5" value="${WZ.budget}" aria-label="Presupuesto"><output id="wzO">${fmtE(WZ.budget)}</output></div>
@@ -3022,6 +2990,7 @@ function wzInit(){
     else if(t.dataset.wz==="next")WZ.step++;
     else if(t.dataset.wz==="back")WZ.step=Math.max(0,WZ.step-1);
     else if(t.dataset.wz==="restart"){WZ.step=0}
+    else if(t.dataset.wz==="editor"){wzClose();$("#mode [aria-pressed=true]").focus();return}
     else if(t.dataset.wz==="test"){wzClose();tsOpen();return}
     else return;
     wzRender()});
@@ -3139,7 +3108,7 @@ const MOB={sec:null};
 function mobSheet(id){
   const side=$("#side"),open=!!id&&MOB.sec!==id;MOB.sec=open?id:null;
   side.classList.toggle("open",open);document.documentElement.classList.toggle("sheet",open);
-  document.querySelectorAll("#side details.ctl").forEach(d=>{const on=d.id===MOB.sec;d.classList.toggle("act",on);if(on)d.open=true});
+  document.querySelectorAll("#side details.ctl").forEach(d=>{const on=d.id===MOB.sec;d.classList.toggle("act",on);if(on){d.pendingDraw?.();d.open=true}});
   document.querySelectorAll("#mnav button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===MOB.sec)));
   if(open){const m=MSECS.find(x=>x[0]===id);$("#mTitle").textContent=m?m[2]:"";side.scrollTop=0;
     if(window.scrollY>40)window.scrollTo({top:0,behavior:"smooth"})} // que el teclado quede a la vista encima del panel
@@ -3182,16 +3151,16 @@ function accInit(){
     if(RM.matches||!d.animate||(document.documentElement.classList.contains("mob")&&d.classList.contains("ctl")))return;
     e.preventDefault();if(d._an){d._an.cancel();d._an=null}
     const start=d.offsetHeight,closedH=sm.offsetHeight+(d.offsetHeight-d.clientHeight),closing=d.open;d.style.overflow="hidden";
-    if(!closing){d.open=true;const end=d.scrollHeight+(d.offsetHeight-d.clientHeight);
-      d._an=d.animate({height:[start+"px",end+"px"]},{duration:560,easing:"cubic-bezier(.16,1,.3,1)"});
-      [...d.children].filter(c=>c!==sm).forEach(c=>c.animate({opacity:[0,1],transform:["translateY(-8px)","none"]},{duration:480,delay:70,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"}))}
-    else d._an=d.animate({height:[start+"px",closedH+"px"]},{duration:380,easing:"cubic-bezier(.65,0,.35,1)"});
+    if(!closing){d.pendingDraw?.();d.open=true;const end=d.scrollHeight+(d.offsetHeight-d.clientHeight);
+      d._an=d.animate({height:[start+"px",end+"px"]},{duration:330,easing:"cubic-bezier(.16,1,.3,1)"});
+      [...d.children].filter(c=>c!==sm).forEach(c=>c.animate({opacity:[0,1],transform:["translateY(-8px)","none"]},{duration:245,delay:30,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"}))}
+    else d._an=d.animate({height:[start+"px",closedH+"px"]},{duration:245,easing:"cubic-bezier(.65,0,.35,1)"});
     d._an.onfinish=()=>{if(closing)d.open=false;d.style.overflow="";d._an=null};
     d._an.oncancel=()=>{d.style.overflow=""}},true)}
 // teclas que caen en su sitio al cambiar de teclado, pack o tamaño (2D)
 function kbAnim(){const sig=[st.size,st.std,st.floating,st.view].join("|");if(sig!==KANIM.sig){KANIM.sig=sig;KANIM.until=Math.max(KANIM.until,performance.now()+320)}
   if(RM.matches||performance.now()>KANIM.until)return;const pos={};buildLayout(st.size,st.std==="iso").keys.forEach(k=>pos[k.id]=k);
-  $("#kb").querySelectorAll("g[data-id]").forEach(g=>{const k=pos[g.getAttribute("data-id")];if(!k)return;g.style.setProperty("--d",Math.round(k.x*11+k.y*30)+"ms");g.classList.add("kin")})}
+  $("#kb").querySelectorAll("g[data-id]").forEach(g=>{const k=pos[g.getAttribute("data-id")];if(!k)return;g.style.setProperty("--d",Math.round(k.x*6+k.y*17)+"ms");g.classList.add("kin")})}
 // y en 3D las keycaps bajan sobre los switches con un pequeño rebote
 function drop3D(){if(!KANIM.k3||RM.matches||!K3.group||st.view==="switches")return;KANIM.k3=false;const L=[];
   K3.group.traverse(o=>{if(o.isMesh&&o.userData&&o.userData.kid)L.push(o)});if(!L.length)return;
@@ -3208,29 +3177,37 @@ function assemble3D(){const mode=KANIM.m3;KANIM.m3=null;if(!mode||RM.matches||!K
   const doSw=mode==="full"&&K3.swInst.length,doCaps=st.view!=="switches"&&caps.length;if(!doSw&&!doCaps)return;
   const A={s:performance.now(),mode,sw:[],st:[],caps:[]},M=new THREE.Matrix4(),n=caps.length||(K3.swInst[0].count/(K3.swInst[0].userData.np||1));
   let tCaps=120;
-  if(doSw){const T=Math.min(2600,700+n*15),t0=420,base=K3.swInst[0].userData.items.filter((_,i)=>i%K3.swInst[0].userData.np===0),ord=asmOrder(base.map(q=>[q.x,q.z]));
+  if(doSw){const T=Math.min(940,270+n*6),t0=120,base=K3.swInst[0].userData.items.filter((_,i)=>i%K3.swInst[0].userData.np===0),ord=asmOrder(base.map(q=>[q.x,q.z]));
     const del=base.map(q=>t0+ord([q.x,q.z])*T+((q.x*7.3+q.z*3.1)%1+1)%1*40);
     M.makeScale(0,0,0);
     K3.swInst.forEach(im=>{const np=im.userData.np||1;for(let i=0;i<im.count;i++)im.setMatrixAt(i,M);im.instanceMatrix.needsUpdate=true;A.sw.push({im,np,d:del})});
     K3.stabG.forEach(g=>{A.st.push({g,y:g.position.y,d:t0+ord([g.position.x,g.position.z])*T+60});g.visible=false});
-    tCaps=t0+T+420}
-  if(doCaps){const T=Math.min(2400,600+n*13),ord=asmOrder(caps.map(o=>[o.position.x,o.position.z]));
-    caps.forEach(o=>{A.caps.push({o,y:o.position.y,rx:o.rotation.x,rz:o.rotation.z,tx:(Math.random()-.5)*.34,tz:(Math.random()-.5)*.26,d:tCaps+ord([o.position.x,o.position.z])*T+Math.random()*30});o.visible=false})}
+    tCaps=t0+T+200}
+  if(doCaps){const T=Math.min(830,240+n*5),ord=asmOrder(caps.map(o=>[o.position.x,o.position.z]));
+    caps.forEach(o=>{A.caps.push({o,y:o.position.y,rx:o.rotation.x,rz:o.rotation.z,tx:Math.sin(o.position.x)*.075,tz:Math.cos(o.position.z)*.06,d:tCaps+ord([o.position.x,o.position.z])*T});o.visible=false})}
   K3.asm=A;K3.dirty=true}
 // coloca una pieza de switch: centro del switch + desplazamiento escalado (así el switch entero se aplasta/estira como una unidad)
 const SWM={M:null,Q:null,P:null,S:null,Z:null};
 function swSet(im,i,dy,sx,sy,press){if(!SWM.M){SWM.M=new THREE.Matrix4();SWM.Q=new THREE.Quaternion();SWM.P=new THREE.Vector3();SWM.S=new THREE.Vector3();SWM.Z=new THREE.Vector3(0,0,1)}
   const q=im.userData.items[i],mv=im.userData.mv;let oy=q.oy*sy,scy=sy;
-  if(press){if(mv===1)oy-=press;else if(mv===2){const k=Math.max(.35,1-press/.235);oy=q.oy;scy=k}} // stem baja; muelle se comprime
+  if(press){if(mv===1)oy-=press;else if(mv===2){const k=Math.max(.13,1-press/.25);oy=q.oy;scy=k}} // stem baja; muelle se comprime
   SWM.P.set(q.x+q.ox*sx,q.y+dy+oy,q.z+q.oz*sx);SWM.Q.setFromAxisAngle(SWM.Z,q.rz);SWM.S.set(sx,scy,sx);SWM.M.compose(SWM.P,SWM.Q,SWM.S);im.setMatrixAt(i,SWM.M)}
 function stepAsm(){const A=K3.asm;if(!A)return false;const t=performance.now()-A.s;let done=true;
-  for(const L of A.sw){const {im,np,d}=L;for(let i=0;i<im.count;i++){const u=Math.min(1,Math.max(0,(t-d[(i/np)|0])/460));if(u<1)done=false;
-      if(u<=0){swSet(im,i,0,0,0);continue}
-      const f=Math.min(1,u/.62),k=.55+.45*EASE.outQuint(Math.min(1,u*1.8)),v=u>.62?(u-.62)/.38:0,sq=v?.085*Math.sin(v*Math.PI)*(1-v*.35):0; // cae, "clic" al encajar en la placa y recupera
-      swSet(im,i,.42*(1-EASE.inOutCubic(f)),k*(1+sq*.45),k*(1-sq))}
-    im.instanceMatrix.needsUpdate=true}
-  for(const q of A.st){const u=Math.min(1,Math.max(0,(t-q.d)/480));if(u<1)done=false;q.g.visible=u>0;q.g.position.y=q.y+.4*(1-EASE.outBack(u,1.1))}
-  for(const q of A.caps){const u=Math.min(1,Math.max(0,(t-q.d)/560));if(u<1)done=false;q.o.visible=u>0;q.o.position.y=q.y+.55*(1-EASE.outBack(u,.85));
+  for(const L of A.sw){
+    const {im,np,d}=L;let changed=false;
+    for(let j=0;j<d.length;j++){
+      const u=Math.min(1,(t-d[j])/305);
+      if(u<1)done=false;
+      if(u<=0||L.last>=d[j]+305)continue;
+      const rise=.54*(1-EASE.outBack(u,.62));
+      for(let k=0;k<np;k++)swSet(im,j*np+k,rise,1,1);
+      changed=true;
+    }
+    if(changed)im.instanceMatrix.needsUpdate=true;
+    L.last=t;
+  }
+  for(const q of A.st){const u=Math.min(1,Math.max(0,(t-q.d)/315));if(u<1)done=false;q.g.visible=u>0;q.g.position.y=q.y+.54*(1-EASE.outBack(u,.62))}
+  for(const q of A.caps){const u=Math.min(1,Math.max(0,(t-q.d)/380));if(u<1)done=false;q.o.visible=u>0;q.o.position.y=q.y+.55*(1-EASE.outBack(u,.85));
     const w=Math.pow(1-u,2.2)*Math.cos(u*Math.PI*2.6);q.o.rotation.x=q.rx+q.tx*w;q.o.rotation.z=q.rz+q.tz*w} // la keycap cae algo ladeada y se asienta con un pequeño vaivén
   if(done){K3.asm=null;K3.r.shadowMap.needsUpdate=true}
   return true}
@@ -3239,17 +3216,23 @@ function press3D(id,down){if(!K3.ok||!K3.group||K3.asm||st.mode!=="3d")return;if
   const now=performance.now(),p=K3.press.get(id);
   if(down){if(p&&p.down)return;const L=[];K3.group.traverse(o=>{if(o.userData&&o.userData.kid===id){if(o.userData.y0==null)o.userData.y0=o.position.y;L.push(o)}});
     const sg=K3.stabG.find(g=>g.userData.stab===id),mv=sg?sg.children.filter(c=>c.userData.mv):[];mv.forEach(c=>{if(c.userData.y0==null)c.userData.y0=c.position.y});
-    K3.press.set(id,{down:true,t0:now,a0:p?pressAmt(p,now):0,L,mv,j:K3.swIdx?K3.swIdx[id]:null})}
+    K3.press.set(id,{down:true,t0:now,a0:p?pressAmt(p,now):0,L,mv,rod:sg?.userData.rod,j:K3.swIdx?K3.swIdx[id]:null})}
   else if(p&&p.down){p.aUp=pressAmt(p,now);p.down=false;p.tUp=now}
   K3.dirty=true}
 function pressAmt(p,now){if(p.down){const u=Math.min(1,(now-p.t0)/75);return p.a0+(1-p.a0)*EASE.outCubic(u)}
-  const r=(now-p.tUp)/1000;return p.aUp*Math.exp(-r*11)*Math.cos(r*16)}
+  const r=(now-p.tUp)/1000;return p.aUp*Math.exp(-r*18)*Math.cos(r*19)}
 function stepPress(){const P=K3.press;if(!P||!P.size)return false;const now=performance.now(),d=Math.max(.1,(st.sw.travel||4)/19.05),touched=new Set();
-  for(const [id,p] of P){const a=pressAmt(p,now),dy=a*d,end=!p.down&&now-p.tUp>480;
+  let changed=false;
+  for(const [id,p] of P){
+    if(p.down&&p.atBottom)continue;
+    const a=pressAmt(p,now),dy=a*d,end=!p.down&&now-p.tUp>310;
+    changed=true;
+    if(p.down&&a>=1){p.atBottom=true;K3.r.shadowMap.needsUpdate=true}
     p.L.forEach(o=>o.position.y=o.userData.y0-(end?0:dy));p.mv.forEach(o=>o.position.y=o.userData.y0-(end?0:dy));
+    if(p.rod)p.rod.rotation.x=end?0:Math.atan2(.207,.396)-Math.asin(Math.max(-1,Math.min(1,(.207-dy)/Math.hypot(.207,.396))));
     if(p.j!=null)K3.swInst.forEach(im=>{if(!im.userData.mv)return;const np=im.userData.np;for(let k=0;k<np;k++)swSet(im,p.j*np+k,0,1,1,end?0:dy);touched.add(im)});
     if(end)P.delete(id)}
-  touched.forEach(im=>im.instanceMatrix.needsUpdate=true);if(!P.size&&K3.r)K3.r.shadowMap.needsUpdate=true;return true}
+  touched.forEach(im=>im.instanceMatrix.needsUpdate=true);if(!P.size&&K3.r)K3.r.shadowMap.needsUpdate=true;return changed}
 // foto del último fotograma 3D encima del lienzo, que se desvanece mientras aparece la escena nueva (adiós a los cambios bruscos)
 function snap3D(dur){if(RM.matches||!K3.r||!K3.group)return;const src=K3.r.domElement;if(!src.width||!src.clientWidth)return;
   let ov=K3.ov;if(!ov){ov=document.createElement("canvas");ov.className="snap3d";$("#three").appendChild(ov);K3.ov=ov}
@@ -3286,21 +3269,21 @@ document.body.classList.add("boot");setTimeout(()=>document.body.classList.remov
     const h0=big?ghost2D(now<KANIM.until||sig!==KANIM.sig?460:300):null;
     const r=rk.apply(this,a);kbAnim();
     if(h0){const stg=$("#stage"),h1=stg.getBoundingClientRect().height;if(Math.abs(h1-h0)>4&&stg.animate){if(stg._an)stg._an.cancel();
-      stg._an=stg.animate({height:[h0+"px",h1+"px"]},{duration:560,easing:"cubic-bezier(.16,1,.3,1)"});stg._an.onfinish=()=>{stg._an=null}}}
+      stg._an=stg.animate({height:[h0+"px",h1+"px"]},{duration:330,easing:"cubic-bezier(.16,1,.3,1)"});stg._an.onfinish=()=>{stg._an=null}}}
     return r};
   const rs=renderSpec;renderSpec=function(n){rs(n);if(RM.matches||performance.now()>=KANIM.until)return;const sp=$("#spec");
     const ease="cubic-bezier(.16,1,.3,1)",kf=[{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}];
-    const h=sp.querySelector("h3");if(h&&h.animate)h.animate(kf,{duration:700,easing:ease,fill:"backwards"});
-    sp.querySelectorAll(".it").forEach((it,i)=>{if(it.animate)it.animate(kf,{duration:700,delay:i*35,easing:ease,fill:"backwards"})})};
+    const h=sp.querySelector("h3");if(h&&h.animate)h.animate(kf,{duration:375,easing:ease,fill:"backwards"});
+    sp.querySelectorAll(".it").forEach((it,i)=>{if(it.animate)it.animate(kf,{duration:360,delay:i*19,easing:ease,fill:"backwards"})})};
   const b3=build3D;build3D=function(...a){
-    const first=!K3.group,now=performance.now();if(!first)snap3D(now<KANIM.until?520:now<(KANIM.fade||0)?360:240);
+    const first=!K3.group,now=performance.now();if(!first)snap3D(now<KANIM.until?320:now<(KANIM.fade||0)?220:145);
     const pa=K3.asm;K3.asm=null;K3.drop=null; // si se reconstruye a mitad de montaje (p. ej. al cargar una fuente), el montaje sigue donde iba en vez de cortarse en seco
     {const sig3=[st.size,st.std,st.floating,st.kit].join("|");if(KANIM.sig3&&sig3!==KANIM.sig3)KANIM.m3="full";KANIM.sig3=sig3} // otro tamaño o kit: montaje completo
     if(pa&&!KANIM.m3)KANIM.m3=pa.mode;
     const r=b3.apply(this,a);assemble3D();if(pa&&K3.asm&&K3.asm.mode===pa.mode)K3.asm.s=pa.s;
     if(first&&!RM.matches&&K3.ok){ // entrada de cámara la primera vez: llega girando desde más lejos
       const p1=K3.cam.position.clone(),t1=K3.ctl.target.clone(),off=p1.clone().sub(t1);off.applyAxisAngle(new THREE.Vector3(0,1,0),-.55).multiplyScalar(1.35);off.y*=1.15;
-      const p0=t1.clone().add(off);K3.cam.position.copy(p0);K3.anim={t:0,s:performance.now(),p0,p1,t0:t1.clone(),t1,dur:1700};K3.dirty=true}
+      const p0=t1.clone().add(off);K3.cam.position.copy(p0);K3.anim={t:0,s:performance.now(),p0,p1,t0:t1.clone(),t1,dur:960};K3.dirty=true}
     return r};
   const wr=wzRender;wzRender=function(...a){wr.apply(this,a);const B=$("#wzBody");B.classList.remove("wzin");requestAnimationFrame(()=>B.classList.add("wzin"))}; // sin forzar un reflow
   KANIM.until=performance.now()+400}

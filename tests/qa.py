@@ -40,7 +40,19 @@ with sync_playwright() as playwright:
             page = context.new_page()
             page.on("pageerror", lambda exc: errors.append(str(exc)))
             page.goto(f"{url}?lang={lang}&probar-extra=1")
-            page.evaluate("wzClose()")
+            expect(page.locator("#wzBody .card img")).to_have_count(2)
+            page.wait_for_function("[...document.querySelectorAll('#wzBody img')].every(i => i.naturalWidth > 0)")
+            page.locator('[data-wz="editor"]').click()
+            expect(page.locator("#wz")).to_be_hidden()
+            assert page.evaluate("!window.THREE && !document.querySelector('#swList .swi, #themes .theme, #arts .art')")
+            if mobile:
+                page.locator("#moreTools").click()
+                expect(page.locator("#shareB")).to_be_visible()
+                page.keyboard.press("Escape")
+                expect(page.locator("#shareB")).to_be_hidden()
+                page.locator('#mnav [data-s="secSw"]').click()
+                expect(page.locator("#swList .swi").first).to_be_visible()
+                page.locator("#mClose").click()
             expect(page.locator("html")).to_have_attribute("lang", lang)
             expect(page.locator("#shareB")).to_have_attribute("title", share_title)
             expect(page.locator("#tester")).to_be_hidden()
@@ -121,6 +133,27 @@ with sync_playwright() as playwright:
                 color.dispatchEvent(new Event('input'));
             }""")
             page.wait_for_function("st.caseColor === '#aabbcc' && K3.group !== oldGroup")
+            if lang == "es":
+                page.evaluate("st.view='switches'; st.std='iso'; st.size='65'; render()")
+                page.wait_for_function("!K3.pending && !K3.asm && !K3.anim && K3.stabG.some(g=>g.userData.rod)", timeout=60000)
+                page.locator("#macro").click()
+                page.wait_for_function("!K3.anim && K3.ctl.getDistance() < 10", timeout=60000)
+                assert page.evaluate("""() => {
+                    if (document.documentElement.scrollWidth > innerWidth) return false;
+                    const g = K3.stabG.find(g => g.userData.stab === 'enter');
+                    if (!g || stabCount().s2 !== 2 || stabCount().sp !== 1) return false;
+                    const shaft = g.children.find(c => c.userData.mv);
+                    const rest = shaft.position.y;
+                    press3D('enter', true);
+                    K3.press.get('enter').t0 -= 100;
+                    stepPress();
+                    if (shaft.position.y >= rest || g.userData.rod.rotation.x <= 0) return false;
+                    press3D('enter', false);
+                    K3.press.get('enter').tUp -= 500;
+                    stepPress();
+                    return shaft.position.y === rest && g.userData.rod.rotation.x === 0;
+                }""")
+                page.evaluate("st.view='caps'")
             page.evaluate("render(); st.mode='2d';render()")
             assert page.evaluate("!K3.pending && !K3.raf")
             expect(page.locator("#kb")).to_be_visible()

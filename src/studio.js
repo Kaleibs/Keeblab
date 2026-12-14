@@ -1,4 +1,24 @@
 // Acabados del visor. Las preferencias de GPU pertenecen al equipo, no al enlace del teclado.
+function initTools(){
+  const trigger=$("#moreTools"),actions=$("#actions"),en=I18N.lang==="en";
+  trigger.setAttribute("aria-label",en?"More tools":"Más herramientas");
+  $("#macro span").textContent=en?"Detail":"Detalle";
+  $("#macro").title=en?"Zoom in and click a switch to press it":"Acércate y pulsa un switch con un clic";
+  $("#macro").addEventListener("click",inspectMechanism);
+  const toggle=open=>trigger.setAttribute("aria-expanded",String(open));
+  trigger.onclick=()=>toggle(trigger.getAttribute("aria-expanded")!=="true");
+  document.addEventListener("click",e=>{
+    if(!trigger.contains(e.target)&&!e.target.closest("#bg"))toggle(false)
+  });
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&trigger.getAttribute("aria-expanded")==="true"){
+      toggle(false);trigger.focus()
+    }
+  });
+  document.addEventListener("focusin",e=>{
+    if(!trigger.contains(e.target)&&!actions.contains(e.target))toggle(false)
+  });
+}
 function studioDetail(){
   const q=$("#quality3d").value;
   return q==="studio"||(q==="auto"&&!LOWMEM);

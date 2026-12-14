@@ -15,7 +15,7 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <link rel="preload" href="assets/geist.c8397d9e0d.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/bricolage-grotesque.b33bd7c319.woff2" as="font" type="font/woff2" crossorigin>
 <style id="fontcss">@font-face{font-family:"Geist";src:url(assets/geist.c8397d9e0d.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}@font-face{font-family:"Bricolage Grotesque";src:url(assets/bricolage-grotesque.b33bd7c319.woff2) format("woff2");font-weight:500 700;font-style:normal;font-display:swap}@font-face{font-family:"Geist Mono";src:url(assets/geist-mono.300ab8ba3f.woff2) format("woff2");font-weight:400 600;font-style:normal;font-display:swap}</style>
-<link rel="stylesheet" href="assets/styles.7e3e260ad6.css">
+<link rel="stylesheet" href="assets/styles.872d55d645.css">
 </head>
 <body>
 <!-- iconos: Lucide (ISC, https://lucide.dev) -->
@@ -304,21 +304,25 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <div class="toolbar">
 <div class="seg" id="mode"><button data-v="2d">2D</button><button data-v="3d">3D</button></div>
 <div class="seg" id="view"><button data-v="caps">Keycaps</button><button data-v="switches">Switches</button></div>
-<select id="bg" aria-label="Fondo"></select>
-<div class="ctl3d" id="ctl3d" hidden>
-<select id="quality3d" data-noi18n aria-label="Calidad 3D" title="Estudio mejora los acabados y las sombras. Elige Ligero si el giro va a tirones."><option value="auto">Calidad auto</option><option value="studio">Estudio</option><option value="lite">Ligero</option></select>
-<select id="camSel" aria-label="Vista de cámara" title="Vista de cámara"><option value="iso">Vista 3/4</option><option value="front">Frontal</option><option value="side">Lateral</option><option value="top">Cenital</option><option value="back">Trasera</option></select>
-<button class="btn ic" id="autoRot" title="Girar solo"><svg class="ico" aria-hidden="true"><use href="#i-rotate-cw"/></svg><span class="lb"> Auto</span></button>
-<button class="btn ic" id="camFit" title="Volver a encuadrar el teclado entero"><svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg><span class="lb"> Encuadrar</span></button>
-</div>
 <span class="sp"></span>
+<button type="button" class="btn" id="moreTools" data-noi18n aria-controls="actions" aria-expanded="false" aria-label="Más herramientas"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></svg></button>
+<div id="actions">
+<select id="bg" aria-label="Fondo"></select>
 <button class="btn ic" id="wzB" title="Asistente: te preparamos un teclado según tu presupuesto"><svg class="ico" aria-hidden="true"><use href="#i-compass"/></svg><span class="lb"> Asistente</span></button>
 <button class="btn ic" id="testB" title="Probar un teclado de verdad: detecta qué teclas no funcionan"><svg class="ico" aria-hidden="true"><use href="#i-keyboard"/></svg><span class="lb"> Probar teclado</span></button>
 <button class="btn ic" id="cmpOpenB" title="Comparar dos teclados: tamaño, precio, comodidad y funciones"><svg class="ico" aria-hidden="true"><use href="#i-scale"/></svg><span class="lb"> Comparar</span></button>
 <button class="btn ic" id="randB" title="Build aleatorio"><svg class="ico" aria-hidden="true"><use href="#i-dices"/></svg><span class="lb"> Sorpréndeme</span></button>
 <button class="btn ic" id="presB" title="Modo presentación"><svg class="ico" aria-hidden="true"><use href="#i-presentation"/></svg><span class="lb"> Presentar</span></button>
 <button class="btn ic" id="shareB" title="Copiar enlace con el build"><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg><span class="lb"> Copiar enlace</span></button>
+</div>
 <button class="btn primary" id="pngB" title="Exportar imagen PNG con la ficha"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>PNG</button>
+<div class="ctl3d" id="ctl3d" hidden>
+<select id="quality3d" data-noi18n aria-label="Calidad 3D" title="Estudio mejora los acabados y las sombras. Elige Ligero si el giro va a tirones."><option value="auto">Calidad auto</option><option value="studio">Estudio</option><option value="lite">Ligero</option></select>
+<select id="camSel" aria-label="Vista de cámara" title="Vista de cámara"><option value="iso">Vista 3/4</option><option value="front">Frontal</option><option value="side">Lateral</option><option value="top">Cenital</option><option value="back">Trasera</option></select>
+<button class="btn ic" id="autoRot" title="Girar solo"><svg class="ico" aria-hidden="true"><use href="#i-rotate-cw"/></svg><span class="lb"> Auto</span></button>
+<button class="btn ic" id="camFit" title="Volver a encuadrar el teclado entero"><svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg><span class="lb"> Encuadrar</span></button>
+<button class="btn" id="macro" data-noi18n hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg><span>Detalle</span></button>
+</div>
 </div>
 <div class="stage" id="stage"><svg id="kb" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vista previa del teclado"></svg><div id="three" hidden aria-label="Vista 3D del teclado"><div class="cmpbar" id="cmpBar" hidden></div><div class="hint3d" id="hint3d">Arrastra para girar · rueda o pellizco para zoom · clic derecho para mover</div></div></div>
 <section class="spec" id="spec"></section>
@@ -377,13 +381,13 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <div class="wz" id="wz" hidden role="dialog" aria-modal="true" aria-labelledby="wzT">
 <div class="box">
 <button class="x" id="wzX" aria-label="Cerrar">×</button>
-<div id="wzBody"></div>
+<div id="wzBody" data-pre="assets/sakura.726f3b87ed.webp" data-parts="assets/parts.1a8513c578.webp"></div>
 </div>
 </div>
 <!-- three.js r147 + OrbitControls + RoomEnvironment + SVGLoader (MIT, https://threejs.org): van como texto y solo se compilan al abrir el 3D -->
 <script type="text/plain" id="vendor3d" data-src="assets/three.db4bf2a387.js"></script>
 <!-- traducción inglesa (src/i18n-en.json): incrustada aquí en el archivo único; en dist/ va aparte y solo se descarga en inglés -->
 <script>if(document.documentElement.dataset.lang==="en")document.write('<script src="assets/en.39604b1b2c.js"><\/script>')</script>
-<script src="assets/app.5974119a80.js"></script>
+<script src="assets/app.a5f6ca743b.js"></script>
 </body>
 </html>
