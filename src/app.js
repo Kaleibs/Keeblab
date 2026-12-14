@@ -2965,7 +2965,7 @@ function wzOwn(){const res=[],t=wzTarget(),PK=wzPacks(),B=WZ.budget,prem=B>=220;
         if(!best||sc>best.sc){const why=[];if(t&&ck>.7)why.push(`carcasa ${cn.toLowerCase()} muy cerca del color pedido`);if(harmony(pk.p[1],hx)>.75)why.push("keycaps que pegan con la carcasa");
           if(w.pop)why.push("switch de los más vendidos");if(w.s2.v)why.push("specs del switch comprobadas");if(kq>=.3)why.push(/gasket/i.test(k.mount||"")?"montaje gasket":"buena construcción");
           if(budgetFit(tot/B)>.8)why.push(`aprovecha el ${Math.round(tot/B*100)} % del presupuesto`);
-          best={kind:"own",ki,ci,si:w.i,pack:pk.p,packCost:pk.cost,sc,grp:"k"+ki,brand:k.b,size:k.size,total:tot,name:`${k.b} ${k.m} (${cn})`,why,
+          best={kind:"own",ki,ci,si:w.i,stab:stabT,pack:pk.p,packCost:pk.cost,sc,grp:"k"+ki,brand:k.b,size:k.size,total:tot,name:`${k.b} ${k.m} (${cn})`,why,
           lines:[k.caseOnly?`Carcasa + PCB y placa aparte ${k.px?"":"≈ "}${fmtE(k.price)} · ${k.lay}`:`Kit barebone ${k.px?"":"≈ "}${fmtE(k.price)} · ${k.lay}, ${k.mount||"—"}`,`${n} × ${w.s2.brand} ${w.s2.name} (${TYPES[w.s2.type]}) a ${fmtE(w.s2.eur)} = ${fmtE(n*w.s2.eur)}`,
             stab?`Stabs ${STABS[stabT].c.toLowerCase()} ≈ ${fmtE(stab)}`:"Stabs incluidos en el kit",`Keycaps: ${pk.n} ≈ ${fmtE(pk.cost)}`]}}}});
     if(best)res.push(best)});
@@ -2973,6 +2973,7 @@ function wzOwn(){const res=[],t=wzTarget(),PK=wzPacks(),B=WZ.budget,prem=B>=220;
 function wzApply(r){
   if(r.kind==="pre"){applyPreset(r.i,r.vi)}
   else{const k=KITS[r.ki];KITCOL[k.m]=r.ci;applyKit(r.ki);const s2=BASE_SW[r.si];st.sw=Object.assign({},s2);st.plat="mx";
+    st.stab=r.stab;
     const th=r.pack||wzBestTheme(k.col[r.ci][1]);if(!(th[2]&&th[2].profile))st.profile="cherry";
     applyPack(th);
     if(r.packCost){st.kcPrice=r.packCost;if(packKind(th[0])!=="ali")st.capMat="PBT"}
