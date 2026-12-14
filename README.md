@@ -5,7 +5,7 @@
 A web app for designing custom keyboards in 2D and 3D: brand keyboards and barebone kits with their real specs, switches, stabilizers, keycap sets, artisans, approximate prices in euros, a budget wizard and a keyboard tester.
 
 The build produces two versions of the same site:
-- **`dist/`** for a server: a light `index.html` with the resources split into `assets/` (app, styles and three.js). The first visit downloads about 220 KB gzipped (fonts included), and three.js (160 KB) is only fetched when you open the 3D view or once the page has finished loading. On later visits the browser only revalidates `index.html` and takes everything else from its cache.
+- **`dist/`** for a server: a light `index.html` with the resources split into `assets/` (app, styles and three.js). The Spanish editor loads about 229 KB compressed, plus the monospace font if used. The wizard adds 32 KB of previews when opened. Three.js (160 KB) loads on entering the 3D view. On later visits the browser only revalidates `index.html` and takes everything else from its cache.
 - **`index.html`** at the repo root: everything in a single file (three.js included), so you can open it with a double click on your PC without a server.
 
 It doesn't need the internet at all: fonts and icons are bundled into the site.
@@ -15,6 +15,14 @@ The site is available in **English and Spanish**. Use the **ES / EN** switch at 
 > Prices are approximate, in euros, taken from Spanish/EU stores (VAT included), and the "where to buy" buttons search Amazon.es and AliExpress.
 
 <p align="center"><img src="docs/screenshots/app-3d.png" alt="KeebLab in 3D: white AULA F75 Max with Night Sakura style keycaps" width="900"></p>
+
+## 3D finishes
+
+Choose **Studio** in the viewer for fine surface grain, LED spill between keys and sharper shadows. Try **Lite** if rotation stutters. **Auto quality** picks Lite on devices with a coarse primary pointer or up to 4 GB of reported memory. The browser remembers your choice separately from shared builds.
+
+![Glorious GMMK Pro with GMK Night Sakura in the KeebLab viewer](docs/screenshots/studio-3d.png)
+
+Choose **3D → Switches → Detail** and press a switch or stabilizer to see it move. The frame button brings the whole keyboard back into view. On mobile, use the magnifier for a close-up and the three dots for more tools. Parts are visual approximations and may differ from manufacturer specifications.
 
 ## Screenshots
 
@@ -59,7 +67,10 @@ The loaded version is shown at the top left, under "KeebLab". The single-file `i
 ```
 src/index.html     page structure (/*@...*/ markers where the rest is injected)
 src/styles.css     styles
-src/app.js         all of the app logic (data, 2D, 3D, wizard, tester…)
+src/mechanics.js   switches, stabilizers and close-up view
+src/studio.js      finishes, lighting and viewer controls
+src/*.webp         viewer previews for the wizard
+src/app.js         main app logic (data, 2D, 3D, wizard, tester…)
 src/i18n.js        language switch and English translation of the interface
 src/i18n-en.json   Spanish → English dictionary (supports {} templates)
 vendor/            three.js r147 plus its OrbitControls, RoomEnvironment and SVGLoader extras (MIT)
@@ -91,7 +102,7 @@ Spanish is the source language: all text is written in Spanish in `src/app.js` a
 To add or fix a translation, edit `src/i18n-en.json` and run `npm run build` again.
 
 ## Performance
-- three.js and its extras are only compiled when you open the 3D view, or in the background once the page has loaded. In `dist/` they also live in a separate file that isn't even downloaded until then. While it arrives, the 3D view shows "Loading 3D…", and if the connection fails it warns you and stays in 2D. In the single-file `index.html` they are embedded as text.
+- three.js and its extras are only compiled when you open the 3D view. In `dist/` they also live in a separate file that isn't even downloaded until then. While it arrives, the 3D view shows "Loading 3D…", and if the connection fails it warns you and stays in 2D. In the single-file `index.html` they are embedded as text.
 - In `dist/` resources are named by content and cached for a year: on return visits only `index.html` (8 KB gzipped) is revalidated.
 - In 3D the hidden 2D keyboard isn't redrawn, and dragging colors or sliders batches the changes into one render per frame.
 - The previous 3D scene is released after the new one is drawn, so shaders are reused instead of recompiled on every change. The plate shadow and the contact shadow are cached.

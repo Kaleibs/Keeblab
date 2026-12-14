@@ -1512,5 +1512,6 @@
 "← fondo": "← back",
 "⇄ Intercambiar": "⇄ Swap",
 "⚠ El switch actual no es compatible.": "⚠ The current switch isn't compatible.",
-"✓ Todas las teclas responden{}.": "✓ All keys respond{}."
+"✓ Todas las teclas responden{}.": "✓ All keys respond{}.",
+  "El enlace no incluye imágenes propias. Exporta un archivo .keeblab para compartirlas. ¿Copiar el enlace igualmente?": "The link does not include custom images. Export a .keeblab file to share them. Copy the link anyway?"
 }

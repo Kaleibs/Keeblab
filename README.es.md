@@ -5,7 +5,7 @@
 Web para diseñar teclados custom en 2D y 3D: teclados de marca y kits barebone con sus datos reales, switches, stabs, packs de keycaps, artisans, precios aproximados en euros, asistente por presupuesto y probador de teclado.
 
 El build saca dos versiones de la misma web:
-- **`dist/`** para el servidor: un `index.html` ligero y los recursos aparte en `assets/` (app, estilos y three.js). La primera visita baja unos 220 KB con gzip (tipografías incluidas) y three.js (160 KB) solo se descarga al abrir el 3D o cuando la página ya ha cargado. En las visitas siguientes el navegador solo pregunta por el `index.html` y el resto lo saca de su caché.
+- **`dist/`** para el servidor: un `index.html` ligero y los recursos aparte en `assets/` (app, estilos y three.js). El editor en español carga unos 229 KB comprimidos más la fuente monoespaciada si se utiliza. Las fotos del asistente suman 32 KB cuando lo abres. Three.js (160 KB) se descarga al entrar en 3D. En las visitas siguientes el navegador solo pregunta por el `index.html` y el resto lo saca de su caché.
 - **`index.html`** en la raíz: todo en un solo archivo (three.js incluido), para abrirlo con doble clic en el PC sin servidor.
 
 No depende de internet para nada: tipografías e iconos van incluidos en la propia web.
@@ -13,6 +13,14 @@ No depende de internet para nada: tipografías e iconos van incluidos en la prop
 La web está en **español e inglés**: arriba a la izquierda (en el móvil, arriba a la derecha) hay un selector **ES / EN**. La primera vez elige según el idioma del navegador y luego recuerda tu elección. También se puede forzar con `?lang=en` o `?lang=es` en la URL.
 
 <p align="center"><img src="docs/screenshots/app-3d.png" alt="KeebLab en 3D: AULA F75 Max blanco con keycaps estilo Night Sakura" width="900"></p>
+
+## Acabados en 3D
+
+En el visor, elige **Estudio** para ver el grano del material, los reflejos de los LED entre las teclas y sombras más definidas. Si el giro va a tirones, prueba **Ligero**. **Calidad auto** elige Ligero en pantallas con puntero táctil principal y en equipos que indican 4 GB de memoria o menos. La preferencia se guarda en el navegador y puedes cambiarla sin alterar el diseño compartido.
+
+![Glorious GMMK Pro con GMK Night Sakura en el visor de KeebLab](docs/screenshots/studio-3d.png)
+
+En **3D → Switches → Detalle** verás el mecanismo de una tecla larga. Pulsa el switch o el estabilizador para ver el recorrido. Con **Encuadrar** vuelves al teclado completo. En móvil, el icono de lupa abre el detalle y el botón de tres puntos reúne las herramientas. Las piezas son aproximaciones visuales y no reproducen las cotas exactas de cada fabricante.
 
 ## Capturas
 
@@ -55,7 +63,10 @@ La versión cargada se ve arriba a la izquierda, debajo de "KeebLab". El `index.
 ```
 src/index.html     estructura de la página (marcas /*@...*/ donde se inyecta el resto)
 src/styles.css     estilos
-src/app.js         toda la lógica de la app (datos, 2D, 3D, asistente, probador…)
+src/mechanics.js   switches, estabilizadores y cámara de detalle
+src/studio.js      materiales, iluminación y controles del visor
+src/*.webp         capturas del visor para el asistente
+src/app.js         lógica principal (datos, 2D, 3D, asistente, probador…)
 src/i18n.js        selector de idioma y traducción al inglés de la interfaz
 src/i18n-en.json   diccionario español → inglés (admite plantillas con {})
 vendor/            three.js r147 y sus extras OrbitControls, RoomEnvironment y SVGLoader (MIT)
@@ -78,7 +89,7 @@ python3 tests/smoke.py dist/index.html   # y de la de varios archivos (necesita:
 Añadiendo `?debug` a la URL se activa la comprobación de shaders de three.js (más lenta).
 
 ## Rendimiento
-- three.js y sus extras solo se compilan al abrir el 3D o en segundo plano cuando la página ya ha cargado. En `dist/` además van en un archivo aparte que ni se descarga hasta entonces (mientras llega, el 3D muestra «Cargando el 3D…»; si falla la conexión, avisa y sigue en 2D). En el `index.html` de un solo archivo van incrustados como texto.
+- three.js y sus extras solo se compilan al abrir el 3D. En `dist/` además van en un archivo aparte que ni se descarga hasta entonces (mientras llega, el 3D muestra «Cargando el 3D…»; si falla la conexión, avisa y sigue en 2D). En el `index.html` de un solo archivo van incrustados como texto.
 - En `dist/` los recursos tienen nombre por contenido y caché de un año: al volver a entrar solo se revalida el `index.html` (8 KB con gzip).
 - En 3D no se redibuja el teclado 2D oculto; arrastrar colores o deslizadores agrupa los cambios en un render por fotograma.
 - La escena 3D anterior se libera después de dibujar la nueva, así los shaders se reutilizan en vez de recompilarse en cada cambio; la sombra de la placa y la de contacto se cachean.

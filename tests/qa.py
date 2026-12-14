@@ -1,0 +1,251 @@
+"""Regression cases for both production HTML builds; run with Playwright/Chromium."""
+import functools
+import http.server
+import json
+import os
+import pathlib
+import sys
+import threading
+from urllib.parse import parse_qs, urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+
+path = pathlib.Path(sys.argv[1]).resolve()
+url = path.as_uri()
+if path.parent.name == "dist":
+    class QuietHandler(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+    server = http.server.ThreadingHTTPServer(
+        ("127.0.0.1", 0), functools.partial(QuietHandler, directory=path.parent)
+    )
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{server.server_port}/{path.name}"
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(
+        executable_path=os.environ.get("CHROMIUM_EXECUTABLE") or None,
+        args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+    )
+    errors = []
+
+    for mobile in (False, True):
+        for lang, share_title, tester_title in (
+            ("es", "Copiar enlace con el build", "Probador de teclado · KeebLab"),
+            ("en", "Copy a link to the build", "Keyboard tester · KeebLab"),
+        ):
+            context = browser.new_context(**(playwright.devices["iPhone 13"] if mobile else {}))
+            page = context.new_page()
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            page.goto(f"{url}?lang={lang}&probar-extra=1")
+            expect(page.locator("#wzBody .card img")).to_have_count(2)
+            page.wait_for_function("[...document.querySelectorAll('#wzBody img')].every(i => i.naturalWidth > 0)")
+            page.locator('[data-wz="editor"]').click()
+            expect(page.locator("#wz")).to_be_hidden()
+            assert page.evaluate("!window.THREE && !document.querySelector('#swList .swi, #themes .theme, #arts .art')")
+            if mobile:
+                page.locator("#moreTools").click()
+                expect(page.locator("#shareB")).to_be_visible()
+                page.keyboard.press("Escape")
+                expect(page.locator("#shareB")).to_be_hidden()
+                page.locator('#mnav [data-s="secSw"]').click()
+                expect(page.locator("#swList .swi").first).to_be_visible()
+                page.locator("#mClose").click()
+            expect(page.locator("html")).to_have_attribute("lang", lang)
+            expect(page.locator("#shareB")).to_have_attribute("title", share_title)
+            expect(page.locator("#tester")).to_be_hidden()
+            assert page.evaluate("!!document.querySelector('#kb g') && !K3.ok")
+            if mobile:
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+            page.evaluate("""() => {
+                const look = document.querySelector('[data-l="b"]');
+                look.value = 'tr';
+                look.dispatchEvent(new Event('change'));
+            }""")
+            assert page.evaluate("st.look.b === 'tr' && !K3.ok && !K3.pending && !K3.raf")
+            page.evaluate("st.name='QA build'; render()")
+            page.wait_for_function("location.hash.startsWith('#b=') && decodeState(location.hash.slice(3))?.name==='QA build'")
+            build_hash = urlsplit(page.url).fragment
+            page.evaluate("tsOpen()")
+            expect(page.locator("#tester")).to_be_visible()
+            expect(page).to_have_title(tester_title)
+            assert parse_qs(urlsplit(page.url).query, keep_blank_values=True)["probar"] == [""]
+            page.go_back()
+            expect(page.locator("#tester")).to_be_hidden()
+            page.go_forward()
+            expect(page.locator("#tester")).to_be_visible()
+            page.locator("#tsBack").click()
+            page.wait_for_function("!new URLSearchParams(location.search).has('probar')")
+            assert parse_qs(urlsplit(page.url).query) == {"lang": [lang], "probar-extra": ["1"]}
+            assert page.evaluate("decodeState(location.hash.slice(3)).name") == "QA build"
+
+            page.goto(f"{url}?lang={lang}&probar-extra=1&probar#{build_hash}")
+            expect(page.locator("#tester")).to_be_visible()
+            page.locator("#tsBack").click()
+            expect(page.locator("#tester")).to_be_hidden()
+            assert parse_qs(urlsplit(page.url).query) == {"lang": [lang], "probar-extra": ["1"]}
+            assert page.evaluate("decodeState(location.hash.slice(3)).name") == "QA build"
+
+            target = "es" if lang == "en" else "en"
+            # Cambiar de idioma antes de los 250 ms del guardado automático.
+            expect(page.locator(f'[data-setlang="{target}"]:visible')).to_be_visible()
+            page.evaluate("""lang => {
+                st.name = 'Último cambio';
+                render();
+                document.querySelector('[data-setlang="' + lang + '"]').click();
+            }""", target)
+            expect(page.locator("html")).to_have_attribute("lang", target)
+            expect(page.locator("#shareB")).to_have_attribute(
+                "title", "Copy a link to the build" if target == "en" else "Copiar enlace con el build"
+            )
+            assert page.evaluate("st.name") == "Último cambio"
+            page.evaluate("wzClose(); st.mode='3d'; render()")
+            page.wait_for_function("K3.ok && K3.group && K3.r.domElement.width > 0", timeout=60000)
+            expect(page.locator("#three canvas")).to_be_visible()
+            quality = page.locator("#quality3d")
+            expect(quality).to_have_attribute("aria-label", "3D quality" if target=="en" else "Calidad 3D")
+            if not mobile and lang=="es":
+                scene = page.evaluate("encodeState(st)")
+                for level in ("lite", "studio"):
+                    page.evaluate("window.previousModel = K3.group; void 0")
+                    quality.select_option(level)
+                    page.wait_for_function("K3.group !== previousModel && !K3.pending", timeout=60000)
+                    assert page.evaluate("encodeState(st)") == scene
+                    assert page.evaluate("store.get('keeblab-quality')") == level
+                    assert page.evaluate("K3.sun.shadow.mapSize.x === Math.min(K3.r.capabilities.maxTextureSize, studioDetail()?4096:1024)")
+                    assert page.evaluate("""() => {
+                        const caps = {};
+                        K3.group.traverse(m => { if(m.userData.kid) caps[m.userData.kid] = m });
+                        return ['f','j'].every(id=>caps[id]?.children.length>0) &&
+                            Object.values(caps).every(m=>m.geometry.attributes.normal.array.every(Number.isFinite));
+                    }""")
+                assert page.evaluate("""() => {
+                    const k = capGeo({id:'space',w:6.25,h:1},5);
+                    return k.surface(0,0) > (k.surface(0,.25)+k.surface(0,-.25))/2;
+                }""")
+            page.evaluate("""() => {
+                window.oldGroup = K3.group;
+                const color = document.querySelector('#caseColor');
+                color.value = '#aabbcc';
+                color.dispatchEvent(new Event('input'));
+            }""")
+            page.wait_for_function("st.caseColor === '#aabbcc' && K3.group !== oldGroup")
+            if lang == "es":
+                page.evaluate("st.view='switches'; st.std='iso'; st.size='65'; render()")
+                page.wait_for_function("!K3.pending && !K3.asm && !K3.anim && K3.stabG.some(g=>g.userData.rod)", timeout=60000)
+                page.locator("#macro").click()
+                page.wait_for_function("!K3.anim && K3.ctl.getDistance() < 10", timeout=60000)
+                assert page.evaluate("""() => {
+                    if (document.documentElement.scrollWidth > innerWidth) return false;
+                    const g = K3.stabG.find(g => g.userData.stab === 'enter');
+                    if (!g || stabCount().s2 !== 2 || stabCount().sp !== 1) return false;
+                    const shaft = g.children.find(c => c.userData.mv);
+                    const rest = shaft.position.y;
+                    press3D('enter', true);
+                    K3.press.get('enter').t0 -= 100;
+                    stepPress();
+                    if (shaft.position.y >= rest || g.userData.rod.rotation.x <= 0) return false;
+                    press3D('enter', false);
+                    K3.press.get('enter').tUp -= 500;
+                    stepPress();
+                    return shaft.position.y === rest && g.userData.rod.rotation.x === 0;
+                }""")
+                page.evaluate("st.view='caps'")
+            page.evaluate("render(); st.mode='2d';render()")
+            assert page.evaluate("!K3.pending && !K3.raf")
+            expect(page.locator("#kb")).to_be_visible()
+            if not mobile:
+                page.locator("#fileOpen").set_input_files({
+                    "name": "qa.keeblab", "mimeType": "application/json",
+                    "buffer": json.dumps({"app": "KeebLab", "state": {
+                        "name": "QA imported", "theme": None, "sw": None, "bg": 0.5
+                    }}).encode(),
+                })
+                page.wait_for_function("st.name === 'QA imported' && st.bg === 0")
+                expect(page.locator("#kb")).to_be_visible()
+                prompts = []
+
+                def dismiss(dialog):
+                    prompts.append(dialog.message)
+                    dialog.dismiss()
+
+                page.once("dialog", dismiss)
+                page.evaluate("""() => {
+                    st.keyOv.q = {cap:'#ff0000', leg:'#ffffff', art:'img:qatest'};
+                    share();
+                }""")
+                assert len(prompts) == 1 and ".keeblab" in prompts[0], prompts
+                assert ("igualmente" in prompts[0]) == (target == "es"), prompts
+
+            if not mobile and lang == "es":
+                assert page.evaluate("sanitize([]) === null && sanitize({}) === null")
+                assert page.evaluate("""() => {
+                    applyPreset(PRESETS.findIndex(([b,m]) => b==='Glorious' && m==='GMMK Pro'));
+                    const base = st.retail;
+                    applyPack(GMK.find(p => gmkInfo(p[0])?.r));
+                    const caps = st.kcPrice;
+                    if(!caps || cmpInfo('cur').price.v !== base + caps) return false;
+                    st.caseColor='#112233';
+                    st.grad.on=true;
+                    document.querySelector('#cpInvert').click();
+                    document.querySelector('#cpUndo').click();
+                    if(!st.grad.on || st.kcPrice !== caps || priceInfo().total !== base) return false;
+                    if(buyItems().some(([k])=>k==='Switches') || !buyItems().some(([k])=>k==='Keycaps')) return false;
+                    st.sw = {...BASE_SW.find(s=>s.eur && s.name!==st.sw.name && swCompat(s))};
+                    const total = base + keyCount(buildLayout(st.size,st.std==='iso').keys)*st.sw.eur + caps;
+                    return Math.abs(cmpInfo('cur').price.v-total)<.001 && buyItems().some(([k])=>k==='Switches');
+                }""")
+                assert page.evaluate("""() => {
+                    Object.assign(WZ,{mode:'own',budget:200,color:'azul',feel:'tactil'});
+                    const choices = wzOwn();
+                    return choices.length===3 && choices.every(r=>{
+                        wzApply(r);
+                        st.mode='2d';
+                        render();
+                        const saved = decodeState(encodeState(st));
+                        return Math.abs(withSt(saved,()=>priceInfo().total+st.kcPrice)-r.total)<.001;
+                    });
+                }""")
+                page.evaluate("""() => {
+                  window.revoked = [];
+                  const revoke = URL.revokeObjectURL;
+                  URL.revokeObjectURL = (url) => { revoked.push(url); revoke.call(URL, url); };
+                  loadPhoto(new File(['invalid'], 'invalid.png', {type: 'image/png'}));
+                }""")
+                page.wait_for_function("revoked.length === 1")
+                page.evaluate("""() => {
+                  openPhoto();
+                  const c = document.createElement('canvas');
+                  c.width = c.height = 1;
+                  const cx = c.getContext('2d'); cx.fillStyle = '#ff0000'; cx.fillRect(0,0,1,1);
+                  c.toBlob(blob => loadPhoto(new File([blob], 'pixel.png', {type: 'image/png'})));
+                }""")
+                canvas = page.locator("#pmImg canvas")
+                expect(canvas).to_be_visible()
+                canvas.click()
+                assert page.evaluate("PHOTO.cols.alpha === '#ff0000'")
+
+            print(f"{path}: {'móvil' if mobile else 'escritorio'} {lang}, 2D/3D y navegación OK", flush=True)
+            context.close()
+    # Sin WebGL, dos intentos consecutivos deben dejar el editor 2D utilizable.
+    page = browser.new_page()
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.add_init_script("""
+        const getContext = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+            return type.includes('webgl') ? null : getContext.call(this, type, ...args);
+        };
+    """)
+    page.goto(url)
+    page.evaluate("wzClose()")
+    for _ in range(2):
+        page.evaluate("st.mode='3d';render()")
+        page.wait_for_function("st.mode === '2d' && !K3.ok")
+        expect(page.locator("#kb")).to_be_visible()
+        expect(page.locator("#three canvas")).to_have_count(0)
+    page.close()
+    assert not errors, errors
+    browser.close()

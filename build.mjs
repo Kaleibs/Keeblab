@@ -1,7 +1,7 @@
 // KeebLab · build: genera las dos versiones de la web a partir de src/ y vendor/
 //   index.html  -> un solo archivo autocontenido (para abrirlo con doble clic en el PC), con la traducción inglesa incrustada
 //   dist/       -> versión para el servidor en varios archivos: index.html ligero + assets/ con nombre por contenido
-//                  (app, estilos y three.js aparte; three.js solo se descarga al abrir el 3D o con la página libre;
+//                  (app, estilos y three.js aparte; three.js solo se descarga al abrir el 3D;
 //                   la traducción inglesa, assets/en.*.js, solo se descarga si la web está en inglés)
 //   node build.mjs            -> minificado (lo que se sube al servidor)
 //   node build.mjs --dev      -> sin minificar (para depurar)
@@ -18,19 +18,22 @@ const min=async(code,loader)=>{
   const r=await esbuild.transform(code,{loader,minify:true,target:loader==="css"?["chrome100","safari15","firefox100"]:"es2020",legalComments:"inline",charset:"utf8"});
   return r.code.trim()};
 const noClose=s=>s.replace(/<\/script/gi,"<\\/script");   // nunca cerrar la etiqueta por accidente al incrustar
-const gz=b=>gzipSync(b,{level:constants.Z_BEST_COMPRESSION});
+// Fija el byte de sistema operativo de gzip al valor de CI (Unix), también al compilar en Windows.
+const gz=b=>{const data=gzipSync(b,{level:constants.Z_BEST_COMPRESSION});data[9]=3;return data};
 const kb=n=>(n/1024).toFixed(0)+" KB";
 
 // piezas (una sola vez: se usan en las dos versiones)
 const css=await min(rd("./src/styles.css"),"css");
 // la capa de idioma va delante de la app (la app ya usa T() e I18N al arrancar)
-const app=await min('"use strict";\n'+rd("./src/i18n.js")+"\n"+rd("./src/app.js"),"js");
+const app=await min('"use strict";\n'+rd("./src/i18n.js")+"\n"+rd("./src/studio.js")+"\n"+rd("./src/mechanics.js")+"\n"+rd("./src/app.js"),"js");
 const enJson=JSON.stringify(JSON.parse(rd("./src/i18n-en.json")));   // traducción inglesa, compacta
 const three=[rd("./vendor/three.min.js"),          // ya viene minificado: no se toca
   await min(rd("./vendor/OrbitControls.js"),"js"),
   await min(rd("./vendor/RoomEnvironment.js"),"js"),
   await min(rd("./vendor/SVGLoader.js"),"js")].join("\n;");
 const tpl=rd("./src/index.html");
+const card=name=>readFileSync(out("./src/"+name+".webp"));
+const withCards=url=>tpl.replace("/*@PRE*/",()=>url("sakura")).replace("/*@PARTS*/",()=>url("parts"));
 // tipografías incluidas (OFL): en el archivo único van en base64; en dist/ como woff2 con hash y precarga
 // (subset latín + español con pyftsubset y pesos recortados con fonttools varLib.instancer: ver vendor/fonts/README.txt)
 const FONTS=[["Geist","geist","400 700",1],["Bricolage Grotesque","bricolage-grotesque","500 700",1],["Geist Mono","geist-mono","400 600",0]];
@@ -42,7 +45,7 @@ for(const m of ["/*@CSS*/","/*@APP*/","/*@FONTS*/","/*@I18N*/"])if(!tpl.includes
 if(!VENDOR.test(tpl))throw new Error("Falta el bloque vendor3d");
 
 // 1) un solo archivo
-const single=tidy(tpl.replace("/*@FONTS*/",()=>fontCss(f=>"data:font/woff2;base64,"+fontBin(f).toString("base64"))).replace("/*@CSS*/",()=>css)
+const single=tidy(withCards(n=>"data:image/webp;base64,"+card(n).toString("base64")).replace("/*@FONTS*/",()=>fontCss(f=>"data:font/woff2;base64,"+fontBin(f).toString("base64"))).replace("/*@CSS*/",()=>css)
   .replace(VENDOR,()=>`<script type="text/plain" id="vendor3d">${noClose(three)}</script>`)
   .replace("/*@I18N*/",()=>noClose(enJson))
   .replace("/*@APP*/",()=>noClose(app)));
@@ -52,17 +55,17 @@ console.log(`index.html: ${kb(Buffer.byteLength(single))} (${kb(gz(single).lengt
 // 2) varios archivos: nombre con hash del contenido -> el navegador los guarda un año y solo baja lo que cambia
 rmSync(out("./dist/"),{recursive:true,force:true});mkdirSync(out("./dist/assets/"),{recursive:true});
 const files=[];
-const put=(rel,data)=>{writeFileSync(out("./dist/"+rel),data);if(rel.endsWith(".woff2")){files.push([rel,data.length,data.length]);return} // woff2 ya va comprimido
+const put=(rel,data)=>{writeFileSync(out("./dist/"+rel),data);if(/\.(woff2|webp)$/.test(rel)){files.push([rel,data.length,data.length]);return} // woff2 ya va comprimido
   const z=gz(data);writeFileSync(out("./dist/"+rel+".gz"),z);files.push([rel,Buffer.byteLength(data),z.length])};
 const asset=(name,ext,data)=>{const h=createHash("sha256").update(data).digest("hex").slice(0,10);const rel=`assets/${name}.${h}.${ext}`;put(rel,data);return rel};
 const aFont={};for(const [,f] of FONTS)aFont[f]=asset(f,"woff2",fontBin(f));
 const preload=FONTS.filter(x=>x[3]).map(([,f])=>`<link rel="preload" href="${aFont[f]}" as="font" type="font/woff2" crossorigin>`).join("\n");
 const aCss=asset("styles","css",css),aApp=asset("app","js",app),aThree=asset("three","js",three),aEn=asset("en","js","window.I18N_EN="+enJson+";");
-const multi=tidy(tpl.replace(`<style id="fontcss">/*@FONTS*/</style>`,()=>preload+`\n<style id="fontcss">${fontCss(f=>aFont[f])}</style>`).replace("<style>/*@CSS*/</style>",()=>`<link rel="stylesheet" href="${aCss}">`)
+const multi=tidy(withCards(n=>asset(n,"webp",card(n))).replace(`<style id="fontcss">/*@FONTS*/</style>`,()=>preload+`\n<style id="fontcss">${fontCss(f=>aFont[f])}</style>`).replace("<style>/*@CSS*/</style>",()=>`<link rel="stylesheet" href="${aCss}">`)
   .replace(VENDOR,()=>`<script type="text/plain" id="vendor3d" data-src="${aThree}"></script>`)
   .replace(`<script type="application/json" id="i18nEn">/*@I18N*/</script>`,()=>`<script>if(document.documentElement.dataset.lang==="en")document.write('<script src="${aEn}"><\\/script>')</script>`)
   .replace("<script>/*@APP*/</script>",()=>`<script src="${aApp}"></script>`));
 if(multi.includes("/*@"))throw new Error("dist/index.html: quedó una marca sin sustituir");
 put("index.html",multi);
-const first=files.filter(f=>!f[0].includes("three.")&&!f[0].includes("geist-mono")&&!f[0].includes("/en.")).reduce((a,f)=>a+f[2],0);
-console.log("dist/: "+files.map(([r,n,z])=>`${r} ${kb(n)} (${kb(z)} gzip)`).join(" · ")+` · primera carga sin 3D ≈ ${kb(first)} gzip`);
+const first=files.filter(f=>!f[0].endsWith(".webp")&&!f[0].includes("three.")&&!f[0].includes("geist-mono")&&!f[0].includes("/en.")).reduce((a,f)=>a+f[2],0);
+console.log("dist/: "+files.map(([r,n,z])=>`${r} ${kb(n)} (${kb(z)} gzip)`).join(" · ")+` · editor sin asistente ni 3D ≈ ${kb(first)} gzip`);
