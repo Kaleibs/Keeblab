@@ -723,14 +723,21 @@ const STABS={
   clip:{n:"Clip-in al PCB (snap-in)",c:"Clip-in",d:"Entran a presión en los mismos agujeros del PCB, sin tornillos. Se montan en un momento pero pueden moverse algo más que los atornillados. Ej.: Cherry clip-in o NeoStabs."},
   plate:{n:"De placa (plate-mounted)",c:"De placa",d:"Se enganchan a la placa, no al PCB. Muy típicos en kits económicos y gasket: se cambian sin sacar el PCB, pero suelen tener más juego y ruido si no van bien lubricados. No sirven en montajes sin placa."}};
 const STAB_PROD=[{"id":"durock_v2","n":"Durock V2 Screw-in (Clear/White/Smokey)","t":"screw","eur":18.95,"ex":1,"lube":false,"note":"El clásico de referencia: sonido limpio y poco ruido de cable una vez lubricado; set 4x2u + 1x6.25u."},{"id":"tx_ap_screw","n":"TX AP Screw-in (Rev.4)","t":"screw","eur":19.4,"ex":0,"lube":false,"note":"AP = 'Almost Perfect': tolerancias muy ajustadas, casi sin wobble ni rattle; base kit 4x2u + 6.25u + 7u ($18)."},{"id":"c3_equalz_v3","n":"C³ Equalz V3 Screw-in","t":"screw","eur":16.1,"ex":0,"lube":false,"note":"Muy buena relación calidad-precio, incluye kit de tuning 'Soulmate' con almohadillas para el holee mod; 4x2u + 6.25u + 7u ($15)."},{"id":"owlab_v3","n":"Owlab Owlstab V3 Screw-in","t":"screw","eur":22.6,"ex":0,"lube":false,"note":"Todo POM con cables 'Liquidmetal' que recuperan la forma; muy suaves y estables; 4x2u + 6.25u o 7u (Ozo, 19,50 GBP)."},{"id":"ws_v31","n":"Wuque Studio WS Stabs V3.1 Screw-in","t":"screw","eur":12.95,"ex":1,"lube":false,"note":"Llevan silicona integrada en el stem y carcasa de TPE, por eso suenan apagados y 'thocky'; set regular 4x2u."},{"id":"gateron_ink","n":"Gateron Ink Screw-in","t":"screw","eur":34.95,"ex":1,"lube":false,"note":"Carcasa del mismo material que los switches Box Ink Black V2 y cables bañados en oro; gama premium; 4x2u + 6.25u + 7u."},{"id":"gmk_screw","n":"GMK Screw-in (PCB)","t":"screw","eur":20.4,"ex":0,"lube":false,"note":"Estabilizadores tipo Cherry de calidad sólida y sobrios, vienen desmontados; 4x2u + 6.25u ($19)."},{"id":"zeal_v2","n":"Zeal Transparent Gold-Plated Screw-in V2","t":"screw","eur":24.2,"ex":0,"lube":false,"note":"Un clásico 'endgame' de toda la vida: carcasa transparente y cables bañados en oro; 4x2u + 6.25u ($22,50)."},{"id":"akko_screw","n":"Akko Screw-in","t":"screw","eur":17.84,"ex":1,"lube":false,"note":"Opción económica con cables bañados en oro y almohadilla de teflón; trae de sobra para teclado completo (9x2u + 6.25u + 7u), sin arandelas."},{"id":"cherry_clip","n":"Cherry Clip-in (PCB)","t":"clip","eur":10.8,"ex":0,"lube":false,"note":"El estándar original de encaje a presión en PCB: barato y fiable pero hay que lubricarlo para quitar el traqueteo; 4x2u + 6.25u + cable 7u ($10)."},{"id":"tx_ap_clip","n":"TX AP Clip-in (Rev.4)","t":"clip","eur":17.5,"ex":0,"lube":false,"note":"La versión clip-in de los 'Almost Perfect' para PCBs sin agujero de tornillo; kit TKL 4x2u + 6.25u + 7u (15 GBP)."},{"id":"everglide_panda_v3","n":"Everglide Panda V3 Plate-mount","t":"plate","eur":11.95,"ex":1,"lube":false,"note":"Los plate-mount baratos más populares, buen sonido tras lubricarlos; set 4x2u + 6.25u."},{"id":"gateron_plate_v2","n":"Gateron Plate-mount V2","t":"plate","eur":12.95,"ex":1,"lube":true,"note":"Vienen lubricados de fábrica (según color), listos para montar en placa; versión Silver para switches de recorrido corto."},{"id":"cherry_plate_gold","n":"Cherry Plate-mount Gold-Plated","t":"plate","eur":20.2,"ex":0,"lube":false,"note":"Cherry auténticos con cables bañados en oro para montar en placa; 4x2u + 6.25u o 7u ($18,75 en Zeal)."}]; // precios medios en € (oct. 2026), juego para 60–75%
-const stabProd=()=>STAB_PROD.find(p=>p.id===st.stabModel)||null;
+const stabProd=()=>STAB_PROD.find(p=>p.id===st.stabModel&&p.t===st.stab)||null;
 function stabCount(){const {keys}=buildLayout(st.size,st.std==="iso");let s2=0,sp=0;for(const k of keys){if(k.dev||k.iso)continue;if(k.w>=6)sp++;else if(k.w>=2||k.h>=2)s2++}return{s2,sp}}
 function stabLine(){const {s2,sp}=stabCount(),p=[],en=I18N.lang==="en";if(s2)p.push(en?`${s2}× 2u`:`${s2} de 2u`);if(sp)p.push(en?`${sp}× spacebar`:`${sp} de barra espaciadora`);return p.length?p.join(" + "):en?"none":"ninguno"}
+// La clave histórica guarda tamaño, formato, material, color, marca y modelo del switch.
+function originalSwitch(){return !!st.retail&&st.retailKey.split("|").slice(4).join("|")===st.sw.brand+"|"+st.sw.name}
+function stockBuild(){return !!st.retail&&st.retailKey===retailKey()&&!st.kcPrice&&!stabProd()}
 function priceInfo(){ // devuelve {total, detalle} sin contar keycaps
   const n=keyCount(buildLayout(st.size,st.std==="iso").keys),s=st.sw,kit=st.kit&&kitByName(st.kit);
-  if(st.retail&&st.retailKey===retailKey())return{total:st.retail,txt:`teclado de serie ≈ ${fmtE(st.retail)}`};
-  if(st.retail&&!kit){ // de serie pero con otros switches
-    const base=st.retail;const sw=s.eur?n*s.eur:null;return{total:base+(sw||0),txt:`de serie ≈ ${fmtE(base)}${sw?` + ${n} switches nuevos × ${fmtE(s.eur)} = ${fmtE(sw)}`:""}`}}
+  if(st.retail&&!kit){
+    const included=originalSwitch(),sw=included?0:n*(s.eur||0),pm=stabProd();
+    let txt=`teclado de serie ≈ ${fmtE(st.retail)}`;
+    if(sw)txt+=` + ${n} switches nuevos × ${fmtE(s.eur)} = ${fmtE(sw)}`;
+    else if(!included)txt+=" + switches sin precio";
+    if(pm)txt+=` + stabs ${pm.n} ${fmtE(pm.eur)}`;
+    return{total:st.retail+sw+(pm?pm.eur:0),txt}}
   const parts=[];let t=0;
   if(kit){t+=kit.price||0;parts.push(kit.caseOnly?kit.parts.map(([n,e])=>`${I18N.T(n)} ${fmtE(e)}`).join(" + "):`kit ${fmtE(kit.price)}`)}
   if(s.eur){const sw=n*s.eur;t+=sw;parts.push(`${n} switches × ${fmtE(s.eur)} = ${fmtE(sw)}`)}else parts.push("switches sin precio");
@@ -773,7 +780,7 @@ function presetState(i,vi,base){
   const vv=cfg0.vars&&cfg0.vars[vi|0],cfg=Object.assign({},cfg0,vv?Object.fromEntries(Object.entries(vv).filter(([k])=>k!=="n"&&k!=="c")):{});delete cfg.vars;
   const s=cloneSt(base||DEFAULT);
   Object.assign(s,{profile:"cherry",rgb:false,keyOv:{},accEsc:false,accEnter:false,accArrows:false,spaceColor:"alpha",view:"caps",legendPos:"corner",
-    legStyle:"print",capMat:"PBT",floating:false,media:false,wrist:false,sideLight:false,rgbMode:"wave",rgbColor:"#ffffff",screen:"clock",stab:"plate",kit:""},JSON.parse(JSON.stringify(cfg)),{name:`${brand} ${model}`});
+    legStyle:"print",capMat:"PBT",floating:false,media:false,wrist:false,sideLight:false,rgbMode:"wave",rgbColor:"#ffffff",screen:"clock",stab:"plate",stabModel:"",kana:"off",kanaCol:"",kit:""},JSON.parse(JSON.stringify(cfg)),{name:`${brand} ${model}`});
   s.look=Object.assign({},DEFAULT.look,{w:"none"},cfg.look||{});delete s.look.k;s.grad=Object.assign({},DEFAULT.grad);s.pat=Object.assign({},DEFAULT.pat);s.kcPrice=0;
   s.plat=platOfSw(s.sw);
   delete s.info;delete s.lookInfo;s.retail=cfg.price||0;delete s.price;delete s.priceX;s.retailKey=withSt(s,retailKey);return s}
@@ -806,7 +813,7 @@ const swF={q:"",type:"all",brand:""};
 function encodeState(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
 function decodeState(s){try{const o=JSON.parse(decodeURIComponent(escape(atob(s))));return sanitize(o)}catch(e){return null}}
 function sanitize(o){
-  if(!o||typeof o!=="object")return null;
+  if(!o||Array.isArray(o)||typeof o!=="object"||!Object.keys(DEFAULT).some(k=>Object.prototype.hasOwnProperty.call(o,k)))return null;
   const n=JSON.parse(JSON.stringify(DEFAULT));
   for(const k in n){if(Object.prototype.hasOwnProperty.call(o,k)&&o[k]!==null&&typeof o[k]===typeof n[k]&&(typeof n[k]!=="object"||!Array.isArray(o[k])))n[k]=o[k]}
   if(!Object.prototype.hasOwnProperty.call(SIZES,n.size))n.size=DEFAULT.size;
@@ -841,6 +848,7 @@ function sanitize(o){
   n.caseColor="#"+hex6(n.caseColor);
   n.theme=Object.fromEntries(Object.keys(DEFAULT.theme).map(c=>[c,"#"+hex6(n.theme[c]||DEFAULT.theme[c])]));
   const s=n.sw||{};n.sw={brand:String(s.brand||"?").slice(0,40),name:String(s.name||"?").slice(0,60),type:Object.prototype.hasOwnProperty.call(TYPES,s.type)?s.type:"L",force:s.force==null?null:(Number(s.force)||null),travel:Number(s.travel)||0,pre:s.pre==null?null:Number(s.pre),stem:"#"+hex6(s.stem),housing:Object.prototype.hasOwnProperty.call(HOUSING,s.housing)?s.housing:"k",bottom:s.bottom==null?null:(Number(s.bottom)||null),v:s.v?1:0,note:String(s.note||"").slice(0,60),eur:Number(s.eur)>0&&Number(s.eur)<20?Number(s.eur):null,ex:s.ex?1:0};
+  if(s.stock===1)n.sw.stock=1;
   n.retail=Number(n.retail)>0&&Number(n.retail)<2000?Number(n.retail):0;n.retailKey=String(n.retailKey).slice(0,80);
   n.name=String(n.name).slice(0,60);
   n.themeName=String(n.themeName).slice(0,50);
@@ -1195,9 +1203,9 @@ function specItems(n){
     ...(st.kit?[["Kit",(()=>{const k=kitByName(st.kit);return k?`${st.kit} · ${k.mount||"barebone"}`:st.kit})(),null]]:[]),
     ["Switches",`${s.brand} ${s.name}`,s.stem],
     ["Stabs",`${STABS[st.stab].c}${stabProd()?" · "+stabProd().n:""} · ${stabLine()}`,null],
-    (()=>{const p=priceInfo(),kc=st.kcPrice&&!(st.retail&&st.retailKey===retailKey())?st.kcPrice:0;return[kc?"Precio aprox.":"Precio aprox. (sin keycaps)",`≈ ${fmtE(p.total+kc)} · ${p.txt}${kc?` + keycaps ~${fmtE(kc)}${gmkInfo(st.themeName)?` (con el clon de AliExpress: ≈ ${fmtE(p.total+gmkInfo(st.themeName).c)})`:""}`:""}`,null]})(),
+    (()=>{const p=priceInfo(),kc=st.kcPrice,gp=gmkInfo(st.themeName);return[kc||st.retail?"Precio aprox.":"Precio aprox. (sin keycaps)",`≈ ${fmtE(p.total+kc)} · ${p.txt}${kc?` + keycaps ~${fmtE(kc)}${gp&&kc!==gp.c?` (con el clon de AliExpress: ≈ ${fmtE(p.total+gp.c)})`:""}`:""}`,null]})(),
     ["Sensación",swLine(s),null],
-    ["Keycaps",`${st.themeName}${gmkInfo(st.themeName)?" · "+gmkLabel(st.themeName):""} · ${{PBT:"PBT",ABS:"ABS",PUD:"pudding",JEL:"gelatina translúcida"}[st.capMat]}${st.legStyle==="shine"?" retroiluminadas":""}${st.grad.on?" · degradado":""}${st.pat.id!=="none"?" · "+PATTERNS[st.pat.id].toLowerCase():""}${st.kcPrice&&!gmkInfo(st.themeName)?` · ~${fmtE(st.kcPrice)} en AliExpress`:""} · perfil ${PROFILES[st.profile].n}${st.legendPos==="front"?" · leyendas frontales":""}${customCount()?` · ${customCount()} custom`:""}`,st.theme.alpha]
+    ["Keycaps",`${st.themeName}${gmkInfo(st.themeName)?" · "+gmkLabel(st.themeName):""} · ${{PBT:"PBT",ABS:"ABS",PUD:"pudding",JEL:"gelatina translúcida"}[st.capMat]}${st.legStyle==="shine"?" retroiluminadas":""}${st.grad.on?" · degradado":""}${st.pat.id!=="none"?" · "+PATTERNS[st.pat.id].toLowerCase():""}${st.kcPrice?` · ~${fmtE(st.kcPrice)}${packKind(st.themeName)==="ali"?" en AliExpress":""}`:""} · perfil ${PROFILES[st.profile].n}${st.legendPos==="front"?" · leyendas frontales":""}${customCount()?` · ${customCount()} custom`:""}`,st.theme.alpha]
   ];
 }
 function renderSpec(n){
@@ -1218,16 +1226,18 @@ const BUY={amz:q=>"https://www.amazon.es/s?k="+encodeURIComponent(q),ali:q=>"htt
 const cleanQ=n=>String(n).replace(/\([^)]*\)/g," ").replace(/[·|]/g," ").replace(/\s+/g," ").trim();
 function packKind(name){const n=String(name||"");if(GMK.some(p=>p[0]===n||"GMK "+p[0]===n))return"gmk";if(ALI.some(p=>p[0]===n))return"ali";return""}
 function buyItems(){
-  const out=[],s=st.sw,stock=st.retail&&st.retailKey===retailKey();
-  if(stock)out.push(["Teclado",st.name,cleanQ(st.name)+" teclado mecánico"]);
+  const out=[],s=st.sw;
+  if(st.retail)out.push(["Teclado",st.name,cleanQ(st.name)+" teclado mecánico"]);
   else if(st.kit){const k=kitByName(st.kit);out.push([k&&k.caseOnly?"Carcasa":"Kit",st.kit,cleanQ(st.kit.replace(/\(solo carcasa\)/,""))+(k&&k.caseOnly?" case":" barebone")]);if(k&&k.caseOnly)k.parts.slice(1).forEach(([n])=>out.push([/PCB/.test(n)?"PCB":"Placa",n,cleanQ(n)+" "+(SIZES[k.size]?SIZES[k.size].c:"")]))}
-  const swStock=s.stock||/de serie/i.test(s.name);
+  const swStock=originalSwitch()||s.stock||/de serie/i.test(s.name);
   if(!swStock)out.push(["Switches",`${s.brand} ${s.name}`,cleanQ(`${s.brand} ${s.name}`)+" switches"]);
-  if(!stock){const k=packKind(st.themeName);
-    if(k==="gmk")out.push(["Keycaps",st.themeName,(/^GMK /.test(st.themeName)?"":"GMK ")+cleanQ(st.themeName)+" keycaps"]);
+  if(!st.retail||st.kcPrice||packKind(st.themeName)){const k=packKind(st.themeName);
+    if(k==="gmk"&&st.kcPrice===gmkInfo(st.themeName)?.c)out.push(["Keycaps",st.themeName+" · PBT",cleanQ(st.themeName)+" PBT clone keycaps"]);
+    else if(k==="gmk")out.push(["Keycaps",st.themeName,(/^GMK /.test(st.themeName)?"":"GMK ")+cleanQ(st.themeName)+" keycaps"]);
     else if(k==="ali")out.push(["Keycaps",cleanQ(st.themeName),cleanQ(st.themeName)+" keycaps"]);
     else out.push(["Keycaps","Parecidas a tu diseño",`keycaps ${st.capMat==="PUD"?"pudding":st.capMat==="JEL"?"jelly translucent":"PBT"} ${PROFILES[st.profile].n} ${st.std==="iso"?"ISO":"ANSI"}`]);
-    const sp=stabProd();if(sp)out.push(["Stabs",sp.n,cleanQ(sp.n)+" stabilizers"]);else if(!st.kit)out.push(["Stabs",STABS[st.stab].c,`stabilizers ${st.stab==="screw"?"screw-in PCB":"plate mounted"} keyboard`])}
+  }
+  const sp=stabProd();if(sp)out.push(["Stabs",sp.n,cleanQ(sp.n)+" stabilizers"]);else if(!st.kit&&!st.retail)out.push(["Stabs",STABS[st.stab].c,`stabilizers ${st.stab==="screw"?"screw-in PCB":"plate mounted"} keyboard`])
   return out}
 function buyLinks(q,cls){const w=document.createElement("span");w.className="buyl"+(cls?" "+cls:"");
   for(const [k,lbl] of [["amz","Amazon"],["ali","AliExpress"]]){const a=document.createElement("a");a.href=BUY[k](q);a.target="_blank";a.rel="noopener noreferrer nofollow";a.className="buyb "+k;a.textContent=lbl;a.title=`Buscar «${q}» en ${lbl}`;w.appendChild(a)}
@@ -1265,7 +1275,7 @@ const CP_NAMES={mono:"monocromo",comp:"complementario",ana:"análogo",tri:"tría
 function cpScheme(id,base){const [h,sa,l]=toHsl(base),c=CP_SCHEMES[id](h,sa,l);
   return{alpha:c.alpha,alphaLeg:legFor(c.alpha,h,id==="dark"?c.accent:null),mod:c.mod,modLeg:legFor(c.mod,h,id==="dark"?c.accent:null),accent:c.accent,accentLeg:legFor(c.accent,h+(id==="comp"?180:0))}}
 const CP={active:"alpha",undo:[],recent:store.get("keeblab-recent",[])};
-function cpPush(){const t=JSON.stringify([st.theme,st.themeName]);if(CP.undo[CP.undo.length-1]!==t){CP.undo.push(t);if(CP.undo.length>40)CP.undo.shift()}$("#cpUndo").disabled=!CP.undo.length}
+function cpPush(){const t=JSON.stringify([st.theme,st.themeName,st.kcPrice,st.grad]);if(CP.undo[CP.undo.length-1]!==t){CP.undo.push(t);if(CP.undo.length>40)CP.undo.shift()}$("#cpUndo").disabled=!CP.undo.length}
 function cpRecent(c){c=c.toLowerCase();CP.recent=[c,...CP.recent.filter(x=>x!==c)].slice(0,14);store.set("keeblab-recent",CP.recent);cpRenderRecent()}
 function cpRenderRecent(){const r=$("#cpRecent");if(!r)return;r.textContent="";
   if(!CP.recent.length){const h=document.createElement("small");h.className="hint";h.textContent="Aún no has usado colores a mano";r.appendChild(h);return}
@@ -1294,7 +1304,7 @@ function cpInit(){
     if(n){cpSet(o,"Personalizado",1);toast(`${n} leyenda${n>1?"s":""} ajustada${n>1?"s":""} para que se lean bien`)}else toast("Todas las leyendas ya tienen buen contraste")});
   $("#cpSwap").addEventListener("click",()=>{const t=st.theme;cpSet({alpha:t.mod,alphaLeg:t.modLeg,mod:t.alpha,modLeg:t.alphaLeg},"Personalizado",1)});
   $("#cpInvert").addEventListener("click",()=>{const t=st.theme;cpSet({alpha:t.alphaLeg,alphaLeg:t.alpha,mod:t.modLeg,modLeg:t.mod,accent:t.accentLeg,accentLeg:t.accent},"Personalizado",1)});
-  $("#cpUndo").addEventListener("click",()=>{const x=CP.undo.pop();if(!x)return;const [t,n]=JSON.parse(x);st.theme=t;st.themeName=n;fadeAnim();render();$("#cpUndo").disabled=!CP.undo.length});
+  $("#cpUndo").addEventListener("click",()=>{const x=CP.undo.pop();if(!x)return;const [t,n,price,grad]=JSON.parse(x);st.theme=t;st.themeName=n;st.kcPrice=price;st.grad=grad;fadeAnim();render();$("#cpUndo").disabled=!CP.undo.length});
   $("#cpScheme").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;const base=$("#cpBase").value;cpSet(cpScheme(b.dataset.v,base),`Paleta ${CP_NAMES[b.dataset.v]} (${base.toUpperCase()})`,1);cpRecent(base);
     $("#cpScheme").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
   $("#cpBase").addEventListener("input",()=>{const on=$("#cpScheme").querySelector('[aria-pressed="true"]');if(on){Object.assign(st.theme,cpScheme(on.dataset.v,$("#cpBase").value));st.themeName=`Paleta ${CP_NAMES[on.dataset.v]} (${$("#cpBase").value.toUpperCase()})`;st.kcPrice=0;renderSoon(true);cpSync()}});
@@ -1332,12 +1342,13 @@ function buildStaticUI(){
   $("#patCol").addEventListener("input",e=>{st.pat.col=e.target.value;gUp()});
   $("#patOp").addEventListener("input",e=>{st.pat.op=+e.target.value;gUp()});
   document.querySelectorAll("[data-l]").forEach(e=>e.addEventListener(e.tagName==="SELECT"?"change":"input",()=>{const k=e.dataset.l;let v=e.value;
-    if(k==="t")v=+v;if(k==="f"||k==="a")v=Number(v)||0;st.look[k]=v;if(k==="scr")render();else{render(true);schedule3D()}}));
+    if(k==="t")v=+v;if(k==="f"||k==="a")v=Number(v)||0;st.look[k]=v;render(k!=="scr")}));
   {const brands=[...new Set(KITS.map(k=>k.b))];$("#kitSel").innerHTML=brands.map(b=>`<optgroup label="${b}">${KITS.map((k,i)=>k.b===b?`<option value="${i}">${k.b} ${k.m}${k.caseOnly?" · solo carcasa":""} · ${k.px?"":"~"}${fmtE(k.price)}</option>`:"").join("")}</optgroup>`).join("");}
   $("#kitSel").addEventListener("change",renderKitCard);renderKitCard();
   $("#kitB").addEventListener("click",()=>applyKit(+$("#kitSel").value));
   $("#scrFile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f||!f.type.startsWith("image/"))return;
-    const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const M=480,sc=Math.min(1,M/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);
+    const url=URL.createObjectURL(f),im=new Image();im.onerror=()=>{URL.revokeObjectURL(url);toast("No se pudo abrir la imagen")};
+    im.onload=()=>{const M=480,sc=Math.min(1,M/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(im.width*sc));cv.height=Math.max(1,Math.round(im.height*sc));
       cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);SCREEN.img=cv.toDataURL("image/jpeg",.9);SCREEN.el=null;
       if(!store.set("keeblab-screenimg",SCREEN.img))toast("La imagen se verá ahora, pero no se pudo guardar en el navegador");st.screen="img";render()};im.src=url});
   setInterval(()=>{if(!hasScreen()||st.screen!=="clock")return;if(st.mode==="3d"&&K3.screenTex){drawScreen(K3.screenTex.cv);K3.screenTex.tx.needsUpdate=true;K3.dirty=true}else if(st.mode!=="3d")renderKeyboard()},30000);
@@ -1651,7 +1662,7 @@ function openFile(f){
     if(!d||d.app!=="KeebLab"||!d.state)return toast("No es un archivo de KeebLab válido");
     let s2;try{s2=sanitize(d.state)}catch(e){return toast("El archivo está dañado")}if(!s2)return toast("El archivo está dañado");
     const okImg=x=>typeof x==="string"&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(x)&&x.length<2e6;
-    (Array.isArray(d.artImages)?d.artImages:[]).forEach(a=>{if(a&&/^[a-z0-9]{1,14}$/.test(a.id)&&okImg(a.data)&&!myArt.some(m=>m.id===a.id))myArt.unshift({id:a.id,name:String(a.name||"Artisan").slice(0,30),data:a.data})});
+    (Array.isArray(d.artImages)?d.artImages:[]).forEach(a=>{if(a&&typeof a.id==="string"&&/^[a-z0-9]{1,14}$/.test(a.id)&&okImg(a.data)&&!myArt.some(m=>m.id===a.id))myArt.unshift({id:a.id,name:String(a.name||"Artisan").slice(0,30),data:a.data})});
     store.set("keeblab-artimgs",myArt);
     if(okImg(d.screenImage)){SCREEN.img=d.screenImage;SCREEN.el=null;store.set("keeblab-screenimg",SCREEN.img)}
     st=s2;renderArts();render();toast(`Build "${st.name}" abierto`)};
@@ -1687,7 +1698,7 @@ function randomBuild(){st.plat="mx";setTimeout(()=>{ensureCompat(true);render()}
     const cc=CASE_COLORS.map(c=>[c,harmony(th,c[1])+R()*.3]).sort((x,y)=>y[1]-x[1]).slice(0,4),[cn,ch]=wpick(cc);
     const light=lum(ch)>.6;
     Object.assign(st,{size:wpick([["60",3],["65",4],["75",4],["tkl",2],["100",.8],["40",.4],["65k",1.2],["75k",1.2],["98s",.8],["tklk",.6]].filter(([z])=>SIZES[z])),caseColor:ch,
-      material:wpick([["alu",4],["ecoat",1],["pc",light?1.6:.6],["acr",light?.8:.3],["abs",1.4],["wood",cn==="Nogal"||cn==="Beige retro"?2:.15],["brass",.2]].filter(([m])=>MATERIALS[m])),kit:"",retail:0,retailKey:"",floating:R()<.12,media:false,wrist:R()<.15});
+      material:wpick([["alu",4],["ecoat",1],["pc",light?1.6:.6],["acr",light?.8:.3],["abs",1.4],["wood",cn==="Nogal"||cn==="Beige retro"?2:.15],["brass",.2]].filter(([m])=>MATERIALS[m])),kit:"",stabModel:"",retail:0,retailKey:"",floating:R()<.12,media:false,wrist:R()<.15});
     st.look=Object.assign({},DEFAULT.look);st.name="Build aleatoria"}
   st.keyOv={};applyPack.ov=null;
   { // switch: los populares y comprobados salen más; si el tallo combina con el pack, todavía más
@@ -1775,13 +1786,13 @@ function studioEnv(){const sc=new THREE.Scene(),room=new THREE.Mesh(new THREE.Bo
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshBasicMaterial({color:0x5a5a62}));fl.rotation.x=-Math.PI/2;fl.position.y=-1.9;sc.add(fl); // mesa: rebote suave desde abajo
   return sc}
 function init3D(){
-  K3.tried=true;
+  K3.tried=true;let r;
   if(!ensureTHREE()&&ensureTHREE.p){K3.tried=false;$("#three").classList.add("loading");return} // se está descargando: al llegar se vuelve a llamar
   try{
     if(typeof THREE==="undefined")throw new Error("sin three");
     THREE.ColorManagement.legacyMode=false;
     const box=$("#three");
-    const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true,powerPreference:"high-performance"});
+    r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true,powerPreference:"high-performance"});
     r.debug.checkShaderErrors=/[?&]debug\b/.test(location.search); // comprobar shaders obliga a compilar de forma síncrona: solo al depurar
     r.setPixelRatio(1);
     r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.98;
@@ -1812,7 +1823,9 @@ function init3D(){
     ctl.addEventListener("change",()=>{K3.dirty=true;if(K3.drag)K3.autoFrame=false});
     K3.view="iso";K3.autoFrame=true;
     new ResizeObserver(resize3D).observe(box);
-  }catch(e){K3.ok=false;toast("Tu navegador no soporta WebGL: sigo en 2D");st.mode="2d";setTimeout(render,0)}
+  }catch(e){
+    if(r){r.domElement.remove();r.dispose()}
+    K3.ok=false;K3.tried=false;toast("Tu navegador no soporta WebGL: sigo en 2D");st.mode="2d";setTimeout(render,0)}
 }
 function camKeep(){ // guarda dirección y zoom relativo del usuario para conservarlos al cambiar de tamaño
   if(!K3.box)return null;const t=K3.ctl.target.clone(),off=K3.cam.position.clone().sub(t),dir=off.clone().normalize();
@@ -1850,8 +1863,9 @@ function adaptRes(){ // mide el ritmo real de fotogramas mientras hay movimiento
   clearTimeout(K3.hiT);K3.hiT=setTimeout(restoreRes,300)}
 function restoreRes(){if(K3.lowRes&&!K3.drag){K3.lowRes=false;K3.ft=0;K3.r.setPixelRatio(K3.basePR);K3.r.shadowMap.needsUpdate=true;K3.dirty=true}}
 function emptyTrash(){if(K3.trash&&K3.trash.length){const t=K3.trash;K3.trash=[];t.forEach(dispose3D);const u=K3.legUsed||new Set();LEGC.forEach((tx,k)=>{if(!u.has(k))tx.dispose()})}}
-function stop3D(){emptyTrash();if(K3.raf){cancelAnimationFrame(K3.raf);K3.raf=0}}
+function stop3D(){clearTimeout(K3.pending);K3.pending=0;emptyTrash();if(K3.raf){cancelAnimationFrame(K3.raf);K3.raf=0}}
 function schedule3D(){
+  if(st.mode!=="3d")return;
   if(!K3.tried)init3D();if(!K3.ok)return;
   if(!K3.raf)loop3D();
   clearTimeout(K3.pending); // agrupa cambios seguidos (p.ej. arrastrar un selector de color)
@@ -2702,7 +2716,7 @@ function render(skipInputs){
   $("#screenBox").hidden=!hasScreen();
   const is3=st.mode==="3d";
   $("#kb").style.display=is3?"none":"";$("#three").hidden=!is3;$("#ctl3d").hidden=!is3;
-  if(is3){if(!(skipInputs&&K3.group))schedule3D()}else{stop3D();if(K3.cmp){K3.cmp=null;cmpBanner()}}
+  if(is3){schedule3D()}else{stop3D();if(K3.cmp){K3.cmp=null;cmpBanner()}}
   $("#caseSw").querySelectorAll(".sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c.toLowerCase()===st.caseColor.toLowerCase())));
   $("#themes").querySelectorAll(".theme").forEach(b=>{const pk=packList(b.dataset.g)[+b.dataset.i];b.setAttribute("aria-pressed",String(!!pk&&pk[0]===st.themeName))});
   $("#pCount").textContent=customCount()?`${customCount()} teclas custom en este layout`:"";
@@ -2758,17 +2772,17 @@ function caseGeom(s){return withSt(s,()=>{const {keys,W,H}=buildLayout(s.size,s.
   const edge=LK.e==="auto"?(["alu","brass","ecoat"].includes(s.material)?"chamfer":"round"):LK.e,bvt=edge==="round"?.1:edge==="sharp"?.025:.07,bvs=edge==="round"?.09:edge==="sharp"?.025:.07;
   const B=bodyOf(),R=(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,well=fl?.03:.36,P=PROF3[s.profile]||PROF3.cherry,capTop=-well+.33+P.h[5]/U_MM,cap=capTop-bvt; // lo que asoma la keycap sobre la tapa
   return{keys,W,H,capTop:capTop*U_MM,bvt:bvt*U_MM,w:(cw+2*bvs)*U_MM,d:(cd+2*bvs)*U_MM,hf:(hF+bvt)*U_MM,hb:(hF+bvt+cd*tanA)*U_MM,cap:cap*U_MM,ang,r:R*U_MM,fl,
-    hole:{x:(bvs+pad-.1)*U_MM,y:(bvs+padT-.1)*U_MM,w:(W+.2)*U_MM,h:(H+.2)*U_MM},knob:keys.some(k=>k.id==="knob"),screen:keys.some(k=>k.id==="screen")}})}
+    hole:{x:(bvs+pad-.1)*U_MM,y:(bvs+padT-.1)*U_MM,w:(W+.2)*U_MM,h:(H+.2)*U_MM},knob:keys.some(k=>k.id==="knob"),screen:hasScreen()}})}
 const parseDims=t=>{const m=String(t||"").match(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(mm|cm)/i);if(!m)return null;const f=m[4].toLowerCase()==="cm"?10:1,v=[1,2,3].map(i=>parseFloat(m[i].replace(",","."))*f).sort((a,b)=>b-a);return{w:v[0],d:v[1],h:v[2]}};
 function cmpInfo(id){const s=cmpState(id);if(!s)return null;const [t,ni]=String(id).split(":"),i=+ni;
   let pr=t==="p"?PRESETS[i]:null,kit=t==="k"?KITS[i]:(s.kit?kitByName(s.kit):null);
   if(!pr&&!kit&&s.retail)pr=PRESETS.find(p=>`${p[0]} ${p[1]}`===s.name)||null; // build cargado desde un teclado de serie
-  const stock=pr&&s.retail&&withSt(s,()=>s.retailKey===retailKey()),kind=t==="p"?"De serie":t==="k"?(kit&&kit.caseOnly?"Carcasa suelta":"Kit barebone"):(id==="cur"?"Tu build":"Guardado")+(stock?" · tal cual viene de serie":kit?" · sobre el kit "+kit.b+" "+kit.m:"");
+  const stock=pr&&withSt(s,stockBuild),kind=t==="p"?"De serie":t==="k"?(kit&&kit.caseOnly?"Carcasa suelta":"Kit barebone"):(id==="cur"?"Tu build":"Guardado")+(stock?" · tal cual viene de serie":kit?" · sobre el kit "+kit.b+" "+kit.m:"");
   const spec=pr?(SPECS[`${pr[0]} ${pr[1]}`]||{}):{},geo=caseGeom(s),n=keyCount(geo.keys);
   const real={};
   if(spec.w)Object.assign(real,{w:spec.w,d:spec.d,h:spec.h});else if(kit){const p=parseDims(kit.det);if(p)Object.assign(real,p)}
   real.g=spec.g||(kit&&kit.kg?kit.kg*1000:0);real.hf=spec.hf||(kit&&kit.front)||(s.look&&s.look.f)||0;real.ang=spec.ang||(kit&&kit.ang)||(s.look&&s.look.a)||0;
-  const price=withSt(s,()=>{if(pr&&s.retail&&s.retailKey===retailKey())return{v:s.retail,txt:pr[2].priceX?"precio en tienda":"precio aproximado"};
+  const price=withSt(s,()=>{if(stock)return{v:s.retail,txt:pr[2].priceX?"precio en tienda":"precio aproximado"};
     const p=priceInfo(),kc=s.kcPrice||0;return{v:p.total+kc,txt:p.txt+(kc?` + keycaps ~${fmtE(kc)}`:"")}});
   return{id,s,pr,kit,kind,spec,geo,real,n,price,name:s.name||(pr?pr[0]+" "+pr[1]:kit?kit.b+" "+kit.m:"Mi teclado")}}
 // lo que de verdad cambia al usarlo: altura delante, inclinación, montaje, fuerza del switch y reposamuñecas
@@ -2938,8 +2952,9 @@ function wzOwn(){const res=[],t=wzTarget(),PK=wzPacks(),B=WZ.budget,prem=B>=220;
   const sws=BASE_SW.map((s2,i)=>[s2,i]).filter(([s2])=>s2.eur&&!["HE","AO","EC"].includes(s2.type)&&!isOptical(s2)&&!/de serie/i.test(s2.name)&&feelOk(s2.type,false)>0)
     .map(([s2,i])=>{const pop=POPULAR_SW.has(swKey(s2));return{s2,i,pop,q:feelOk(s2.type,false)+(s2.v?.3:0)+(pop?.55:0)+(prem?Math.min(.35,s2.eur*.6):s2.eur<=.4?.15:0)}})
     .sort((x,y)=>y.q-x.q).slice(0,28);
-  KITS.forEach((k,ki)=>{if(!k.v||k.price==null||/magn/i.test(k.hs||""))return;const n=keyCount(buildLayout(k.size,st.std==="iso").keys);
-    const stabT=k.stab.type||"screw",stab=k.stab.inc===false||k.stab.inc==null?STAB_EUR[stabT]:0;
+  KITS.forEach((k,ki)=>{if(!k.v||k.price==null||/magn/i.test(k.hs||""))return;
+    const model=kitState(ki,st),n=withSt(model,()=>keyCount(buildLayout(model.size,model.std==="iso").keys));
+    const stabT=model.stab,stab=k.stab.inc===false||k.stab.inc==null?STAB_EUR[stabT]:0;
     const kq=(/gasket|leaf|o-ring|block/i.test(k.mount||"")?.3:0)+(["alu","brass"].includes(k.mat)?.3:0)+(k.knob?.05:0);
     let best=null;
     k.col.forEach(([cn,hx],ci)=>{const ck=t?near(hx,t):(isNeutral(hx)?.7:.55);
@@ -2950,7 +2965,7 @@ function wzOwn(){const res=[],t=wzTarget(),PK=wzPacks(),B=WZ.budget,prem=B>=220;
         if(!best||sc>best.sc){const why=[];if(t&&ck>.7)why.push(`carcasa ${cn.toLowerCase()} muy cerca del color pedido`);if(harmony(pk.p[1],hx)>.75)why.push("keycaps que pegan con la carcasa");
           if(w.pop)why.push("switch de los más vendidos");if(w.s2.v)why.push("specs del switch comprobadas");if(kq>=.3)why.push(/gasket/i.test(k.mount||"")?"montaje gasket":"buena construcción");
           if(budgetFit(tot/B)>.8)why.push(`aprovecha el ${Math.round(tot/B*100)} % del presupuesto`);
-          best={kind:"own",ki,ci,si:w.i,pack:pk.p,sc,grp:"k"+ki,brand:k.b,size:k.size,total:tot,name:`${k.b} ${k.m} (${cn})`,why,
+          best={kind:"own",ki,ci,si:w.i,pack:pk.p,packCost:pk.cost,sc,grp:"k"+ki,brand:k.b,size:k.size,total:tot,name:`${k.b} ${k.m} (${cn})`,why,
           lines:[k.caseOnly?`Carcasa + PCB y placa aparte ${k.px?"":"≈ "}${fmtE(k.price)} · ${k.lay}`:`Kit barebone ${k.px?"":"≈ "}${fmtE(k.price)} · ${k.lay}, ${k.mount||"—"}`,`${n} × ${w.s2.brand} ${w.s2.name} (${TYPES[w.s2.type]}) a ${fmtE(w.s2.eur)} = ${fmtE(n*w.s2.eur)}`,
             stab?`Stabs ${STABS[stabT].c.toLowerCase()} ≈ ${fmtE(stab)}`:"Stabs incluidos en el kit",`Keycaps: ${pk.n} ≈ ${fmtE(pk.cost)}`]}}}});
     if(best)res.push(best)});
@@ -2958,7 +2973,10 @@ function wzOwn(){const res=[],t=wzTarget(),PK=wzPacks(),B=WZ.budget,prem=B>=220;
 function wzApply(r){
   if(r.kind==="pre"){applyPreset(r.i,r.vi)}
   else{const k=KITS[r.ki];KITCOL[k.m]=r.ci;applyKit(r.ki);const s2=BASE_SW[r.si];st.sw=Object.assign({},s2);st.plat="mx";
-    const th=r.pack||wzBestTheme(k.col[r.ci][1]);if(!(th[2]&&th[2].profile))st.profile="cherry";applyPack(th);st.name=`Mi ${k.b} ${k.m}`}
+    const th=r.pack||wzBestTheme(k.col[r.ci][1]);if(!(th[2]&&th[2].profile))st.profile="cherry";
+    applyPack(th);
+    if(r.packCost){st.kcPrice=r.packCost;if(packKind(th[0])!=="ali")st.capMat="PBT"}
+    st.name=`Mi ${k.b} ${k.m}`}
   st.mode="3d";render();wzClose();toast("Teclado preparado: ahora puedes cambiar lo que quieras")}
 function wzOpen(){WZ.step=0;WZ.mode=null;$("#wz").hidden=false;wzRender();setTimeout(()=>{const f=$("#wz").querySelector("button.card,button.opt");f&&f.focus()},30)}
 function wzClose(){$("#wz").hidden=true;store.set("keeblab-wz-seen",1)}
@@ -3078,7 +3096,7 @@ function tsOpen(fromLoad){
   TS.on=true;$("#tester").hidden=false;document.body.style.overflow="hidden";
   $("#tsTouch").hidden=!(matchMedia("(pointer:coarse)").matches&&!matchMedia("(pointer:fine)").matches);
   tsSync();tsBuild();if(document.activeElement)document.activeElement.blur();
-  if(!fromLoad&&!testerInURL()){try{const u=new URL(location.href);u.searchParams.set("probar","");history.pushState({...history.state,keeblabTester:true},"",u.href)}catch(e){}}
+  if(!fromLoad&&!testerInURL()){try{const u=new URL(location.href);u.hash="b="+encodeState(st);history.replaceState(history.state,"",u.href);u.searchParams.set("probar","");history.pushState({...history.state,keeblabTester:true},"",u.href)}catch(e){}}
   document.title="Probador de teclado · KeebLab"}
 function tsClose(fromPop){if(!TS.on)return;TS.on=false;$("#tester").hidden=true;document.body.style.overflow="";document.title=tsClose.title||document.title;
   if(!fromPop){if(testerInURL()&&history.state?.keeblabTester){history.back()}else{try{const u=new URL(location.href);u.searchParams.delete("probar");history.replaceState(history.state,"",u.href)}catch(e){}}}

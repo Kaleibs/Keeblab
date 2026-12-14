@@ -48,6 +48,12 @@ with sync_playwright() as playwright:
             if mobile:
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
+            page.evaluate("""() => {
+                const look = document.querySelector('[data-l="b"]');
+                look.value = 'tr';
+                look.dispatchEvent(new Event('change'));
+            }""")
+            assert page.evaluate("st.look.b === 'tr' && !K3.ok && !K3.pending && !K3.raf")
             page.evaluate("st.name='QA build'; render()")
             page.wait_for_function("location.hash.startsWith('#b=') && decodeState(location.hash.slice(3))?.name==='QA build'")
             build_hash = urlsplit(page.url).fragment
@@ -72,16 +78,30 @@ with sync_playwright() as playwright:
             assert page.evaluate("decodeState(location.hash.slice(3)).name") == "QA build"
 
             target = "es" if lang == "en" else "en"
-            page.locator(f'[data-setlang="{target}"]:visible').click()
+            # Cambiar de idioma antes de los 250 ms del guardado automático.
+            expect(page.locator(f'[data-setlang="{target}"]:visible')).to_be_visible()
+            page.evaluate("""lang => {
+                st.name = 'Último cambio';
+                render();
+                document.querySelector('[data-setlang="' + lang + '"]').click();
+            }""", target)
             expect(page.locator("html")).to_have_attribute("lang", target)
             expect(page.locator("#shareB")).to_have_attribute(
                 "title", "Copy a link to the build" if target == "en" else "Copiar enlace con el build"
             )
-            assert page.evaluate("st.name") == "QA build"
+            assert page.evaluate("st.name") == "Último cambio"
             page.evaluate("wzClose(); st.mode='3d'; render()")
             page.wait_for_function("K3.ok && K3.group && K3.r.domElement.width > 0", timeout=60000)
             expect(page.locator("#three canvas")).to_be_visible()
-            page.evaluate("st.mode='2d';render()")
+            page.evaluate("""() => {
+                window.oldGroup = K3.group;
+                const color = document.querySelector('#caseColor');
+                color.value = '#aabbcc';
+                color.dispatchEvent(new Event('input'));
+            }""")
+            page.wait_for_function("st.caseColor === '#aabbcc' && K3.group !== oldGroup")
+            page.evaluate("render(); st.mode='2d';render()")
+            assert page.evaluate("!K3.pending && !K3.raf")
             expect(page.locator("#kb")).to_be_visible()
             if not mobile:
                 page.locator("#fileOpen").set_input_files({
@@ -107,6 +127,34 @@ with sync_playwright() as playwright:
                 assert ("igualmente" in prompts[0]) == (target == "es"), prompts
 
             if not mobile and lang == "es":
+                assert page.evaluate("sanitize([]) === null && sanitize({}) === null")
+                assert page.evaluate("""() => {
+                    applyPreset(PRESETS.findIndex(([b,m]) => b==='Glorious' && m==='GMMK Pro'));
+                    const base = st.retail;
+                    applyPack(GMK.find(p => gmkInfo(p[0])?.r));
+                    const caps = st.kcPrice;
+                    if(!caps || cmpInfo('cur').price.v !== base + caps) return false;
+                    st.caseColor='#112233';
+                    st.grad.on=true;
+                    document.querySelector('#cpInvert').click();
+                    document.querySelector('#cpUndo').click();
+                    if(!st.grad.on || st.kcPrice !== caps || priceInfo().total !== base) return false;
+                    if(buyItems().some(([k])=>k==='Switches') || !buyItems().some(([k])=>k==='Keycaps')) return false;
+                    st.sw = {...BASE_SW.find(s=>s.eur && s.name!==st.sw.name && swCompat(s))};
+                    const total = base + keyCount(buildLayout(st.size,st.std==='iso').keys)*st.sw.eur + caps;
+                    return Math.abs(cmpInfo('cur').price.v-total)<.001 && buyItems().some(([k])=>k==='Switches');
+                }""")
+                assert page.evaluate("""() => {
+                    Object.assign(WZ,{mode:'own',budget:200,color:'azul',feel:'tactil'});
+                    const choices = wzOwn();
+                    return choices.length===3 && choices.every(r=>{
+                        wzApply(r);
+                        st.mode='2d';
+                        render();
+                        const saved = decodeState(encodeState(st));
+                        return Math.abs(withSt(saved,()=>priceInfo().total+st.kcPrice)-r.total)<.001;
+                    });
+                }""")
                 page.evaluate("""() => {
                   window.revoked = [];
                   const revoke = URL.revokeObjectURL;
@@ -128,5 +176,22 @@ with sync_playwright() as playwright:
 
             print(f"{path}: {'móvil' if mobile else 'escritorio'} {lang}, 2D/3D y navegación OK", flush=True)
             context.close()
+    # Sin WebGL, dos intentos consecutivos deben dejar el editor 2D utilizable.
+    page = browser.new_page()
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.add_init_script("""
+        const getContext = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+            return type.includes('webgl') ? null : getContext.call(this, type, ...args);
+        };
+    """)
+    page.goto(url)
+    page.evaluate("wzClose()")
+    for _ in range(2):
+        page.evaluate("st.mode='3d';render()")
+        page.wait_for_function("st.mode === '2d' && !K3.ok")
+        expect(page.locator("#kb")).to_be_visible()
+        expect(page.locator("#three canvas")).to_have_count(0)
+    page.close()
     assert not errors, errors
     browser.close()

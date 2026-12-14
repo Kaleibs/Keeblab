@@ -18,7 +18,8 @@ const min=async(code,loader)=>{
   const r=await esbuild.transform(code,{loader,minify:true,target:loader==="css"?["chrome100","safari15","firefox100"]:"es2020",legalComments:"inline",charset:"utf8"});
   return r.code.trim()};
 const noClose=s=>s.replace(/<\/script/gi,"<\\/script");   // nunca cerrar la etiqueta por accidente al incrustar
-const gz=b=>gzipSync(b,{level:constants.Z_BEST_COMPRESSION});
+// Fija el byte de sistema operativo de gzip al valor de CI (Unix), también al compilar en Windows.
+const gz=b=>{const data=gzipSync(b,{level:constants.Z_BEST_COMPRESSION});data[9]=3;return data};
 const kb=n=>(n/1024).toFixed(0)+" KB";
 
 // piezas (una sola vez: se usan en las dos versiones)

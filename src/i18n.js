@@ -82,7 +82,9 @@ const I18N=(()=>{
   const loc=lang==="en"?"en-GB":"es-ES",root=document.documentElement;
   // al cambiar de idioma se recarga la página (el build va en el #hash): así números, fechas, 3D y textos quedan todos coherentes
   function set(l){l=l==="en"?"en":"es";if(l===lang)return;try{localStorage.setItem(KEY,l)}catch(e){}
-    const u=new URL(location.href);u.searchParams.delete("lang");if(l==="en")u.searchParams.set("lang","en");
+    const u=new URL(location.href);u.searchParams.set("lang",l);
+    // El último cambio puede seguir pendiente del temporizador de render().
+    u.hash="b="+encodeState(st);
     if(u.href===location.href)location.reload();else location.replace(u.href)}   // misma dirección (solo cambia el #): hay que recargar a mano
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-setlang]");if(b){e.preventDefault();set(b.dataset.setlang)}});
   function start(){
