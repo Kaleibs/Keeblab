@@ -24,7 +24,7 @@ with sync_playwright() as p:
     pg.on("console",lambda m:m.type=="error" and "ERR_" not in m.text and errs.append("console: "+m.text))
     pg.goto(URL);time.sleep(.6)
     check("carga",pg.evaluate("typeof render==='function'&&!!document.querySelector('#kb g')"))
-    check("three_perezoso",pg.evaluate("1"),"three cargado al inicio: "+str(pg.evaluate("!!window.THREE")))
+    check("three_perezoso",pg.evaluate("!window.THREE"),"three cargado al inicio: "+str(pg.evaluate("!!window.THREE")))
     pg.evaluate("wzClose()")
     # datos
     check("datos",True,pg.evaluate("({switches:BASE_SW.length,presets:PRESETS.length,kits:KITS.length,packs:GMK.length+THEMES.length+ALI.length,artisans:ARTISANS.length})"))
@@ -38,6 +38,16 @@ with sync_playwright() as p:
     # estado en el enlace
     rt=pg.evaluate("()=>{applyPreset(5);const a=JSON.stringify(sanitize(st));const b=JSON.stringify(decodeState(encodeState(st)));return a===b}")
     check("enlace_ida_vuelta",rt,rt)
+    # Regresiones: datos importados y navegación
+    valid=pg.evaluate("""()=>{const a=sanitize({theme:null,sw:null,bg:.5});
+      const b=sanitize({size:'constructor',material:'constructor',profile:'constructor',plat:'constructor',pat:{id:'constructor'},sw:{type:'constructor',housing:'constructor'}});
+      return a.theme.alpha===DEFAULT.theme.alpha&&a.bg===0&&!!a.sw&&b.size===DEFAULT.size&&b.material==='alu'&&b.profile==='cherry'&&b.pat.id==='none'&&b.sw.type==='L'&&b.sw.housing==='k'}""")
+    check("regresion_validacion",valid)
+    pg.evaluate("""()=>{const u=new URL(location.href);u.searchParams.set('lang','en');history.replaceState(null,'',u.href);tsOpen()}""")
+    check("regresion_url_probador",pg.evaluate("new URL(location.href).searchParams.get('lang')==='en'&&new URL(location.href).searchParams.has('probar')"))
+    pg.evaluate("tsClose()")
+    pg.wait_for_function("!new URL(location.href).searchParams.has('probar')")
+    check("regresion_url_salida",pg.evaluate("new URL(location.href).searchParams.get('lang')==='en'"))
     # 3D
     pg.evaluate("st.mode='3d';render()");time.sleep(5)
     check("three_cargado_3d",pg.evaluate("!!window.THREE&&K3.ok"))
