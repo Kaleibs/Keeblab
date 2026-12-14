@@ -808,12 +808,12 @@ function decodeState(s){try{const o=JSON.parse(decodeURIComponent(escape(atob(s)
 function sanitize(o){
   if(!o||typeof o!=="object")return null;
   const n=JSON.parse(JSON.stringify(DEFAULT));
-  for(const k in n){if(o[k]!==undefined&&typeof o[k]===typeof n[k])n[k]=o[k]}
-  if(!SIZES[n.size])n.size=DEFAULT.size;
+  for(const k in n){if(Object.prototype.hasOwnProperty.call(o,k)&&o[k]!==null&&typeof o[k]===typeof n[k]&&(typeof n[k]!=="object"||!Array.isArray(o[k])))n[k]=o[k]}
+  if(!Object.prototype.hasOwnProperty.call(SIZES,n.size))n.size=DEFAULT.size;
   if(!["iso","ansi"].includes(n.std))n.std="iso";
   if(!["es","en"].includes(n.lang))n.lang="es";
-  if(!MATERIALS[n.material])n.material="alu";
-  if(!PROFILES[n.profile])n.profile="cherry";
+  if(!Object.prototype.hasOwnProperty.call(MATERIALS,n.material))n.material="alu";
+  if(!Object.prototype.hasOwnProperty.call(PROFILES,n.profile))n.profile="cherry";
   if(!["alpha","mod","accent"].includes(n.spaceColor))n.spaceColor="alpha";
   if(!["corner","center","top","front"].includes(n.legendPos))n.legendPos="corner";
   if(!["off","sub","mono"].includes(n.kana))n.kana="off";
@@ -821,7 +821,7 @@ function sanitize(o){
   if(!["print","shine"].includes(n.legStyle))n.legStyle="print";
   if(!["PBT","ABS","PUD","JEL"].includes(n.capMat))n.capMat="PBT";
   {const g=o.grad&&typeof o.grad==="object"?o.grad:{};n.grad={on:!!g.on,c1:"#"+hex6(g.c1||DEFAULT.grad.c1),c2:"#"+hex6(g.c2||DEFAULT.grad.c2),c3:g.c3?"#"+hex6(g.c3):"",dir:["h","v","d","c"].includes(g.dir)?g.dir:"h",leg:g.leg==="theme"?"theme":"auto"};
-   const p=o.pat&&typeof o.pat==="object"?o.pat:{};n.pat={id:PATTERNS[p.id]?p.id:"none",col:"#"+hex6(p.col||"#ffffff"),op:Math.max(.1,Math.min(1,Number(p.op)||.7))};
+   const p=o.pat&&typeof o.pat==="object"?o.pat:{};n.pat={id:Object.prototype.hasOwnProperty.call(PATTERNS,p.id)?p.id:"none",col:"#"+hex6(p.col||"#ffffff"),op:Math.max(.1,Math.min(1,Number(p.op)||.7))};
    n.kcPrice=Number(n.kcPrice)>0&&Number(n.kcPrice)<300?Number(n.kcPrice):0}
   if(!["wave","rows","solid"].includes(n.rgbMode))n.rgbMode="wave";
   n.rgbColor="#"+hex6(n.rgbColor);
@@ -829,7 +829,7 @@ function sanitize(o){
   n.stabModel=STAB_PROD.some(p=>p.id===n.stabModel&&p.t===n.stab)?n.stabModel:"";
   if(n.size==="60k")n.size="60";
   n.kit=String(n.kit).slice(0,80);
-  if(!PLAT[n.plat])n.plat=platOfSw(n.sw);
+  if(!Object.prototype.hasOwnProperty.call(PLAT,n.plat))n.plat=platOfSw(n.sw);
   {const l=o.look&&typeof o.look==="object"?o.look:{},d=DEFAULT.look;n.look={};
    for(const k in LOOK_OPT)n.look[k]=LOOK_OPT[k].includes(l[k])?l[k]:d[k];
    n.look.bt=String(l.bt||"").slice(0,16);n.look.t=Math.max(0,Math.min(3,Math.round(Number(l.t)||0)));
@@ -837,10 +837,10 @@ function sanitize(o){
   if(!["caps","switches"].includes(n.view))n.view="caps";
   if(!["2d","3d"].includes(n.mode))n.mode="2d";
   if(!["clock","name","img","off"].includes(n.screen))n.screen="clock";
-  if(!(n.bg>=0&&n.bg<BGS.length))n.bg=0;
+  if(!(Number.isInteger(n.bg)&&n.bg>=0&&n.bg<BGS.length))n.bg=0;
   n.caseColor="#"+hex6(n.caseColor);
-  for(const c in DEFAULT.theme)n.theme[c]="#"+hex6(n.theme[c]||DEFAULT.theme[c]);
-  const s=n.sw||{};n.sw={brand:String(s.brand||"?").slice(0,40),name:String(s.name||"?").slice(0,60),type:TYPES[s.type]?s.type:"L",force:s.force==null?null:(Number(s.force)||null),travel:Number(s.travel)||0,pre:s.pre==null?null:Number(s.pre),stem:"#"+hex6(s.stem),housing:HOUSING[s.housing]?s.housing:"k",bottom:s.bottom==null?null:(Number(s.bottom)||null),v:s.v?1:0,note:String(s.note||"").slice(0,60),eur:Number(s.eur)>0&&Number(s.eur)<20?Number(s.eur):null,ex:s.ex?1:0};
+  n.theme=Object.fromEntries(Object.keys(DEFAULT.theme).map(c=>[c,"#"+hex6(n.theme[c]||DEFAULT.theme[c])]));
+  const s=n.sw||{};n.sw={brand:String(s.brand||"?").slice(0,40),name:String(s.name||"?").slice(0,60),type:Object.prototype.hasOwnProperty.call(TYPES,s.type)?s.type:"L",force:s.force==null?null:(Number(s.force)||null),travel:Number(s.travel)||0,pre:s.pre==null?null:Number(s.pre),stem:"#"+hex6(s.stem),housing:Object.prototype.hasOwnProperty.call(HOUSING,s.housing)?s.housing:"k",bottom:s.bottom==null?null:(Number(s.bottom)||null),v:s.v?1:0,note:String(s.note||"").slice(0,60),eur:Number(s.eur)>0&&Number(s.eur)<20?Number(s.eur):null,ex:s.ex?1:0};
   n.retail=Number(n.retail)>0&&Number(n.retail)<2000?Number(n.retail):0;n.retailKey=String(n.retailKey).slice(0,80);
   n.name=String(n.name).slice(0,60);
   n.themeName=String(n.themeName).slice(0,50);
@@ -1564,7 +1564,7 @@ function addArtImage(file){
     myArt.unshift({id,name:(file.name||"Tu artisan").replace(/\.[a-z0-9]+$/i,"").slice(0,30),data:cv.toDataURL("image/png")});
     if(!store.set("keeblab-artimgs",myArt)){myArt.shift();return toast("No queda espacio en el navegador para más imágenes")}
     PAINT.art="img:"+id;PAINT.mode="art";renderArts();if(!PAINT.on)setPaint(true);toast("Artisan añadido: haz clic en una tecla")};
-  img.onerror=()=>toast("No se pudo abrir la imagen");img.src=url;
+  img.onerror=()=>{URL.revokeObjectURL(url);toast("No se pudo abrir la imagen")};img.src=url;
 }
 function setPaint(on){PAINT.on=on;$("#paintB").setAttribute("aria-pressed",String(on));$("#paintB").innerHTML=ico("brush")+(on?"Pincel activado (clic para soltarlo)":"Activar pincel");
   $("#paintbox").classList.toggle("on",on);document.body.classList.toggle("painting",on);
@@ -1621,10 +1621,10 @@ function loadPhoto(file){
   if(!file||!file.type.startsWith("image/"))return toast("Eso no parece una imagen");
   const url=URL.createObjectURL(file),img=new Image();
   img.onload=()=>{const box=$("#pmImg");box.textContent="";const cv=document.createElement("canvas");
-    const sc=Math.min(1,1400/img.width);cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
+    const sc=Math.min(1,1400/img.width,1400/img.height);cv.width=Math.max(1,Math.round(img.width*sc));cv.height=Math.max(1,Math.round(img.height*sc));
     const c=cv.getContext("2d",{willReadFrequently:true});c.drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
     cv.addEventListener("click",e=>{const r=cv.getBoundingClientRect(),x=Math.round((e.clientX-r.left)/r.width*cv.width),y=Math.round((e.clientY-r.top)/r.height*cv.height);
-      const d=c.getImageData(Math.max(0,x-2),Math.max(0,y-2),5,5).data;let R=0,G=0,B=0,n=0;for(let i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2];n++}
+      const sx=Math.max(0,Math.min(cv.width-1,x-2)),sy=Math.max(0,Math.min(cv.height-1,y-2));const d=c.getImageData(sx,sy,Math.min(5,cv.width-sx),Math.min(5,cv.height-sy)).data;let R=0,G=0,B=0,n=0;for(let i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2];n++}
       PHOTO.cols[PHOTO.slot]="#"+[R,G,B].map(v=>Math.round(v/n).toString(16).padStart(2,"0")).join("");
       const idx=SLOTS.findIndex(s=>s[0]===PHOTO.slot);PHOTO.slot=SLOTS[(idx+1)%SLOTS.length][0];drawSlots()});
     box.appendChild(cv)};
@@ -1649,7 +1649,7 @@ function openFile(f){
   const rd=new FileReader();
   rd.onload=()=>{let d;try{d=JSON.parse(rd.result)}catch(e){return toast("No es un archivo de KeebLab válido")}
     if(!d||d.app!=="KeebLab"||!d.state)return toast("No es un archivo de KeebLab válido");
-    const s2=sanitize(d.state);if(!s2)return toast("El archivo está dañado");
+    let s2;try{s2=sanitize(d.state)}catch(e){return toast("El archivo está dañado")}if(!s2)return toast("El archivo está dañado");
     const okImg=x=>typeof x==="string"&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(x)&&x.length<2e6;
     (Array.isArray(d.artImages)?d.artImages:[]).forEach(a=>{if(a&&/^[a-z0-9]{1,14}$/.test(a.id)&&okImg(a.data)&&!myArt.some(m=>m.id===a.id))myArt.unshift({id:a.id,name:String(a.name||"Artisan").slice(0,30),data:a.data})});
     store.set("keeblab-artimgs",myArt);
@@ -1659,6 +1659,7 @@ function openFile(f){
 }
 /* compartir */
 function share(){
+  if(Object.values(st.keyOv).some(v=>v.art&&v.art.startsWith("img:"))||(hasScreen()&&st.screen==="img"&&SCREEN.img)){if(!confirm(I18N.T("El enlace no incluye imágenes propias. Exporta un archivo .keeblab para compartirlas. ¿Copiar el enlace igualmente?")))return;}
   try{history.replaceState(null,"","#b="+encodeState(st))}catch(e){}
   const url=location.href;
   const done=()=>toast("Enlace copiado");
@@ -3076,10 +3077,10 @@ function tsOpen(fromLoad){
   TS.on=true;$("#tester").hidden=false;document.body.style.overflow="hidden";
   $("#tsTouch").hidden=!(matchMedia("(pointer:coarse)").matches&&!matchMedia("(pointer:fine)").matches);
   tsSync();tsBuild();if(document.activeElement)document.activeElement.blur();
-  if(!fromLoad&&!/[?&]probar\b/.test(location.search)){try{history.pushState({ts:1},"","?probar"+location.hash);TS.pushed=true}catch(e){}}
+  if(!fromLoad&&!/[?&]probar\b/.test(location.search)){try{const u=new URL(location.href);u.searchParams.set("probar","");history.pushState({ts:1},"",u.href);TS.pushed=true}catch(e){}}
   document.title="Probador de teclado · KeebLab"}
 function tsClose(fromPop){if(!TS.on)return;TS.on=false;$("#tester").hidden=true;document.body.style.overflow="";document.title=tsClose.title||document.title;
-  if(!fromPop){if(TS.pushed){TS.pushed=false;history.back()}else{try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}}}
+  if(!fromPop){if(TS.pushed){TS.pushed=false;history.back()}else{try{const u=new URL(location.href);u.searchParams.delete("probar");history.replaceState(null,"",u.href)}catch(e){}}}
   render()}
 function tsInit(){
   tsClose.title=document.title;
