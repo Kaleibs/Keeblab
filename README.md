@@ -16,6 +16,12 @@ The site is available in **English and Spanish**. Use the **ES / EN** switch at 
 
 <p align="center"><img src="docs/screenshots/app-3d.png" alt="KeebLab in 3D: white AULA F75 Max with Night Sakura style keycaps" width="900"></p>
 
+## 3D finishes
+
+Choose **Studio** in the viewer for fine surface grain, LED spill between keys and sharper shadows. Try **Lite** if rotation stutters. **Auto quality** picks Lite on devices with a coarse primary pointer or up to 4 GB of reported memory. The browser remembers your choice separately from shared builds.
+
+![Glorious GMMK Pro with GMK Night Sakura in the KeebLab viewer](docs/screenshots/studio-3d.png)
+
 ## Screenshots
 
 > The screenshots show the Spanish interface.

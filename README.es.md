@@ -14,6 +14,12 @@ La web está en **español e inglés**: arriba a la izquierda (en el móvil, arr
 
 <p align="center"><img src="docs/screenshots/app-3d.png" alt="KeebLab en 3D: AULA F75 Max blanco con keycaps estilo Night Sakura" width="900"></p>
 
+## Acabados en 3D
+
+En el visor, elige **Estudio** para ver el grano del material, los reflejos de los LED entre las teclas y sombras más definidas. Si el giro va a tirones, prueba **Ligero**. **Calidad auto** elige Ligero en pantallas con puntero táctil principal y en equipos que indican 4 GB de memoria o menos. La preferencia se guarda en el navegador y puedes cambiarla sin alterar el diseño compartido.
+
+![Glorious GMMK Pro con GMK Night Sakura en el visor de KeebLab](docs/screenshots/studio-3d.png)
+
 ## Capturas
 
 <p align="center"><img src="docs/screenshots/comparador.jpg" alt="Comparador: siluetas a escala estilo EloShapes y ficha con precio, comodidad y funciones" width="900"><br><sub>Comparador de teclados</sub></p>

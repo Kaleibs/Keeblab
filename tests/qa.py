@@ -93,6 +93,27 @@ with sync_playwright() as playwright:
             page.evaluate("wzClose(); st.mode='3d'; render()")
             page.wait_for_function("K3.ok && K3.group && K3.r.domElement.width > 0", timeout=60000)
             expect(page.locator("#three canvas")).to_be_visible()
+            quality = page.locator("#quality3d")
+            expect(quality).to_have_attribute("aria-label", "3D quality" if target=="en" else "Calidad 3D")
+            if not mobile and lang=="es":
+                scene = page.evaluate("encodeState(st)")
+                for level in ("lite", "studio"):
+                    page.evaluate("window.previousModel = K3.group; void 0")
+                    quality.select_option(level)
+                    page.wait_for_function("K3.group !== previousModel && !K3.pending", timeout=60000)
+                    assert page.evaluate("encodeState(st)") == scene
+                    assert page.evaluate("store.get('keeblab-quality')") == level
+                    assert page.evaluate("K3.sun.shadow.mapSize.x === Math.min(K3.r.capabilities.maxTextureSize, studioDetail()?4096:1024)")
+                    assert page.evaluate("""() => {
+                        const caps = {};
+                        K3.group.traverse(m => { if(m.userData.kid) caps[m.userData.kid] = m });
+                        return ['f','j'].every(id=>caps[id]?.children.length>0) &&
+                            Object.values(caps).every(m=>m.geometry.attributes.normal.array.every(Number.isFinite));
+                    }""")
+                assert page.evaluate("""() => {
+                    const k = capGeo({id:'space',w:6.25,h:1},5);
+                    return k.surface(0,0) > (k.surface(0,.25)+k.surface(0,-.25))/2;
+                }""")
             page.evaluate("""() => {
                 window.oldGroup = K3.group;
                 const color = document.querySelector('#caseColor');
