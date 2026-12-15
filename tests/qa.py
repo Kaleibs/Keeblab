@@ -153,6 +153,47 @@ with sync_playwright() as playwright:
                     stepPress();
                     return shaft.position.y === rest && g.userData.rod.rotation.x === 0;
                 }""")
+                expect(page.locator("#ver, #verM")).to_have_count(0)
+                expect(page.locator("#camSel option[value=bottom]")).to_have_text("Underside")
+                page.locator("#lightButton").click()
+                expect(page.locator("#lightPanel")).to_be_visible()
+                assert page.evaluate("""() => {
+                    const group = K3.group, before = encodeState(st), pos = K3.cam.position.clone();
+                    const input = (key, value) => {
+                        const el = document.getElementById('light-'+key);
+                        el.value = value;
+                        el.dispatchEvent(new Event('input',{bubbles:true}));
+                    };
+                    input('az',90); input('color','#ff0000'); input('ev',10);
+                    return K3.group===group && pos.equals(K3.cam.position) && encodeState(st)===before &&
+                        K3.sun.color.r>.999 && K3.sun.color.g===0 && K3.sun.color.b===0 && K3.sun.position.x>0 &&
+                        Math.abs(K3.r.toneMappingExposure-1.62)<1e-5 && store.get('keeblab-light').az===90;
+                }""")
+                page.locator("#lightPanel footer button").click()
+                assert page.evaluate("rig.az===lightDefaults.az && rig.color===lightDefaults.color")
+                page.keyboard.press("Escape")
+                expect(page.locator("#lightPanel")).to_be_hidden()
+                page.select_option("#camSel","bottom")
+                page.wait_for_function("!K3.anim && K3.cam.position.y < 0", timeout=60000)
+                assert page.evaluate("!!K3.group.getObjectByName('underside')")
+                page.select_option("#camSel","port")
+                page.wait_for_function("!K3.anim && K3.ctl.getDistance()<4", timeout=60000)
+                assert page.evaluate("""() => {
+                    const port=K3.group.getObjectByName("usb-c").getWorldPosition(new THREE.Vector3());
+                    if(port.distanceTo(K3.ctl.target)>.001)return false;
+                    const el=K3.r.domElement,r=el.getBoundingClientRect();
+                    const x=Math.round(r.left+r.width*.61),y=Math.round(r.top+r.height*.5);
+                    const ray=new THREE.Raycaster();
+                    ray.setFromCamera({x:2*(x-r.left)/r.width-1,y:1-2*(y-r.top)/r.height},K3.cam);
+                    const hit=ray.intersectObject(K3.group,true)[0].point;
+                    const old=hit.clone().project(K3.cam),d=hit.distanceTo(K3.cam.position);
+                    el.dispatchEvent(new WheelEvent('wheel',{clientX:x,clientY:y,deltaY:-150,cancelable:true}));
+                    K3.cam.updateMatrixWorld();
+                    const now=hit.clone().project(K3.cam);
+                    return hit.distanceTo(K3.cam.position)<d*.9 && Math.hypot(now.x-old.x,now.y-old.y)<.001;
+                }""")
+                page.locator("#camFit").click()
+                page.wait_for_function("!K3.anim && K3.ctl.getDistance()>10", timeout=60000)
                 page.evaluate("st.view='caps'")
             page.evaluate("render(); st.mode='2d';render()")
             assert page.evaluate("!K3.pending && !K3.raf")

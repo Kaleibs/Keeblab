@@ -773,8 +773,8 @@ function kitState(i,base){const k=KITS[i];if(!k)return null;const col=k.col[KITC
   s.plat=/magn/i.test(k.hs||"")?"he":"mx";withSt(s,()=>ensureCompat(true));return s}
 function applyKit(i){const k=KITS[i];if(!k)return;const old=`${st.sw.brand} ${st.sw.name}`;replaceSt(kitState(i,st));const nw=`${st.sw.brand} ${st.sw.name}`;
   K3.refit=true;render();const back=st.look.w!=="none"||st.look.b==="back";
-  toast(I18N.lang==="en"?`${k.b} ${I18N.T(k.m)} built: ${old!==nw?`${old} doesn't work on this keyboard, changed to ${nw}; `:"your switches and "}keycaps are kept${back?" · choose the Back view in 3D to see the weight and the USB":""}`
-    :`${k.b} ${k.m} montado: ${old!==nw?`${old} no vale en este teclado, cambiado a ${nw}; `:"tus switches y "}keycaps se mantienen${back?" · elige la vista Trasera en 3D para ver el peso y el USB":""}`)}
+  toast(I18N.lang==="en"?`${k.b} ${I18N.T(k.m)} built: ${old!==nw?`${old} doesn't work on this keyboard, changed to ${nw}; `:"your switches and "}keycaps are kept${back?" · choose Underside or USB-C in 3D for details":""}`
+    :`${k.b} ${k.m} montado: ${old!==nw?`${old} no vale en este teclado, cambiado a ${nw}; `:"tus switches y "}keycaps se mantienen${back?" · vistas 3D Base y USB-C para ver los detalles":""}`)}
 function presetState(i,vi,base){
   const pr=PRESETS[i];if(!pr)return null;const [brand,model,cfg0]=pr;
   const vv=cfg0.vars&&cfg0.vars[vi|0],cfg=Object.assign({},cfg0,vv?Object.fromEntries(Object.entries(vv).filter(([k])=>k!=="n"&&k!=="c")):{});delete cfg.vars;
@@ -806,7 +806,6 @@ const DEFAULT={name:I18N.T("Mi teclado"),size:"65",std:I18N.lang==="en"?"ansi":"
   grad:{on:false,c1:"#ff7a59",c2:"#8a5cff",c3:"",dir:"h",leg:"auto"},pat:{id:"none",col:"#ffffff",op:.7},kcPrice:0,
   look:{b:"none",bs:"silver",bt:"",u:"left",w:"plate",wf:"mirror",t:0,ind:"none",e:"auto",f:0,a:0,scr:"",sh:"",c2:""}};
 const LOOK_OPT={b:["none","tr","tc","tl","br","arrows","front","back","space"],bs:["silver","gold","black","printed","light"],u:["left","center","right","sl","sr","front"],w:["none","bar","plate","large","glass"],wf:["mirror","brushed","pvd","colored"],ind:["none","tr","arrows","esc"],e:["auto","chamfer","diamond","round","sharp"],sh:["","split","evo","evo75","halo","skel","skel2","retro","rails"],scr:["","fr","frk","under","key","top","end"]};
-const VERSION="v42 · dic 2026";
 let st=JSON.parse(JSON.stringify(DEFAULT));
 const swF={q:"",type:"all",brand:""};
 
@@ -1349,7 +1348,7 @@ function lazyPanel(id,draw){
 }
 function buildStaticUI(){
   lazyPanel("secSw",renderSwList);
-  initTools();
+  initTools();initLighting();
   $("#size").innerHTML=Object.keys(SIZES).map(k=>`<button data-v="${k}">${SIZES[k].c}</button>`).join("");
   ["size","std","lang","kana","legendPos","spaceColor","view","mode","screen","legStyle","capMat","stab"].forEach(id=>bindSeg(id,id));
   $("#stabModel").addEventListener("change",e=>{st.stabModel=e.target.value;render()});
@@ -1358,7 +1357,6 @@ function buildStaticUI(){
   $("#rgbMode").addEventListener("change",e=>{st.rgbMode=e.target.value;if(st.rgbMode!=="wave")st.rgb=true;render()});
   $("#rgbColor").addEventListener("input",e=>{st.rgbColor=e.target.value;st.rgbMode="solid";st.rgb=true;render()});
   $("#camFit").addEventListener("click",()=>camTo(K3.view||"iso"));
-  $("#ver").textContent=VERSION;
   $("#patId").innerHTML=Object.entries(PATTERNS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
   const gUp=()=>{K3.group&&(K3.groupN=0);render()};
   $("#gradOn").addEventListener("change",e=>{st.grad.on=e.target.checked;if(st.grad.on)st.themeName="Degradado personalizado";gUp()});
@@ -1404,7 +1402,7 @@ function buildStaticUI(){
   $("#name").addEventListener("input",e=>{st.name=e.target.value;renderSoon(true);if(K3.screenTex&&st.screen==="name"){drawScreen(K3.screenTex.cv);K3.screenTex.tx.needsUpdate=true;K3.dirty=true}});
   $("#bg").innerHTML=BGS.map((b,i)=>`<option value="${i}">${b[0]}</option>`).join("");
   initQuality();
-  $("#camSel").addEventListener("change",e=>camTo(e.target.value));
+  $("#camSel").addEventListener("change",e=>e.target.value==="port"?inspectPort():camTo(e.target.value));
   $("#bg").addEventListener("change",e=>{st.bg=+e.target.value;render()});
   // switches
   $("#swType").innerHTML=TYPE_FILTERS.map(([v,n])=>`<button data-v="${v}">${n}</button>`).join("");
@@ -1843,9 +1841,11 @@ function init3D(){
     scene.environment=pm.fromScene(studio,.04).texture;pm.dispose();dispose3D(studio);
     const cam=new THREE.PerspectiveCamera(26,1,.1,400);
     const ctl=new THREE.OrbitControls(cam,r.domElement);
-    ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*.485; // la cámara no baja por debajo de la mesa
-    ctl.dampingFactor=.08;ctl.autoRotateSpeed=1.4;ctl.minDistance=4;ctl.maxDistance=120;
-    scene.add(new THREE.HemisphereLight(0xe4edff,0xd7c3ae,.17));
+    ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI-.001;initPointZoom(r.domElement,ctl,cam);
+    ctl.dampingFactor=.08;ctl.autoRotateSpeed=1.4;ctl.minDistance=.72;ctl.maxDistance=120;
+    const hemi=new THREE.HemisphereLight(0xe4edff,0xd7c3ae,.17);
+    const under=new THREE.DirectionalLight(0xffffff,.82);
+    scene.add(hemi,under);
     const sun=new THREE.DirectionalLight(0xfff6ea,.84);
     sun.position.set(-11,21,-10);sun.castShadow=true;
     Object.assign(sun.shadow.camera,{near:1,far:65});
@@ -1855,11 +1855,11 @@ function init3D(){
     const strip=new THREE.DirectionalLight(0xf4f8ff,.22);strip.position.set(7,2,18);scene.add(strip);
     const rim=new THREE.DirectionalLight(0xd2e4ff,.36);
     rim.position.set(13,5,-12);scene.add(rim);
-    K3.sun=sun;
+    Object.assign(K3,{sun,under,fill,rim,strip,hemi});
     const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({opacity:.045}));
     floor.renderOrder=-2;
     floor.rotation.x=-Math.PI/2;floor.position.y=-.002;floor.receiveShadow=true;scene.add(floor);K3.floor=floor;
-    Object.assign(K3,{r,scene,cam,ctl,ok:true});setShadowSize();updateDesk.kind=null;updateDesk();
+    Object.assign(K3,{r,scene,cam,ctl,ok:true});applyLighting();setShadowSize();updateDesk.kind=null;updateDesk();
     // solo se desactiva el auto-encuadre si el usuario mueve de verdad la cámara (un clic suelto no cuenta)
     ctl.addEventListener("start",()=>{K3.anim=null;K3.drag=true;$("#hint3d").style.opacity="0"});
     ctl.addEventListener("end",()=>{K3.drag=false;clearTimeout(K3.hiT);K3.hiT=setTimeout(restoreRes,250)});
@@ -1873,7 +1873,7 @@ function init3D(){
 function camKeep(){ // guarda dirección y zoom relativo del usuario para conservarlos al cambiar de tamaño
   if(!K3.box)return null;const t=K3.ctl.target.clone(),off=K3.cam.position.clone().sub(t),dir=off.clone().normalize();
   return{t,dir,k:off.length()/fitDist(dir,t)}}
-function camRestore(kp,anim){const t=camTarget(),p=t.clone().addScaledVector(kp.dir,Math.max(.2,kp.k)*fitDist(kp.dir,t));
+function camRestore(kp,anim){const t=kp.t,p=t.clone().addScaledVector(kp.dir,kp.k*fitDist(kp.dir,t));
   if(anim){K3.anim={t:0,s:performance.now(),p0:K3.cam.position.clone(),p1:p,t0:K3.ctl.target.clone(),t1:t}}
   else{K3.anim=null;K3.cam.position.copy(p);K3.ctl.target.copy(t);K3.ctl.update()}K3.dirty=true}
 function resize3D(){if(!K3.ok)return;const b=$("#three"),w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;
@@ -1888,7 +1888,7 @@ function loop3D(){ // solo dibuja cuando algo cambia (cámara, animación, giro 
   K3.raf=requestAnimationFrame(loop3D);
   let need=K3.dirty;
   if(K3.anim){const a=K3.anim;a.t=Math.min(1,(performance.now()-a.s)/(RM.matches?1:(a.dur||620)));const e=a.dur?EASE.inOutCubic(a.t)*.35+EASE.outExpo(a.t)*.65:EASE.outExpo(a.t);
-    K3.cam.position.lerpVectors(a.p0,a.p1,e);K3.ctl.target.lerpVectors(a.t0,a.t1,e);if(a.t>=1)K3.anim=null;need=true}
+    cameraArc(a,e);if(a.t>=1)K3.anim=null;need=true}
   if(stepAsm())need=true;
   if(stepPress())need=true;
   if(K3.drop){const D=K3.drop,now=performance.now();let done=true;
@@ -1914,7 +1914,7 @@ function schedule3D(){
   K3.pending=setTimeout(()=>{K3.pending=0;resize3D();K3.cmp?buildCompare():build3D()},K3.group?70:0);
 }
 // encuadre por esfera envolvente: cabe entero en cualquier proporción de pantalla y desde cualquier ángulo
-const VIEWS={front:[0,.36,1],side:[1,.32,0],top:[0,1,.002],iso:[-.49,.68,1],back:[0,.35,-1]};
+const VIEWS={front:[0,.36,1],side:[1,.32,0],top:[0,1,.002],iso:[-.49,.68,1],back:[0,.19,-1],bottom:[.045,-1,.34]};
 function camTarget(){return K3.box?K3.box.getCenter(new THREE.Vector3()):new THREE.Vector3(0,.7,0)}
 function camPos(view){return camTarget().addScaledVector(new THREE.Vector3(...(VIEWS[view]||VIEWS.iso)).normalize(),fitDist(new THREE.Vector3(...(VIEWS[view]||VIEWS.iso)).normalize(),camTarget()))}
 function fitDist(dir,t){ // ajuste exacto con perspectiva: todas las esquinas de la caja del modelo dentro del 93% de la imagen (la caja sobresale de la silueta real)
@@ -2210,8 +2210,8 @@ function pcbTexture(W,H){
   const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;return t;
 }
 function plateAO(keys,W,H,cw,cd,pad,padT,col){
-  const w=cw-.2,d=cd-.2,PX=40;
-  const key=[W,H,cw,cd,pad,padT,col,keys.map(k=>k.dev?"":[k.x,k.y,k.w,k.h,k.iso?1:0].join(",")).join(";")].join("|");
+  const w=cw-.2,d=cd-.2,PX=studioDetail()?80:40;
+  const key=[W,H,cw,cd,pad,padT,col,PX,st.view,keys.map(k=>k.dev?"":[k.x,k.y,k.w,k.h,k.iso?1:0].join(",")).join(";")].join("|");
   plateAO.c=plateAO.c||new Map();let cv=plateAO.c.get(key); // la sombra de la placa solo cambia si cambia el layout o el color: se reutiliza
   if(!cv){cv=plateAOdraw(keys,w,d,cw,cd,pad,padT,W,H,col,PX);plateAO.c.set(key,cv);if(plateAO.c.size>12)plateAO.c.delete(plateAO.c.keys().next().value)}
   const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.repeat.set(1/w,1/d);t.offset.set(.5,.5);t.anisotropy=8;return t}
@@ -2222,7 +2222,15 @@ function plateAOdraw(keys,w,d,cw,cd,pad,padT,W,H,col,PX){
   c.save();c.shadowColor="rgba(0,0,0,.6)";c.shadowBlur=PX*.28;c.fillStyle="rgba(0,0,0,.3)";
   const rect=(x,z,kw,kh)=>c.fillRect(X(x+.1),Y(z+.1),(kw-.2)*PX,(kh-.2)*PX);
   for(const k of keys){if(k.dev)continue;const x0=-cw/2+pad+k.x,z0=-cd/2+padT+k.y;
-    if(k.iso){rect(x0,z0,1.5,1);rect(x0+.25,z0+1,1.25,1)}else rect(x0,z0,k.w,k.h)}
+    if(st.view==="switches"){
+      const x=x0+(k.iso?.875:k.w/2),z=z0+k.h/2;
+      rect(x-.5,z-.5,1,1);
+      if(hasStab(k))for(const sign of [-1,1]){
+        const off=sign*stabOffset(k);
+        if(k.h>=2)rect(x-.48,z+off-.28,.96,.56);
+        else rect(x+off-.28,z-.48,.56,.96)
+      }
+    }else if(k.iso){rect(x0,z0,1.5,1);rect(x0+.25,z0+1,1.25,1)}else rect(x0,z0,k.w,k.h)}
   c.restore();
   const hx=X(-cw/2+pad-.1),hz=Y(-cd/2+padT-.1),hw=(W+.2)*PX,hh=(H+.2)*PX,e=PX*.4;
   const lg2=(x0,y0,x1,y1)=>{const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,"rgba(0,0,0,.5)");g.addColorStop(1,"rgba(0,0,0,0)");return g};
@@ -2308,39 +2316,9 @@ function buildBadge(G,deck,d){const L=st.look,gapped=buildNumGap(deck,d);
     const h=Math.min(.32,bz),m=badgeMesh(w,h);if(!m)return;
     m.rotation.x=-Math.PI/2;const onPlate=L.b==="arrows";m.position.set(x,(onPlate?-d.well:d.bvt)+.02,(z-d.zF)/Math.cos(d.a));deck.add(m);return}
   if(L.b==="front"){const m=badgeMesh(1.3,Math.min(.3,d.hF*.4));if(!m)return;m.position.set(0,d.hF*.45,d.cd/2+d.bvs+.02);G.add(m);return}
-  if(L.b==="back"&&st.look.w!=="none"&&st.look.w!=="glass")return; // el texto va grabado en el peso
-  if(L.b==="back"){const m=badgeMesh(1.6,Math.min(.38,d.backH*.3));if(!m)return;m.rotation.y=Math.PI;m.position.set(0,d.backH*(st.look.w==="none"?.5:.78),-d.cd/2-d.bvs-(st.look.w==="none"?.02:.05));G.add(m);return}
+  if(L.b==="back")return; // inscripción en la base
   if(L.b==="space"&&st.view!=="switches"){const sp=d.keys.find(k=>k.id==="space");if(!sp)return;const m=badgeMesh(.9,.11);if(!m)return;
     const cz=-d.cd/2+d.padT+sp.y+sp.h;m.position.set(-d.cw/2+d.pad+sp.x+sp.w/2,-d.well+.42,(cz-d.zF)/Math.cos(d.a)+.005);m.rotation.x=-.2;deck.add(m)}}
-function buildRear(G,d){const L=st.look,dark=new THREE.MeshStandardMaterial({color:0x08080a,roughness:.5});
-  const port=()=>{const g=new THREE.Group();const o=new THREE.Mesh(new THREE.BoxGeometry(.5,.2,.05),new THREE.MeshStandardMaterial({color:0x9a9da3,metalness:1,roughness:.3}));g.add(o);
-    const i=new THREE.Mesh(new THREE.BoxGeometry(.42,.13,.06),dark);g.add(i);return g};
-  const p=port(),yb=d.backH*.55;
-  if(L.u==="sl"||L.u==="sr"){const sg=L.u==="sl"?-1:1;p.rotation.y=Math.PI/2;p.position.set(sg*(d.cw/2+d.bvs+.005),Math.min(d.hF*.5,yb),-d.cd/2+1.2)}
-  else if(L.u==="front"){p.position.set(0,d.hF*.45,d.cd/2+d.bvs+.005)}
-  else{const x=L.u==="center"?0:L.u==="right"?d.cw/2-d.pad-1.4:-d.cw/2+d.pad+1.4;p.position.set(x,yb,-d.cd/2-d.bvs+.01)}
-  G.add(p);
-  for(let i=0;i<L.t;i++){ // interruptores deslizantes (modo inalámbrico, Win/Mac…)
-    const g=new THREE.Group(),base=new THREE.Mesh(new THREE.BoxGeometry(.36,.12,.04),dark),knob=new THREE.Mesh(new THREE.BoxGeometry(.12,.08,.06),new THREE.MeshStandardMaterial({color:0x8d9096,roughness:.4,metalness:.4}));
-    knob.position.x=i%2?.08:-.08;g.add(base,knob);
-    if(L.u==="sl"||L.u==="sr"){const sg=L.u==="sl"?-1:1;g.rotation.y=Math.PI/2;g.position.set(sg*(d.cw/2+d.bvs+.005),Math.min(d.hF*.5,yb),-d.cd/2+1.85+i*.5)}
-    else{const x0=L.u==="right"?d.cw/2-d.pad-2.2:L.u==="center"?.75:-d.cw/2+d.pad+2.2;g.position.set(L.u==="right"?x0-i*.5:x0+i*.5,yb,-d.cd/2-d.bvs+.005)}
-    G.add(g)}
-  if(L.w!=="none"){ // peso trasero
-    const col=L.wf==="pvd"?"#2a2b30":L.wf==="colored"?shade(st.caseColor,-.08):st.material==="brass"?"#aeb1b8":(lum(st.caseColor)>.55?"#c9a24a":"#b4b7be");
-    const wtex=(()=>{const cv=document.createElement("canvas");cv.width=512;cv.height=128;const c=cv.getContext("2d");
-      if(L.wf==="brushed"){c.fillStyle="#c8cbd0";c.fillRect(0,0,512,128);for(let i=0;i<260;i++){c.strokeStyle=`rgba(${Math.random()<.5?255:90},${Math.random()<.5?255:90},${Math.random()<.5?255:90},.12)`;c.beginPath();const y=Math.random()*128;c.moveTo(0,y);c.lineTo(512,y+Math.random()*2-1);c.stroke()}}
-      else{const g=c.createLinearGradient(0,0,0,128);g.addColorStop(0,"#f4f5f7");g.addColorStop(.35,"#9a9da3");g.addColorStop(.5,"#e9ebee");g.addColorStop(.62,"#6f7279");g.addColorStop(1,"#c9ccd1");c.fillStyle=g;c.fillRect(0,0,512,128);
-        const h=c.createLinearGradient(0,0,512,0);h.addColorStop(0,"rgba(255,255,255,0)");h.addColorStop(.3,"rgba(255,255,255,.35)");h.addColorStop(.42,"rgba(255,255,255,0)");c.fillStyle=h;c.fillRect(0,0,512,128)}
-      if(L.b==="back"&&L.bt){c.font="700 54px "+FONT;c.textAlign="center";c.textBaseline="middle";c.fillStyle="rgba(0,0,0,.45)";c.fillText(L.bt,257,66);c.fillStyle="rgba(255,255,255,.55)";c.fillText(L.bt,256,64)}
-      const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;return t})();
-    const mat=L.w==="glass"?new THREE.MeshPhysicalMaterial({color:0x101114,metalness:0,roughness:.05,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.2})
-      :new THREE.MeshStandardMaterial({color:new THREE.Color(col),map:L.wf==="colored"?null:wtex,metalness:L.wf==="colored"?.5:.85,roughness:L.wf==="brushed"?.38:L.wf==="colored"?.35:.12,envMapIntensity:1.1});
-    const W2={bar:Math.min(7,d.cw*.5),plate:Math.min(6,d.cw*.36),large:d.cw*.62,glass:d.cw-.5}[L.w],H2={bar:d.backH*.16,plate:d.backH*.42,large:d.backH*.6,glass:d.backH*.62}[L.w];
-    const wgeo=new THREE.ExtrudeGeometry(rrShape(W2,H2,Math.min(.12,H2*.3)),{depth:.03,bevelEnabled:true,bevelThickness:.012,bevelSize:.02,bevelSegments:2,curveSegments:10});
-    {const pp=wgeo.attributes.position,uv=wgeo.attributes.uv;for(let i=0;i<pp.count;i++)uv.setXY(i,(pp.getX(i)+W2/2)/W2,(pp.getY(i)+H2/2)/H2);uv.needsUpdate=true} // UV 0..1 para que el reflejo y el texto ocupen el peso entero
-    wgeo.rotateY(Math.PI);const wg=new THREE.Mesh(wgeo,mat); // con bisel para que pille los reflejos como uno de verdad
-    wg.position.set(L.w==="plate"&&L.u==="left"?d.cw*.12:L.w==="plate"&&L.u==="right"?-d.cw*.12:0,L.w==="bar"?d.backH*.3:d.backH*.47,-d.cd/2-d.bvs-.018);wg.castShadow=true;G.add(wg)}}
 /* ============ carcasa 3D por barrido de perfil ============
    El contorno redondeado de la carcasa se "barre" siguiendo un perfil lateral: canto inferior, pared, junta entre carcasa superior e
    inferior, chaflán o filete superior, tapa y pared interior hasta la placa. Así cada diseño (dos piezas, chaflán pulido, filete
@@ -2480,7 +2458,7 @@ function build3D(){
   const {keys,W,H}=buildLayout(st.size,st.std==="iso");
   KB_WH=[W,H];const LK=st.look||DEFAULT.look,fl=st.floating,pad=fl?.22:.5,padB=fl?.26:.62,padT=Math.max(st.media?(fl?1.05:1.2):pad,bodyBand()),cw=W+2*pad,cd=H+padT+padB,hF=LK.f?Math.max(.6,Math.min(1.6,LK.f/19.05)):(fl?.7:.9),tanA=Math.tan((LK.a||6)*Math.PI/180),zF=cd/2,well=fl?.03:.36;
   const first=K3.size===undefined;K3.size=cw;
-  {const sc=K3.sun.shadow.camera,m=Math.max(cw,cd)/2+2.5;Object.assign(sc,{left:-m,right:m,top:m,bottom:-m});sc.updateProjectionMatrix()}
+  {const sc=K3.sun.shadow.camera,m=Math.hypot(cw,cd)/2+1.1;Object.assign(sc,{left:-m,right:m,top:m,bottom:-m});sc.updateProjectionMatrix()}
   G0.add(contactShadow(cw+.12,cd+.12,.32,st.sideLight&&st.rgb));
   const cmat=caseMaterial();
   // marco con hueco para las teclas
@@ -2508,10 +2486,8 @@ function build3D(){
   else{pg.dispose();const fl=new THREE.ExtrudeGeometry(rrShape(cw-.2,cd-.2,.25),{depth:.08,bevelEnabled:false});fl.rotateX(-Math.PI/2);
     G.add(new THREE.Mesh(fl,cmat))}
   // patas de goma, puerto USB-C y peso trasero
-  const footM=new THREE.MeshStandardMaterial({color:0x121214,roughness:.95});
-  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>{const f=new THREE.Mesh(new THREE.CylinderGeometry(.24,.26,.07,28),footM);f.position.set(sx*(cw/2-.9),.035,sz*(cd/2-.55));f.castShadow=true;G0.add(f)});
   const backH=hF+cd*tanA;
-  buildRear(G,{cw,cd,pad,padT,padB,hF,backH,bvs,tanA});
+  buildRear(G,{cw,cd,pad,hF,backH,bvs,cmat,fmats});
   // cubierta inclinada donde van las teclas
   const deck=new THREE.Group();const a=Math.atan(tanA);
   deck.position.set(0,hF,zF);deck.rotation.x=a;G.add(deck);
@@ -2635,8 +2611,9 @@ function build3D(){
   K3.box=nb;
   if(first){K3.cam.position.copy(camPos("iso"));K3.ctl.target.copy(camTarget());K3.ctl.update()}
   else if(K3.refit||K3.lastSize!==sizeKey)camTo(K3.autoFrame||K3.refit?K3.view:"iso"); // preset nuevo o tamaño nuevo: reencuadra
+  else if(!K3.cmp&&$("#camSel").value==="port"&&K3.portSide!==LK.u)inspectPort();
   else if(changed){if(K3.autoFrame)camTo(K3.view);else if(kp)camRestore(kp,true)} // reposamuñecas, multimedia…: que siga cabiendo
-  K3.refit=false;K3.lastSize=sizeKey;
+  K3.portSide=LK.u;K3.refit=false;K3.lastSize=sizeKey;
   K3.r.shadowMap.needsUpdate=true;K3.dirty=true;
 }
 function export3D(){
@@ -2687,6 +2664,7 @@ function render(skipInputs){
   setPressed($("#gradDir"),st.grad.dir);setPressed($("#gradLeg"),st.grad.leg);
   $("#screenBox").hidden=!hasScreen();
   const is3=st.mode==="3d";
+  if(!is3){$("#lightPanel").hidden=true;$("#lightButton").setAttribute("aria-expanded","false")}
   $("#macro").hidden=!is3||st.view!=="switches"||!!K3.cmp;
   $("#kb").style.display=is3?"none":"";$("#three").hidden=!is3;$("#ctl3d").hidden=!is3;
   if(is3){schedule3D()}else{stop3D();if(K3.cmp){K3.cmp=null;cmpBanner()}}
@@ -3127,8 +3105,7 @@ function mobInit(){
     h.addEventListener("touchstart",e=>{y0=e.touches[0].clientY},{passive:true});
     h.addEventListener("touchmove",e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0;if(dy>0)$("#side").style.transform=`translateY(${dy}px)`},{passive:true});
     h.addEventListener("touchend",e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;$("#side").style.transform="";y0=null;if(dy>70)mobSheet(null)})}
-  $("#verM").textContent=VERSION;
-  if(COARSE.matches)$("#hint3d").textContent="Arrastra para girar · pellizca para zoom · dos dedos para mover";
+  $("#hint3d").textContent=COARSE.matches?(I18N.lang==="en"?"Pinch to zoom · Double tap for detail":"Pellizca para acercar · Doble toque para ver el detalle"):(I18N.lang==="en"?"Drag to orbit · Scroll over a part or double-click to zoom":"Arrastra para girar · Rueda o doble clic sobre una pieza para acercar");
   [MOBQ,COARSE].forEach(q=>q.addEventListener?q.addEventListener("change",applyMob):q.addListener(applyMob));
   window.addEventListener("orientationchange",()=>setTimeout(applyMob,200));
   applyMob()}

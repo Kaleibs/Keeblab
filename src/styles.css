@@ -657,3 +657,31 @@ html.mob .stage{padding:18px 8px}
   .wz .cards,.wzLinks{gap:9px}
   .wzLinks .btn{width:100%}
 }
+
+.keebMark{width:42px;height:42px;flex:none}
+.wordmark span{color:#bb9cff}
+.mtop .keebMark{width:27px;height:27px}
+#ctl3d{position:relative}
+#lightButton .ico{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round}
+#lightButton[aria-expanded=true]{background:#42325e;border-color:#9673ed;color:white}
+#lightPanel[hidden]{display:none}
+#lightPanel{position:absolute;z-index:10;right:0;top:calc(100% + 17px);width:min(310px,100%);max-height:calc(100dvh - 165px);overflow-y:auto;overscroll-behavior:contain;color:var(--txt);background:#191623fa;box-shadow:0 12px 35px #06041066;border:1px solid #49425e;border-radius:17px;padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;font-size:12px}
+#lightPanel :is(header,footer,.looks){display:flex;align-items:center;justify-content:space-between;gap:5px;grid-column:1/-1}
+#lightPanel strong{font:600 16px var(--font-d)}
+#lightPanel .btn{font-size:12px;padding:5px 8px;min-height:31px}
+#lightPanel header .btn{font-size:19px;width:31px;padding:0}
+#lightPanel .looks .btn{flex:1}
+#lightPanel output{float:right;color:#c5abff;font-variant-numeric:tabular-nums}
+#lightPanel input[type=range]{display:block;width:100%;margin:5px 0 0;height:22px;accent-color:#b196ff;cursor:pointer}
+#lightPanel footer{border-top:1px solid var(--hair);padding-top:10px}
+#lightPanel footer label{display:flex;align-items:center;gap:10px}
+#lightPanel input[type=color]{width:56px;height:30px;cursor:pointer;padding:1px}
+html.mob #lightButton span{display:none}
+html.mob #lightPanel{top:calc(100% + 9px);gap:10px;padding:10px}
+@media(max-width:940px) and (min-height:650px){
+ html.mob #lightPanel{top:calc(100% + min(42vh,70vw));max-height:calc(100dvh - 164px - min(42vh,70vw))}
+}
+
+@media(min-width:901px){
+  html:not(.mob) #lightPanel{right:calc(100% + 33px);top:14px;width:295px;gap:21px 14px;padding:17px}
+}

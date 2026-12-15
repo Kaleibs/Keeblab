@@ -1,0 +1,125 @@
+// Coordenadas del frontal de cada pieza: +Z apunta al observador.
+// El puerto usa la misma unidad de 19,05 mm que los interruptores.
+function buildRear(G,{cw,cd,pad,hF,backH,bvs,cmat,fmats}){
+  const L=st.look,high=studioDetail();
+  const metal=(color,roughness=.24,metalness=.88)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+  const rubber=metal(0x28282d,.83,0),black=metal(0x0b0b10,.64,0);
+  const nickel=metal(0xcfd2da),steel=metal(0x797e89,.32),resin=metal(0x32353e,.32,.05);
+  const add=(parent,geometry,mat,x,y,z)=>{
+    const m=new THREE.Mesh(geometry,mat);m.position.set(x,y,z);parent.add(m);return m
+  };
+  const shapes=new Map();
+  function slab(parent,mat,x,y,z,w,h,r,depth,b=.004,hole=null){
+    const key=[w,h,r,depth,b,hole].join("/");
+    if(!shapes.has(key)){
+      const s=rrShape(w,h,r);
+      if(hole)s.holes.push(rrShape(...hole));
+      shapes.set(key,new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:b>0,bevelThickness:b,bevelSize:b,bevelSegments:high?3:1,curveSegments:high?6:3}))
+    }
+    return add(parent,shapes.get(key),mat,x,y,z)
+  }
+
+  const usb=new THREE.Group();usb.name="usb-c";G.add(usb);
+  const side=L.u==="sl"||L.u==="sr",sign=L.u==="sl"?-1:1;
+  if(side){
+    usb.rotation.y=sign*Math.PI/2;
+    usb.position.set(sign*(cw/2+bvs),hF*.68,-cd/2+1.05)
+  }else if(L.u==="front")usb.position.set(0,hF*.46,cd/2+bvs);
+  else{
+    usb.rotation.y=Math.PI;
+    usb.position.set(L.u==="center"?0:(L.u==="right"?1:-1)*(cw/2-pad-1.4),backH*(bodyOf().fx?.includes("backpiece")?.74:.55),-cd/2-bvs)
+  }
+  // Cerco fresado, blindaje hueco y lengüeta de doble cara.
+  // Recorte local en la pared. No afecta al material compartido de la placa.
+  for(const mat of new Set(fmats)){
+    const compile=mat.onBeforeCompile,key=mat.customProgramCacheKey();
+    mat.customProgramCacheKey=()=>key+"-port-"+side;
+    mat.onBeforeCompile=(sh,r)=>{
+      compile.call(mat,sh,r);
+      sh.uniforms.portCenter={value:usb.position};
+      sh.vertexShader="varying vec3 shellPoint;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n shellPoint=position;");
+      sh.fragmentShader="varying vec3 shellPoint; uniform vec3 portCenter;\n"+sh.fragmentShader.replace("#include <clipping_planes_fragment>",`
+        #include <clipping_planes_fragment>
+        vec3 delta=abs(shellPoint-portCenter).${side?"zyx":"xyz"};
+        if(delta.z<0.12 && length(max(delta.xy-vec2(0.153,0.008),0.0))<0.116)discard;
+      `)
+    }
+  }
+  slab(usb,black,0,0,-.106,.565,.284,.138,.012,.003);
+  slab(usb,black,0,0,-.094,.557,.265,.123,.093,.003,[.493,.207,.102]);
+  slab(usb,steel,0,0,-.006,.584,.285,.133,.011,.004,[.55,.253,.122]);
+  slab(usb,nickel,0,0,-.09,.468,.181,.087,.081,.003,[.442,.151,.073]);
+  slab(usb,resin,0,0,-.094,.362,.039,.015,.065,.003);
+  if(high){
+    const gold=metal(0xe5b758,.2,.77);
+    const pins=new THREE.InstancedMesh(new THREE.BoxGeometry(.012,.003,.049),gold,24);
+    for(let i=0;i<24;i++)pins.setMatrixAt(i,new THREE.Matrix4().makeTranslation((i%12-5.5)*.026,i<12?-.023:.023,-.054));
+    usb.add(pins);
+    for(const q of [-1,1])slab(usb,nickel,q*.192,0,-.059,.021,.025,.005,.015,.001);
+    slab(usb,black,0,-.084,-.005,.003,.012,.001,.001,0)
+  }
+  const step=side?-sign:L.u==="right"||L.u==="front"?1:-1;
+  for(let i=0;i<L.t;i++){
+    const x=step*(.705+.508*i),s=i%2?-1:1;
+    slab(usb,black,x,0,-.009,.397,.138,.036,.028,.007);
+    slab(usb,resin,x+s*.087,0,.017,.163,.11,.015,.062,.007);
+    slab(usb,metal(i%2?0xf08d52:0x61d4ba,.38,.19),x-s*.108,0,.02,.094,.035,.01,.004,.001);
+    if(high)for(let k=-2;k<=2;k++)slab(usb,steel,x+s*.087+k*.03,0,.08,.008,.085,.003,.009,.002)
+  }
+
+  const bottom=new THREE.Group();bottom.rotation.x=Math.PI/2;bottom.name="underside";G.add(bottom);
+  const shell=bottomMat(bodyOf(),cmat).clone();
+  if(!shell.map)finishSurface(shell,.58);
+  const baseR=bvs===.025?.16:bvs===.09||bodyOf().top?.5:.31;
+  slab(bottom,shell,0,0,-.026,cw+2*bvs-.107,cd+2*bvs-.107,baseR,.028,.008);
+  const screw=new THREE.CylinderGeometry(.067,.07,.009,high?32:12).rotateX(Math.PI/2);
+  const socket=new THREE.CircleGeometry(.032,6);
+  for(const x of [-1,1])for(const y of [-1,1]){
+    const fx=x*(cw/2-1.03),fy=y*(cd/2-.44);
+    slab(bottom,black,fx,fy,.01,1.29,.306,.145,.009,.005);
+    slab(bottom,rubber,fx,fy,.022,1.217,.228,.11,.035,.013);
+    if(high){
+      const sx=x*(cw/2-.44),sy=y*(cd/2-1.02);
+      slab(bottom,black,sx,sy,.009,.177,.177,.088,.006,.003);
+      add(bottom,screw,steel,sx,sy,.02);
+      add(bottom,socket,black,sx,sy,.025).rotation.z=x*y*.37
+    }
+  }
+  const large=L.w==="large",bar=L.w==="bar",glass=L.w==="glass";
+  const w=cw*(large?.78:bar?.69:.52),h=cd*(large?.55:bar?.135:.355);
+  if(L.w!=="none"){
+    const col=L.wf==="pvd"?"#414047":L.wf==="colored"?shade(st.caseColor,-.08):
+      st.material!=="brass"&&lum(st.caseColor)>.55?"#dcb974":"#c7c9d2";
+    const plate=glass?new THREE.MeshPhysicalMaterial({color:0x778698,metalness:.32,roughness:.13,clearcoat:1}):
+      metal(col,L.wf==="mirror"?.09:L.wf==="brushed"?.39:.235,.91);
+    if(!glass&&L.wf==="brushed"&&high){
+      const data=new Uint8Array(128*512*4),rand=studioRandom(187);
+      for(let y=0;y<512;y++){
+        const line=rand()*32;
+        for(let x=0;x<128;x++){
+          const i=4*(y*128+x);
+          data[i]=data[i+1]=data[i+2]=198+line+rand()*25;data[i+3]=255
+        }
+      }
+      const grain=new THREE.DataTexture(data,128,512);
+      grain.wrapS=grain.wrapT=THREE.RepeatWrapping;grain.repeat.set(.36,1.2);
+      grain.magFilter=THREE.LinearFilter;grain.generateMipmaps=true;grain.minFilter=THREE.LinearMipmapLinearFilter;grain.needsUpdate=true;
+      plate.map=grain
+    }
+    slab(bottom,black,0,0,.01,w+.134,h+.134,.214,.009,.004);
+    slab(bottom,glass?steel:polishMat(col),0,0,.019,w+.076,h+.076,.185,.012,.009);
+    slab(bottom,plate,0,0,.031,w,h,.15,.014,.008);
+    if(high&&!bar&&!glass){
+      const inset=new THREE.RingGeometry(.049,.073,32);
+      for(const sx of [-1,1])for(const sy of [-1,1]){
+        const x=sx*(w/2-.216),y=sy*(h/2-.216);
+        add(bottom,inset,steel,x,y,.054);
+        add(bottom,socket,black,x,y,.055).rotation.z=sx*sy*.6
+      }
+    }
+  }
+  if(L.b==="back"&&L.bt){
+    const mark=badgeMesh(Math.min(3.2,w*.82),Math.min(.64,h*.72));
+    if(mark){mark.position.z=(L.w==="none"?.011:.054)+(L.bs==="printed"?.001:.018);bottom.add(mark)}
+  }
+}

@@ -24,6 +24,10 @@ Choose **Studio** in the viewer for fine surface grain, LED spill between keys a
 
 Choose **3D → Switches → Detail** and press a switch or stabilizer to see it move. The frame button brings the whole keyboard back into view. On mobile, use the magnifier for a close-up and the three dots for more tools. Parts are visual approximations and may differ from manufacturer specifications.
 
+Point at a key and scroll or pinch to zoom around it. Double-click or double-tap to centre a detail. Drag to orbit below the case, or select **Underside** for the feet and weight. **USB-C** frames the configured connector. The selected case controls the port position, switches and weight finish.
+
+Open **Light** to adjust direction, elevation, intensity, fill, colour, warmth and exposure. Studio, Sunset and Neon provide starting points. Reset restores the default light. Lighting stays on the device and does not change the shared keyboard.
+
 ## Screenshots
 
 > The screenshots show the Spanish interface.
@@ -68,7 +72,9 @@ The loaded version is shown at the top left, under "KeebLab". The single-file `i
 src/index.html     page structure (/*@...*/ markers where the rest is injected)
 src/styles.css     styles
 src/mechanics.js   switches, stabilizers and close-up view
-src/studio.js      finishes, lighting and viewer controls
+src/studio.js      finishes and quality settings
+src/viewer.js      point zoom, camera and lighting controls
+src/chassis.js     sockets, sliders, feet and underside weights
 src/*.webp         viewer previews for the wizard
 src/app.js         main app logic (data, 2D, 3D, wizard, tester…)
 src/i18n.js        language switch and English translation of the interface

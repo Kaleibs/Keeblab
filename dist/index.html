@@ -8,14 +8,14 @@ if(l!=="en"&&l!=="es")l=/^es\b/i.test(navigator.language||"es")?"es":"en";d.data
 if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remove("i18n-wait")},4000)}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>KeebLab · Configurador de teclados</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect x='1' y='6' width='32' height='22' rx='5' fill='%239d5cff'/%3E%3Cg fill='%23120d1f'%3E%3Crect x='5' y='10' width='5' height='5' rx='1.2'/%3E%3Crect x='11.5' y='10' width='5' height='5' rx='1.2'/%3E%3Crect x='18' y='10' width='5' height='5' rx='1.2'/%3E%3Crect x='24.5' y='10' width='5' height='5' rx='1.2'/%3E%3Crect x='5' y='17' width='8' height='5' rx='1.2'/%3E%3Crect x='14.5' y='17' width='15' height='5' rx='1.2'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20fill%3D%22%236441b3%22%20d%3D%22M3%2032%207%2011Q8%205%2015%205H33Q40%205%2041%2011L45%2032Q46%2042%2037%2043H11Q2%2042%203%2032Z%22%2F%3E%3Crect%20x%3D%227%22%20y%3D%225%22%20width%3D%2234%22%20height%3D%2231%22%20rx%3D%228%22%20fill%3D%22%23ad91ff%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%227%22%20width%3D%2230%22%20height%3D%2227%22%20rx%3D%226%22%20fill%3D%22%23342355%22%2F%3E%3Cpath%20d%3D%22M17%2013v15m13-15-9%207%209%208%22%20stroke%3D%22%23f8f6ff%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M19%2039h10%22%20stroke%3D%22%237cf2de%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <meta name="theme-color" content="#0b0a11">
 <meta name="color-scheme" content="dark">
 <!-- Tipografías incluidas (Geist, Geist Mono y Bricolage Grotesque, licencia SIL OFL 1.1): funcionan sin internet -->
 <link rel="preload" href="assets/geist.c8397d9e0d.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/bricolage-grotesque.b33bd7c319.woff2" as="font" type="font/woff2" crossorigin>
 <style id="fontcss">@font-face{font-family:"Geist";src:url(assets/geist.c8397d9e0d.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}@font-face{font-family:"Bricolage Grotesque";src:url(assets/bricolage-grotesque.b33bd7c319.woff2) format("woff2");font-weight:500 700;font-style:normal;font-display:swap}@font-face{font-family:"Geist Mono";src:url(assets/geist-mono.300ab8ba3f.woff2) format("woff2");font-weight:400 600;font-style:normal;font-display:swap}</style>
-<link rel="stylesheet" href="assets/styles.872d55d645.css">
+<link rel="stylesheet" href="assets/styles.a61572a150.css">
 </head>
 <body>
 <!-- iconos: Lucide (ISC, https://lucide.dev) -->
@@ -23,8 +23,7 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <aside id="side">
 <div class="mhead" id="mhead"><span class="grab"></span><b id="mTitle"></b><button class="mx" id="mClose" aria-label="Cerrar panel">×</button></div>
 <div class="brand">
-<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="6" width="32" height="22" rx="5" fill="#9d5cff"/><g fill="#120d1f"><rect x="5" y="10" width="5" height="5" rx="1.2"/><rect x="11.5" y="10" width="5" height="5" rx="1.2"/><rect x="18" y="10" width="5" height="5" rx="1.2"/><rect x="24.5" y="10" width="5" height="5" rx="1.2"/><rect x="5" y="17" width="8" height="5" rx="1.2"/><rect x="14.5" y="17" width="15" height="5" rx="1.2"/></g></svg>
-<div><b>KeebLab</b><small>Configurador de teclados custom · <span id="ver"></span></small></div>
+<svg aria-hidden="true" class="keebMark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="#6441b3" d="M3 32 7 11Q8 5 15 5H33Q40 5 41 11L45 32Q46 42 37 43H11Q2 42 3 32Z"/><rect x="7" y="5" width="34" height="31" rx="8" fill="#ad91ff"/><rect x="9" y="7" width="30" height="27" rx="6" fill="#342355"/><path d="M17 13v15m13-15-9 7 9 8" stroke="#f8f6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M19 39h10" stroke="#7cf2de" stroke-width="2.4" stroke-linecap="round"/></svg><b class="wordmark" data-noi18n>Keeb<span>Lab</span></b>
 <div class="langsw" role="group" aria-label="Idioma · Language" data-noi18n><button type="button" data-setlang="es" lang="es" title="Español">ES</button><button type="button" data-setlang="en" lang="en" title="English">EN</button></div>
 </div>
 <details class="ctl" id="secBuild">
@@ -111,13 +110,13 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <label><input type="checkbox" id="wrist"> Reposamuñecas</label>
 </div>
 <details class="sub" style="margin-top:10px">
-<summary><span>Detalles realistas (placa, USB, peso trasero…)</span></summary>
+<summary><span>Detalles realistas (placa, USB, peso inferior…)</span></summary>
 <div class="sb look">
-<label>Placa / logo<select data-l="b"><option value="none">Sin placa</option><option value="tr">Arriba a la derecha</option><option value="tc">Arriba al centro</option><option value="tl">Arriba a la izquierda</option><option value="br">Esquina delantera derecha</option><option value="arrows">Encima de las flechas</option><option value="front">Frontal</option><option value="back">Trasera</option><option value="space">En la barra espaciadora</option></select></label>
+<label>Placa / logo<select data-l="b"><option value="none">Sin placa</option><option value="tr">Arriba a la derecha</option><option value="tc">Arriba al centro</option><option value="tl">Arriba a la izquierda</option><option value="br">Esquina delantera derecha</option><option value="arrows">Encima de las flechas</option><option value="front">Frontal</option><option value="back">En la base</option><option value="space">En la barra espaciadora</option></select></label>
 <label>Acabado de la placa<select data-l="bs"><option value="silver">Metal plateado</option><option value="gold">Metal dorado</option><option value="black">Negro</option><option value="printed">Serigrafiado</option><option value="light">Iluminado</option></select></label>
 <label>Texto de la placa<input type="text" data-l="bt" maxlength="16" placeholder="Tu marca o nombre (opcional)"></label>
 <label>Puerto USB-C<select data-l="u"><option value="left">Detrás, izquierda</option><option value="center">Detrás, centro</option><option value="right">Detrás, derecha</option><option value="sl">Lateral izquierdo</option><option value="sr">Lateral derecho</option><option value="front">Delante</option></select></label>
-<label>Peso trasero<select data-l="w"><option value="none">Sin peso</option><option value="bar">Barra</option><option value="plate">Placa</option><option value="large">Placa grande</option><option value="glass">Cristal</option></select></label>
+<label>Peso inferior<select data-l="w"><option value="none">Sin peso</option><option value="bar">Barra</option><option value="plate">Placa</option><option value="large">Placa grande</option><option value="glass">Cristal</option></select></label>
 <label>Acabado del peso<select data-l="wf"><option value="mirror">Espejo</option><option value="brushed">Cepillado</option><option value="pvd">PVD oscuro</option><option value="colored">Del color de la carcasa</option></select></label>
 <label>Interruptores traseros<select data-l="t"><option value="0">Ninguno</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
 <label>LEDs de estado<select data-l="ind"><option value="none">Ninguno</option><option value="tr">Arriba a la derecha</option><option value="arrows">Encima de las flechas</option><option value="esc">Junto a Esc</option></select></label>
@@ -300,7 +299,7 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 </aside>
 <nav class="mnav" id="mnav" aria-label="Secciones"></nav>
 <main>
-<div class="mtop"><b>KeebLab</b><span id="verM"></span><div class="langsw" role="group" aria-label="Idioma · Language" data-noi18n><button type="button" data-setlang="es" lang="es" title="Español">ES</button><button type="button" data-setlang="en" lang="en" title="English">EN</button></div></div>
+<div class="mtop"><svg aria-hidden="true" class="keebMark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="#6441b3" d="M3 32 7 11Q8 5 15 5H33Q40 5 41 11L45 32Q46 42 37 43H11Q2 42 3 32Z"/><rect x="7" y="5" width="34" height="31" rx="8" fill="#ad91ff"/><rect x="9" y="7" width="30" height="27" rx="6" fill="#342355"/><path d="M17 13v15m13-15-9 7 9 8" stroke="#f8f6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M19 39h10" stroke="#7cf2de" stroke-width="2.4" stroke-linecap="round"/></svg><b class="wordmark" data-noi18n>Keeb<span>Lab</span></b><div class="langsw" role="group" aria-label="Idioma · Language" data-noi18n><button type="button" data-setlang="es" lang="es" title="Español">ES</button><button type="button" data-setlang="en" lang="en" title="English">EN</button></div></div>
 <div class="toolbar">
 <div class="seg" id="mode"><button data-v="2d">2D</button><button data-v="3d">3D</button></div>
 <div class="seg" id="view"><button data-v="caps">Keycaps</button><button data-v="switches">Switches</button></div>
@@ -321,6 +320,8 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <select id="camSel" aria-label="Vista de cámara" title="Vista de cámara"><option value="iso">Vista 3/4</option><option value="front">Frontal</option><option value="side">Lateral</option><option value="top">Cenital</option><option value="back">Trasera</option></select>
 <button class="btn ic" id="autoRot" title="Girar solo"><svg class="ico" aria-hidden="true"><use href="#i-rotate-cw"/></svg><span class="lb"> Auto</span></button>
 <button class="btn ic" id="camFit" title="Volver a encuadrar el teclado entero"><svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg><span class="lb"> Encuadrar</span></button>
+<button class="btn" id="lightButton" data-noi18n aria-controls="lightPanel" aria-expanded="false"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>Luz</span></button>
+<section id="lightPanel" data-noi18n hidden></section>
 <button class="btn" id="macro" data-noi18n hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg><span>Detalle</span></button>
 </div>
 </div>
@@ -387,7 +388,7 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <!-- three.js r147 + OrbitControls + RoomEnvironment + SVGLoader (MIT, https://threejs.org): van como texto y solo se compilan al abrir el 3D -->
 <script type="text/plain" id="vendor3d" data-src="assets/three.db4bf2a387.js"></script>
 <!-- traducción inglesa (src/i18n-en.json): incrustada aquí en el archivo único; en dist/ va aparte y solo se descarga en inglés -->
-<script>if(document.documentElement.dataset.lang==="en")document.write('<script src="assets/en.39604b1b2c.js"><\/script>')</script>
-<script src="assets/app.a5f6ca743b.js"></script>
+<script>if(document.documentElement.dataset.lang==="en")document.write('<script src="assets/en.de3919fc59.js"><\/script>')</script>
+<script src="assets/app.74c35aad38.js"></script>
 </body>
 </html>
