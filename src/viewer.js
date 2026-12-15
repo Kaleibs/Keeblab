@@ -91,13 +91,15 @@ function cameraArc(a,t){
   K3.ctl.target.lerpVectors(a.t0,a.t1,t);
   K3.cam.position.setFromSpherical(A).add(K3.ctl.target)
 }
-function inspectPort(){
+function inspectPort(onlyIfMoved=false){
   const g=K3.group?.getObjectByName("usb-c");
   if(!g||K3.cmp){camTo("back");return}
+  const t=g.getWorldPosition(new THREE.Vector3());
+  if(onlyIfMoved&&K3.portPoint?.equals(t))return;
   if(K3.auto)$("#autoRot").click();
   K3.view="iso";K3.autoFrame=false;
-  const t=g.getWorldPosition(new THREE.Vector3());
-  const v=new THREE.Vector3(.24,.34,1).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion()));
+  K3.portPoint=t.clone();
+  const v=new THREE.Vector3(.24,st.look.u==="front"&&st.wrist?.53:.34,1).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion()));
   const p=t.clone().addScaledVector(v,Math.max(1.69,1.75/K3.cam.aspect));
   K3.anim={s:performance.now(),p0:K3.cam.position.clone(),t0:K3.ctl.target.clone(),p1:p,t1:t,dur:820};
   $("#hint3d").style.opacity="0";K3.dirty=true

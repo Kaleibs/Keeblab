@@ -14,7 +14,7 @@ function buildRear(G,{cw,cd,pad,hF,backH,bvs,cmat,fmats}){
     if(!shapes.has(key)){
       const s=rrShape(w,h,r);
       if(hole)s.holes.push(rrShape(...hole));
-      shapes.set(key,new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:b>0,bevelThickness:b,bevelSize:b,bevelSegments:high?3:1,curveSegments:high?6:3}))
+      shapes.set(key,new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:b>0,bevelThickness:b,bevelSize:b,bevelSegments:high?3:1,curveSegments:high?9:5}))
     }
     return add(parent,shapes.get(key),mat,x,y,z)
   }
@@ -24,7 +24,11 @@ function buildRear(G,{cw,cd,pad,hF,backH,bvs,cmat,fmats}){
   if(side){
     usb.rotation.y=sign*Math.PI/2;
     usb.position.set(sign*(cw/2+bvs),hF*.68,-cd/2+1.05)
-  }else if(L.u==="front")usb.position.set(0,hF*.46,cd/2+bvs);
+  }else if(L.u==="front"){
+    // Reservar el centro para el distintivo y dejar libres los selectores.
+    const extra=L.b==="front"||bodyOf().fx?.includes("frontLed");
+    usb.position.set(extra?-cw*.34:0,hF*(st.wrist?.64:.46),cd/2+bvs)
+  }
   else{
     usb.rotation.y=Math.PI;
     usb.position.set(L.u==="center"?0:(L.u==="right"?1:-1)*(cw/2-pad-1.4),backH*(bodyOf().fx?.includes("backpiece")?.74:.55),-cd/2-bvs)

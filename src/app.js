@@ -2390,7 +2390,7 @@ function buildBodyFx(G,deck,d){const B=bodyOf(),fx=B.fx||[];if(!fx.length)return
   const topY=z=>hF+bvt+(zF-z)*tanA; // altura de la tapa en una z del mundo
   if(has("frontLed")){ // tira LED en el frontal (Evo80)
     const w=Math.min(cw*.46,8),m=new THREE.Mesh(new THREE.BoxGeometry(w,.045,.03),st.rgb?new THREE.MeshBasicMaterial({map:rgbTexture(),toneMapped:false}):ledMat(.5));
-    m.position.set(0,hF*.66,cd/2+bvs+.006);G.add(m)}
+    m.position.set(0,hF*(st.look.u==="front"?.85:.66),cd/2+bvs+.006);G.add(m)}
   if(has("mirror")){const up=keys.find(k=>k.id==="up"); // acento pulido a espejo con LEDs entre el bloque de navegación y las flechas (Evo80)
     if(up&&!keys.some(k=>!k.dev&&k.y<up.y-.01&&k.y+k.h>up.y-1+.01&&k.x+k.w>up.x-1+.01&&k.x<up.x+2-.01)){
       const g=new THREE.Group(),bar=new THREE.Mesh(new THREE.BoxGeometry(2.7,.06,.62),chrome());bar.castShadow=true;g.add(bar);
@@ -2563,14 +2563,16 @@ function build3D(){
     const roll=new THREE.Mesh(cyl,new THREE.MeshStandardMaterial({color:0x8a8e95,metalness:.9,roughness:.3,envMapIntensity:1}));roll.position.set(xr,ft+.06,zt);roll.castShadow=true;deck.add(roll);
     const slot=new THREE.Mesh(new THREE.BoxGeometry(.72,.02,.62),new THREE.MeshStandardMaterial({color:0x050506,roughness:.9}));slot.position.set(xr,ft+.004,zt);deck.add(slot)}
   if(st.sideLight&&bodyOf().seam!=="halo"){for(const sg of[-1,1]){const col=st.rgb?rgbAt(sg>0?1:0,.5):"#d9dce2";
-    const m=new THREE.Mesh(new THREE.BoxGeometry(.05,.16,cd*.62),st.rgb?new THREE.MeshBasicMaterial({color:new THREE.Color(col),toneMapped:false}):new THREE.MeshStandardMaterial({color:0xd9dce2,roughness:.3,transparent:true,opacity:.7}));
-    m.position.set(sg*(cw/2+bvs+.005),hF*.42,0);G.add(m)}}
-  if(st.wrist){const wc=wristColor(),wd=1.75,wh=.42,ws=rrShape(cw-.4,wd,.45);
+    const occupied=LK.u===(sg<0?"sl":"sr");
+    const start=occupied?Math.max(-cd*.31,-cd/2+1.52+LK.t*.51):-cd*.31,end=cd*.31;
+    const m=new THREE.Mesh(new THREE.BoxGeometry(.05,.16,end-start),st.rgb?new THREE.MeshBasicMaterial({color:new THREE.Color(col),toneMapped:false}):new THREE.MeshStandardMaterial({color:0xd9dce2,roughness:.3,transparent:true,opacity:.7}));
+    m.position.set(sg*(cw/2+bvs+.005),hF*.42,(start+end)/2);G.add(m)}}
+  if(st.wrist){const wc=wristColor(),wd=1.75,gap=LK.u==="front"?.57:.3,wh=.42,ws=rrShape(cw-.4,wd,.45);
     const wg=new THREE.ExtrudeGeometry(ws,{depth:wh-.16,bevelEnabled:true,bevelThickness:.08,bevelSize:.12,bevelSegments:6,curveSegments:20});
     wg.rotateX(-Math.PI/2);wg.translate(0,.08,0);
     const wr=new THREE.Mesh(wg,new THREE.MeshStandardMaterial({color:new THREE.Color(wc),roughness:.9,metalness:0,envMapIntensity:.3*(1-.5*lum(wc))}));
-    wr.position.set(0,-.07,cd/2+bvs+.3+wd/2);wr.castShadow=true;wr.receiveShadow=true;G.add(wr);
-    const sh2=contactShadow(cw-.2,wd,.45);sh2.position.z=cd/2+bvs+.3+wd/2;G0.add(sh2)}
+    wr.position.set(0,-.07,cd/2+bvs+gap+wd/2);wr.castShadow=true;wr.receiveShadow=true;G.add(wr);
+    const sh2=contactShadow(cw-.2,wd,.45);sh2.position.z=cd/2+bvs+gap+wd/2;G0.add(sh2)}
   buildBadge(G,deck,{cw,cd,pad,padT,padB,hF,backH,bvs,bvt,zF,a,keys,well});
   buildBodyFx(G,deck,{cw,cd,pad,padT,hF,backH,bvs,bvt,zF,a,keys,well,W,split,tanA});
   if(st.size==="98s"&&scrMode()==="top"){const tv=new THREE.Group(),z=-cd/2+.12,y0=hF+(zF-z)*tanA;
@@ -2611,9 +2613,9 @@ function build3D(){
   K3.box=nb;
   if(first){K3.cam.position.copy(camPos("iso"));K3.ctl.target.copy(camTarget());K3.ctl.update()}
   else if(K3.refit||K3.lastSize!==sizeKey)camTo(K3.autoFrame||K3.refit?K3.view:"iso"); // preset nuevo o tamaño nuevo: reencuadra
-  else if(!K3.cmp&&$("#camSel").value==="port"&&K3.portSide!==LK.u)inspectPort();
+  else if(!K3.cmp&&$("#camSel").value==="port")inspectPort(true);
   else if(changed){if(K3.autoFrame)camTo(K3.view);else if(kp)camRestore(kp,true)} // reposamuñecas, multimedia…: que siga cabiendo
-  K3.portSide=LK.u;K3.refit=false;K3.lastSize=sizeKey;
+  K3.refit=false;K3.lastSize=sizeKey;
   K3.r.shadowMap.needsUpdate=true;K3.dirty=true;
 }
 function export3D(){

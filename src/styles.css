@@ -677,9 +677,13 @@ html.mob .stage{padding:18px 8px}
 #lightPanel footer label{display:flex;align-items:center;gap:10px}
 #lightPanel input[type=color]{width:56px;height:30px;cursor:pointer;padding:1px}
 html.mob #lightButton span{display:none}
-html.mob #lightPanel{top:calc(100% + 9px);gap:10px;padding:10px}
+html.mob #lightPanel{top:calc(100% + 9px);gap:10px;padding:10px;max-height:calc(100dvh - 224px - env(safe-area-inset-bottom))}
+html.mob #lightPanel :is(.looks,footer) .btn{font-size:12px;padding:5px 7px}
+@media(max-height:649px) and (orientation:portrait){
+  html.mob #lightPanel{top:calc(100% + 175px);max-height:max(112px,calc(100dvh - 390px - env(safe-area-inset-bottom)))}
+}
 @media(max-width:940px) and (min-height:650px){
- html.mob #lightPanel{top:calc(100% + min(42vh,70vw));max-height:calc(100dvh - 164px - min(42vh,70vw))}
+ html.mob #lightPanel{top:calc(100% + min(42vh,70vw));max-height:calc(100dvh - 224px - env(safe-area-inset-bottom) - min(42vh,70vw))}
 }
 
 @media(min-width:901px){

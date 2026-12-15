@@ -192,6 +192,20 @@ with sync_playwright() as playwright:
                     const now=hit.clone().project(K3.cam);
                     return hit.distanceTo(K3.cam.position)<d*.9 && Math.hypot(now.x-old.x,now.y-old.y)<.001;
                 }""")
+                if not mobile:
+                    page.evaluate("""() => {
+                        st.wrist=true;
+                        Object.assign(st.look,{u:"front",b:"front",bt:"QA",t:3,f:12});
+                        render();
+                    }""")
+                    page.wait_for_function("!K3.pending && !K3.anim && K3.ctl.target.z>0", timeout=60000)
+                    assert page.evaluate("""() => {
+                        const port=K3.group.getObjectByName("usb-c");
+                        const ray=new THREE.Raycaster();
+                        ray.setFromCamera(new THREE.Vector2(),K3.cam);
+                        const hit=ray.intersectObject(K3.group,true)[0];
+                        return port.position.x<-.95 && hit.point.distanceTo(K3.ctl.target)<.01;
+                    }""")
                 page.locator("#camFit").click()
                 page.wait_for_function("!K3.anim && K3.ctl.getDistance()>10", timeout=60000)
                 page.evaluate("st.view='caps'")

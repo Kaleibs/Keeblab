@@ -20,7 +20,7 @@ The site is available in **English and Spanish**. Use the **ES / EN** switch at 
 
 Choose **Studio** in the viewer for fine surface grain, LED spill between keys and sharper shadows. Try **Lite** if rotation stutters. **Auto quality** picks Lite on devices with a coarse primary pointer or up to 4 GB of reported memory. The browser remembers your choice separately from shared builds.
 
-![Glorious GMMK Pro with GMK Night Sakura in the KeebLab viewer](docs/screenshots/studio-3d.png)
+![Night Sakura with the Neon lighting preset](docs/screenshots/studio-lighting.png)
 
 Choose **3D → Switches → Detail** and press a switch or stabilizer to see it move. The frame button brings the whole keyboard back into view. On mobile, use the magnifier for a close-up and the three dots for more tools. Parts are visual approximations and may differ from manufacturer specifications.
 
@@ -38,7 +38,9 @@ Open **Light** to adjust direction, elevation, intensity, fill, colour, warmth a
 
 | Animated 3D assembly | Switches and stabs up close |
 |---|---|
-| <img src="docs/screenshots/montaje.gif" alt="Assembly: empty case, switches row by row and keycaps dropping in" width="440"> | <img src="docs/screenshots/switches-stabs.png" alt="MX switches and spacebar stabilizer in 3D" width="440"> |
+| <img src="docs/screenshots/montaje.gif" alt="Assembly: empty case, switches row by row and keycaps dropping in" width="440"> | <img src="docs/screenshots/studio-switches.png" alt="MX switches and Backspace stabilizer in 3D" width="440"> |
+| **Recessed USB-C socket** | **Brushed underside weight** |
+| <img src="docs/screenshots/studio-usb-c.png" alt="USB-C contact detail and selector" width="440"> | <img src="docs/screenshots/studio-base.png" alt="Brushed weight, rubber feet and mounting screws" width="440"> |
 | **2D view** | **Color customizer** |
 | <img src="docs/screenshots/app-2d.png" alt="2D editor" width="440"> | <img src="docs/screenshots/colores.png" alt="Manual colors with WCAG contrast and palettes" width="440"> |
 | **Budget wizard** | **Keyboard tester** |
