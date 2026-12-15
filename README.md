@@ -5,7 +5,7 @@
 A web app for designing custom keyboards in 2D and 3D: brand keyboards and barebone kits with their real specs, switches, stabilizers, keycap sets, artisans, approximate prices in euros, a budget wizard and a keyboard tester.
 
 The build produces two versions of the same site:
-- **`dist/`** for a server: a light `index.html` with the resources split into `assets/` (app, styles and three.js). The Spanish editor loads about 229 KB compressed, plus the monospace font if used. The wizard adds 32 KB of previews when opened. Three.js (160 KB) loads on entering the 3D view. On later visits the browser only revalidates `index.html` and takes everything else from its cache.
+- **`dist/`** for a server: a light `index.html` with the resources split into `assets/` (app, styles and three.js). The Spanish editor loads about 246 KB compressed, plus the monospace font if used. The wizard adds 32 KB of previews when opened. Three.js (160 KB) loads on entering the 3D view. On later visits the browser only revalidates `index.html` and takes everything else from its cache.
 - **`index.html`** at the repo root: everything in a single file (three.js included), so you can open it with a double click on your PC without a server.
 
 It doesn't need the internet at all: fonts and icons are bundled into the site.
@@ -17,6 +17,10 @@ The site is available in **English and Spanish**. Use the **ES / EN** switch at 
 <p align="center"><img src="docs/screenshots/app-3d.png" alt="KeebLab in 3D: white AULA F75 Max with Night Sakura style keycaps" width="900"></p>
 
 ## 3D finishes
+
+Enable **Sound** in the 3D toolbar, then type or tap a key on the model. Web Audio synthesizes downstrokes and releases using switch, case and key properties. These are illustrative simulations without manufacturer recordings. Sound starts off and the preference stays on the device.
+
+In the 3D comparison, choose **A** or **B** to route your physical keyboard to either model. Tapping a key selects that model. Switch between keycaps and switches, zoom into a detail or export both boards together as a PNG.
 
 Choose **Studio** in the viewer for fine surface grain, LED spill between keys and sharper shadows. Try **Lite** if rotation stutters. **Auto quality** picks Lite on devices with a coarse primary pointer or up to 4 GB of reported memory. The browser remembers your choice separately from shared builds.
 
@@ -81,6 +85,7 @@ src/viewer.js      point zoom, camera and lighting controls
 src/chassis.js     sockets, sliders, feet and custom underside weights
 src/bases.js       catalogue base profiles and model-specific details
 src/*.webp         viewer previews for the wizard
+src/audio.js       local switch synthesis with Web Audio
 src/app.js         main app logic (data, 2D, 3D, wizard, tester…)
 src/i18n.js        language switch and English translation of the interface
 src/i18n-en.json   Spanish → English dictionary (supports {} templates)

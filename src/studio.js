@@ -38,9 +38,10 @@ function initQuality(){
   };
 }
 function setShadowSize(){
+  studioShadowFilter();
   const s=K3.sun.shadow;
   K3.r.shadowMap.type=studioDetail()?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
-  s.radius=studioDetail()?2.35:1;
+  s.radius=studioDetail()?4.65:1;
   const n=Math.min(K3.r.capabilities.maxTextureSize,studioDetail()?4096:1024);
   if(s.mapSize.x!==n){
     if(s.map){s.map.dispose();s.map=null}
@@ -50,9 +51,9 @@ function setShadowSize(){
 }
 function studioPixelRatio(w,h){
   const high=studioDetail(),dpr=window.devicePixelRatio||1;
-  const ideal=high?Math.max(1.75,Math.min(2.5,dpr*1.25)):Math.min(1.4,dpr);
+  const ideal=high?Math.max(2,Math.min(LOWMEM?2:2.75,dpr*1.32)):Math.min(1.4,dpr);
   const max=K3.r.capabilities.maxTextureSize;
-  return Math.min(ideal,Math.sqrt((high?12e6:2.4e6)/(w*h)),max/w,max/h);
+  return Math.min(ideal,Math.sqrt((high?(LOWMEM?5e6:14e6):2.4e6)/(w*h)),max/w,max/h);
 }
 
 function studioRandom(seed){
@@ -139,7 +140,7 @@ function contactShadow(w,d,r=.32,light=false){
   const mat=new THREE.ShaderMaterial({
     transparent:true,depthWrite:false,
     uniforms:{halfSize:{value:new THREE.Vector2(w/2,d/2)},radius:{value:r},
-      leftLED:{value:strip(0)},rightLED:{value:strip(1)}},
+      uCast:{value:K3.penumbra},leftLED:{value:strip(0)},rightLED:{value:strip(1)}},
     vertexShader:`
       varying vec2 ground;
       void main(){
@@ -148,7 +149,7 @@ function contactShadow(w,d,r=.32,light=false){
       }`,
     fragmentShader:`
       varying vec2 ground;
-      uniform vec2 halfSize;
+      uniform vec2 halfSize,uCast;
       uniform float radius;
       uniform vec3 leftLED,rightLED;
       float distanceToBody(vec2 p){
@@ -157,8 +158,8 @@ function contactShadow(w,d,r=.32,light=false){
       }
       void main(){
         float gap=max(distanceToBody(ground),0.0);
-        float penumbra=max(distanceToBody(ground-vec2(0.23,-0.36)),0.0);
-        float a=0.43*exp(-gap*9.0)+0.22*exp(-gap*3.4)+0.24*exp(-penumbra*1.55);
+        float penumbra=max(distanceToBody(ground-uCast),0.0);
+        float a=0.46*exp(-gap*10.0)+0.24*exp(-gap*3.1)+0.26*exp(-penumbra*1.68);
         float spill=exp(-abs(abs(ground.x)-halfSize.x)*2.6)*
           (1.0-smoothstep(halfSize.y*0.45,halfSize.y*0.87,abs(ground.y)));
         vec3 tint=ground.x<0.0?leftLED:rightLED;
@@ -173,8 +174,8 @@ function contactShadow(w,d,r=.32,light=false){
 }
 
 function capFinish(abs,params,led){
-  const opts={...params,vertexColors:true,metalness:0,roughness:abs?.35:.61,
-    envMapIntensity:abs?.47:.36};
+  const opts={...params,vertexColors:true,metalness:0,roughness:abs?.335:.54,
+    envMapIntensity:abs?.53:.43};
   if(!studioDetail())return new THREE.MeshStandardMaterial(opts);
   if(abs)Object.assign(opts,{clearcoat:.22,clearcoatRoughness:.29});
   return finishSurface(new THREE.MeshPhysicalMaterial(opts),abs?.34:1,led);
@@ -188,4 +189,46 @@ function addHomingBar(mesh,cg,cap){
   bar.position.set(0,cg.surface(0,z)+.004,cg.c[1]+z);
   bar.castShadow=bar.receiveShadow=true;
   mesh.add(bar);
+}
+
+// El foco direccional usa la cámara ortográfica de Three r147. Mantenemos las
+// 17 lecturas de PCF: cuatro estiman la separación, trece filtran sobre un disco.
+// El camino PCF_SOFT de Ligero sigue intacto.
+function studioShadowFilter(){
+  const chunks=THREE.ShaderChunk,src=chunks.shadowmap_pars_fragment;
+  if(src.includes("klSeparation"))return;
+  const fn=src.indexOf("float getShadow("),branch="#if defined( SHADOWMAP_TYPE_PCF )";
+  const start=src.indexOf(branch,fn),end=src.indexOf("#elif defined( SHADOWMAP_TYPE_PCF_SOFT )",start);
+  if(fn<0||start<0||end<0)return;
+  const tap=(i,n)=>{
+    const a=2.39996323*i,r=Math.sqrt((i+.5)/n);
+    return "vec2("+(r*Math.cos(a)).toFixed(5)+","+(r*Math.sin(a)).toFixed(5)+")"
+  };
+  const inner=Array.from({length:4},(_,i)=>
+    "unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+klStep*"+tap(i,4)+"))");
+  const outer=Array.from({length:13},(_,i)=>
+    "texture2DCompare(shadowMap,shadowCoord.xy+klDisk*"+tap(i,13)+",shadowCoord.z)");
+  chunks.shadowmap_pars_fragment=src.slice(0,start)+branch+`
+    vec2 klStep=vec2(1.45)/shadowMapSize;
+    vec4 klSeparation=shadowCoord.zzzz-vec4(${inner.join(",")});
+    float klBlur=smoothstep(.00035,.009,max(max(klSeparation.x,klSeparation.y),max(klSeparation.z,klSeparation.w)));
+    vec2 klDisk=mix(1.24,shadowRadius,klBlur)/shadowMapSize;
+    shadow=(dot(step(klSeparation,vec4(0.)),vec4(1.))+${outer.join("+")})/17.;
+  `+src.slice(end)
+}
+
+// Geometrías inmutables compartidas entre colores, modelos y lados A/B.
+const capLibrary=new Map();
+function cachedCap(k,row){
+  const key=[studioDetail(),st.profile,k.iso?"iso":k.w,k.h,row,k.id==="space"].join("|");
+  let cap=capLibrary.get(key);
+  if(cap)capLibrary.delete(key);
+  else{
+    cap=capGeo(k,row);cap.geo.userData.keep=1;
+    if(capLibrary.size>=128){
+      const [old,entry]=capLibrary.entries().next().value;
+      capLibrary.delete(old);entry.geo.dispose()
+    }
+  }
+  capLibrary.set(key,cap);return cap
 }

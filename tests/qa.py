@@ -169,6 +169,38 @@ with sync_playwright() as playwright:
                     stepPress();
                     return shaft.position.y === rest && g.userData.rod.rotation.x === 0;
                 }""")
+                # El visor conserva los selectores y el foco al alternar A/B.
+                page.evaluate("cmpOpen(); document.querySelector('#cmpA').focus(); void 0")
+                assert page.evaluate("""() => {
+                    const picker=document.querySelector('#cmpA');
+                    cmpRender();
+                    const stable=picker===document.querySelector('#cmpA');
+                    cmpClose();
+                    return stable && !keyAudio.on && !keyAudio.ctx;
+                }""")
+                page.locator("#keySound").click()
+                expect(page.locator("#keySound")).to_have_attribute("aria-pressed","true")
+                page.wait_for_function("keyAudio.ctx?.state==='running'")
+                page.keyboard.down("a")
+                assert page.evaluate("K3.press.get('a')?.down && K3.press.get('a').sound")
+                page.keyboard.up("a")
+                assert page.evaluate("""() => {
+                    const stats=new Set();
+                    for(const sw of BASE_SW){
+                        const data=keyBuffer(keyAudio.ctx,{...st,sw},0,false).getChannelData(0);
+                        const rms=Math.sqrt(data.reduce((sum,x)=>sum+x*x,0)/data.length);
+                        if(!Number.isFinite(rms)||rms<.001||data.some(x=>Math.abs(x)>1))return false;
+                        stats.add(rms)
+                    }
+                    return !K3.press.get('a')?.down && stats.size>10 && keyAudio.cache.size<=32;
+                }""")
+                page.locator("#keySound").click()
+                assert page.evaluate("!keyAudio.on && keyAudio.voices.size===0")
+                assert page.evaluate("""() => {
+                    const before=K3.group,bg=document.querySelector('#bg');
+                    bg.selectedIndex=1;bg.dispatchEvent(new Event('change'));
+                    return !K3.pending && K3.group===before
+                }""")
                 expect(page.locator("#ver, #verM")).to_have_count(0)
                 expect(page.locator("#camSel option[value=bottom]")).to_have_text("Underside")
                 page.locator("#lightButton").click()

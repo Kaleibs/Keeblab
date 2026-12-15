@@ -75,7 +75,7 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl}){
     const box=/\bbox\b/i.test(st.sw.name),mag=st.plat==="he";
     const oil=/oil king/i.test(st.sw.name),brand=st.sw.brand;
     const hc=HOUSING[st.sw.housing]||"#1d1d1f",clear=hc==="clear";
-    const plastic=(color,roughness=.43)=>new THREE.MeshStandardMaterial({color,roughness,envMapIntensity:.41});
+    const plastic=(color,roughness=.43)=>new THREE.MeshStandardMaterial({color,roughness,envMapIntensity:studio?.57:.41});
     const dark=plastic(0x111217,.69),seat=plastic(0x26272e),stem=plastic(st.sw.stem,.39);
     const shell=studio&&clear&&detailed?
       new THREE.MeshPhysicalMaterial({color:0xc2d7e5,clearcoat:.9,clearcoatRoughness:.09,roughness:.145}):
@@ -83,6 +83,8 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl}){
     if(clear)Object.assign(shell,{transparent:true,opacity:.17,depthWrite:false,envMapIntensity:.97});
     if(clear&&studio&&detailed)clearMould(shell);
     if(studio&&detailed){
+      finishSurface(stem,.17);
+      if(!clear)finishSurface(shell,.37);
       // La cavidad oscurece el pie de la cruceta y la junta de las dos mitades.
       for(const m of [stem,shell]){
         const previous=m.onBeforeCompile,cache=m.customProgramCacheKey(),isStem=m===stem;
@@ -109,8 +111,7 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl}){
     const metal=new THREE.MeshStandardMaterial({color:gold?0xeabc63:0xd9dce1,metalness:.93,roughness:.2,envMapIntensity:1.55});
     const housing=plastic(plate?0x3e4148:0x2d2e35,.36),lining=plastic(0x171820,.47);
     if(studio&&detailed){
-      finishSurface(housing,.29);finishSurface(stem,.17);
-      if(!clear)finishSurface(shell,.37)
+      finishSurface(housing,.29);
     }
     const slide=plastic(prod?.id==="gateron_ink"?0x61545f:0xe9e5d8,.29);
     const hole=KG("hole",()=>new THREE.PlaneGeometry(.76,.76).rotateX(-Math.PI/2));
@@ -290,22 +291,42 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl}){
 
 // Las piezas de cada switch comparten un índice. Sólo las superficies exteriores
 // intervienen en el clic, sin probar cada espira ni los adornos de la carcasa.
-function mechanismHit(ray){
-  if(K3.asm||K3.cmp)return;
-  const targets=[];
-  if(st.view==="switches"){
-    const names=["roof","simpleCover","boxCover","lower","stem","cross","guide","foot"];
-    const surfaces=new Set(names.map(n=>K3.geoC.get(n)));
-    targets.push(...K3.stabG,...K3.swInst.filter(m=>surfaces.has(m.geometry)));
-  }else K3.group.traverse(o=>{if(o.userData.kid)targets.push(o)});
-  const hit=ray.intersectObjects(targets,true)[0];if(!hit)return;
-  let o=hit.object;
-  if(hit.instanceId!=null){
-    const i=Math.floor(hit.instanceId/o.userData.np);
-    return Object.keys(K3.swIdx).find(id=>K3.swIdx[id]===i)
+function indexMechanisms(){
+  const keys=K3.keyMap=new Map(),targets=K3.hitTargets=[];
+  K3.switchIds=[];
+  for(const [id,j] of Object.entries(K3.swIdx)){
+    K3.switchIds[j]=id;keys.set(id,{j,L:[],mv:[]})
   }
-  while(o&&!o.userData.kid&&!o.userData.stab)o=o.parent;
-  return o&&(o.userData.kid||o.userData.stab)
+  K3.group.traverse(o=>{
+    const k=keys.get(o.userData.kid);
+    if(k){o.userData.y0=o.position.y;k.L.push(o);targets.push(o)}
+  });
+  for(const g of K3.stabG){
+    const k=keys.get(g.userData.stab);
+    k.rod=g.userData.rod;k.mv=g.children.filter(o=>o.userData.mv);
+    for(const o of k.mv)o.userData.y0=o.position.y
+  }
+  if(st.view==="switches"){
+    const surfaces=new Set(["roof","simpleCover","boxCover","lower","stem","cross","guide","foot"].map(n=>K3.geoC.get(n)));
+    targets.push(...K3.stabG,...K3.swInst.filter(m=>surfaces.has(m.geometry)))
+  }
+}
+function mechanismHit(ray){
+  if(K3.asm||K3.pending)return;
+  let result,dist=Infinity;
+  for(const [side,board] of (K3.cmp?K3.pair||[]:[K3]).entries()){
+    if(board.worldBox&&!ray.ray.intersectsBox(board.worldBox))continue;
+    const hit=ray.intersectObjects(board.hitTargets,true)[0];
+    if(!hit||hit.distance>=dist)continue;
+    let o=hit.object,id;
+    if(hit.instanceId!=null)id=board.switchIds[Math.floor(hit.instanceId/o.userData.np)];
+    else{
+      while(o&&!o.userData.kid&&!o.userData.stab)o=o.parent;
+      id=o&&(o.userData.kid||o.userData.stab)
+    }
+    if(id){result={id,side};dist=hit.distance}
+  }
+  return result
 }
 
 function inspectMechanism(){

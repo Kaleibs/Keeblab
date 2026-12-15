@@ -693,3 +693,26 @@ html.mob #lightPanel :is(.looks,footer) .btn{font-size:12px;padding:5px 7px}
 #baseChoice{grid-column:1/-1}
 #baseChoice[hidden]{display:none}
 #baseTitle{font-weight:600;color:#cbbaff}
+
+#keySound .ico{fill:none;stroke:currentColor}
+#keySound[aria-pressed=true]{color:#e7dcff;background:#41305f;border-color:#9673ed}
+#keySound[aria-pressed=true] .muted,#keySound[aria-pressed=false] .waves{display:none}
+#cmpBar{gap:4px;padding:4px;flex-wrap:nowrap;cursor:default}
+#cmpBar [data-side]{background:none;border:1px solid transparent;border-radius:22px;display:flex;align-items:center;gap:7px;min-width:0;font:700 13px var(--font-ui);color:var(--side);padding:6px 12px;cursor:pointer}
+#cmpBar [data-side] span{display:block;color:#ede9f4;overflow:hidden;text-overflow:ellipsis;font:500 13px var(--font-ui)}
+#cmpBar [aria-pressed=true]{background:#ffffff0c;border-color:var(--side)}
+#cmpBar [data-side]:hover{background:#ffffff15}
+#cmpBar:not([hidden])~#hint3d{display:none}
+@media(max-width:1140px){#ctl3d #keySound span{display:none}}
+html.mob #cmpBar{top:3px;max-width:99%}
+html.mob #cmpBar [data-side]{padding:4px 7px;gap:4px}
+html.mob #cmpBar [data-side] span{font-size:11px}
+html.mob #cmpBar .btn{min-height:28px;padding:4px 7px;font-size:12px}
+html.mob #lightButton span{display:none}
+html.mob #ctl3d select{padding-inline:2px;flex-basis:70px}
+html.mob #ctl3d .btn{min-width:30px}
+.compareKeys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.compareKeys button{display:grid;gap:4px;padding:12px;text-align:left;background:#100e18;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere;cursor:pointer;color:var(--txt);font:inherit}
+.compareKeys [aria-pressed=true]{border-color:var(--side);background:#201c2b}
+.compareKeys b{color:var(--side)}
+.compareKeys small{color:#c1b9d1}

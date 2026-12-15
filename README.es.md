@@ -5,7 +5,7 @@
 Web para diseñar teclados custom en 2D y 3D: teclados de marca y kits barebone con sus datos reales, switches, stabs, packs de keycaps, artisans, precios aproximados en euros, asistente por presupuesto y probador de teclado.
 
 El build saca dos versiones de la misma web:
-- **`dist/`** para el servidor: un `index.html` ligero y los recursos aparte en `assets/` (app, estilos y three.js). El editor en español carga unos 229 KB comprimidos más la fuente monoespaciada si se utiliza. Las fotos del asistente suman 32 KB cuando lo abres. Three.js (160 KB) se descarga al entrar en 3D. En las visitas siguientes el navegador solo pregunta por el `index.html` y el resto lo saca de su caché.
+- **`dist/`** para el servidor: un `index.html` ligero y los recursos aparte en `assets/` (app, estilos y three.js). El editor en español carga unos 246 KB comprimidos más la fuente monoespaciada si se utiliza. Las fotos del asistente suman 32 KB cuando lo abres. Three.js (160 KB) se descarga al entrar en 3D. En las visitas siguientes el navegador solo pregunta por el `index.html` y el resto lo saca de su caché.
 - **`index.html`** en la raíz: todo en un solo archivo (three.js incluido), para abrirlo con doble clic en el PC sin servidor.
 
 No depende de internet para nada: tipografías e iconos van incluidos en la propia web.
@@ -15,6 +15,10 @@ La web está en **español e inglés**: arriba a la izquierda (en el móvil, arr
 <p align="center"><img src="docs/screenshots/app-3d.png" alt="KeebLab en 3D: AULA F75 Max blanco con keycaps estilo Night Sakura" width="900"></p>
 
 ## Acabados en 3D
+
+Activa **Sonido** en la barra 3D y escribe o toca una tecla del modelo. El navegador sintetiza los impactos de bajada y retorno a partir del switch, la carcasa y la tecla. El audio es orientativo y carece de grabaciones de fabricante. Se inicia apagado y guarda la preferencia en el dispositivo.
+
+En **Comparar → Ver los dos en 3D**, pulsa **A** o **B** para elegir qué teclado recibe las pulsaciones físicas. Al tocar una tecla sobre el modelo, se selecciona ese teclado. Puedes alternar keycaps y switches, ampliar un detalle y exportar los dos modelos en un PNG.
 
 En el visor, elige **Estudio** para ver el grano del material, los reflejos de los LED entre las teclas y sombras más definidas. Si el giro va a tirones, prueba **Ligero**. **Calidad auto** elige Ligero en pantallas con puntero táctil principal y en equipos que indican 4 GB de memoria o menos. La preferencia se guarda en el navegador y puedes cambiarla sin alterar el diseño compartido.
 
@@ -77,6 +81,7 @@ src/mechanics.js   switches, estabilizadores y cámara de detalle
 src/studio.js      materiales, iluminación y controles del visor
 src/*.webp         capturas del visor para el asistente
 src/bases.js       perfiles y detalles de las bases de serie
+src/audio.js       sonido local de los switches mediante Web Audio
 src/app.js         lógica principal (datos, 2D, 3D, asistente, probador…)
 src/i18n.js        selector de idioma y traducción al inglés de la interfaz
 src/i18n-en.json   diccionario español → inglés (admite plantillas con {})

@@ -64,7 +64,23 @@ with sync_playwright() as p:
       for(const id of ids){try{const I=cmpInfo(id);if(!I||!(I.price.v>=0)||!(I.geo.w>100))bad.push(id);cmpTable(I,cmpInfo('cur'));cmpShapes(I,cmpInfo('cur'))}catch(e){bad.push(id+':'+e.message)}}
       return bad.length?bad.slice(0,5).join(' | '):ids.length+' ok'}""")
     check("comparador_todos",cmpv.endswith(" ok"),cmpv)
-    c3=pg.evaluate("()=>{K3.cmp={a:presetState(0,0,cmpBase()),b:kitState(0,cmpBase()),na:'A',nb:'B'};buildCompare();const n=K3.group.children.length;cmp3DExit();build3D();emptyTrash();return n===2&&!K3.cmp}")
+    c3=pg.evaluate("""()=>{
+      const view=st.view;
+      st.view="switches";
+      K3.cmp={a:presetState(0,0,cmpBase()),b:kitState(0,cmpBase()),na:'A',nb:'B',side:0};
+      buildCompare();
+      const [a,b]=K3.pair;
+      const both=K3.group.children.length===2 && !a.worldBox.intersectsBox(b.worldBox) &&
+        K3.pair.every(p=>p.state.view==='switches' && p.hitTargets.length && !p.keyMap.get('a').L.length);
+      cmpSelect(1);
+      const press=press3D('a',true);
+      const correct=press?.state===b.state && press?.swInst===b.swInst && K3.press.size===1;
+      cmpSelect(0);
+      press3D('a',false,1);
+      const released=press?.down===false;
+      st.view=view;cmp3DExit();build3D();emptyTrash();
+      return both&&correct&&released&&!K3.cmp&&!K3.pair
+    }""")
     check("comparador_3d",c3,c3)
     dis=pg.evaluate("()=>{const r=[];for(const sh of Object.keys(BODIES))for(const sz of ['60','75k','tkl','100']){st.look.sh=sh;st.size=sz;st.rgb=!st.rgb;build3D();emptyTrash();r.push(K3.group.children.length>0)}st.look.sh='';return r.length+':'+r.every(Boolean)}")
     check("disenos_carcasa_3d",dis.endswith(":true"),dis)

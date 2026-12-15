@@ -69,6 +69,8 @@ function applyLighting(){
   const {sun,fill,rim,strip,hemi,r}=K3;
   const az=rig.az*Math.PI/180,h=rig.height*Math.PI/180;
   const x=Math.sin(az),z=-Math.cos(az),c=Math.cos(h);
+  K3.penumbra??=new THREE.Vector2();
+  K3.penumbra.set(-x,z).multiplyScalar(Math.min(.96,.35/Math.tan(h))*Math.min(1,rig.power*.01));
   sun.position.set(x*c,Math.sin(h),z*c).multiplyScalar(27);
   sun.color.set(rig.color).lerp(new THREE.Color(rig.tone<0?0x88bdff:0xff9f58),Math.abs(rig.tone)*.01);
   sun.intensity=rig.power*.009;
@@ -171,7 +173,7 @@ function initPointZoom(canvas,ctl,cam){
     PAINT.down=null
   },true);
   function closeup(x,y){
-    if(PAINT.on||K3.cmp)return;
+    if(PAINT.on)return;
     const p=focus(x,y);if(!p)return;
     const v=cam.position.clone().sub(ctl.target).normalize().multiplyScalar(2.6);
     K3.anim={s:performance.now(),p0:cam.position.clone(),t0:ctl.target.clone(),p1:v.add(p),t1:p,dur:410}

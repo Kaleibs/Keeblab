@@ -1387,7 +1387,13 @@ function buildStaticUI(){
     im.onload=()=>{const M=480,sc=Math.min(1,M/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(im.width*sc));cv.height=Math.max(1,Math.round(im.height*sc));
       cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);SCREEN.img=cv.toDataURL("image/jpeg",.9);SCREEN.el=null;
       if(!store.set("keeblab-screenimg",SCREEN.img))toast("La imagen se verá ahora, pero no se pudo guardar en el navegador");st.screen="img";render()};im.src=url});
-  setInterval(()=>{if(!hasScreen()||st.screen!=="clock")return;if(st.mode==="3d"&&K3.screenTex){drawScreen(K3.screenTex.cv);K3.screenTex.tx.needsUpdate=true;K3.dirty=true}else if(st.mode!=="3d")renderKeyboard()},30000);
+  setInterval(()=>{if(K3.pair){
+    for(const {state,screenTex:t} of K3.pair)if(t&&state.screen==="clock"){
+      withSt(state,()=>drawScreen(t.cv));t.tx.needsUpdate=true;K3.dirty=true
+    }
+    return
+  }
+  if(!hasScreen()||st.screen!=="clock")return;if(st.mode==="3d"&&K3.screenTex){drawScreen(K3.screenTex.cv);K3.screenTex.tx.needsUpdate=true;K3.dirty=true}else if(st.mode!=="3d")renderKeyboard()},30000);
   $("#autoRot").addEventListener("click",()=>{K3.auto=!K3.auto;if(K3.ctl){K3.ctl.autoRotate=K3.auto;K3.dirty=true}$("#autoRot").setAttribute("aria-pressed",String(K3.auto))});
   document.querySelectorAll("[data-cam]").forEach(b=>b.addEventListener("click",()=>camTo(b.dataset.cam)));
   $("#material").innerHTML=Object.entries(MATERIALS).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join("");
@@ -1411,9 +1417,9 @@ function buildStaticUI(){
   ["accEsc","accEnter","accArrows"].forEach(id=>$("#"+id).addEventListener("change",e=>{st[id]=e.target.checked;render()}));
   $("#name").addEventListener("input",e=>{st.name=e.target.value;renderSoon(true);if(K3.screenTex&&st.screen==="name"){drawScreen(K3.screenTex.cv);K3.screenTex.tx.needsUpdate=true;K3.dirty=true}});
   $("#bg").innerHTML=BGS.map((b,i)=>`<option value="${i}">${b[0]}</option>`).join("");
-  initQuality();
+  initQuality();initKeyAudio();
   $("#camSel").addEventListener("change",e=>e.target.value==="port"?inspectPort():camTo(e.target.value));
-  $("#bg").addEventListener("change",e=>{st.bg=+e.target.value;render()});
+  $("#bg").addEventListener("change",e=>{st.bg=+e.target.value;render(false,true)});
   // switches
   $("#swType").innerHTML=TYPE_FILTERS.map(([v,n])=>`<button data-v="${v}">${n}</button>`).join("");
   $("#swType").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;swF.type=b.dataset.v;renderSwList()});
@@ -1584,10 +1590,19 @@ function initPaint(){
   $("#artFile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(f)addArtImage(f)});
   $("#kb").addEventListener("click",e=>{if(!PAINT.on)return;const g=e.target.closest("[data-id]");if(g)paintKey(g.getAttribute("data-id"))});
   const box=$("#three");
-  box.addEventListener("pointerdown",e=>{PAINT.down=[e.clientX,e.clientY]});
+  box.addEventListener("pointerdown",e=>{
+    PAINT.down=e.target===K3.r?.domElement&&e.button===0&&e.isPrimary?[e.clientX,e.clientY]:null;
+    if(PAINT.down&&!PAINT.on)unlockSound()
+  });
+  box.addEventListener("pointercancel",()=>{PAINT.down=null});
   box.addEventListener("pointerup",e=>{if(!PAINT.on&&PAINT.down&&K3.ok&&K3.group){const [x0,y0]=PAINT.down;if(Math.hypot(e.clientX-x0,e.clientY-y0)<=5){ // sin pintar: el clic pulsa la tecla
       const r=K3.r.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,K3.cam);
-      const id=mechanismHit(rc);if(id){press3D(id,true);setTimeout(()=>press3D(id,false),125)}}}
+      const hit=mechanismHit(rc);PAINT.down=null;
+      if(hit){
+        const {id,side}=hit;if(K3.cmp)cmpSelect(side);
+        const pressed=press3D(id,true,side);
+        if(pressed)setTimeout(()=>{if(K3.press.get(pressed.key)===pressed)press3D(id,false,side)},102)
+      }}}
     if(!PAINT.on||!PAINT.down||!K3.ok)return;const [x0,y0]=PAINT.down;PAINT.down=null;
     if(Math.hypot(e.clientX-x0,e.clientY-y0)>5)return;
     const r=K3.r.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
@@ -1625,7 +1640,7 @@ function addArtImage(file){
     PAINT.art="img:"+id;PAINT.mode="art";renderArts();if(!PAINT.on)setPaint(true);toast("Artisan añadido: haz clic en una tecla")};
   img.onerror=()=>{URL.revokeObjectURL(url);toast("No se pudo abrir la imagen")};img.src=url;
 }
-function setPaint(on){PAINT.on=on;$("#paintB").setAttribute("aria-pressed",String(on));$("#paintB").innerHTML=ico("brush")+(on?"Pincel activado (clic para soltarlo)":"Activar pincel");
+function setPaint(on){if(on&&K3.cmp)cmp3DExit();PAINT.on=on;$("#paintB").setAttribute("aria-pressed",String(on));$("#paintB").innerHTML=ico("brush")+(on?"Pincel activado (clic para soltarlo)":"Activar pincel");
   $("#paintbox").classList.toggle("on",on);document.body.classList.toggle("painting",on);
   if(on&&st.view==="switches"){st.view="caps";render()}
   if(on)toast("Pincel activado: haz clic en las teclas")}
@@ -1824,6 +1839,10 @@ function ensureTHREE(){ // three.js y sus extras: en la versión de un solo arch
    Es lo que dibuja los brillos alargados en los chaflanes, la rueda y las keycaps, como en las fotos de producto */
 function studioEnv(){const sc=new THREE.Scene(),room=new THREE.Mesh(new THREE.BoxGeometry(30,16,30),new THREE.MeshBasicMaterial({color:0x2b2b31,side:THREE.BackSide}));room.position.y=6;sc.add(room);
   const panel=(w,h,col,k,pos,look)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(col).multiplyScalar(k),side:THREE.DoubleSide}));m.position.set(...pos);m.lookAt(...look);sc.add(m)};
+  // Bordes del difusor y tiras verticales en los flancos para iluminar los plásticos oscuros.
+  panel(17,11,0xfff8ee,1.65,[-6.3,11.55,-5.25],[0,0,0]);
+  panel(.6,9,0xffefd7,5.4,[11,2,6],[0,1,0]);
+  panel(.48,8,0xd4eaff,4.7,[-12,2,-5],[0,1,0]);
   panel(15,9,0xfffbf4,5.8,[-6,11,-5],[0,0,0]);
   panel(2,12,0xfff0db,3.8,[-13,5,6],[0,1,0]);
   panel(3,10,0xdbeaff,5.2,[12,6,-5],[0,1,0]);
@@ -1851,7 +1870,7 @@ function init3D(){
     box.insertBefore(r.domElement,box.firstChild);
     const scene=new THREE.Scene();
     const pm=new THREE.PMREMGenerator(r),studio=studioEnv();
-    scene.environment=pm.fromScene(studio,.04).texture;pm.dispose();dispose3D(studio);
+    scene.environment=pm.fromScene(studio,.024).texture;pm.dispose();dispose3D(studio);
     const cam=new THREE.PerspectiveCamera(26,1,.1,400);
     const ctl=new THREE.OrbitControls(cam,r.domElement);
     ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI-.001;initPointZoom(r.domElement,ctl,cam);
@@ -1894,27 +1913,32 @@ function resize3D(){if(!K3.ok)return;const b=$("#three"),w=b.clientWidth,h=b.cli
   const kp=!K3.autoFrame&&K3.dims?camKeep():null;
   K3.basePR=studioPixelRatio(w,h);K3.lowRes=false;K3.r.setPixelRatio(K3.basePR);
   K3.r.setSize(w,h,false);K3.cam.aspect=w/h;K3.cam.updateProjectionMatrix();
+  if(K3.pair&&K3.cmp.stack!==(w/h<1.84)){
+    K3.autoFrame=true;positionPair();return
+  }
   if(K3.autoFrame&&K3.dims){K3.anim=null;K3.cam.position.copy(camPos(K3.view));K3.ctl.target.copy(camTarget());K3.ctl.update()}
   else if(kp)camRestore(kp,false);
   K3.dirty=true}
 function loop3D(){ // solo dibuja cuando algo cambia (cámara, animación, giro auto o escena nueva)
   K3.raf=requestAnimationFrame(loop3D);
   let need=K3.dirty;
-  if(K3.anim){const a=K3.anim;a.t=Math.min(1,(performance.now()-a.s)/(RM.matches?1:(a.dur||620)));const e=a.dur?EASE.inOutCubic(a.t)*.35+EASE.outExpo(a.t)*.65:EASE.outExpo(a.t);
+  if(K3.anim){const a=K3.anim;a.t=Math.min(1,(performance.now()-a.s)/(RM.matches?1:(a.dur||620)));const u=a.t,e=u*u*(3-2*u);
     cameraArc(a,e);if(a.t>=1)K3.anim=null;need=true}
   if(stepAsm())need=true;
   if(stepPress())need=true;
   if(K3.drop){const D=K3.drop,now=performance.now();let done=true;
     for(const q of D.L){const t=Math.min(1,Math.max(0,(now-D.s-q.d)/560));if(t<1)done=false;q.o.position.y=q.y+.7*(1-EASE.outBack(t,.9))}
     if(done){K3.drop=null;K3.r.shadowMap.needsUpdate=true}need=true}
-  if(K3.ctl.update())need=true;
+  if(need||K3.drag||K3.auto||K3.damping){
+    K3.damping=K3.ctl.update();need=need||K3.damping
+  }
   if(need){K3.dirty=false;K3.r.render(K3.scene,K3.cam);adaptRes();emptyTrash()}
   else K3.lastF=0;
 }
 function adaptRes(){ // mide el ritmo real de fotogramas mientras hay movimiento
-  const now=performance.now();if(!K3.lastF){K3.lastF=now;return}const dt=now-K3.lastF;K3.lastF=now;if(dt>250)return;
-  K3.ft=K3.ft?K3.ft*.85+dt*.15:dt;
-  if(!K3.lowRes&&K3.ft>30&&K3.basePR>1.05&&(K3.drag||K3.anim||K3.asm)){K3.lowRes=true;K3.r.setPixelRatio(Math.max(1,K3.basePR*.6));K3.dirty=true}
+  const now=performance.now();if(!K3.lastF){K3.lastF=now;return}const dt=now-K3.lastF;K3.lastF=now;if(dt>250&&!K3.drag&&!K3.anim&&!K3.asm)return;
+  K3.ft=K3.ft?K3.ft*.8+Math.min(dt,100)*.2:Math.min(dt,100);
+  if(!K3.lowRes&&K3.ft>27&&K3.basePR>1.05&&(K3.drag||K3.anim||K3.asm)){K3.lowRes=true;K3.r.setPixelRatio(Math.max(1,K3.basePR*.55));K3.dirty=true}
   clearTimeout(K3.hiT);K3.hiT=setTimeout(restoreRes,300)}
 function restoreRes(){if(K3.lowRes&&!K3.drag){K3.lowRes=false;K3.ft=0;K3.r.setPixelRatio(K3.basePR);K3.r.shadowMap.needsUpdate=true;K3.dirty=true}}
 function emptyTrash(){if(K3.trash&&K3.trash.length){const t=K3.trash;K3.trash=[];t.forEach(dispose3D);const u=K3.legUsed||new Set();LEGC.forEach((tx,k)=>{if(!u.has(k))tx.dispose()})}}
@@ -1937,7 +1961,7 @@ function fitDist(dir,t){ // ajuste exacto con perspectiva: todas las esquinas de
   let d=box.getSize(new THREE.Vector3()).length()*1.2;
   for(let it=0;it<10;it++){c.position.copy(t).addScaledVector(dir,d);c.up.set(0,1,0);c.lookAt(t);c.updateMatrixWorld(true);
     let mx=0;for(const q of pts){const v=q.clone().project(c);mx=Math.max(mx,Math.abs(v.x),Math.abs(v.y))}
-    const r=mx/.93;if(Math.abs(r-1)<.004)break;d*=1+(r-1)*.85}
+    const r=mx/(K3.cmp?(K3.lh<380?.69:.79):.93);if(Math.abs(r-1)<.004)break;d*=1+(r-1)*.85}
   return d;
 }
 function camTo(view){if(!K3.ok)return;K3.view=view;const cs=$("#camSel");if(cs&&cs.value!==view&&VIEWS[view])cs.value=view;K3.autoFrame=true;K3.anim={t:0,s:performance.now(),p0:K3.cam.position.clone(),p1:camPos(view),t0:K3.ctl.target.clone(),t1:camTarget()};K3.dirty=true}
@@ -2114,7 +2138,7 @@ function legendTextureC(k,top,leg,cg,art){
     st.legendPos,st.kanaCol,st.pat.id!=="none"?[st.pat.id,st.pat.col,st.pat.op,KB_WH].join(","):"",document.fonts?document.fonts.status:""].join("|");
   let t=LEGC.get(sig);(K3.legUsed||(K3.legUsed=new Set())).add(sig);if(t){LEGC.delete(sig);LEGC.set(sig,t);return t}
   t=legendTexture(k,top,leg,cg,art);t.userData.keep=1;LEGC.set(sig,t);
-  if(LEGC.size>(LOWMEM?100:180)){const [k0,t0]=LEGC.entries().next().value;LEGC.delete(k0);t0.dispose()}
+  if(LEGC.size>(K3.cmp?232:LOWMEM?112:180)){const [k0,t0]=LEGC.entries().next().value;LEGC.delete(k0);t0.dispose()}
   return t}
 function legendTexture(k,top,leg,cg,art){
   const PX=studioDetail()?384:192,cw=Math.max(48,Math.round(cg.topW*PX)),ch=Math.max(48,Math.round(cg.topD*PX)); // más píxeles: leyendas y estampados nítidos de cerca
@@ -2506,7 +2530,7 @@ function build3D(){
   deck.position.set(0,hF,zF);deck.rotation.x=a;G.add(deck);
   const ys=[...new Set(keys.map(k=>k.y))].sort((p,q)=>p-q);
   const rowOf=y=>5-(ys.length-1-ys.indexOf(y));
-  const cache=new Map(),sideM=new Map();
+  const sideM=new Map();
   const T=st.theme;
   const zc=(-cd/2+padT+H/2-zF)/Math.cos(a);
   if(trans){ // por dentro: placa fina, PCB con pistas y componentes
@@ -2527,9 +2551,7 @@ function build3D(){
   if(!sw){
     for(const k of keys){
       if(k.dev)continue;
-      const row=rowOf(k.y),ck=[k.iso?"iso":k.w,k.h,row].join("|");
-      if(!cache.has(ck))cache.set(ck,capGeo(k,row));
-      const cg=cache.get(ck),{cap,leg}=capColors(k),ov=st.keyOv[k.id],art=ov&&loadArtImg(artById(ov.art));
+      const cg=cachedCap(k,rowOf(k.y)),{cap,leg}=capColors(k),ov=st.keyOv[k.id],art=ov&&loadArtImg(artById(ov.art));
       const lc=art?leg:legColor(k,leg),tx=legendTextureC(k,cap,lc,cg,art),abs=st.capMat==="ABS";
       const resinKey=art&&!art.print,clearResin=resinKey&&!art.img; // los artisans de diseño: resina transparente con el dibujo dentro
       const top=clearResin?new THREE.MeshPhysicalMaterial({color:new THREE.Color(mixHex(cap,"#ffffff",.45)),transparent:true,opacity:.19,roughness:.02,clearcoat:1,clearcoatRoughness:.01,ior:1.52,specularIntensity:1,envMapIntensity:1.7,depthWrite:false}) // resina transparente: deja ver el interior y brilla en los cantos
@@ -2563,7 +2585,7 @@ function build3D(){
         let hsh=0;for(const ch of k.id)hsh=(hsh*31+ch.charCodeAt(0))|0;const rr=n=>((Math.sin(hsh*12.9898+n*78.233)*43758.5453)%1+1)%1-.5;
         m.rotation.y=rr(1)*.007;m.rotation.z=rr(2)*.005;m.rotation.x=rr(3)*.004;
         m.position.set(cx+rr(4)*.006,-well+.33+rr(5)*.004,(cz-zF)/Math.cos(a)+rr(6)*.006)}
-      if(!clearResin)m.castShadow=true;m.receiveShadow=true;m.userData.kid=k.id;deck.add(m);
+      if(!clearResin&&st.capMat!=="JEL")m.castShadow=true;m.receiveShadow=true;m.userData.kid=k.id;deck.add(m);
     }
   }
   if(st.media){ // botones multimedia y rueda de volumen moleteada
@@ -2619,11 +2641,13 @@ function build3D(){
       const ring=new THREE.Mesh(new THREE.TorusGeometry(r+.012,.012,10,96).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:0x0c0c0e,roughness:.6}));ring.position.y=.012;g.add(ring); // junta oscura en la base
     }
   }
+  indexMechanisms();
   const sizeKey=st.size+st.std;K3.dims={w:cw,d:cd,h:hF+cd*tanA+.9};G.updateMatrixWorld(true);
   const nb=new THREE.Box3().setFromObject(G),ob=K3.box;
   const changed=!ob||nb.min.distanceTo(ob.min)+nb.max.distanceTo(ob.max)>.05;
   const kp=!first&&changed&&!K3.autoFrame&&!K3.refit&&K3.lastSize===sizeKey?camKeep():null;
   K3.box=nb;
+  if(K3.cmp)return;
   if(first){K3.cam.position.copy(camPos("iso"));K3.ctl.target.copy(camTarget());K3.ctl.update()}
   else if(K3.refit||K3.lastSize!==sizeKey)camTo(K3.autoFrame||K3.refit?K3.view:"iso"); // preset nuevo o tamaño nuevo: reencuadra
   else if(!K3.cmp&&$("#camSel").value==="port")inspectPort(true);
@@ -2632,12 +2656,15 @@ function build3D(){
   K3.r.shadowMap.needsUpdate=true;K3.dirty=true;
 }
 function export3D(){
+  if(K3.pending){clearTimeout(K3.pending);K3.pending=0;resize3D();K3.cmp?buildCompare():build3D()}
   const pr0=K3.r.getPixelRatio(),cvs=K3.r.domElement,cw0=cvs.clientWidth,ch0=cvs.clientHeight;
   {const mx=Math.min(8192,K3.r.capabilities.maxTextureSize||8192);K3.r.setPixelRatio(Math.max(pr0,Math.min(studioDetail()?3.5:2,Math.sqrt((studioDetail()?24e6:5e6)/(cw0*ch0)),mx/Math.max(cw0,ch0))))} // PNG a mayor resolución (hasta ~24 Mpx, dentro de lo que aguante la GPU)
   K3.r.shadowMap.needsUpdate=true;K3.r.render(K3.scene,K3.cam);
   setTimeout(()=>{K3.r.setPixelRatio(pr0);K3.dirty=true},0);
   const src=K3.r.domElement,sc=src.width/src.clientWidth||1,n=keyCount(buildLayout(st.size,st.std==="iso").keys);
-  const items=specItems(n).map(([k,v,c])=>[I18N.T(k),I18N.T(v),c]),head=90*sc,W=src.width,colW=(W-100*sc)/3;
+  const items=K3.cmp?K3.pair.flatMap(({state:s},i)=>[
+    [i?"B":"A",i?K3.cmp.nb:K3.cmp.na,CMP_COL[i]],["Switch",s.sw.brand+" "+s.sw.name],["Layout",SIZES[s.size].l+" · "+s.std.toUpperCase()]
+  ]):specItems(n).map(([k,v,c])=>[I18N.T(k),I18N.T(v),c]),head=90*sc,W=src.width,colW=(W-100*sc)/3;
   const cv=document.createElement("canvas");const c=cv.getContext("2d");
   c.font=`600 ${16*sc}px ${FONT}`;const wr=items.map(([,v,col])=>wrapLines(c,v,colW-24*sc-(col?18*sc:0),3)),rowH=[];
   wr.forEach((l,i)=>{const r=Math.floor(i/3);rowH[r]=Math.max(rowH[r]||0,(31+l.length*21)*sc)});
@@ -2645,7 +2672,7 @@ function export3D(){
   cv.width=W;cv.height=H;
   const [,c1,c2]=BGS[st.bg],dark=lum(c1)<.5,fg=dark?"#f2f2f4":"#18181a",mut=dark?"#a3a5ad":"#5d5d63";
   const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,c1);gr.addColorStop(1,c2);c.fillStyle=gr;c.fillRect(0,0,W,H);
-  c.fillStyle=fg;c.font=(document.fonts&&document.fonts.check("600 30px 'Bricolage Grotesque'"))?`600 ${32*sc}px 'Bricolage Grotesque',${FONT}`:`700 ${30*sc}px ${FONT}`;c.fillText(st.name||I18N.T("Mi teclado"),50*sc,58*sc);
+  c.fillStyle=fg;c.font=(document.fonts&&document.fonts.check("600 30px 'Bricolage Grotesque'"))?`600 ${32*sc}px 'Bricolage Grotesque',${FONT}`:`700 ${30*sc}px ${FONT}`;c.fillText(K3.cmp?"A / B":st.name||I18N.T("Mi teclado"),50*sc,58*sc);
   c.fillStyle=mut;c.font=`600 ${14*sc}px ${FONT}`;c.textAlign="right";c.fillText("KeebLab",W-50*sc,58*sc);c.textAlign="left";
   c.drawImage(src,0,head);
   items.forEach(([k,v,col],i)=>{const x=50*sc+(i%3)*colW,y=head+src.height+30*sc+rowY[Math.floor(i/3)];
@@ -2660,14 +2687,18 @@ function export3D(){
 /* ============ render principal ============ */
 let RS=0,RSskip=true;
 function renderSoon(skip){RSskip=RSskip&&!!skip;if(RS)return;RS=requestAnimationFrame(()=>{RS=0;const s2=RSskip;RSskip=true;render.inRaf=true;try{render(s2)}finally{render.inRaf=false}})}
-function render(skipInputs){
+function render(skipInputs,backgroundOnly=false){
   const ev=window.event;
   if(ev&&ev.type==="input"&&!render.inRaf)return renderSoon(skipInputs); // un solo render por fotograma mientras arrastras
   if(RS){cancelAnimationFrame(RS);RS=0;skipInputs=skipInputs&&RSskip;RSskip=true}
   let n;
   if(st.mode==="3d"){const L=buildLayout(st.size,st.std==="iso");KB_WH=[L.W,L.H];n=keyCount(L.keys);render.kbStale=true} // el SVG está oculto: se dibuja al volver a 2D
   else{n=renderKeyboard();render.kbStale=false}
-  renderSpec(n);
+  if(K3.cmp&&(st.mode!=="3d"||(!K3.cmp.ids?.includes("cur")&&K3.cmp.editor!==cmpEditorKey())))cmp3DExit();
+  if(K3.cmp){
+    if(K3.cmp.ids?.includes("cur")&&K3.cmp.editor!==cmpEditorKey())updateCurrentPair();
+    compareSpec()
+  }else renderSpec(n);
   ["size","std","lang","kana","legendPos","spaceColor","view","mode","screen","legStyle","capMat","stab"].forEach(id=>setPressed($("#"+id),st[id]));
   {const sel=$("#stabModel"),kit=st.kit&&kitByName(st.kit),incl=kit&&kit.stab.inc===true;
    sel.innerHTML=`<option value="">${incl?"Los que trae el kit":"Genéricos ("+STABS[st.stab].c.toLowerCase()+") ≈ "+fmtE(STAB_EUR[st.stab])}</option>`+STAB_PROD.filter(p=>p.t===st.stab).map(p=>`<option value="${p.id}">${p.n} · ${p.ex?"":"~"}${fmtE(p.eur)}</option>`).join("");
@@ -2683,7 +2714,8 @@ function render(skipInputs){
   syncBase();
   $("#macro").hidden=!is3||st.view!=="switches"||!!K3.cmp;
   $("#kb").style.display=is3?"none":"";$("#three").hidden=!is3;$("#ctl3d").hidden=!is3;
-  if(is3){schedule3D()}else{stop3D();if(K3.cmp){K3.cmp=null;cmpBanner()}}
+
+  if(is3){if(!backgroundOnly||!K3.group)schedule3D()}else stop3D();
   $("#caseSw").querySelectorAll(".sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c.toLowerCase()===st.caseColor.toLowerCase())));
   if($("#secCaps").open)syncThemes();
   $("#pCount").textContent=customCount()?`${customCount()} teclas custom en este layout`:"";
@@ -2743,7 +2775,9 @@ function caseGeom(s){return withSt(s,()=>{const {keys,W,H}=buildLayout(s.size,s.
 const parseDims=t=>{const m=String(t||"").match(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(mm|cm)/i);if(!m)return null;const f=m[4].toLowerCase()==="cm"?10:1,v=[1,2,3].map(i=>parseFloat(m[i].replace(",","."))*f).sort((a,b)=>b-a);return{w:v[0],d:v[1],h:v[2]}};
 function cmpInfo(id){const s=cmpState(id);if(!s)return null;const [t,ni]=String(id).split(":"),i=+ni;
   let pr=t==="p"?PRESETS[i]:null,kit=t==="k"?KITS[i]:(s.kit?kitByName(s.kit):null);
-  if(!pr&&!kit&&s.retail)pr=PRESETS.find(p=>`${p[0]} ${p[1]}`===s.name)||null; // build cargado desde un teclado de serie
+  if(!pr&&!kit&&(s.caseModel||s.retail))pr=PRESETS.find(p=>`${p[0]} ${p[1]}`===(s.caseModel||s.name))||null;
+  if(pr&&pr[2].size!==s.size)pr=null;
+  if(kit&&kit.size!==s.size)kit=null; // build cargado desde un teclado de serie
   const stock=pr&&withSt(s,stockBuild),kind=t==="p"?"De serie":t==="k"?(kit&&kit.caseOnly?"Carcasa suelta":"Kit barebone"):(id==="cur"?"Tu build":"Guardado")+(stock?" · tal cual viene de serie":kit?" · sobre el kit "+kit.b+" "+kit.m:"");
   const spec=pr?(SPECS[`${pr[0]} ${pr[1]}`]||{}):{},geo=caseGeom(s),n=keyCount(geo.keys);
   const real={};
@@ -2786,7 +2820,7 @@ function cmpShapes(A,B){const L=[A,B],mmW=Math.max(...L.map(I=>I.real.w||I.geo.w
     top+=`<text x="${x+d.w/2}" y="${-M-12+(i?+FS*1.25:0)}" class="dim" fill="${CMP_COL[i]}" text-anchor="middle">${nm[i]} · ${Math.round(d.w)} × ${Math.round(d.d)} mm</text>`});
   top+=`</svg>`;
   // perfil (delante a la izquierda)
-  const hMax=Math.max(...D.map(d=>d.hb+L[0].geo.cap+4)),SW=mmD+2*M,SH=hMax+2*M;
+  const hMax=Math.max(...D.map((d,i)=>d.hb+L[i].geo.cap+4)),SW=mmD+2*M,SH=hMax+2*M;
   let side=`<svg viewBox="${-M} ${-hMax-M} ${SW} ${SH}" class="cmpsvg" style="font-size:${FS}px;width:${Math.max(48,SW/W0*100).toFixed(1)}%" role="img" aria-label="Perfiles laterales">${grid(-M,-hMax-M,SW,SH)}<line x1="${-M}" y1="0" x2="${SW-M}" y2="0" class="floor"/>`;
   D.forEach((d,i)=>{const x=al==="c"?(mmD-d.d)/2:0,I=L[i],cap=I.geo.cap,ins=Math.min(d.d*.06,9);
     side+=`<path d="M${x},0 L${x+d.d},0 L${x+d.d},${-d.hb} L${x+ins},${-d.hf} Q${x},${-d.hf} ${x},${-d.hf+Math.min(4,d.hf/3)} Z" fill="${CMP_COL[i]}" fill-opacity=".13" stroke="${CMP_COL[i]}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
@@ -2833,43 +2867,150 @@ function cmpTable(A,B){const L=[A,B],esc=t=>String(t==null||t===""?"—":t).repl
   rows.push(`<tr><th>Fuentes</th>${src.map(x=>`<td><small>${x}</small></td>`).join("")}</tr>`);
   return`<div class="cmptbl"><table><thead><tr><th></th>${L.map((I,i)=>`<th style="color:${CMP_COL[i]}">${esc(I.name)}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>
     <p class="hint">La comodidad es una estimación de KeebLab: parte de 6 y suma o resta por altura delantera, inclinación, montaje, fuerza del switch y reposamuñecas. En verde, lo mejor de cada fila cuando se puede comparar. «Sin datos» = no lo hemos podido confirmar.</p>`}
-function cmpOpen(){if(!CMP.b){const i=PRESETS.findIndex(p=>p[1]==="Q1 Pro");CMP.b="p:"+(i<0?0:i)}$("#cmp").hidden=false;cmpRender();setTimeout(()=>{const f=$("#cmpA");f&&f.focus()},30)}
+function cmpOpen(){if(!CMP.b){const i=PRESETS.findIndex(p=>p[1]==="Q1 Pro");CMP.b="p:"+(i<0?0:i)}$("#cmp").hidden=false;cmpRender(true);setTimeout(()=>{const f=$("#cmpA");f&&f.focus()},30)}
 function cmpClose(){$("#cmp").hidden=true}
-function cmpRender(){if(!cmpState(CMP.a))CMP.a="cur";if(!cmpState(CMP.b))CMP.b="cur"; // un guardado borrado o un id viejo no deja el selector en blanco
-  const A=cmpInfo(CMP.a),B=cmpInfo(CMP.b),opts=cmpOptions();
+function cmpRender(reopen=false){
+  let A=cmpInfo(CMP.a),B=cmpInfo(CMP.b);
+  if(!A)A=cmpInfo(CMP.a="cur");
+  if(!B)B=cmpInfo(CMP.b="cur"); // un guardado borrado o un id viejo no deja el selector en blanco
+  if(reopen||!$("#cmpA")){
+  const opts=cmpOptions();
   const sel=(id,v,i)=>`<label class="cmpsel"><span class="dot" style="background:${CMP_COL[i]}"></span><b class="ab" style="color:${CMP_COL[i]}">${i?"B":"A"}</b><select id="${id}" aria-label="Teclado ${i?"B":"A"}">${opts}</select></label>`;
   $("#cmpBody").innerHTML=`<div class="cmphead"><h2 id="cmpT">Comparar teclados</h2><p class="cmphow">Elige aquí arriba los dos teclados que quieres comparar:</p><div class="cmpsels">${sel("cmpA",CMP.a,0)}<span class="vs">vs</span>${sel("cmpB",CMP.b,1)}</div>
     <div class="seg cmptabs" role="tablist"><button data-t="shape" aria-pressed="${CMP.tab==="shape"}">Tamaño</button><button data-t="table" aria-pressed="${CMP.tab==="table"}">Ficha y funciones</button><button data-t="3d">Ver los dos en 3D</button></div></div>
-    <div id="cmpView">${CMP.tab==="table"?cmpTable(A,B):cmpShapes(A,B)}</div>
+    <div id="cmpView"></div>
     <div class="cmpfoot"><button class="btn" data-load="a">Cargar el A en el editor</button><button class="btn" data-load="b">Cargar el B en el editor</button><button class="btn" id="cmpSwap">⇄ Intercambiar</button></div>`;
+  }
+  const view=$("#cmpView");
+  if(view.dataset.tab!==CMP.tab)view.scrollTop=0;
+  view.dataset.tab=CMP.tab;
+  view.innerHTML=CMP.tab==="table"?cmpTable(A,B):cmpShapes(A,B);
   $("#cmpA").value=CMP.a;$("#cmpB").value=CMP.b;
   $("#cmpA").onchange=e=>{CMP.a=e.target.value;cmpRender()};$("#cmpB").onchange=e=>{CMP.b=e.target.value;cmpRender()};
   $("#cmpSwap").onclick=()=>{[CMP.a,CMP.b]=[CMP.b,CMP.a];cmpRender()};
-  $("#cmpBody").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{if(b.dataset.t==="3d"){cmp3DStart(A.s,B.s,A.name,B.name);return}CMP.tab=b.dataset.t;cmpRender()});
+  $("#cmpBody").querySelectorAll("[data-t]").forEach(b=>{
+    if(b.dataset.t!=="3d")b.setAttribute("aria-pressed",String(CMP.tab===b.dataset.t));
+    b.onclick=()=>{
+      if(b.dataset.t==="3d"){cmp3DStart(A.s,B.s,A.name,B.name);return}
+      if(CMP.tab!==b.dataset.t){CMP.tab=b.dataset.t;cmpRender()}
+    }
+  });
   $("#cmpBody").querySelectorAll("[data-al]").forEach(b=>b.onclick=()=>{CMP.align=b.dataset.al;cmpRender()});
-  $("#cmpBody").querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{const I=b.dataset.load==="a"?A:B;if(I.id!=="cur"){const s=cmpState(I.id);if(s){replaceSt(s);K3.refit=true;render();toast(`${I.name} cargado en el editor`)}}cmpClose()})}
+  $("#cmpBody").querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{const I=b.dataset.load==="a"?A:B;cmp3DExit();if(I.id!=="cur"){const s=cmpState(I.id);if(s){replaceSt(s);K3.refit=true;render();toast(`${I.name} cargado en el editor`)}}cmpClose()})}
 /* ---------- los dos en 3D, a la misma escala ---------- */
-function cmp3DStart(a,b,na,nb){cmpClose();K3.cmp={a:cloneSt(a),b:cloneSt(b),na,nb};if(st.mode!=="3d"){st.mode="3d"}render();schedule3D();cmpBanner()}
+function cmpEditorKey(){
+  const {mode,view,bg,...build}=st;
+  return JSON.stringify(build)
+}
+function cmp3DStart(a,b,na,nb){
+  cmpClose();if(PAINT.on)setPaint(false);
+  if(K3.auto)$("#autoRot").click();
+  K3.cmp={a:cloneSt(a),b:cloneSt(b),na,nb,side:0,ids:[CMP.a,CMP.b],
+    editor:cmpEditorKey(),previous:K3.cmp?.previous||K3.view||"iso"};
+  K3.pair=null;st.mode="3d";cmpBanner();render()
+}
+function compareSpec(){
+  const C=K3.cmp,box=$("#spec"),en=I18N.lang==="en";
+  box.replaceChildren();
+  const head=document.createElement("h3");
+  head.textContent=en?"Choose A or B to type":"Elige A o B para escribir";
+  const grid=document.createElement("div");grid.className="compareKeys";
+  for(const [side,s] of [C.a,C.b].entries()){
+    const btn=document.createElement("button"),name=document.createElement("b");
+    btn.dataset.side=side;btn.style.setProperty("--side",CMP_COL[side]);
+    btn.setAttribute("aria-pressed",String(side===C.side));
+    btn.onclick=e=>{cmpSelect(side);if(e.detail)btn.blur()};
+    name.textContent=(side?"B · ":"A · ")+(side?C.nb:C.na);
+    const sw=s.sw,model=document.createElement("span"),info=document.createElement("small");
+    model.textContent=sw.brand+" "+sw.name;
+    info.textContent=[I18N.T(TYPES[sw.type]||""),sw.force&&sw.force+" gf",
+      sw.travel&&String(sw.travel).replace(".",I18N.dec)+" mm"].filter(Boolean).join(" · ");
+    btn.append(name,model,info);grid.append(btn)
+  }
+  const link=document.createElement("button");link.className="btn";link.textContent=en?"Change keyboards":"Cambiar teclados";
+  link.onclick=cmpOpen;box.append(head,grid,link)
+}
+function cmpSelect(side){
+  K3.cmp.side=side;
+  document.querySelectorAll("#cmpBar [data-side],#spec [data-side]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.side===side)))
+}
 function cmpBanner(){
-  $("#macro").hidden=!!K3.cmp||st.view!=="switches"||st.mode!=="3d";const el=$("#cmpBar");if(!K3.cmp){el.hidden=true;return}const esc=t=>String(t).replace(/</g,"&lt;");
-  el.innerHTML=`<span><i style="background:${CMP_COL[0]}"></i>${esc(K3.cmp.na)}</span><span class="vs">vs</span><span><i style="background:${CMP_COL[1]}"></i>${esc(K3.cmp.nb)}</span><button class="btn" id="cmpExit">Salir de la comparación</button>`;
-  el.hidden=false;$("#cmpExit").onclick=cmp3DExit}
-function cmp3DExit(){if(!K3.cmp)return;K3.cmp=null;cmpBanner();K3.refit=true;schedule3D()}
-function buildCompare(){const C=K3.cmp,keep=st,used=new Set();let gA,gB,dA;
-  const fin=()=>{if(K3.asm){K3.asm.s-=1e5;stepAsm()}}; // el montaje animado se da por terminado: si no, las teclas del primero se quedarían a medio caer
-  let dB;
-  try{st=C.a;build3D();fin();gA=K3.group;dA=K3.dims;(K3.legUsed||[]).forEach(x=>used.add(x));K3.scene.remove(gA);K3.group=null;
-      st=C.b;build3D();fin();gB=K3.group;dB=K3.dims;(K3.legUsed||[]).forEach(x=>used.add(x));K3.scene.remove(gB)}finally{st=keep}
-  K3.legUsed=used;
-  const P=new THREE.Group(),bA=new THREE.Box3().setFromObject(gA),bB=new THREE.Box3().setFromObject(gB),gap=1.2;
-  // lado a lado, con los frontales alineados: así se ve qué teclado es más ancho y cuál tiene más fondo
-  gA.position.x=-gap/2-bA.max.x;gB.position.x=gap/2-bB.min.x;gA.position.z=-bA.max.z;gB.position.z=-bB.max.z;
-  P.add(gA,gB);const c=new THREE.Box3().setFromObject(P).getCenter(new THREE.Vector3());P.position.set(-c.x,0,-c.z);K3.scene.add(P);K3.group=P;
-  [[gA,dA],[gB,dB]].forEach(([g,d],i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(d.w,.09).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(CMP_COL[i]),transparent:true,opacity:.6,depthWrite:false}));
-    m.position.set(0,.006,d.d/2+.55);g.add(m)}); // raya de color delante de cada uno (en su propio sistema: el teclado está centrado en su grupo)
-  P.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(P);K3.box=box;K3.dims={w:box.max.x-box.min.x,d:box.max.z-box.min.z,h:box.max.y};
-  {const sc=K3.sun.shadow.camera,m=Math.max(K3.dims.w,K3.dims.d)/2+2.5;Object.assign(sc,{left:-m,right:m,top:m,bottom:-m});sc.updateProjectionMatrix()}
-  K3.autoFrame=true;K3.anim=null;K3.cam.position.copy(camPos(K3.view||"iso"));K3.ctl.target.copy(camTarget());K3.ctl.update();K3.lastSize="cmp";K3.r.shadowMap.needsUpdate=true;K3.dirty=true}
+  const C=K3.cmp,el=$("#cmpBar"),en=I18N.lang==="en";
+  $("#macro").hidden=!!C||st.view!=="switches"||st.mode!=="3d";
+  $("#camSel option[value=port]").disabled=!!C;
+  el.hidden=!C;el.replaceChildren();if(!C)return;
+  for(const [i,name] of [C.na,C.nb].entries()){
+    const b=document.createElement("button"),label=document.createElement("span");
+    const sw=(i?C.b:C.a).sw;
+    b.dataset.side=i;b.style.setProperty("--side",CMP_COL[i]);
+    b.title=(en?"Play on ":"Escribir en ")+name+" · "+sw.brand+" "+sw.name;
+    label.textContent=name;b.append(i?"B":"A",label);b.onclick=e=>{cmpSelect(i);if(e.detail)b.blur()};el.append(b)
+  }
+  const exit=document.createElement("button");exit.id="cmpExit";exit.className="btn";
+  exit.textContent=en?"Exit":"Salir";exit.title=en?"Exit comparison":"Salir de la comparación";
+  exit.onclick=cmp3DExit;el.append(exit);cmpSelect(C.side||0)
+}
+function cmp3DExit(){
+  if(!K3.cmp)return;
+  K3.view=K3.cmp.previous||"iso";$("#camSel").value=K3.view;
+  K3.pair=K3.cmp=null;K3.press?.clear();cmpBanner();K3.refit=true;
+  renderSpec(keyCount(buildLayout(st.size,st.std==="iso").keys));schedule3D()
+}
+function updateCurrentPair(){
+  const C=K3.cmp;
+  if(C.ids[0]==="cur"){C.a=cloneSt(st);C.na=st.name}
+  if(C.ids[1]==="cur"){C.b=cloneSt(st);C.nb=st.name}
+  C.editor=cmpEditorKey();cmpBanner()
+}
+function buildCompare(){
+  const C=K3.cmp,keep=st,wh=KB_WH,used=new Set(),pair=[];
+  try{
+    for(const state of [C.a,C.b]){
+      st={...state,view:keep.view,bg:keep.bg};build3D();
+      const {group,dims,box,keyMap,hitTargets,switchIds,swInst,screenTex}=K3;
+      pair.push({state:st,group,dims,box,keyMap,hitTargets,switchIds,swInst,screenTex});
+      K3.legUsed.forEach(x=>used.add(x));
+      K3.scene.remove(group);K3.group=null
+    }
+  }finally{st=keep;KB_WH=wh}
+  K3.screenTex=null;K3.legUsed=used;K3.pair=pair;
+  const P=K3.group=new THREE.Group();
+  for(const [i,{group,dims:d,box}] of pair.entries()){
+    const mark=new THREE.Mesh(new THREE.PlaneGeometry(d.w,.07).rotateX(-Math.PI/2),
+      new THREE.MeshBasicMaterial({color:CMP_COL[i],transparent:true,opacity:.75,depthWrite:false}));
+    mark.position.set(0,.006,box.max.z+.22);group.add(mark);P.add(group)
+  }
+  K3.scene.add(P);
+  if(!C.ready){
+    C.ready=true;K3.view=$("#camSel").value="top";K3.autoFrame=true
+  }
+  positionPair();
+  K3.lastSize="cmp";K3.refit=false
+}
+function positionPair(){
+  const [a,b]=K3.pair,stack=K3.cam.aspect<1.84,gap=.58;
+  K3.cmp.stack=stack;
+  if(stack){
+    a.group.position.set(0,0,-gap-a.box.max.z);b.group.position.set(0,0,gap-b.box.min.z)
+  }else{
+    a.group.position.set(-gap-a.box.max.x,0,-a.box.max.z);b.group.position.set(gap-b.box.min.x,0,-b.box.max.z)
+  }
+  const box=K3.box=new THREE.Box3();
+  for(const item of K3.pair){
+    item.worldBox=item.box.clone().translate(item.group.position);box.union(item.worldBox)
+  }
+  const c=box.getCenter(new THREE.Vector3()).negate();c.y=0;
+  K3.group.position.copy(c);K3.group.updateMatrixWorld(true);
+  for(const item of K3.pair)item.worldBox.translate(c);
+  box.translate(c);
+  K3.dims={w:box.max.x-box.min.x,d:box.max.z-box.min.z,h:box.max.y};
+  const sc=K3.sun.shadow.camera,m=Math.hypot(K3.dims.w,K3.dims.d)/2+1.5;
+  Object.assign(sc,{left:-m,right:m,top:m,bottom:-m});sc.updateProjectionMatrix();
+  if(K3.autoFrame||K3.refit){
+    K3.anim=null;K3.cam.position.copy(camPos(K3.view));K3.ctl.target.copy(camTarget());K3.ctl.update()
+  }
+  K3.r.shadowMap.needsUpdate=true;K3.dirty=true
+}
 
 /* ============ asistente: ¿qué quieres hacer hoy? ============ */
 const WZ={step:0,mode:null,budget:120,color:null,feel:null};
@@ -3084,11 +3225,26 @@ function tsInit(){
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#cmp").hidden)cmpClose()});
   window.addEventListener("keydown",tsDown,true);
   { // escribir con tu teclado real hace que las teclas del 3D se hundan
-    const ids=e=>{if(TS.on||st.mode!=="3d"||e.ctrlKey||e.metaKey||e.altKey)return[];const t=e.target;if(t&&t.closest&&t.closest("input,textarea,select,[contenteditable]"))return[];
-      const out=[];for(const k of buildLayout(st.size,st.std==="iso").keys)if(TS_CODE[k.id]===e.code)out.push(k.id);return out};
-    window.addEventListener("keydown",e=>{const L=ids(e);if(!L.length)return;if(e.code==="Space"&&(e.target===document.body||e.target===document.documentElement))e.preventDefault();if(!e.repeat)L.forEach(id=>press3D(id,true))});
-    window.addEventListener("keyup",e=>{if(st.mode!=="3d"||!K3.press)return;for(const k of buildLayout(st.size,st.std==="iso").keys)if(TS_CODE[k.id]===e.code)press3D(k.id,false)});
-    window.addEventListener("blur",()=>{if(K3.press)for(const id of K3.press.keys())press3D(id,false)})}
+    const ids=new Map(),held=new Map();
+    for(const [id,code] of Object.entries(TS_CODE)){
+      if(!ids.has(code))ids.set(code,[]);
+      ids.get(code).push(id)
+    }
+    const release=code=>{
+      for(const p of held.get(code)||[])if(K3.press?.get(p.key)===p)press3D(p.id,false,p.side);
+      held.delete(code)
+    };
+    window.addEventListener("keydown",e=>{
+      if(TS.on||st.mode!=="3d"||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.defaultPrevented)return;
+      if(e.target.closest?.("input,textarea,select,[contenteditable]")||document.querySelector('[role="dialog"]:not([hidden])'))return;
+      if((e.code==="Space"||e.code==="Enter")&&e.target.closest?.("a,button,summary"))return;
+      if(e.code==="Space")e.preventDefault();
+      if(e.repeat||!ids.has(e.code))return;
+      held.set(e.code,ids.get(e.code).map(id=>press3D(id,true)).filter(Boolean))
+    });
+    window.addEventListener("keyup",e=>release(e.code));
+    window.addEventListener("blur",()=>{for(const code of held.keys())release(code);silenceKeys()})}
+
   $("#kanaCol").addEventListener("input",e=>{st.kanaCol=e.target.value;render()});$("#kanaColX").addEventListener("click",()=>{st.kanaCol="";render()});window.addEventListener("keyup",tsUp,true);
   window.addEventListener("blur",tsClearHeld);
   window.addEventListener("popstate",()=>{if(testerInURL())tsOpen(true);else tsClose(true)});
@@ -3205,25 +3361,42 @@ function stepAsm(){const A=K3.asm;if(!A)return false;const t=performance.now()-A
   if(done){K3.asm=null;K3.r.shadowMap.needsUpdate=true}
   return true}
 /* pulsar teclas en 3D: clic en una keycap o escribir con tu teclado real; baja el recorrido del switch y vuelve con rebote */
-function press3D(id,down){if(!K3.ok||!K3.group||K3.asm||st.mode!=="3d")return;if(!K3.press)K3.press=new Map();
-  const now=performance.now(),p=K3.press.get(id);
-  if(down){if(p&&p.down)return;const L=[];K3.group.traverse(o=>{if(o.userData&&o.userData.kid===id){if(o.userData.y0==null)o.userData.y0=o.position.y;L.push(o)}});
-    const sg=K3.stabG.find(g=>g.userData.stab===id),mv=sg?sg.children.filter(c=>c.userData.mv):[];mv.forEach(c=>{if(c.userData.y0==null)c.userData.y0=c.position.y});
-    K3.press.set(id,{down:true,t0:now,a0:p?pressAmt(p,now):0,L,mv,rod:sg?.userData.rod,j:K3.swIdx?K3.swIdx[id]:null})}
-  else if(p&&p.down){p.aUp=pressAmt(p,now);p.down=false;p.tUp=now}
-  K3.dirty=true}
-function pressAmt(p,now){if(p.down){const u=Math.min(1,(now-p.t0)/75);return p.a0+(1-p.a0)*EASE.outCubic(u)}
-  const r=(now-p.tUp)/1000;return p.aUp*Math.exp(-r*18)*Math.cos(r*19)}
-function stepPress(){const P=K3.press;if(!P||!P.size)return false;const now=performance.now(),d=Math.max(.1,(st.sw.travel||4)/19.05),touched=new Set();
+function press3D(id,down,side=K3.cmp?.side||0){
+  if(!K3.ok||!K3.group||K3.asm||st.mode!=="3d")return;
+  K3.press??=new Map();
+  const key=K3.cmp?side+":"+id:id,now=performance.now(),p=K3.press.get(key);
+  if(down){
+    if(p?.down||(!K3.cmp&&K3.lastSize==="cmp"))return;
+    const board=K3.cmp?K3.pair?.[side]:K3,part=board?.keyMap?.get(id);
+    if(!part)return;
+    const state=K3.cmp?board.state:st;
+    const q={...part,key,id,side,state,swInst:board.swInst,travel:Math.max(.1,(state.sw.travel||4)/19.05),
+      down:true,t0:now,a0:p?pressAmt(p,now):0,sound:unlockSound()};
+    K3.press.set(key,q);
+    if(q.sound)playKey(state,id,q.mv.length,false);
+    K3.dirty=true;return q
+  }
+  if(!p?.down)return;
+  // Incluso un toque de un solo fotograma completa su carrera antes del retorno.
+  p.tUp=Math.max(now,p.t0+46);p.aUp=pressAmt(p,p.tUp);p.down=false;
+  if(p.sound)playKey(p.state,id,p.mv.length,true,(p.tUp-now)/1000);
+  K3.dirty=true
+}
+function pressAmt(p,now){
+  if(p.down||now<p.tUp)return p.a0+(1-p.a0)*EASE.outCubic(Math.min(1,(now-p.t0)/46));
+  const r=(now-p.tUp)/1000;return p.aUp*Math.exp(-r*27)*(Math.cos(r*23)+.55*Math.sin(r*23))
+}
+function stepPress(){const P=K3.press;if(!P||!P.size)return false;const now=performance.now(),touched=new Set();
   let changed=false;
   for(const [id,p] of P){
     if(p.down&&p.atBottom)continue;
-    const a=pressAmt(p,now),dy=a*d,end=!p.down&&now-p.tUp>310;
+    const a=pressAmt(p,now),dy=a*p.travel,end=!p.down&&now-p.tUp>216;
     changed=true;
     if(p.down&&a>=1){p.atBottom=true;K3.r.shadowMap.needsUpdate=true}
+    if(end)K3.r.shadowMap.needsUpdate=true;
     p.L.forEach(o=>o.position.y=o.userData.y0-(end?0:dy));p.mv.forEach(o=>o.position.y=o.userData.y0-(end?0:dy));
     if(p.rod)p.rod.rotation.x=end?0:Math.atan2(.207,.396)-Math.asin(Math.max(-1,Math.min(1,(.207-dy)/Math.hypot(.207,.396))));
-    if(p.j!=null)K3.swInst.forEach(im=>{if(!im.userData.mv)return;const np=im.userData.np;for(let k=0;k<np;k++)swSet(im,p.j*np+k,0,1,1,end?0:dy);touched.add(im)});
+    if(p.j!=null)p.swInst.forEach(im=>{if(!im.userData.mv)return;const np=im.userData.np;for(let k=0;k<np;k++)swSet(im,p.j*np+k,0,1,1,end?0:dy);touched.add(im)});
     if(end)P.delete(id)}
   touched.forEach(im=>im.instanceMatrix.needsUpdate=true);if(!P.size&&K3.r)K3.r.shadowMap.needsUpdate=true;return changed}
 // foto del último fotograma 3D encima del lienzo, que se desvanece mientras aparece la escena nueva (adiós a los cambios bruscos)
@@ -3269,7 +3442,8 @@ document.body.classList.add("boot");setTimeout(()=>document.body.classList.remov
     const h=sp.querySelector("h3");if(h&&h.animate)h.animate(kf,{duration:375,easing:ease,fill:"backwards"});
     sp.querySelectorAll(".it").forEach((it,i)=>{if(it.animate)it.animate(kf,{duration:360,delay:i*19,easing:ease,fill:"backwards"})})};
   const b3=build3D;build3D=function(...a){
-    const first=!K3.group,now=performance.now();if(!first)snap3D(now<KANIM.until?320:now<(KANIM.fade||0)?220:145);
+    if(K3.cmp){KANIM.m3=null;K3.asm=K3.drop=null;return b3.apply(this,a)}
+    const first=!K3.group,now=performance.now();if(!first&&(now<KANIM.until||now<(KANIM.fade||0)))snap3D(now<KANIM.until?320:now<(KANIM.fade||0)?220:145);
     const pa=K3.asm;K3.asm=null;K3.drop=null; // si se reconstruye a mitad de montaje (p. ej. al cargar una fuente), el montaje sigue donde iba en vez de cortarse en seco
     {const sig3=[st.size,st.std,st.floating,st.kit].join("|");if(KANIM.sig3&&sig3!==KANIM.sig3)KANIM.m3="full";KANIM.sig3=sig3} // otro tamaño o kit: montaje completo
     if(pa&&!KANIM.m3)KANIM.m3=pa.mode;
