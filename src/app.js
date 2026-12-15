@@ -767,7 +767,7 @@ function renderKitCard(){const k=KITS[+$("#kitSel").value];const box=$("#kitCard
   if(k.src.length){const sr=document.createElement("div");sr.className="hint";sr.append("Fuentes: ");k.src.forEach((u,i)=>{const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";a.textContent=(new URL(u)).hostname.replace(/^www\./,"");sr.append(a);if(i<k.src.length-1)sr.append(" · ")});box.appendChild(sr)}}
 const KITCOL={};
 function kitState(i,base){const k=KITS[i];if(!k)return null;const col=k.col[KITCOL[k.m]||0][1],s=cloneSt(base||DEFAULT);
-  Object.assign(s,{size:k.size,material:k.mat,caseColor:"#"+hex6(col),floating:false,media:false,wrist:false,sideLight:k.rgb==="side light",rgb:k.rgb!=="none",kit:`${k.b} ${k.m}`,name:`${k.b} ${k.m}`,retail:0,retailKey:""});
+  Object.assign(s,{size:k.size,material:k.mat,caseColor:"#"+hex6(col),floating:false,media:false,wrist:false,sideLight:k.rgb==="side light",rgb:k.rgb!=="none",caseModel:`${k.b} ${k.m}`,customBase:false,kit:`${k.b} ${k.m}`,name:`${k.b} ${k.m}`,retail:0,retailKey:""});
   s.look=Object.assign({},DEFAULT.look,{w:"none"},k.look||{});delete s.look.k;
   if(k.stab.type)s.stab=k.stab.type;s.stabModel="";
   s.plat=/magn/i.test(k.hs||"")?"he":"mx";withSt(s,()=>ensureCompat(true));return s}
@@ -780,7 +780,7 @@ function presetState(i,vi,base){
   const vv=cfg0.vars&&cfg0.vars[vi|0],cfg=Object.assign({},cfg0,vv?Object.fromEntries(Object.entries(vv).filter(([k])=>k!=="n"&&k!=="c")):{});delete cfg.vars;
   const s=cloneSt(base||DEFAULT);
   Object.assign(s,{profile:"cherry",rgb:false,keyOv:{},accEsc:false,accEnter:false,accArrows:false,spaceColor:"alpha",view:"caps",legendPos:"corner",
-    legStyle:"print",capMat:"PBT",floating:false,media:false,wrist:false,sideLight:false,rgbMode:"wave",rgbColor:"#ffffff",screen:"clock",stab:"plate",stabModel:"",kana:"off",kanaCol:"",kit:""},JSON.parse(JSON.stringify(cfg)),{name:`${brand} ${model}`});
+    legStyle:"print",capMat:"PBT",floating:false,media:false,wrist:false,sideLight:false,rgbMode:"wave",rgbColor:"#ffffff",screen:"clock",stab:"plate",stabModel:"",kana:"off",kanaCol:"",kit:""},JSON.parse(JSON.stringify(cfg)),{caseModel:`${brand} ${model}`,customBase:false,name:`${brand} ${model}`});
   s.look=Object.assign({},DEFAULT.look,{w:"none"},cfg.look||{});delete s.look.k;s.grad=Object.assign({},DEFAULT.grad);s.pat=Object.assign({},DEFAULT.pat);s.kcPrice=0;
   s.plat=platOfSw(s.sw);
   delete s.info;delete s.lookInfo;s.retail=cfg.price||0;delete s.price;delete s.priceX;s.retailKey=withSt(s,retailKey);return s}
@@ -799,7 +799,7 @@ function presetInfo(pr){const c=pr[2],f=[],t=I18N.T,en=I18N.lang==="en",prof=PRO
 function retailKey(){return [st.size,st.std,st.material,st.caseColor,st.sw.brand,st.sw.name].join("|")}
 
 /* ============ estado ============ */
-const DEFAULT={name:I18N.T("Mi teclado"),size:"65",std:I18N.lang==="en"?"ansi":"iso",lang:I18N.lang,material:"alu",caseColor:"#4a4d52",
+const DEFAULT={caseModel:"",customBase:false,name:I18N.T("Mi teclado"),size:"65",std:I18N.lang==="en"?"ansi":"iso",lang:I18N.lang,material:"alu",caseColor:"#4a4d52",
   sw:Object.assign({},BASE_SW.find(x=>x.name==="Oil King")),themeName:"Carbón",theme:Object.assign({},THEMES[0][1]),
   profile:"cherry",legendPos:"corner",spaceColor:"alpha",accEsc:true,accEnter:true,accArrows:false,view:"caps",mode:"2d",bg:0,keyOv:{},screen:"clock",rgb:false,
   legStyle:"print",capMat:"PBT",floating:false,media:false,wrist:false,sideLight:false,rgbMode:"wave",rgbColor:"#ffffff",stab:"screw",stabModel:"",kit:"",retail:0,retailKey:"",plat:"mx",kana:"off",kanaCol:"",
@@ -850,6 +850,15 @@ function sanitize(o){
   if(s.stock===1)n.sw.stock=1;
   n.retail=Number(n.retail)>0&&Number(n.retail)<2000?Number(n.retail):0;n.retailKey=String(n.retailKey).slice(0,80);
   n.name=String(n.name).slice(0,60);
+  if(!("caseModel" in o)){
+    const old=n.kit||(n.retailKey?n.name:"");
+    if(BASE_PROFILES.has(old)){
+      n.caseModel=old;
+      const orig=(n.kit?kitByName(old):PRESETS.find(([b,m])=>b+" "+m===old)?.[2])?.look;
+      n.customBase=n.look.w!==(orig?.w||"none")||n.look.wf!==(orig?.wf||DEFAULT.look.wf)
+    }
+  }
+  if(!BASE_PROFILES.has(n.caseModel))n.caseModel="";
   n.themeName=String(n.themeName).slice(0,50);
   n.keyOv=cleanOv(o.keyOv);
   return n;
@@ -1349,6 +1358,7 @@ function lazyPanel(id,draw){
 function buildStaticUI(){
   lazyPanel("secSw",renderSwList);
   initTools();initLighting();
+  $("#baseStyle").onchange=e=>{st.customBase=e.target.value==="custom";render()};
   $("#size").innerHTML=Object.keys(SIZES).map(k=>`<button data-v="${k}">${SIZES[k].c}</button>`).join("");
   ["size","std","lang","kana","legendPos","spaceColor","view","mode","screen","legStyle","capMat","stab"].forEach(id=>bindSeg(id,id));
   $("#stabModel").addEventListener("change",e=>{st.stabModel=e.target.value;render()});
@@ -1368,7 +1378,7 @@ function buildStaticUI(){
   $("#patCol").addEventListener("input",e=>{st.pat.col=e.target.value;gUp()});
   $("#patOp").addEventListener("input",e=>{st.pat.op=+e.target.value;gUp()});
   document.querySelectorAll("[data-l]").forEach(e=>e.addEventListener(e.tagName==="SELECT"?"change":"input",()=>{const k=e.dataset.l;let v=e.value;
-    if(k==="t")v=+v;if(k==="f"||k==="a")v=Number(v)||0;st.look[k]=v;render(k!=="scr")}));
+    if(k==="t")v=+v;if(k==="f"||k==="a")v=Number(v)||0;st.look[k]=v;if(k==="w"||k==="wf")st.customBase=true;render(k!=="scr")}));
   {const brands=[...new Set(KITS.map(k=>k.b))];$("#kitSel").innerHTML=brands.map(b=>`<optgroup label="${b}">${KITS.map((k,i)=>k.b===b?`<option value="${i}">${k.b} ${k.m}${k.caseOnly?" · solo carcasa":""} · ${k.px?"":"~"}${fmtE(k.price)}</option>`:"").join("")}</optgroup>`).join("");}
   $("#kitSel").addEventListener("change",renderKitCard);renderKitCard();
   $("#kitB").addEventListener("click",()=>applyKit(+$("#kitSel").value));
@@ -1730,13 +1740,13 @@ function randomBuild(){st.plat="mx";setTimeout(()=>{ensureCompat(true);render()}
   if(R()<.33){ // a veces, un kit real del catálogo en el color que mejor pegue con el pack
     const opts=[];KITS.forEach((k,ki)=>{if(k.price==null||/magn/i.test(k.hs||""))return;k.col.forEach(([cn,hx],ci)=>opts.push([[ki,ci,cn],harmony(th,hx)+R()*.25]))});
     opts.sort((x,y)=>y[1]-x[1]);const [ki,ci,cn]=wpick(opts.slice(0,8)),k=KITS[ki];KITCOL[k.m]=ci;
-    Object.assign(st,{size:k.size,material:k.mat,caseColor:"#"+hex6(k.col[ci][1]),floating:false,media:false,wrist:false,sideLight:k.rgb==="side light",rgb:k.rgb!=="none",kit:`${k.b} ${k.m}`,name:`${k.b} ${k.m}`,retail:0,retailKey:""});
+    Object.assign(st,{size:k.size,material:k.mat,caseColor:"#"+hex6(k.col[ci][1]),floating:false,media:false,wrist:false,sideLight:k.rgb==="side light",rgb:k.rgb!=="none",caseModel:`${k.b} ${k.m}`,customBase:false,kit:`${k.b} ${k.m}`,name:`${k.b} ${k.m}`,retail:0,retailKey:""});
     st.look=Object.assign({},DEFAULT.look,{w:"none"},k.look||{});delete st.look.k;if(k.stab.type)st.stab=k.stab.type;st.stabModel="";kitTxt=` · kit ${k.b} ${k.m} (${cn})`}
   else{
     const cc=CASE_COLORS.map(c=>[c,harmony(th,c[1])+R()*.3]).sort((x,y)=>y[1]-x[1]).slice(0,4),[cn,ch]=wpick(cc);
     const light=lum(ch)>.6;
     Object.assign(st,{size:wpick([["60",3],["65",4],["75",4],["tkl",2],["100",.8],["40",.4],["65k",1.2],["75k",1.2],["98s",.8],["tklk",.6]].filter(([z])=>SIZES[z])),caseColor:ch,
-      material:wpick([["alu",4],["ecoat",1],["pc",light?1.6:.6],["acr",light?.8:.3],["abs",1.4],["wood",cn==="Nogal"||cn==="Beige retro"?2:.15],["brass",.2]].filter(([m])=>MATERIALS[m])),kit:"",stabModel:"",retail:0,retailKey:"",floating:R()<.12,media:false,wrist:R()<.15});
+      material:wpick([["alu",4],["ecoat",1],["pc",light?1.6:.6],["acr",light?.8:.3],["abs",1.4],["wood",cn==="Nogal"||cn==="Beige retro"?2:.15],["brass",.2]].filter(([m])=>MATERIALS[m])),kit:"",caseModel:"",customBase:false,stabModel:"",retail:0,retailKey:"",floating:R()<.12,media:false,wrist:R()<.15});
     st.look=Object.assign({},DEFAULT.look);st.name="Build aleatoria"}
   st.keyOv={};applyPack.ov=null;
   { // switch: los populares y comprobados salen más; si el tallo combina con el pack, todavía más
@@ -1821,6 +1831,9 @@ function studioEnv(){const sc=new THREE.Scene(),room=new THREE.Mesh(new THREE.Bo
   panel(17,4,0xffffff,1.65,[-5,4,14],[0,1,0]);
   panel(13,2.7,0xe5edff,3.8,[7,-1.3,12],[0,2,0]);
   panel(10,1,0xf6f7ff,2.4,[8,.1,14],[0,1,0]);
+  // Difusores bajos que se reflejan en los pesos pulidos al voltear el teclado.
+  panel(.4,2.1,0xe7eeff,1.45,[-1.28,-1.58,-.38],[0,0,0]);
+  panel(.17,1.8,0xffeed9,1.28,[1.1,-1.53,.61],[0,0,0]);
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshBasicMaterial({color:0x49484a}));fl.rotation.x=-Math.PI/2;fl.position.y=-1.9;sc.add(fl);
   return sc}
 function init3D(){
@@ -2667,6 +2680,7 @@ function render(skipInputs){
   $("#screenBox").hidden=!hasScreen();
   const is3=st.mode==="3d";
   if(!is3){$("#lightPanel").hidden=true;$("#lightButton").setAttribute("aria-expanded","false")}
+  syncBase();
   $("#macro").hidden=!is3||st.view!=="switches"||!!K3.cmp;
   $("#kb").style.display=is3?"none":"";$("#three").hidden=!is3;$("#ctl3d").hidden=!is3;
   if(is3){schedule3D()}else{stop3D();if(K3.cmp){K3.cmp=null;cmpBanner()}}

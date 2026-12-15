@@ -25,7 +25,7 @@ const kb=n=>(n/1024).toFixed(0)+" KB";
 // piezas (una sola vez: se usan en las dos versiones)
 const css=await min(rd("./src/styles.css"),"css");
 // la capa de idioma va delante de la app (la app ya usa T() e I18N al arrancar)
-const app=await min('"use strict";\n'+rd("./src/i18n.js")+"\n"+rd("./src/viewer.js")+"\n"+rd("./src/chassis.js")+"\n"+rd("./src/studio.js")+"\n"+rd("./src/mechanics.js")+"\n"+rd("./src/app.js"),"js");
+const app=await min('"use strict";\n'+rd("./src/i18n.js")+"\n"+rd("./src/viewer.js")+"\n"+rd("./src/bases.js")+"\n"+rd("./src/chassis.js")+"\n"+rd("./src/studio.js")+"\n"+rd("./src/mechanics.js")+"\n"+rd("./src/app.js"),"js");
 const enJson=JSON.stringify(JSON.parse(rd("./src/i18n-en.json")));   // traducción inglesa, compacta
 const three=[rd("./vendor/three.min.js"),          // ya viene minificado: no se toca
   await min(rd("./vendor/OrbitControls.js"),"js"),

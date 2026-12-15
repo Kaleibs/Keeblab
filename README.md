@@ -28,6 +28,8 @@ Point at a key and scroll or pinch to zoom around it. Double-click or double-tap
 
 Open **Light** to adjust direction, elevation, intensity, fill, colour, warmth and exposure. Studio, Sunset and Neon provide starting points. Reset restores the default light. Lighting stays on the device and does not change the shared keyboard.
 
+Choose **3D → Underside** on a preset or kit to see its base. Changing the weight or finish activates the custom base. Switch back in **Case → Realistic details**. The [reference list](docs/undersides.md) covers the 128 catalogue entries and identifies the 38 that lack a clear reference for the exact revision. Hardware positions, labels and finishes are visual estimates.
+
 ## Screenshots
 
 > The screenshots show the Spanish interface.
@@ -39,8 +41,8 @@ Open **Light** to adjust direction, elevation, intensity, fill, colour, warmth a
 | Animated 3D assembly | Switches and stabs up close |
 |---|---|
 | <img src="docs/screenshots/montaje.gif" alt="Assembly: empty case, switches row by row and keycaps dropping in" width="440"> | <img src="docs/screenshots/studio-switches.png" alt="MX switches and Backspace stabilizer in 3D" width="440"> |
-| **Recessed USB-C socket** | **Brushed underside weight** |
-| <img src="docs/screenshots/studio-usb-c.png" alt="USB-C contact detail and selector" width="440"> | <img src="docs/screenshots/studio-base.png" alt="Brushed weight, rubber feet and mounting screws" width="440"> |
+| **Recessed USB-C socket** | **Neo60 Core weight** |
+| <img src="docs/screenshots/studio-usb-c.png" alt="USB-C contact detail and selector" width="440"> | <img src="docs/screenshots/studio-base.png" alt="Orbit cover and metal weight" width="440"> |
 | **2D view** | **Color customizer** |
 | <img src="docs/screenshots/app-2d.png" alt="2D editor" width="440"> | <img src="docs/screenshots/colores.png" alt="Manual colors with WCAG contrast and palettes" width="440"> |
 | **Budget wizard** | **Keyboard tester** |
@@ -76,7 +78,8 @@ src/styles.css     styles
 src/mechanics.js   switches, stabilizers and close-up view
 src/studio.js      finishes and quality settings
 src/viewer.js      point zoom, camera and lighting controls
-src/chassis.js     sockets, sliders, feet and underside weights
+src/chassis.js     sockets, sliders, feet and custom underside weights
+src/bases.js       catalogue base profiles and model-specific details
 src/*.webp         viewer previews for the wizard
 src/app.js         main app logic (data, 2D, 3D, wizard, tester…)
 src/i18n.js        language switch and English translation of the interface

@@ -15,7 +15,7 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <link rel="preload" href="assets/geist.c8397d9e0d.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/bricolage-grotesque.b33bd7c319.woff2" as="font" type="font/woff2" crossorigin>
 <style id="fontcss">@font-face{font-family:"Geist";src:url(assets/geist.c8397d9e0d.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}@font-face{font-family:"Bricolage Grotesque";src:url(assets/bricolage-grotesque.b33bd7c319.woff2) format("woff2");font-weight:500 700;font-style:normal;font-display:swap}@font-face{font-family:"Geist Mono";src:url(assets/geist-mono.300ab8ba3f.woff2) format("woff2");font-weight:400 600;font-style:normal;font-display:swap}</style>
-<link rel="stylesheet" href="assets/styles.056d383474.css">
+<link rel="stylesheet" href="assets/styles.b05624a002.css">
 </head>
 <body>
 <!-- iconos: Lucide (ISC, https://lucide.dev) -->
@@ -116,6 +116,7 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <label>Acabado de la placa<select data-l="bs"><option value="silver">Metal plateado</option><option value="gold">Metal dorado</option><option value="black">Negro</option><option value="printed">Serigrafiado</option><option value="light">Iluminado</option></select></label>
 <label>Texto de la placa<input type="text" data-l="bt" maxlength="16" placeholder="Tu marca o nombre (opcional)"></label>
 <label>Puerto USB-C<select data-l="u"><option value="left">Detrás, izquierda</option><option value="center">Detrás, centro</option><option value="right">Detrás, derecha</option><option value="sl">Lateral izquierdo</option><option value="sr">Lateral derecho</option><option value="front">Delante</option></select></label>
+<label id="baseChoice" data-noi18n hidden><span id="baseTitle"></span><select id="baseStyle" aria-labelledby="baseTitle"><option value="model">Base del modelo</option><option value="custom">Personalizada</option></select></label>
 <label>Peso inferior<select data-l="w"><option value="none">Sin peso</option><option value="bar">Barra</option><option value="plate">Placa</option><option value="large">Placa grande</option><option value="glass">Cristal</option></select></label>
 <label>Acabado del peso<select data-l="wf"><option value="mirror">Espejo</option><option value="brushed">Cepillado</option><option value="pvd">PVD oscuro</option><option value="colored">Del color de la carcasa</option></select></label>
 <label>Interruptores traseros<select data-l="t"><option value="0">Ninguno</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
@@ -389,6 +390,6 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <script type="text/plain" id="vendor3d" data-src="assets/three.db4bf2a387.js"></script>
 <!-- traducción inglesa (src/i18n-en.json): incrustada aquí en el archivo único; en dist/ va aparte y solo se descarga en inglés -->
 <script>if(document.documentElement.dataset.lang==="en")document.write('<script src="assets/en.de3919fc59.js"><\/script>')</script>
-<script src="assets/app.9fc3a3b43d.js"></script>
+<script src="assets/app.7bf94dc04a.js"></script>
 </body>
 </html>

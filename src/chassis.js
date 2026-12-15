@@ -72,12 +72,18 @@ function buildRear(G,{cw,cd,pad,hF,backH,bvs,cmat,fmats}){
   }
 
   const bottom=new THREE.Group();bottom.rotation.x=Math.PI/2;bottom.name="underside";G.add(bottom);
+  const model=st.customBase?null:modelBase(st);
   const shell=bottomMat(bodyOf(),cmat).clone();
+  if(model?.design==="mode"&&!L.c2){shell.color.set(0xbe7755);shell.metalness=.87;shell.roughness=.32}
   if(!shell.map)finishSurface(shell,.58);
   const baseR=bvs===.025?.16:bvs===.09||bodyOf().top?.5:.31;
   slab(bottom,shell,0,0,-.026,cw+2*bvs-.107,cd+2*bvs-.107,baseR,.028,.008);
   const screw=new THREE.CylinderGeometry(.067,.07,.009,high?32:12).rotateX(Math.PI/2);
   const socket=new THREE.CircleGeometry(.032,6);
+  if(model){
+    bottom.userData.profile=model.name;
+    return buildModelBase(model,{bottom,shell,cw,cd,slab,add,high,metal,rubber,black,steel,nickel,resin,screw,socket})
+  }
   for(const x of [-1,1])for(const y of [-1,1]){
     const fx=x*(cw/2-1.03),fy=y*(cd/2-.44);
     slab(bottom,black,fx,fy,.01,1.29,.306,.145,.009,.005);

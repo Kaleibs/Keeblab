@@ -126,7 +126,7 @@ function initPointZoom(canvas,ctl,cam){
     const surfaces=[];
     K3.group.traverseVisible(o=>{
       if(!o.isMesh||o.renderOrder<0)return;
-      if(o.isInstancedMesh&&o.userData.items&&!["cross","roof","foot","stem"].some(n=>K3.geoC.get(n)===o.geometry))return;
+      if(o.isInstancedMesh&&o.userData.items&&!["cross","roof","simpleCover","boxCover","foot","stem"].some(n=>K3.geoC.get(n)===o.geometry))return;
       surfaces.push(o)
     });
     const hit=ray.intersectObjects(surfaces,false)[0];

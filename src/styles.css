@@ -689,3 +689,7 @@ html.mob #lightPanel :is(.looks,footer) .btn{font-size:12px;padding:5px 7px}
 @media(min-width:901px){
   html:not(.mob) #lightPanel{right:calc(100% + 33px);top:14px;width:295px;gap:21px 14px;padding:17px}
 }
+
+#baseChoice{grid-column:1/-1}
+#baseChoice[hidden]{display:none}
+#baseTitle{font-weight:600;color:#cbbaff}

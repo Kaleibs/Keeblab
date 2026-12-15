@@ -122,6 +122,22 @@ with sync_playwright() as playwright:
                         return ['f','j'].every(id=>caps[id]?.children.length>0) &&
                             Object.values(caps).every(m=>m.geometry.attributes.normal.array.every(Number.isFinite));
                     }""")
+                models = page.evaluate(pathlib.Path(__file__).with_name("models.js").read_text())
+                print("3D catalogue", models)
+                assert models["entries"] == page.evaluate("PRESETS.length+KITS.length")
+                assert models["switches"] == page.evaluate("BASE_SW.length")
+                assert page.evaluate("""() => {
+                    const test = presetState(PRESETS.findIndex(p=>p[1]==="GMMK Pro"),0);
+                    const neo = kitState(KITS.findIndex(k=>k.m==="Neo60 Core"),test);
+                    const original = modelBase(test);
+                    const kit = modelBase(neo);
+                    const old=cloneSt(test);
+                    delete old.caseModel;
+                    delete old.customBase;
+                    return original.design==="glorious" && original.feet==="six" &&
+                        kit.design==="orbit60" && kit.feet==="round" && !neo.customBase &&
+                        modelBase(sanitize(old)).name===original.name;
+                }""")
                 assert page.evaluate("""() => {
                     const k = capGeo({id:'space',w:6.25,h:1},5);
                     return k.surface(0,0) > (k.surface(0,.25)+k.surface(0,-.25))/2;

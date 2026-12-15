@@ -22,6 +22,16 @@ En el visor, elige **Estudio** para ver el grano del material, los reflejos de l
 
 En **3D → Switches → Detalle** verás el mecanismo de una tecla larga. Pulsa el switch o el estabilizador para ver el recorrido. Con **Encuadrar** vuelves al teclado completo. En móvil, el icono de lupa abre el detalle y el botón de tres puntos reúne las herramientas. Las piezas son aproximaciones visuales y no reproducen las cotas exactas de cada fabricante.
 
+En **3D → Base** se muestra la cara inferior del modelo seleccionado. Cambiar el peso o su acabado activa la base personalizada. Puedes recuperar la de serie desde **Carcasa → Detalles realistas**. La [lista de referencias](docs/undersides.md) señala las 38 entradas que carecen de una vista clara de esa revisión. Los grabados y las proporciones son orientativos.
+
+| Evo80 | Neo60 Core |
+|---|---|
+| ![Contrapeso dividido](docs/screenshots/evo80-base.png) | ![Peso y tapa orbital](docs/screenshots/studio-base.png) |
+
+| Glorious Fox | Cherry MX Red |
+|---|---|
+| ![Carcasa transparente](docs/screenshots/studio-switches.png) | ![Carcasa opaca](docs/screenshots/mx-red.png) |
+
 ## Capturas
 
 <p align="center"><img src="docs/screenshots/comparador.jpg" alt="Comparador: siluetas a escala estilo EloShapes y ficha con precio, comodidad y funciones" width="900"><br><sub>Comparador de teclados</sub></p>
@@ -66,6 +76,7 @@ src/styles.css     estilos
 src/mechanics.js   switches, estabilizadores y cámara de detalle
 src/studio.js      materiales, iluminación y controles del visor
 src/*.webp         capturas del visor para el asistente
+src/bases.js       perfiles y detalles de las bases de serie
 src/app.js         lógica principal (datos, 2D, 3D, asistente, probador…)
 src/i18n.js        selector de idioma y traducción al inglés de la interfaz
 src/i18n-en.json   diccionario español → inglés (admite plantillas con {})

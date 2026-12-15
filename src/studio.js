@@ -39,6 +39,8 @@ function initQuality(){
 }
 function setShadowSize(){
   const s=K3.sun.shadow;
+  K3.r.shadowMap.type=studioDetail()?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
+  s.radius=studioDetail()?2.35:1;
   const n=Math.min(K3.r.capabilities.maxTextureSize,studioDetail()?4096:1024);
   if(s.mapSize.x!==n){
     if(s.map){s.map.dispose();s.map=null}
