@@ -5,7 +5,7 @@
 Web para diseñar teclados custom en 2D y 3D: teclados de marca y kits barebone con sus datos reales, switches, stabs, packs de keycaps, artisans, precios aproximados en euros, asistente por presupuesto y probador de teclado.
 
 El build saca dos versiones de la misma web:
-- **`dist/`** para el servidor: un `index.html` ligero y los recursos aparte en `assets/` (app, estilos y three.js). El editor en español carga unos 246 KB comprimidos más la fuente monoespaciada si se utiliza. Las fotos del asistente suman 32 KB cuando lo abres. Three.js (160 KB) se descarga al entrar en 3D. En las visitas siguientes el navegador solo pregunta por el `index.html` y el resto lo saca de su caché.
+- **`dist/`** para el servidor: un `index.html` ligero y los recursos aparte en `assets/` (app, estilos y three.js). El editor en español carga unos 209 KB comprimidos más la fuente monoespaciada si se utiliza. Las fotos del asistente suman 32 KB cuando lo abres. Three.js y las mallas (185 KB) se cargan al entrar en 3D. Las muestras de sonido (160 KB comprimidos) y la fuente japonesa (13 KB) se descargan al usarlas. En las visitas siguientes el navegador solo pregunta por el `index.html` y el resto lo saca de su caché.
 - **`index.html`** en la raíz: todo en un solo archivo (three.js incluido), para abrirlo con doble clic en el PC sin servidor.
 
 No depende de internet para nada: tipografías e iconos van incluidos en la propia web.
@@ -16,7 +16,13 @@ La web está en **español e inglés**: arriba a la izquierda (en el móvil, arr
 
 ## Acabados en 3D
 
-Activa **Sonido** en la barra 3D y escribe o toca una tecla del modelo. El navegador sintetiza los impactos de bajada y retorno a partir del switch, la carcasa y la tecla. El audio es orientativo y carece de grabaciones de fabricante. Se inicia apagado y guarda la preferencia en el dispositivo.
+Activa **Sonido** en la barra 3D o en el probador de teclado. También puedes pulsar **Escuchar** en la ficha de un switch. La preferencia se guarda en el dispositivo.
+
+Las pulsaciones de los Cherry MX Red, Brown y Blue usan 33 muestras de Mechvibes con teclas ABS, distribuidas por Clacketier 0.1.0 bajo [licencia MIT](vendor/audio/LICENSE.txt). Los demás modelos se aproximan a partir de estas muestras. El retorno se simula en todos los casos. Si el banco no se puede cargar, el navegador sintetiza los dos impactos.
+
+En [keeblab-switches.mp3](docs/keeblab-switches.mp3) se oyen, en orden, MX Red, MX Brown, MX Blue, Oil King, Box Jade y MX Silent Red. Cada bloque contiene cuatro letras y la barra espaciadora.
+
+En 3D, al cambiar de set, las teclas bajan en diagonal y se asientan sobre los switches. En la vista sin teclas, se monta solo el componente sustituido, ya sea el conjunto de switches o los estabilizadores. La preferencia de movimiento reducido del sistema desactiva estas animaciones.
 
 En **Comparar → Ver los dos en 3D**, pulsa **A** o **B** para elegir qué teclado recibe las pulsaciones físicas. Al tocar una tecla sobre el modelo, se selecciona ese teclado. Puedes alternar keycaps y switches, ampliar un detalle y exportar los dos modelos en un PNG.
 
@@ -77,6 +83,7 @@ La versión cargada se ve arriba a la izquierda, debajo de "KeebLab". El `index.
 ```
 src/index.html     estructura de la página (marcas /*@...*/ donde se inyecta el resto)
 src/styles.css     estilos
+src/geometry.js    geometría y materiales de carga bajo demanda
 src/mechanics.js   switches, estabilizadores y cámara de detalle
 src/studio.js      materiales, iluminación y controles del visor
 src/*.webp         capturas del visor para el asistente

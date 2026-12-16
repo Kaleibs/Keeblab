@@ -363,6 +363,7 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
     <div class="seg" id="tsStd"><button data-v="iso">ISO</button><button data-v="ansi">ANSI</button></div>
     <div class="seg" id="tsLang"><button data-v="es">Español</button><button data-v="en">Inglés</button></div>
     <span class="sp"></span>
+    <button class="btn" id="tsSound" data-noi18n aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-volume-2"/></svg><span>Sonido</span></button>
     <button class="btn" id="tsReset" style="flex:none"><svg class="ico" aria-hidden="true"><use href="#i-rotate-ccw"/></svg>Empezar de nuevo</button>
     <button class="btn primary" id="tsBack" style="flex:none"><svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg>Volver al configurador</button>
   </div>
@@ -397,6 +398,8 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
   </div>
 </div>
 <!-- three.js r147 + OrbitControls + RoomEnvironment + SVGLoader (MIT, https://threejs.org): van como texto y solo se compilan al abrir el 3D -->
+<!-- /*@CREDITS*/ -->
+<script type="application/octet-stream" id="strikes" data-src="/*@SOUND*/">/*@PCM*/</script>
 <script type="text/plain" id="vendor3d">/*@THREE*/
 ;/*@ORBIT*/
 ;/*@ROOMENV*/

@@ -5,7 +5,7 @@
 A web app for designing custom keyboards in 2D and 3D: brand keyboards and barebone kits with their real specs, switches, stabilizers, keycap sets, artisans, approximate prices in euros, a budget wizard and a keyboard tester.
 
 The build produces two versions of the same site:
-- **`dist/`** for a server: a light `index.html` with the resources split into `assets/` (app, styles and three.js). The Spanish editor loads about 246 KB compressed, plus the monospace font if used. The wizard adds 32 KB of previews when opened. Three.js (160 KB) loads on entering the 3D view. On later visits the browser only revalidates `index.html` and takes everything else from its cache.
+- **`dist/`** for a server: a light `index.html` with the resources split into `assets/` (app, styles and three.js). The Spanish editor loads about 209 KB compressed, plus the monospace font if used. The wizard adds 32 KB of previews when opened. Three.js and geometry (185 KB) load when opening the 3D view. Audio samples (160 KB compressed) and Japanese glyphs (13 KB) load on demand. On later visits the browser only revalidates `index.html` and takes everything else from its cache.
 - **`index.html`** at the repo root: everything in a single file (three.js included), so you can open it with a double click on your PC without a server.
 
 It doesn't need the internet at all: fonts and icons are bundled into the site.
@@ -18,7 +18,13 @@ The site is available in **English and Spanish**. Use the **ES / EN** switch at 
 
 ## 3D finishes
 
-Enable **Sound** in the 3D toolbar, then type or tap a key on the model. Web Audio synthesizes downstrokes and releases using switch, case and key properties. These are illustrative simulations without manufacturer recordings. Sound starts off and the preference stays on the device.
+Enable **Sound** in the 3D toolbar or keyboard tester. Select **Listen** on a switch card to hear a preview. The preference stays on the device.
+
+Cherry MX Red, Brown and Blue downstrokes use 33 Mechvibes samples recorded with ABS caps, distributed by Clacketier 0.1.0 under the [MIT license](vendor/audio/LICENSE.txt). Other switches are approximations based on these samples. All releases are modeled. If the samples fail to load, both strokes are synthesized locally.
+
+[keeblab-switches.mp3](docs/keeblab-switches.mp3) plays MX Red, MX Brown, MX Blue, Oil King, Box Jade and MX Silent Red in order. Each group consists of four letters and a space.
+
+Changing a set in 3D seats the keycaps in a diagonal wave. In the switches view, only the parts being changed drop into place. Reduced motion disables these animations.
 
 In the 3D comparison, choose **A** or **B** to route your physical keyboard to either model. Tapping a key selects that model. Switch between keycaps and switches, zoom into a detail or export both boards together as a PNG.
 
@@ -79,6 +85,7 @@ The loaded version is shown at the top left, under "KeebLab". The single-file `i
 ```
 src/index.html     page structure (/*@...*/ markers where the rest is injected)
 src/styles.css     styles
+src/geometry.js    on-demand geometry and materials
 src/mechanics.js   switches, stabilizers and close-up view
 src/studio.js      finishes and quality settings
 src/viewer.js      point zoom, camera and lighting controls

@@ -25,13 +25,15 @@ const kb=n=>(n/1024).toFixed(0)+" KB";
 // piezas (una sola vez: se usan en las dos versiones)
 const css=await min(rd("./src/styles.css"),"css");
 // la capa de idioma va delante de la app (la app ya usa T() e I18N al arrancar)
-const app=await min('"use strict";\n'+rd("./src/i18n.js")+"\n"+rd("./src/viewer.js")+"\n"+rd("./src/bases.js")+"\n"+rd("./src/chassis.js")+"\n"+rd("./src/studio.js")+"\n"+rd("./src/mechanics.js")+"\n"+rd("./src/audio.js")+"\n"+rd("./src/app.js"),"js");
+const appSource=["i18n","viewer","bases","studio","audio","app"].map(f=>rd("./src/"+f+".js")).join("\n");
 const enJson=JSON.stringify(JSON.parse(rd("./src/i18n-en.json")));   // traducción inglesa, compacta
 const three=[rd("./vendor/three.min.js"),          // ya viene minificado: no se toca
   await min(rd("./vendor/OrbitControls.js"),"js"),
-  await min(rd("./vendor/RoomEnvironment.js"),"js"),
-  await min(rd("./vendor/SVGLoader.js"),"js")].join("\n;");
-const tpl=rd("./src/index.html");
+
+  await min(rd("./vendor/SVGLoader.js"),"js"),
+  await min(["chassis","mechanics","geometry"].map(f=>rd("./src/"+f+".js")).join("\n"),"js")].join("\n;");
+const tpl=rd("./src/index.html").replace("/*@CREDITS*/",()=>rd("./vendor/audio/LICENSE.txt"));
+const strikes=readFileSync(out("./vendor/audio/cherry.pcm"));
 const card=name=>readFileSync(out("./src/"+name+".webp"));
 const withCards=url=>tpl.replace("/*@PRE*/",()=>url("sakura")).replace("/*@PARTS*/",()=>url("parts"));
 // tipografías incluidas (OFL): en el archivo único van en base64; en dist/ como woff2 con hash y precarga
@@ -45,7 +47,9 @@ for(const m of ["/*@CSS*/","/*@APP*/","/*@FONTS*/","/*@I18N*/"])if(!tpl.includes
 if(!VENDOR.test(tpl))throw new Error("Falta el bloque vendor3d");
 
 // 1) un solo archivo
+const app=await min(appSource.replace("/*@KANA*/",()=>"data:font/woff2;base64,"+fontBin("kana").toString("base64")),"js");
 const single=tidy(withCards(n=>"data:image/webp;base64,"+card(n).toString("base64")).replace("/*@FONTS*/",()=>fontCss(f=>"data:font/woff2;base64,"+fontBin(f).toString("base64"))).replace("/*@CSS*/",()=>css)
+  .replace("/*@SOUND*/","").replace("/*@PCM*/",()=>strikes.toString("base64"))
   .replace(VENDOR,()=>`<script type="text/plain" id="vendor3d">${noClose(three)}</script>`)
   .replace("/*@I18N*/",()=>noClose(enJson))
   .replace("/*@APP*/",()=>noClose(app)));
@@ -60,12 +64,15 @@ const put=(rel,data)=>{writeFileSync(out("./dist/"+rel),data);if(/\.(woff2|webp)
 const asset=(name,ext,data)=>{const h=createHash("sha256").update(data).digest("hex").slice(0,10);const rel=`assets/${name}.${h}.${ext}`;put(rel,data);return rel};
 const aFont={};for(const [,f] of FONTS)aFont[f]=asset(f,"woff2",fontBin(f));
 const preload=FONTS.filter(x=>x[3]).map(([,f])=>`<link rel="preload" href="${aFont[f]}" as="font" type="font/woff2" crossorigin>`).join("\n");
-const aCss=asset("styles","css",css),aApp=asset("app","js",app),aThree=asset("three","js",three),aEn=asset("en","js","window.I18N_EN="+enJson+";");
-const multi=tidy(withCards(n=>asset(n,"webp",card(n))).replace(`<style id="fontcss">/*@FONTS*/</style>`,()=>preload+`\n<style id="fontcss">${fontCss(f=>aFont[f])}</style>`).replace("<style>/*@CSS*/</style>",()=>`<link rel="stylesheet" href="${aCss}">`)
+const audio=asset("cherry","bin",strikes);
+const webApp=await min(appSource.replace("/*@KANA*/",asset("kana","woff2",fontBin("kana"))),"js");
+const aCss=asset("styles","css",css),aApp=asset("app","js",webApp),aThree=asset("three","js",three),aEn=asset("en","js","window.I18N_EN="+enJson+";");
+const multi=tidy(withCards(n=>asset(n,"webp",card(n))).replace(`<style id="fontcss">/*@FONTS*/</style>`,()=>preload+`\n<link rel="preload" href="${aApp}" as="script">\n<style id="fontcss">${fontCss(f=>aFont[f])}</style>`).replace("<style>/*@CSS*/</style>",()=>`<link rel="stylesheet" href="${aCss}">`)
+  .replace("/*@SOUND*/",audio).replace("/*@PCM*/","")
   .replace(VENDOR,()=>`<script type="text/plain" id="vendor3d" data-src="${aThree}"></script>`)
   .replace(`<script type="application/json" id="i18nEn">/*@I18N*/</script>`,()=>`<script>if(document.documentElement.dataset.lang==="en")document.write('<script src="${aEn}"><\\/script>')</script>`)
   .replace("<script>/*@APP*/</script>",()=>`<script src="${aApp}"></script>`));
 if(multi.includes("/*@"))throw new Error("dist/index.html: quedó una marca sin sustituir");
 put("index.html",multi);
-const first=files.filter(f=>!f[0].endsWith(".webp")&&!f[0].includes("three.")&&!f[0].includes("geist-mono")&&!f[0].includes("/en.")).reduce((a,f)=>a+f[2],0);
+const first=files.filter(f=>!f[0].endsWith(".webp")&&!f[0].includes("three.")&&!f[0].includes("cherry.")&&!f[0].includes("kana.")&&!f[0].includes("geist-mono")&&!f[0].includes("/en.")).reduce((a,f)=>a+f[2],0);
 console.log("dist/: "+files.map(([r,n,z])=>`${r} ${kb(n)} (${kb(z)} gzip)`).join(" · ")+` · editor sin asistente ni 3D ≈ ${kb(first)} gzip`);

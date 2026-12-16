@@ -63,9 +63,19 @@ function mouldStamp(brand,clear,color){
 }
 
 // Piezas en unidades de tecla. La placa es y=0, el norte apunta a -z.
-function hasStab(k){return !k.dev&&(k.w>=2||k.h>=2)}
-function stabOffset(k){return k.w>=7?3:k.w>=6?2.625:.625}
-function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl}){
+// En la vista sin teclas, conservar la carcasa, la placa y las otras piezas.
+function replaceMechanisms(mode){
+  const switches=mode==="switches",old=switches?K3.swInst:K3.stabG;
+  for(const item of old){
+    K3.parts.deck.remove(item);
+    (K3.trash??=[]).push(item)
+  }
+  if(switches)K3.swInst=[];else K3.stabG=[];
+  mountMechanisms(K3.parts,mode);
+  indexMechanisms();
+  K3.r.shadowMap.needsUpdate=true;K3.dirty=true
+}
+function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="full"){
     const KG=(k,f)=>{const C=K3.geoC||(K3.geoC=new Map());if(!C.has(k)){const g=f();g.userData.keep=1;C.set(k,g)}return C.get(k)}; // geometrías fijas: se crean una vez y se reutilizan en cada reconstrucción
     const ext=(shape,depth,bev)=>new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:1,curveSegments:2}).rotateX(-Math.PI/2);
     const rrShape=(w,d,r)=>{const sh=new THREE.Shape(),x=-w/2,y=-d/2;sh.moveTo(x+r,y);sh.lineTo(x+w-r,y);sh.quadraticCurveTo(x+w,y,x+w,y+r);sh.lineTo(x+w,y+d-r);sh.quadraticCurveTo(x+w,y+d,x+w-r,y+d);sh.lineTo(x+r,y+d);sh.quadraticCurveTo(x,y+d,x,y+d-r);sh.lineTo(x,y+r);sh.quadraticCurveTo(x,y,x+r,y);return sh};
@@ -123,7 +133,7 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl}){
       let cx=-cw/2+pad+k.x+k.w/2,cz=-cd/2+padT+k.y+k.h/2;if(k.iso){cx=-cw/2+pad+k.x+.875;cz=-cd/2+padT+k.y+1}
       K3.swIdx[k.id]=pos.length;pos.push([cx,(cz-zF)/Math.cos(a),k]);
 
-      if(!hasStab(k))continue;
+      if(mode==="switches"||!hasStab(k))continue;
       const off=stabOffset(k),sg=new THREE.Group();
       sg.position.set(cx,-well,(cz-zF)/Math.cos(a));if(k.h>=2)sg.rotation.y=Math.PI/2;
       sg.userData.stab=k.id;deck.add(sg);K3.stabG.push(sg);
@@ -179,6 +189,7 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl}){
         Math.round(100+off*45),.019,12,false)),metal,0,.068,-.413);
       sg.userData.rod=wire;
     }
+    if(mode==="stabs")return;
     const M4=new THREE.Matrix4(),Qz=new THREE.Quaternion(),Pv=new THREE.Vector3(),S1=new THREE.Vector3(1,1,1),ZA=new THREE.Vector3(0,0,1);
     // cada pieza guarda el centro del switch y su desplazamiento: el montaje y la pulsación mueven el switch entero como una unidad
     const inst=(geo,mat,parts,shadow,mv)=>{const im=new THREE.InstancedMesh(geo,mat,pos.length*parts.length),items=[];let n=0;
@@ -186,7 +197,7 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl}){
       im.instanceMatrix.needsUpdate=true;im.castShadow=!!shadow;im.receiveShadow=true;im.userData.items=items;im.userData.np=parts.length;im.userData.mv=mv||0;deck.add(im);K3.swInst.push(im);return im};
 
     const add=(g,m,y,z=0,mv=0)=>inst(g,m,[[0,y,z]],!m.transparent,mv);
-    if(sw){add(hole,dark,.003);K3.swInst.pop()}
+    if(sw&&mode==="full"){add(hole,dark,.003);K3.swInst.pop()}
     if(!detailed){
       add(part("covered",.714,.714,.252),shell,0);
       add(part("post",.22,.215,.2),stem,.25,0,1);
@@ -331,7 +342,7 @@ function mechanismHit(ray){
 
 function inspectMechanism(){
   if(!K3.group||K3.cmp||st.view!=="switches"||!K3.ok)return;
-  if(K3.asm){K3.asm.s-=1e5;stepAsm()}
+  finishAssembly();
   const pair=K3.stabG.find(g=>g.userData.stab==="bksp")||K3.stabG[0];
   if(!pair)return;
   if(K3.auto)$("#autoRot").click();

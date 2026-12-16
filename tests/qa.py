@@ -45,6 +45,7 @@ with sync_playwright() as playwright:
             page.locator('[data-wz="editor"]').click()
             expect(page.locator("#wz")).to_be_hidden()
             assert page.evaluate("!window.THREE && !document.querySelector('#swList .swi, #themes .theme, #arts .art')")
+            assert page.evaluate("!keyAudio.bank && !keyAudio.ctx && !window.buildModel && !loadKana.pending")
             if mobile:
                 page.locator("#moreTools").click()
                 expect(page.locator("#shareB")).to_be_visible()
@@ -181,6 +182,17 @@ with sync_playwright() as playwright:
                 page.locator("#keySound").click()
                 expect(page.locator("#keySound")).to_have_attribute("aria-pressed","true")
                 page.wait_for_function("keyAudio.ctx?.state==='running'")
+                page.wait_for_function("keyAudio.bank?.length === 33")
+                assert page.evaluate("""() => {
+                    const clip = (i,take=0,up=false) =>
+                        keyBuffer(keyAudio.ctx,{...st,sw:BASE_SW[i]},0,up,take).getChannelData(0);
+                    const red=clip(0),brown=clip(2),blue=clip(3),other=clip(0,1),release=clip(0,0,true);
+                    const rms=data=>Math.sqrt(data.reduce((n,x)=>n+x*x,0)/data.length);
+                    const values=[red,brown,blue,other,release].map(rms);
+                    return [0,2,3].every(i=>recordedSwitch(BASE_SW[i])) &&
+                        !recordedSwitch(BASE_SW[1]) && new Set(values).size===5 &&
+                        rms(release)<rms(red) && rms(clip(7))<rms(red)*.55
+                }""")
                 page.keyboard.down("a")
                 assert page.evaluate("K3.press.get('a')?.down && K3.press.get('a').sound")
                 page.keyboard.up("a")

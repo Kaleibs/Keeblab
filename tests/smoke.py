@@ -53,9 +53,11 @@ with sync_playwright() as p:
     pg.evaluate("st.mode='3d';render()")
     pg.wait_for_function("!!window.THREE&&K3.ok",timeout=60000)
     check("three_cargado_3d",True)
-    pg.wait_for_function("K3.ok&&K3.group&&!K3.asm",timeout=30000)  # pulsar teclas se ignora a propósito mientras dura el montaje animado
+    pg.wait_for_function("K3.ok&&K3.group&&!K3.asm",timeout=30000)
     pr=pg.evaluate("()=>{build3D();if(K3.asm){K3.asm.s-=1e5;stepAsm()}const id=buildLayout(st.size,st.std==='iso').keys.find(k=>k.id&&!k.dev).id;press3D(id,true);const a=K3.press.size;press3D(id,false);return a===1&&K3.press.get(id).down===false}")
     check("pulsar_3d",pr,pr)
+    assembly=pg.evaluate(pathlib.Path(__file__).with_name("assembly.js").read_text())
+    check("montaje_por_componente",all(assembly.values()),assembly)
     check("presets_3d",True,pg.evaluate("()=>{PRESETS.forEach((_,i)=>{applyPreset(i);build3D();emptyTrash()});return PRESETS.length}"))
     check("kits_3d",True,pg.evaluate("()=>{KITS.forEach((_,i)=>{applyKit(i);build3D();emptyTrash()});return KITS.length}"))
     mesa=pg.evaluate("()=>{const r=[];BGS.forEach((b,i)=>{st.bg=i;render();r.push(!!b[3]===!!K3.desk&&K3.floor.visible===!b[3])});st.bg=0;render();return r.every(Boolean)&&!K3.desk}")

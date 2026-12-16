@@ -1,10 +1,11 @@
+const LOWMEM=!!((navigator.deviceMemory&&navigator.deviceMemory<=4)||(window.matchMedia&&matchMedia("(pointer:coarse)").matches)); // móviles y equipos justos de memoria: texturas más ligeras
 // Acabados del visor. Las preferencias de GPU pertenecen al equipo, no al enlace del teclado.
 function initTools(){
   const trigger=$("#moreTools"),actions=$("#actions"),en=I18N.lang==="en";
   trigger.setAttribute("aria-label",en?"More tools":"Más herramientas");
   $("#macro span").textContent=en?"Detail":"Detalle";
   $("#macro").title=en?"Zoom in and click a switch to press it":"Acércate y pulsa un switch con un clic";
-  $("#macro").addEventListener("click",inspectMechanism);
+  $("#macro").addEventListener("click",()=>{if(K3.ok)inspectMechanism()});
   const toggle=open=>trigger.setAttribute("aria-expanded",String(open));
   trigger.onclick=()=>toggle(trigger.getAttribute("aria-expanded")!=="true");
   document.addEventListener("click",e=>{

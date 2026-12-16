@@ -716,3 +716,7 @@ html.mob #ctl3d .btn{min-width:30px}
 .compareKeys [aria-pressed=true]{border-color:var(--side);background:#201c2b}
 .compareKeys b{color:var(--side)}
 .compareKeys small{color:#c1b9d1}
+.swcur footer{display:flex;gap:8px;align-items:center;width:100%}
+.swcur footer .snd{flex:1}
+#tsSound[aria-pressed=true]{color:#e7dcff;background:#41305f;border-color:#9673ed}
+#swAudioLabel{display:block;color:#cebbff;margin-top:5px;font-weight:500}
