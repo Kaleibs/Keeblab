@@ -45,6 +45,7 @@ with sync_playwright() as playwright:
             page.locator('[data-wz="editor"]').click()
             expect(page.locator("#wz")).to_be_hidden()
             assert page.evaluate("!window.THREE && !document.querySelector('#swList .swi, #themes .theme, #arts .art')")
+            assert page.evaluate("!keyAudio.bank && !keyAudio.ctx && !window.buildModel && !loadKana.pending")
             if mobile:
                 page.locator("#moreTools").click()
                 expect(page.locator("#shareB")).to_be_visible()
@@ -122,6 +123,22 @@ with sync_playwright() as playwright:
                         return ['f','j'].every(id=>caps[id]?.children.length>0) &&
                             Object.values(caps).every(m=>m.geometry.attributes.normal.array.every(Number.isFinite));
                     }""")
+                models = page.evaluate(pathlib.Path(__file__).with_name("models.js").read_text())
+                print("3D catalogue", models)
+                assert models["entries"] == page.evaluate("PRESETS.length+KITS.length")
+                assert models["switches"] == page.evaluate("BASE_SW.length")
+                assert page.evaluate("""() => {
+                    const test = presetState(PRESETS.findIndex(p=>p[1]==="GMMK Pro"),0);
+                    const neo = kitState(KITS.findIndex(k=>k.m==="Neo60 Core"),test);
+                    const original = modelBase(test);
+                    const kit = modelBase(neo);
+                    const old=cloneSt(test);
+                    delete old.caseModel;
+                    delete old.customBase;
+                    return original.design==="glorious" && original.feet==="six" &&
+                        kit.design==="orbit60" && kit.feet==="round" && !neo.customBase &&
+                        modelBase(sanitize(old)).name===original.name;
+                }""")
                 assert page.evaluate("""() => {
                     const k = capGeo({id:'space',w:6.25,h:1},5);
                     return k.surface(0,0) > (k.surface(0,.25)+k.surface(0,-.25))/2;
@@ -153,6 +170,104 @@ with sync_playwright() as playwright:
                     stepPress();
                     return shaft.position.y === rest && g.userData.rod.rotation.x === 0;
                 }""")
+                # El visor conserva los selectores y el foco al alternar A/B.
+                page.evaluate("cmpOpen(); document.querySelector('#cmpA').focus(); void 0")
+                assert page.evaluate("""() => {
+                    const picker=document.querySelector('#cmpA');
+                    cmpRender();
+                    const stable=picker===document.querySelector('#cmpA');
+                    cmpClose();
+                    return stable && !keyAudio.on && !keyAudio.ctx;
+                }""")
+                page.locator("#keySound").click()
+                expect(page.locator("#keySound")).to_have_attribute("aria-pressed","true")
+                page.wait_for_function("keyAudio.ctx?.state==='running'")
+                page.wait_for_function("keyAudio.bank?.length === 33")
+                assert page.evaluate("""() => {
+                    const clip = (i,take=0,up=false) =>
+                        keyBuffer(keyAudio.ctx,{...st,sw:BASE_SW[i]},0,up,take).getChannelData(0);
+                    const red=clip(0),brown=clip(2),blue=clip(3),other=clip(0,1),release=clip(0,0,true);
+                    const rms=data=>Math.sqrt(data.reduce((n,x)=>n+x*x,0)/data.length);
+                    const values=[red,brown,blue,other,release].map(rms);
+                    return [0,2,3].every(i=>recordedSwitch(BASE_SW[i])) &&
+                        !recordedSwitch(BASE_SW[1]) && new Set(values).size===5 &&
+                        rms(release)<rms(red) && rms(clip(7))<rms(red)*.55
+                }""")
+                page.keyboard.down("a")
+                assert page.evaluate("K3.press.get('a')?.down && K3.press.get('a').sound")
+                page.keyboard.up("a")
+                assert page.evaluate("""() => {
+                    const stats=new Set();
+                    for(const sw of BASE_SW){
+                        const data=keyBuffer(keyAudio.ctx,{...st,sw},0,false).getChannelData(0);
+                        const rms=Math.sqrt(data.reduce((sum,x)=>sum+x*x,0)/data.length);
+                        if(!Number.isFinite(rms)||rms<.001||data.some(x=>Math.abs(x)>1))return false;
+                        stats.add(rms)
+                    }
+                    return !K3.press.get('a')?.down && stats.size>10 && keyAudio.cache.size<=32;
+                }""")
+                page.locator("#keySound").click()
+                assert page.evaluate("!keyAudio.on && keyAudio.voices.size===0")
+                assert page.evaluate("""() => {
+                    const before=K3.group,bg=document.querySelector('#bg');
+                    bg.selectedIndex=1;bg.dispatchEvent(new Event('change'));
+                    return !K3.pending && K3.group===before
+                }""")
+                expect(page.locator("#ver, #verM")).to_have_count(0)
+                expect(page.locator("#camSel option[value=bottom]")).to_have_text("Underside")
+                page.locator("#lightButton").click()
+                expect(page.locator("#lightPanel")).to_be_visible()
+                assert page.evaluate("""() => {
+                    const group = K3.group, before = encodeState(st), pos = K3.cam.position.clone();
+                    const input = (key, value) => {
+                        const el = document.getElementById('light-'+key);
+                        el.value = value;
+                        el.dispatchEvent(new Event('input',{bubbles:true}));
+                    };
+                    input('az',90); input('color','#ff0000'); input('ev',10);
+                    return K3.group===group && pos.equals(K3.cam.position) && encodeState(st)===before &&
+                        K3.sun.color.r>.999 && K3.sun.color.g===0 && K3.sun.color.b===0 && K3.sun.position.x>0 &&
+                        Math.abs(K3.r.toneMappingExposure-1.62)<1e-5 && store.get('keeblab-light').az===90;
+                }""")
+                page.locator("#lightPanel footer button").click()
+                assert page.evaluate("rig.az===lightDefaults.az && rig.color===lightDefaults.color")
+                page.keyboard.press("Escape")
+                expect(page.locator("#lightPanel")).to_be_hidden()
+                page.select_option("#camSel","bottom")
+                page.wait_for_function("!K3.anim && K3.cam.position.y < 0", timeout=60000)
+                assert page.evaluate("!!K3.group.getObjectByName('underside')")
+                page.select_option("#camSel","port")
+                page.wait_for_function("!K3.anim && K3.ctl.getDistance()<4", timeout=60000)
+                assert page.evaluate("""() => {
+                    const port=K3.group.getObjectByName("usb-c").getWorldPosition(new THREE.Vector3());
+                    if(port.distanceTo(K3.ctl.target)>.001)return false;
+                    const el=K3.r.domElement,r=el.getBoundingClientRect();
+                    const x=Math.round(r.left+r.width*.61),y=Math.round(r.top+r.height*.5);
+                    const ray=new THREE.Raycaster();
+                    ray.setFromCamera({x:2*(x-r.left)/r.width-1,y:1-2*(y-r.top)/r.height},K3.cam);
+                    const hit=ray.intersectObject(K3.group,true)[0].point;
+                    const old=hit.clone().project(K3.cam),d=hit.distanceTo(K3.cam.position);
+                    el.dispatchEvent(new WheelEvent('wheel',{clientX:x,clientY:y,deltaY:-150,cancelable:true}));
+                    K3.cam.updateMatrixWorld();
+                    const now=hit.clone().project(K3.cam);
+                    return hit.distanceTo(K3.cam.position)<d*.9 && Math.hypot(now.x-old.x,now.y-old.y)<.001;
+                }""")
+                if not mobile:
+                    page.evaluate("""() => {
+                        st.wrist=true;
+                        Object.assign(st.look,{u:"front",b:"front",bt:"QA",t:3,f:12});
+                        render();
+                    }""")
+                    page.wait_for_function("!K3.pending && !K3.anim && K3.ctl.target.z>0", timeout=60000)
+                    assert page.evaluate("""() => {
+                        const port=K3.group.getObjectByName("usb-c");
+                        const ray=new THREE.Raycaster();
+                        ray.setFromCamera(new THREE.Vector2(),K3.cam);
+                        const hit=ray.intersectObject(K3.group,true)[0];
+                        return port.position.x<-.95 && hit.point.distanceTo(K3.ctl.target)<.01;
+                    }""")
+                page.locator("#camFit").click()
+                page.wait_for_function("!K3.anim && K3.ctl.getDistance()>10", timeout=60000)
                 page.evaluate("st.view='caps'")
             page.evaluate("render(); st.mode='2d';render()")
             assert page.evaluate("!K3.pending && !K3.raf")

@@ -53,9 +53,11 @@ with sync_playwright() as p:
     pg.evaluate("st.mode='3d';render()")
     pg.wait_for_function("!!window.THREE&&K3.ok",timeout=60000)
     check("three_cargado_3d",True)
-    pg.wait_for_function("K3.ok&&K3.group&&!K3.asm",timeout=30000)  # pulsar teclas se ignora a propósito mientras dura el montaje animado
+    pg.wait_for_function("K3.ok&&K3.group&&!K3.asm",timeout=30000)
     pr=pg.evaluate("()=>{build3D();if(K3.asm){K3.asm.s-=1e5;stepAsm()}const id=buildLayout(st.size,st.std==='iso').keys.find(k=>k.id&&!k.dev).id;press3D(id,true);const a=K3.press.size;press3D(id,false);return a===1&&K3.press.get(id).down===false}")
     check("pulsar_3d",pr,pr)
+    assembly=pg.evaluate(pathlib.Path(__file__).with_name("assembly.js").read_text())
+    check("montaje_por_componente",all(assembly.values()),assembly)
     check("presets_3d",True,pg.evaluate("()=>{PRESETS.forEach((_,i)=>{applyPreset(i);build3D();emptyTrash()});return PRESETS.length}"))
     check("kits_3d",True,pg.evaluate("()=>{KITS.forEach((_,i)=>{applyKit(i);build3D();emptyTrash()});return KITS.length}"))
     mesa=pg.evaluate("()=>{const r=[];BGS.forEach((b,i)=>{st.bg=i;render();r.push(!!b[3]===!!K3.desk&&K3.floor.visible===!b[3])});st.bg=0;render();return r.every(Boolean)&&!K3.desk}")
@@ -64,7 +66,23 @@ with sync_playwright() as p:
       for(const id of ids){try{const I=cmpInfo(id);if(!I||!(I.price.v>=0)||!(I.geo.w>100))bad.push(id);cmpTable(I,cmpInfo('cur'));cmpShapes(I,cmpInfo('cur'))}catch(e){bad.push(id+':'+e.message)}}
       return bad.length?bad.slice(0,5).join(' | '):ids.length+' ok'}""")
     check("comparador_todos",cmpv.endswith(" ok"),cmpv)
-    c3=pg.evaluate("()=>{K3.cmp={a:presetState(0,0,cmpBase()),b:kitState(0,cmpBase()),na:'A',nb:'B'};buildCompare();const n=K3.group.children.length;cmp3DExit();build3D();emptyTrash();return n===2&&!K3.cmp}")
+    c3=pg.evaluate("""()=>{
+      const view=st.view;
+      st.view="switches";
+      K3.cmp={a:presetState(0,0,cmpBase()),b:kitState(0,cmpBase()),na:'A',nb:'B',side:0};
+      buildCompare();
+      const [a,b]=K3.pair;
+      const both=K3.group.children.length===2 && !a.worldBox.intersectsBox(b.worldBox) &&
+        K3.pair.every(p=>p.state.view==='switches' && p.hitTargets.length && !p.keyMap.get('a').L.length);
+      cmpSelect(1);
+      const press=press3D('a',true);
+      const correct=press?.state===b.state && press?.swInst===b.swInst && K3.press.size===1;
+      cmpSelect(0);
+      press3D('a',false,1);
+      const released=press?.down===false;
+      st.view=view;cmp3DExit();build3D();emptyTrash();
+      return both&&correct&&released&&!K3.cmp&&!K3.pair
+    }""")
     check("comparador_3d",c3,c3)
     dis=pg.evaluate("()=>{const r=[];for(const sh of Object.keys(BODIES))for(const sz of ['60','75k','tkl','100']){st.look.sh=sh;st.size=sz;st.rgb=!st.rgb;build3D();emptyTrash();r.push(K3.group.children.length>0)}st.look.sh='';return r.length+':'+r.every(Boolean)}")
     check("disenos_carcasa_3d",dis.endswith(":true"),dis)

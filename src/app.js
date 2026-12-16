@@ -11,9 +11,9 @@ const KANA={"1":"ぬ","2":"ふ","3":"あ","4":"う","5":"え","6":"お","7":"や
   a:"ち",s:"と",d:"し",f:"は",g:"き",h:"く",j:"ま",k:"の",l:"り",semicolon:"れ",quote:"け",
   z:"つ",x:"さ",c:"そ",v:"ひ",b:"こ",n:"み",m:"も",comma:"ね",period:"る",slash:"め"};
 const KANA_SETS=/samurai|night sakura/i; // sets con kit de hiragana conocido
-(function loadKana(){try{if(!window.FontFace||!document.fonts)return;
-  const ff=new FontFace("KeebKana","url(data:font/woff2;base64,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)",{weight:"100 900"});document.fonts.add(ff);
-  ff.load().then(()=>{if(typeof st!=="undefined"&&st.kana&&st.kana!=="off"){K3.dirty=true;render.lastKana=null;render()}}).catch(()=>{})}catch(e){}})();
+function loadKana(){try{if(loadKana.pending)return;loadKana.pending=true;if(!window.FontFace||!document.fonts)return;
+  const ff=new FontFace("KeebKana","url(/*@KANA*/)",{weight:"100 900"});document.fonts.add(ff);
+  ff.load().then(()=>{if(typeof st!=="undefined"&&st.kana&&st.kana!=="off"){K3.dirty=true;render.lastKana=null;render()}}).catch(()=>{loadKana.pending=false})}catch(e){loadKana.pending=false}}
 const ico=(n,c)=>`<svg class="ico${c?" "+c:""}" aria-hidden="true"><use href="#i-${n}"/></svg>`; // iconos del sprite (Lucide) de index.html
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
 function hex6(h){let c=String(h||"#000").replace("#","");if(c.length===3)c=c.split("").map(x=>x+x).join("");return /^[0-9a-f]{6}$/i.test(c)?c:"000000"}
@@ -724,6 +724,8 @@ const STABS={
   plate:{n:"De placa (plate-mounted)",c:"De placa",d:"Se enganchan a la placa, no al PCB. Muy típicos en kits económicos y gasket: se cambian sin sacar el PCB, pero suelen tener más juego y ruido si no van bien lubricados. No sirven en montajes sin placa."}};
 const STAB_PROD=[{"id":"durock_v2","n":"Durock V2 Screw-in (Clear/White/Smokey)","t":"screw","eur":18.95,"ex":1,"lube":false,"note":"El clásico de referencia: sonido limpio y poco ruido de cable una vez lubricado; set 4x2u + 1x6.25u."},{"id":"tx_ap_screw","n":"TX AP Screw-in (Rev.4)","t":"screw","eur":19.4,"ex":0,"lube":false,"note":"AP = 'Almost Perfect': tolerancias muy ajustadas, casi sin wobble ni rattle; base kit 4x2u + 6.25u + 7u ($18)."},{"id":"c3_equalz_v3","n":"C³ Equalz V3 Screw-in","t":"screw","eur":16.1,"ex":0,"lube":false,"note":"Muy buena relación calidad-precio, incluye kit de tuning 'Soulmate' con almohadillas para el holee mod; 4x2u + 6.25u + 7u ($15)."},{"id":"owlab_v3","n":"Owlab Owlstab V3 Screw-in","t":"screw","eur":22.6,"ex":0,"lube":false,"note":"Todo POM con cables 'Liquidmetal' que recuperan la forma; muy suaves y estables; 4x2u + 6.25u o 7u (Ozo, 19,50 GBP)."},{"id":"ws_v31","n":"Wuque Studio WS Stabs V3.1 Screw-in","t":"screw","eur":12.95,"ex":1,"lube":false,"note":"Llevan silicona integrada en el stem y carcasa de TPE, por eso suenan apagados y 'thocky'; set regular 4x2u."},{"id":"gateron_ink","n":"Gateron Ink Screw-in","t":"screw","eur":34.95,"ex":1,"lube":false,"note":"Carcasa del mismo material que los switches Box Ink Black V2 y cables bañados en oro; gama premium; 4x2u + 6.25u + 7u."},{"id":"gmk_screw","n":"GMK Screw-in (PCB)","t":"screw","eur":20.4,"ex":0,"lube":false,"note":"Estabilizadores tipo Cherry de calidad sólida y sobrios, vienen desmontados; 4x2u + 6.25u ($19)."},{"id":"zeal_v2","n":"Zeal Transparent Gold-Plated Screw-in V2","t":"screw","eur":24.2,"ex":0,"lube":false,"note":"Un clásico 'endgame' de toda la vida: carcasa transparente y cables bañados en oro; 4x2u + 6.25u ($22,50)."},{"id":"akko_screw","n":"Akko Screw-in","t":"screw","eur":17.84,"ex":1,"lube":false,"note":"Opción económica con cables bañados en oro y almohadilla de teflón; trae de sobra para teclado completo (9x2u + 6.25u + 7u), sin arandelas."},{"id":"cherry_clip","n":"Cherry Clip-in (PCB)","t":"clip","eur":10.8,"ex":0,"lube":false,"note":"El estándar original de encaje a presión en PCB: barato y fiable pero hay que lubricarlo para quitar el traqueteo; 4x2u + 6.25u + cable 7u ($10)."},{"id":"tx_ap_clip","n":"TX AP Clip-in (Rev.4)","t":"clip","eur":17.5,"ex":0,"lube":false,"note":"La versión clip-in de los 'Almost Perfect' para PCBs sin agujero de tornillo; kit TKL 4x2u + 6.25u + 7u (15 GBP)."},{"id":"everglide_panda_v3","n":"Everglide Panda V3 Plate-mount","t":"plate","eur":11.95,"ex":1,"lube":false,"note":"Los plate-mount baratos más populares, buen sonido tras lubricarlos; set 4x2u + 6.25u."},{"id":"gateron_plate_v2","n":"Gateron Plate-mount V2","t":"plate","eur":12.95,"ex":1,"lube":true,"note":"Vienen lubricados de fábrica (según color), listos para montar en placa; versión Silver para switches de recorrido corto."},{"id":"cherry_plate_gold","n":"Cherry Plate-mount Gold-Plated","t":"plate","eur":20.2,"ex":0,"lube":false,"note":"Cherry auténticos con cables bañados en oro para montar en placa; 4x2u + 6.25u o 7u ($18,75 en Zeal)."}]; // precios medios en € (oct. 2026), juego para 60–75%
 const stabProd=()=>STAB_PROD.find(p=>p.id===st.stabModel&&p.t===st.stab)||null;
+function hasStab(k){return !k.dev&&(k.w>=2||k.h>=2)}
+function stabOffset(k){return k.w>=7?3:k.w>=6?2.625:.625}
 function stabCount(){const {keys}=buildLayout(st.size,st.std==="iso");let s2=0,sp=0;for(const k of keys){if(hasStab(k)){if(k.w>=6)sp++;else s2++}}return{s2,sp}}
 function stabLine(){const {s2,sp}=stabCount(),p=[],en=I18N.lang==="en";if(s2)p.push(en?`${s2}× 2u`:`${s2} de 2u`);if(sp)p.push(en?`${sp}× spacebar`:`${sp} de barra espaciadora`);return p.length?p.join(" + "):en?"none":"ninguno"}
 // La clave histórica guarda tamaño, formato, material, color, marca y modelo del switch.
@@ -767,20 +769,20 @@ function renderKitCard(){const k=KITS[+$("#kitSel").value];const box=$("#kitCard
   if(k.src.length){const sr=document.createElement("div");sr.className="hint";sr.append("Fuentes: ");k.src.forEach((u,i)=>{const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";a.textContent=(new URL(u)).hostname.replace(/^www\./,"");sr.append(a);if(i<k.src.length-1)sr.append(" · ")});box.appendChild(sr)}}
 const KITCOL={};
 function kitState(i,base){const k=KITS[i];if(!k)return null;const col=k.col[KITCOL[k.m]||0][1],s=cloneSt(base||DEFAULT);
-  Object.assign(s,{size:k.size,material:k.mat,caseColor:"#"+hex6(col),floating:false,media:false,wrist:false,sideLight:k.rgb==="side light",rgb:k.rgb!=="none",kit:`${k.b} ${k.m}`,name:`${k.b} ${k.m}`,retail:0,retailKey:""});
+  Object.assign(s,{size:k.size,material:k.mat,caseColor:"#"+hex6(col),floating:false,media:false,wrist:false,sideLight:k.rgb==="side light",rgb:k.rgb!=="none",caseModel:`${k.b} ${k.m}`,customBase:false,kit:`${k.b} ${k.m}`,name:`${k.b} ${k.m}`,retail:0,retailKey:""});
   s.look=Object.assign({},DEFAULT.look,{w:"none"},k.look||{});delete s.look.k;
   if(k.stab.type)s.stab=k.stab.type;s.stabModel="";
   s.plat=/magn/i.test(k.hs||"")?"he":"mx";withSt(s,()=>ensureCompat(true));return s}
 function applyKit(i){const k=KITS[i];if(!k)return;const old=`${st.sw.brand} ${st.sw.name}`;replaceSt(kitState(i,st));const nw=`${st.sw.brand} ${st.sw.name}`;
   K3.refit=true;render();const back=st.look.w!=="none"||st.look.b==="back";
-  toast(I18N.lang==="en"?`${k.b} ${I18N.T(k.m)} built: ${old!==nw?`${old} doesn't work on this keyboard, changed to ${nw}; `:"your switches and "}keycaps are kept${back?" · choose the Back view in 3D to see the weight and the USB":""}`
-    :`${k.b} ${k.m} montado: ${old!==nw?`${old} no vale en este teclado, cambiado a ${nw}; `:"tus switches y "}keycaps se mantienen${back?" · elige la vista Trasera en 3D para ver el peso y el USB":""}`)}
+  toast(I18N.lang==="en"?`${k.b} ${I18N.T(k.m)} built: ${old!==nw?`${old} doesn't work on this keyboard, changed to ${nw}; `:"your switches and "}keycaps are kept${back?" · choose Underside or USB-C in 3D for details":""}`
+    :`${k.b} ${k.m} montado: ${old!==nw?`${old} no vale en este teclado, cambiado a ${nw}; `:"tus switches y "}keycaps se mantienen${back?" · vistas 3D Base y USB-C para ver los detalles":""}`)}
 function presetState(i,vi,base){
   const pr=PRESETS[i];if(!pr)return null;const [brand,model,cfg0]=pr;
   const vv=cfg0.vars&&cfg0.vars[vi|0],cfg=Object.assign({},cfg0,vv?Object.fromEntries(Object.entries(vv).filter(([k])=>k!=="n"&&k!=="c")):{});delete cfg.vars;
   const s=cloneSt(base||DEFAULT);
   Object.assign(s,{profile:"cherry",rgb:false,keyOv:{},accEsc:false,accEnter:false,accArrows:false,spaceColor:"alpha",view:"caps",legendPos:"corner",
-    legStyle:"print",capMat:"PBT",floating:false,media:false,wrist:false,sideLight:false,rgbMode:"wave",rgbColor:"#ffffff",screen:"clock",stab:"plate",stabModel:"",kana:"off",kanaCol:"",kit:""},JSON.parse(JSON.stringify(cfg)),{name:`${brand} ${model}`});
+    legStyle:"print",capMat:"PBT",floating:false,media:false,wrist:false,sideLight:false,rgbMode:"wave",rgbColor:"#ffffff",screen:"clock",stab:"plate",stabModel:"",kana:"off",kanaCol:"",kit:""},JSON.parse(JSON.stringify(cfg)),{caseModel:`${brand} ${model}`,customBase:false,name:`${brand} ${model}`});
   s.look=Object.assign({},DEFAULT.look,{w:"none"},cfg.look||{});delete s.look.k;s.grad=Object.assign({},DEFAULT.grad);s.pat=Object.assign({},DEFAULT.pat);s.kcPrice=0;
   s.plat=platOfSw(s.sw);
   delete s.info;delete s.lookInfo;s.retail=cfg.price||0;delete s.price;delete s.priceX;s.retailKey=withSt(s,retailKey);return s}
@@ -799,14 +801,13 @@ function presetInfo(pr){const c=pr[2],f=[],t=I18N.T,en=I18N.lang==="en",prof=PRO
 function retailKey(){return [st.size,st.std,st.material,st.caseColor,st.sw.brand,st.sw.name].join("|")}
 
 /* ============ estado ============ */
-const DEFAULT={name:I18N.T("Mi teclado"),size:"65",std:I18N.lang==="en"?"ansi":"iso",lang:I18N.lang,material:"alu",caseColor:"#4a4d52",
+const DEFAULT={caseModel:"",customBase:false,name:I18N.T("Mi teclado"),size:"65",std:I18N.lang==="en"?"ansi":"iso",lang:I18N.lang,material:"alu",caseColor:"#4a4d52",
   sw:Object.assign({},BASE_SW.find(x=>x.name==="Oil King")),themeName:"Carbón",theme:Object.assign({},THEMES[0][1]),
   profile:"cherry",legendPos:"corner",spaceColor:"alpha",accEsc:true,accEnter:true,accArrows:false,view:"caps",mode:"2d",bg:0,keyOv:{},screen:"clock",rgb:false,
   legStyle:"print",capMat:"PBT",floating:false,media:false,wrist:false,sideLight:false,rgbMode:"wave",rgbColor:"#ffffff",stab:"screw",stabModel:"",kit:"",retail:0,retailKey:"",plat:"mx",kana:"off",kanaCol:"",
   grad:{on:false,c1:"#ff7a59",c2:"#8a5cff",c3:"",dir:"h",leg:"auto"},pat:{id:"none",col:"#ffffff",op:.7},kcPrice:0,
   look:{b:"none",bs:"silver",bt:"",u:"left",w:"plate",wf:"mirror",t:0,ind:"none",e:"auto",f:0,a:0,scr:"",sh:"",c2:""}};
 const LOOK_OPT={b:["none","tr","tc","tl","br","arrows","front","back","space"],bs:["silver","gold","black","printed","light"],u:["left","center","right","sl","sr","front"],w:["none","bar","plate","large","glass"],wf:["mirror","brushed","pvd","colored"],ind:["none","tr","arrows","esc"],e:["auto","chamfer","diamond","round","sharp"],sh:["","split","evo","evo75","halo","skel","skel2","retro","rails"],scr:["","fr","frk","under","key","top","end"]};
-const VERSION="v42 · dic 2026";
 let st=JSON.parse(JSON.stringify(DEFAULT));
 const swF={q:"",type:"all",brand:""};
 
@@ -851,6 +852,15 @@ function sanitize(o){
   if(s.stock===1)n.sw.stock=1;
   n.retail=Number(n.retail)>0&&Number(n.retail)<2000?Number(n.retail):0;n.retailKey=String(n.retailKey).slice(0,80);
   n.name=String(n.name).slice(0,60);
+  if(!("caseModel" in o)){
+    const old=n.kit||(n.retailKey?n.name:"");
+    if(BASE_PROFILES.has(old)){
+      n.caseModel=old;
+      const orig=(n.kit?kitByName(old):PRESETS.find(([b,m])=>b+" "+m===old)?.[2])?.look;
+      n.customBase=n.look.w!==(orig?.w||"none")||n.look.wf!==(orig?.wf||DEFAULT.look.wf)
+    }
+  }
+  if(!BASE_PROFILES.has(n.caseModel))n.caseModel="";
   n.themeName=String(n.themeName).slice(0,50);
   n.keyOv=cleanOv(o.keyOv);
   return n;
@@ -1329,7 +1339,10 @@ function cpInit(){
 
 /* ============ UI ============ */
 function setPressed(container,val){container.querySelectorAll("button[data-v]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===String(val))))}
-function bindSeg(id,key){const c=$("#"+id);c.addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;st[key]=b.dataset.v;render()})}
+function bindSeg(id,key){const c=$("#"+id);c.addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;
+    st[key]=b.dataset.v;
+    if(key==="stab"&&st.stabModel&&!STAB_PROD.some(p=>p.id===st.stabModel&&p.t===st.stab))st.stabModel="";
+    render()})}
 
 // Crea los catálogos al abrir el panel, antes de medir su altura para el acordeón.
 function lazyPanel(id,draw){
@@ -1349,16 +1362,15 @@ function lazyPanel(id,draw){
 }
 function buildStaticUI(){
   lazyPanel("secSw",renderSwList);
-  initTools();
+  initTools();initLighting();
+  $("#baseStyle").onchange=e=>{st.customBase=e.target.value==="custom";render()};
   $("#size").innerHTML=Object.keys(SIZES).map(k=>`<button data-v="${k}">${SIZES[k].c}</button>`).join("");
   ["size","std","lang","kana","legendPos","spaceColor","view","mode","screen","legStyle","capMat","stab"].forEach(id=>bindSeg(id,id));
   $("#stabModel").addEventListener("change",e=>{st.stabModel=e.target.value;render()});
-  $("#stab").addEventListener("click",()=>{setTimeout(()=>{if(st.stabModel&&!STAB_PROD.some(p=>p.id===st.stabModel&&p.t===st.stab)){st.stabModel="";render()}},0)});
   ["floating","media","sideLight","wrist"].forEach(id=>$("#"+id).addEventListener("change",e=>{st[id]=e.target.checked;render()}));
   $("#rgbMode").addEventListener("change",e=>{st.rgbMode=e.target.value;if(st.rgbMode!=="wave")st.rgb=true;render()});
   $("#rgbColor").addEventListener("input",e=>{st.rgbColor=e.target.value;st.rgbMode="solid";st.rgb=true;render()});
   $("#camFit").addEventListener("click",()=>camTo(K3.view||"iso"));
-  $("#ver").textContent=VERSION;
   $("#patId").innerHTML=Object.entries(PATTERNS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
   const gUp=()=>{K3.group&&(K3.groupN=0);render()};
   $("#gradOn").addEventListener("change",e=>{st.grad.on=e.target.checked;if(st.grad.on)st.themeName="Degradado personalizado";gUp()});
@@ -1370,7 +1382,7 @@ function buildStaticUI(){
   $("#patCol").addEventListener("input",e=>{st.pat.col=e.target.value;gUp()});
   $("#patOp").addEventListener("input",e=>{st.pat.op=+e.target.value;gUp()});
   document.querySelectorAll("[data-l]").forEach(e=>e.addEventListener(e.tagName==="SELECT"?"change":"input",()=>{const k=e.dataset.l;let v=e.value;
-    if(k==="t")v=+v;if(k==="f"||k==="a")v=Number(v)||0;st.look[k]=v;render(k!=="scr")}));
+    if(k==="t")v=+v;if(k==="f"||k==="a")v=Number(v)||0;st.look[k]=v;if(k==="w"||k==="wf")st.customBase=true;render(k!=="scr")}));
   {const brands=[...new Set(KITS.map(k=>k.b))];$("#kitSel").innerHTML=brands.map(b=>`<optgroup label="${b}">${KITS.map((k,i)=>k.b===b?`<option value="${i}">${k.b} ${k.m}${k.caseOnly?" · solo carcasa":""} · ${k.px?"":"~"}${fmtE(k.price)}</option>`:"").join("")}</optgroup>`).join("");}
   $("#kitSel").addEventListener("change",renderKitCard);renderKitCard();
   $("#kitB").addEventListener("click",()=>applyKit(+$("#kitSel").value));
@@ -1379,7 +1391,13 @@ function buildStaticUI(){
     im.onload=()=>{const M=480,sc=Math.min(1,M/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(im.width*sc));cv.height=Math.max(1,Math.round(im.height*sc));
       cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);SCREEN.img=cv.toDataURL("image/jpeg",.9);SCREEN.el=null;
       if(!store.set("keeblab-screenimg",SCREEN.img))toast("La imagen se verá ahora, pero no se pudo guardar en el navegador");st.screen="img";render()};im.src=url});
-  setInterval(()=>{if(!hasScreen()||st.screen!=="clock")return;if(st.mode==="3d"&&K3.screenTex){drawScreen(K3.screenTex.cv);K3.screenTex.tx.needsUpdate=true;K3.dirty=true}else if(st.mode!=="3d")renderKeyboard()},30000);
+  setInterval(()=>{if(K3.pair){
+    for(const {state,screenTex:t} of K3.pair)if(t&&state.screen==="clock"){
+      withSt(state,()=>drawScreen(t.cv));t.tx.needsUpdate=true;K3.dirty=true
+    }
+    return
+  }
+  if(!hasScreen()||st.screen!=="clock")return;if(st.mode==="3d"&&K3.screenTex){drawScreen(K3.screenTex.cv);K3.screenTex.tx.needsUpdate=true;K3.dirty=true}else if(st.mode!=="3d")renderKeyboard()},30000);
   $("#autoRot").addEventListener("click",()=>{K3.auto=!K3.auto;if(K3.ctl){K3.ctl.autoRotate=K3.auto;K3.dirty=true}$("#autoRot").setAttribute("aria-pressed",String(K3.auto))});
   document.querySelectorAll("[data-cam]").forEach(b=>b.addEventListener("click",()=>camTo(b.dataset.cam)));
   $("#material").innerHTML=Object.entries(MATERIALS).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join("");
@@ -1403,9 +1421,9 @@ function buildStaticUI(){
   ["accEsc","accEnter","accArrows"].forEach(id=>$("#"+id).addEventListener("change",e=>{st[id]=e.target.checked;render()}));
   $("#name").addEventListener("input",e=>{st.name=e.target.value;renderSoon(true);if(K3.screenTex&&st.screen==="name"){drawScreen(K3.screenTex.cv);K3.screenTex.tx.needsUpdate=true;K3.dirty=true}});
   $("#bg").innerHTML=BGS.map((b,i)=>`<option value="${i}">${b[0]}</option>`).join("");
-  initQuality();
-  $("#camSel").addEventListener("change",e=>camTo(e.target.value));
-  $("#bg").addEventListener("change",e=>{st.bg=+e.target.value;render()});
+  initQuality();initKeyAudio();
+  $("#camSel").addEventListener("change",e=>e.target.value==="port"?inspectPort():camTo(e.target.value));
+  $("#bg").addEventListener("change",e=>{st.bg=+e.target.value;render(false,true)});
   // switches
   $("#swType").innerHTML=TYPE_FILTERS.map(([v,n])=>`<button data-v="${v}">${n}</button>`).join("");
   $("#swType").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;swF.type=b.dataset.v;renderSwList()});
@@ -1413,7 +1431,7 @@ function buildStaticUI(){
   $("#swBrand").addEventListener("change",e=>{swF.brand=e.target.value;renderSwList()});
   $("#swList").addEventListener("click",e=>{const b=e.target.closest(".swi");if(!b)return;const s=allSw()[+b.dataset.i];if(!s)return;
     if(!swCompat(s)){toast(`${s.brand} ${s.name} no es compatible: este teclado es ${PLAT[st.plat].toLowerCase()}. ${st.plat==="he"?"Solo admite switches magnéticos.":st.plat==="mx"?"Los magnéticos necesitan un PCB Hall effect.":"Cambia el tipo de PCB si vas a montar otro."}`);return}
-    st.sw=Object.assign({},s);render()});
+    st.sw=Object.assign({},s);render();if(keyAudio.on)previewSwitch(st)});
   $("#plat").addEventListener("change",e=>{st.plat=e.target.value;ensureCompat();renderSwList();render()});
   $("#cType").innerHTML=Object.entries(TYPES).map(([k,n])=>`<option value="${k}">${n}</option>`).join("");
   $("#cHousing").innerHTML=Object.entries(HOUSING_N).map(([k,n])=>`<option value="${k}">${n}</option>`).join("");
@@ -1490,8 +1508,15 @@ function renderSwCur(){
   const d=document.createElement("i");d.className="dot";d.style.background=s.stem;c.appendChild(d);
   const w=document.createElement("div");const b=document.createElement("b");b.textContent=`${s.brand} ${s.name}`;w.appendChild(b);
   const sp=document.createElement("span");sp.textContent=swLine(s)+(s.type==="EC"?" · no compatible MX":"")+(s.type==="HE"?" · solo placas HE":"")+(s.type==="AO"?" · solo teclados Razer ópticos":"")+(swCompat(s)?"":" · ⚠ no compatible con este PCB")+(s.v?" · ✓ comprobado":" · valores orientativos")+(s.eur?` · ${s.ex?"":"≈ "}${fmtE(s.eur)}/ud (${keyCount(buildLayout(st.size,st.std==="iso").keys)} uds ≈ ${fmtE(s.eur*keyCount(buildLayout(st.size,st.std==="iso").keys))})`:/de serie/i.test(s.name)?" · viene con el teclado":"");w.appendChild(sp);if(!s.stock&&!/de serie/i.test(s.name))w.appendChild(buyLinks(`${s.brand} ${s.name} switches`,"sm"));c.appendChild(w);
-  const snd=document.createElement("button");snd.className="btn snd";snd.type="button";snd.innerHTML=ico("volume-2")+"Sonido";snd.title="Abre en YouTube el sound test de este switch";
-  snd.addEventListener("click",()=>{const stock=/de serie/i.test(s.name),q=stock?`${st.name||s.brand} keyboard sound test`:`${s.brand} ${s.name.replace(/\(.*?\)/g,"")} switch sound test`;window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q.replace(/\s+/g," ").trim()),"_blank","noopener")});c.appendChild(snd);
+  const preview=document.createElement("button");
+  preview.className="btn snd";preview.id="swPreview";preview.dataset.noi18n="";
+  preview.innerHTML=ico("volume-2")+(I18N.lang==="en"?"Listen":"Escuchar");
+  preview.onclick=()=>{setSound(true);previewSwitch(st)};
+  const hint=document.createElement("span");hint.id="swAudioLabel";hint.dataset.noi18n="";
+  w.append(hint);
+  const links=document.createElement("footer");links.append(preview);c.append(links);
+  const snd=document.createElement("button");snd.className="btn snd";snd.type="button";snd.textContent="YouTube";snd.title="Abre en YouTube el sound test de este switch";
+  snd.addEventListener("click",()=>{const stock=/de serie/i.test(s.name),q=stock?`${st.name||s.brand} keyboard sound test`:`${s.brand} ${s.name.replace(/\(.*?\)/g,"")} switch sound test`;window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q.replace(/\s+/g," ").trim()),"_blank","noopener")});links.appendChild(snd);
 }
 function addCustom(){
   const brand=$("#cBrand").value.trim(),name=$("#cName").value.trim();
@@ -1576,10 +1601,19 @@ function initPaint(){
   $("#artFile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(f)addArtImage(f)});
   $("#kb").addEventListener("click",e=>{if(!PAINT.on)return;const g=e.target.closest("[data-id]");if(g)paintKey(g.getAttribute("data-id"))});
   const box=$("#three");
-  box.addEventListener("pointerdown",e=>{PAINT.down=[e.clientX,e.clientY]});
+  box.addEventListener("pointerdown",e=>{
+    PAINT.down=e.target===K3.r?.domElement&&e.button===0&&e.isPrimary?[e.clientX,e.clientY]:null;
+    if(PAINT.down&&!PAINT.on)unlockSound()
+  });
+  box.addEventListener("pointercancel",()=>{PAINT.down=null});
   box.addEventListener("pointerup",e=>{if(!PAINT.on&&PAINT.down&&K3.ok&&K3.group){const [x0,y0]=PAINT.down;if(Math.hypot(e.clientX-x0,e.clientY-y0)<=5){ // sin pintar: el clic pulsa la tecla
       const r=K3.r.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,K3.cam);
-      const id=mechanismHit(rc);if(id){press3D(id,true);setTimeout(()=>press3D(id,false),125)}}}
+      const hit=mechanismHit(rc);PAINT.down=null;
+      if(hit){
+        const {id,side}=hit;if(K3.cmp)cmpSelect(side);
+        const pressed=press3D(id,true,side);
+        if(pressed)setTimeout(()=>{if(K3.press.get(pressed.key)===pressed)press3D(id,false,side)},102)
+      }}}
     if(!PAINT.on||!PAINT.down||!K3.ok)return;const [x0,y0]=PAINT.down;PAINT.down=null;
     if(Math.hypot(e.clientX-x0,e.clientY-y0)>5)return;
     const r=K3.r.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
@@ -1617,7 +1651,7 @@ function addArtImage(file){
     PAINT.art="img:"+id;PAINT.mode="art";renderArts();if(!PAINT.on)setPaint(true);toast("Artisan añadido: haz clic en una tecla")};
   img.onerror=()=>{URL.revokeObjectURL(url);toast("No se pudo abrir la imagen")};img.src=url;
 }
-function setPaint(on){PAINT.on=on;$("#paintB").setAttribute("aria-pressed",String(on));$("#paintB").innerHTML=ico("brush")+(on?"Pincel activado (clic para soltarlo)":"Activar pincel");
+function setPaint(on){if(on&&K3.cmp)cmp3DExit();PAINT.on=on;$("#paintB").setAttribute("aria-pressed",String(on));$("#paintB").innerHTML=ico("brush")+(on?"Pincel activado (clic para soltarlo)":"Activar pincel");
   $("#paintbox").classList.toggle("on",on);document.body.classList.toggle("painting",on);
   if(on&&st.view==="switches"){st.view="caps";render()}
   if(on)toast("Pincel activado: haz clic en las teclas")}
@@ -1732,13 +1766,13 @@ function randomBuild(){st.plat="mx";setTimeout(()=>{ensureCompat(true);render()}
   if(R()<.33){ // a veces, un kit real del catálogo en el color que mejor pegue con el pack
     const opts=[];KITS.forEach((k,ki)=>{if(k.price==null||/magn/i.test(k.hs||""))return;k.col.forEach(([cn,hx],ci)=>opts.push([[ki,ci,cn],harmony(th,hx)+R()*.25]))});
     opts.sort((x,y)=>y[1]-x[1]);const [ki,ci,cn]=wpick(opts.slice(0,8)),k=KITS[ki];KITCOL[k.m]=ci;
-    Object.assign(st,{size:k.size,material:k.mat,caseColor:"#"+hex6(k.col[ci][1]),floating:false,media:false,wrist:false,sideLight:k.rgb==="side light",rgb:k.rgb!=="none",kit:`${k.b} ${k.m}`,name:`${k.b} ${k.m}`,retail:0,retailKey:""});
+    Object.assign(st,{size:k.size,material:k.mat,caseColor:"#"+hex6(k.col[ci][1]),floating:false,media:false,wrist:false,sideLight:k.rgb==="side light",rgb:k.rgb!=="none",caseModel:`${k.b} ${k.m}`,customBase:false,kit:`${k.b} ${k.m}`,name:`${k.b} ${k.m}`,retail:0,retailKey:""});
     st.look=Object.assign({},DEFAULT.look,{w:"none"},k.look||{});delete st.look.k;if(k.stab.type)st.stab=k.stab.type;st.stabModel="";kitTxt=` · kit ${k.b} ${k.m} (${cn})`}
   else{
     const cc=CASE_COLORS.map(c=>[c,harmony(th,c[1])+R()*.3]).sort((x,y)=>y[1]-x[1]).slice(0,4),[cn,ch]=wpick(cc);
     const light=lum(ch)>.6;
     Object.assign(st,{size:wpick([["60",3],["65",4],["75",4],["tkl",2],["100",.8],["40",.4],["65k",1.2],["75k",1.2],["98s",.8],["tklk",.6]].filter(([z])=>SIZES[z])),caseColor:ch,
-      material:wpick([["alu",4],["ecoat",1],["pc",light?1.6:.6],["acr",light?.8:.3],["abs",1.4],["wood",cn==="Nogal"||cn==="Beige retro"?2:.15],["brass",.2]].filter(([m])=>MATERIALS[m])),kit:"",stabModel:"",retail:0,retailKey:"",floating:R()<.12,media:false,wrist:R()<.15});
+      material:wpick([["alu",4],["ecoat",1],["pc",light?1.6:.6],["acr",light?.8:.3],["abs",1.4],["wood",cn==="Nogal"||cn==="Beige retro"?2:.15],["brass",.2]].filter(([m])=>MATERIALS[m])),kit:"",caseModel:"",customBase:false,stabModel:"",retail:0,retailKey:"",floating:R()<.12,media:false,wrist:R()<.15});
     st.look=Object.assign({},DEFAULT.look);st.name="Build aleatoria"}
   st.keyOv={};applyPack.ov=null;
   { // switch: los populares y comprobados salen más; si el tallo combina con el pack, todavía más
@@ -1816,6 +1850,10 @@ function ensureTHREE(){ // three.js y sus extras: en la versión de un solo arch
    Es lo que dibuja los brillos alargados en los chaflanes, la rueda y las keycaps, como en las fotos de producto */
 function studioEnv(){const sc=new THREE.Scene(),room=new THREE.Mesh(new THREE.BoxGeometry(30,16,30),new THREE.MeshBasicMaterial({color:0x2b2b31,side:THREE.BackSide}));room.position.y=6;sc.add(room);
   const panel=(w,h,col,k,pos,look)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(col).multiplyScalar(k),side:THREE.DoubleSide}));m.position.set(...pos);m.lookAt(...look);sc.add(m)};
+  // Bordes del difusor y tiras verticales en los flancos para iluminar los plásticos oscuros.
+  panel(17,11,0xfff8ee,1.65,[-6.3,11.55,-5.25],[0,0,0]);
+  panel(.6,9,0xffefd7,5.4,[11,2,6],[0,1,0]);
+  panel(.48,8,0xd4eaff,4.7,[-12,2,-5],[0,1,0]);
   panel(15,9,0xfffbf4,5.8,[-6,11,-5],[0,0,0]);
   panel(2,12,0xfff0db,3.8,[-13,5,6],[0,1,0]);
   panel(3,10,0xdbeaff,5.2,[12,6,-5],[0,1,0]);
@@ -1823,6 +1861,9 @@ function studioEnv(){const sc=new THREE.Scene(),room=new THREE.Mesh(new THREE.Bo
   panel(17,4,0xffffff,1.65,[-5,4,14],[0,1,0]);
   panel(13,2.7,0xe5edff,3.8,[7,-1.3,12],[0,2,0]);
   panel(10,1,0xf6f7ff,2.4,[8,.1,14],[0,1,0]);
+  // Difusores bajos que se reflejan en los pesos pulidos al voltear el teclado.
+  panel(.4,2.1,0xe7eeff,1.45,[-1.28,-1.58,-.38],[0,0,0]);
+  panel(.17,1.8,0xffeed9,1.28,[1.1,-1.53,.61],[0,0,0]);
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshBasicMaterial({color:0x49484a}));fl.rotation.x=-Math.PI/2;fl.position.y=-1.9;sc.add(fl);
   return sc}
 function init3D(){
@@ -1840,12 +1881,14 @@ function init3D(){
     box.insertBefore(r.domElement,box.firstChild);
     const scene=new THREE.Scene();
     const pm=new THREE.PMREMGenerator(r),studio=studioEnv();
-    scene.environment=pm.fromScene(studio,.04).texture;pm.dispose();dispose3D(studio);
+    scene.environment=pm.fromScene(studio,.024).texture;pm.dispose();dispose3D(studio);
     const cam=new THREE.PerspectiveCamera(26,1,.1,400);
     const ctl=new THREE.OrbitControls(cam,r.domElement);
-    ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*.485; // la cámara no baja por debajo de la mesa
-    ctl.dampingFactor=.08;ctl.autoRotateSpeed=1.4;ctl.minDistance=4;ctl.maxDistance=120;
-    scene.add(new THREE.HemisphereLight(0xe4edff,0xd7c3ae,.17));
+    ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI-.001;initPointZoom(r.domElement,ctl,cam);
+    ctl.dampingFactor=.08;ctl.autoRotateSpeed=1.4;ctl.minDistance=.72;ctl.maxDistance=120;
+    const hemi=new THREE.HemisphereLight(0xe4edff,0xd7c3ae,.17);
+    const under=new THREE.DirectionalLight(0xffffff,.82);
+    scene.add(hemi,under);
     const sun=new THREE.DirectionalLight(0xfff6ea,.84);
     sun.position.set(-11,21,-10);sun.castShadow=true;
     Object.assign(sun.shadow.camera,{near:1,far:65});
@@ -1855,11 +1898,11 @@ function init3D(){
     const strip=new THREE.DirectionalLight(0xf4f8ff,.22);strip.position.set(7,2,18);scene.add(strip);
     const rim=new THREE.DirectionalLight(0xd2e4ff,.36);
     rim.position.set(13,5,-12);scene.add(rim);
-    K3.sun=sun;
+    Object.assign(K3,{sun,under,fill,rim,strip,hemi});
     const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({opacity:.045}));
     floor.renderOrder=-2;
     floor.rotation.x=-Math.PI/2;floor.position.y=-.002;floor.receiveShadow=true;scene.add(floor);K3.floor=floor;
-    Object.assign(K3,{r,scene,cam,ctl,ok:true});setShadowSize();updateDesk.kind=null;updateDesk();
+    Object.assign(K3,{r,scene,cam,ctl,ok:true});applyLighting();setShadowSize();updateDesk.kind=null;updateDesk();
     // solo se desactiva el auto-encuadre si el usuario mueve de verdad la cámara (un clic suelto no cuenta)
     ctl.addEventListener("start",()=>{K3.anim=null;K3.drag=true;$("#hint3d").style.opacity="0"});
     ctl.addEventListener("end",()=>{K3.drag=false;clearTimeout(K3.hiT);K3.hiT=setTimeout(restoreRes,250)});
@@ -1873,7 +1916,7 @@ function init3D(){
 function camKeep(){ // guarda dirección y zoom relativo del usuario para conservarlos al cambiar de tamaño
   if(!K3.box)return null;const t=K3.ctl.target.clone(),off=K3.cam.position.clone().sub(t),dir=off.clone().normalize();
   return{t,dir,k:off.length()/fitDist(dir,t)}}
-function camRestore(kp,anim){const t=camTarget(),p=t.clone().addScaledVector(kp.dir,Math.max(.2,kp.k)*fitDist(kp.dir,t));
+function camRestore(kp,anim){const t=kp.t,p=t.clone().addScaledVector(kp.dir,kp.k*fitDist(kp.dir,t));
   if(anim){K3.anim={t:0,s:performance.now(),p0:K3.cam.position.clone(),p1:p,t0:K3.ctl.target.clone(),t1:t}}
   else{K3.anim=null;K3.cam.position.copy(p);K3.ctl.target.copy(t);K3.ctl.update()}K3.dirty=true}
 function resize3D(){if(!K3.ok)return;const b=$("#three"),w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;
@@ -1881,27 +1924,29 @@ function resize3D(){if(!K3.ok)return;const b=$("#three"),w=b.clientWidth,h=b.cli
   const kp=!K3.autoFrame&&K3.dims?camKeep():null;
   K3.basePR=studioPixelRatio(w,h);K3.lowRes=false;K3.r.setPixelRatio(K3.basePR);
   K3.r.setSize(w,h,false);K3.cam.aspect=w/h;K3.cam.updateProjectionMatrix();
+  if(K3.pair&&K3.cmp.stack!==(w/h<1.84)){
+    K3.autoFrame=true;positionPair();return
+  }
   if(K3.autoFrame&&K3.dims){K3.anim=null;K3.cam.position.copy(camPos(K3.view));K3.ctl.target.copy(camTarget());K3.ctl.update()}
   else if(kp)camRestore(kp,false);
   K3.dirty=true}
 function loop3D(){ // solo dibuja cuando algo cambia (cámara, animación, giro auto o escena nueva)
   K3.raf=requestAnimationFrame(loop3D);
   let need=K3.dirty;
-  if(K3.anim){const a=K3.anim;a.t=Math.min(1,(performance.now()-a.s)/(RM.matches?1:(a.dur||620)));const e=a.dur?EASE.inOutCubic(a.t)*.35+EASE.outExpo(a.t)*.65:EASE.outExpo(a.t);
-    K3.cam.position.lerpVectors(a.p0,a.p1,e);K3.ctl.target.lerpVectors(a.t0,a.t1,e);if(a.t>=1)K3.anim=null;need=true}
+  if(K3.anim){const a=K3.anim;a.t=Math.min(1,(performance.now()-a.s)/(RM.matches?1:(a.dur||620)));const u=a.t,e=u*u*(3-2*u);
+    cameraArc(a,e);if(a.t>=1)K3.anim=null;need=true}
   if(stepAsm())need=true;
   if(stepPress())need=true;
-  if(K3.drop){const D=K3.drop,now=performance.now();let done=true;
-    for(const q of D.L){const t=Math.min(1,Math.max(0,(now-D.s-q.d)/560));if(t<1)done=false;q.o.position.y=q.y+.7*(1-EASE.outBack(t,.9))}
-    if(done){K3.drop=null;K3.r.shadowMap.needsUpdate=true}need=true}
-  if(K3.ctl.update())need=true;
+  if(need||K3.drag||K3.auto||K3.damping){
+    K3.damping=K3.ctl.update();need=need||K3.damping
+  }
   if(need){K3.dirty=false;K3.r.render(K3.scene,K3.cam);adaptRes();emptyTrash()}
   else K3.lastF=0;
 }
 function adaptRes(){ // mide el ritmo real de fotogramas mientras hay movimiento
-  const now=performance.now();if(!K3.lastF){K3.lastF=now;return}const dt=now-K3.lastF;K3.lastF=now;if(dt>250)return;
-  K3.ft=K3.ft?K3.ft*.85+dt*.15:dt;
-  if(!K3.lowRes&&K3.ft>30&&K3.basePR>1.05&&(K3.drag||K3.anim||K3.asm)){K3.lowRes=true;K3.r.setPixelRatio(Math.max(1,K3.basePR*.6));K3.dirty=true}
+  const now=performance.now();if(!K3.lastF){K3.lastF=now;return}const dt=now-K3.lastF;K3.lastF=now;if(dt>250&&!K3.drag&&!K3.anim&&!K3.asm)return;
+  K3.ft=K3.ft?K3.ft*.8+Math.min(dt,100)*.2:Math.min(dt,100);
+  if(!K3.lowRes&&K3.ft>27&&K3.basePR>1.05&&(K3.drag||K3.anim||K3.asm)){K3.lowRes=true;K3.r.setPixelRatio(Math.max(1,K3.basePR*.55));K3.dirty=true}
   clearTimeout(K3.hiT);K3.hiT=setTimeout(restoreRes,300)}
 function restoreRes(){if(K3.lowRes&&!K3.drag){K3.lowRes=false;K3.ft=0;K3.r.setPixelRatio(K3.basePR);K3.r.shadowMap.needsUpdate=true;K3.dirty=true}}
 function emptyTrash(){if(K3.trash&&K3.trash.length){const t=K3.trash;K3.trash=[];t.forEach(dispose3D);const u=K3.legUsed||new Set();LEGC.forEach((tx,k)=>{if(!u.has(k))tx.dispose()})}}
@@ -1911,10 +1956,10 @@ function schedule3D(){
   if(!K3.tried)init3D();if(!K3.ok)return;
   if(!K3.raf)K3.raf=requestAnimationFrame(loop3D);
   clearTimeout(K3.pending); // agrupa cambios seguidos (p.ej. arrastrar un selector de color)
-  K3.pending=setTimeout(()=>{K3.pending=0;resize3D();K3.cmp?buildCompare():build3D()},K3.group?70:0);
+  K3.pending=setTimeout(()=>{K3.pending=0;resize3D();K3.cmp?buildCompare():build3D()},K3.group?(render.inRaf?50:12):0);
 }
 // encuadre por esfera envolvente: cabe entero en cualquier proporción de pantalla y desde cualquier ángulo
-const VIEWS={front:[0,.36,1],side:[1,.32,0],top:[0,1,.002],iso:[-.49,.68,1],back:[0,.35,-1]};
+const VIEWS={front:[0,.36,1],side:[1,.32,0],top:[0,1,.002],iso:[-.49,.68,1],back:[0,.19,-1],bottom:[.045,-1,.34]};
 function camTarget(){return K3.box?K3.box.getCenter(new THREE.Vector3()):new THREE.Vector3(0,.7,0)}
 function camPos(view){return camTarget().addScaledVector(new THREE.Vector3(...(VIEWS[view]||VIEWS.iso)).normalize(),fitDist(new THREE.Vector3(...(VIEWS[view]||VIEWS.iso)).normalize(),camTarget()))}
 function fitDist(dir,t){ // ajuste exacto con perspectiva: todas las esquinas de la caja del modelo dentro del 93% de la imagen (la caja sobresale de la silueta real)
@@ -1924,268 +1969,11 @@ function fitDist(dir,t){ // ajuste exacto con perspectiva: todas las esquinas de
   let d=box.getSize(new THREE.Vector3()).length()*1.2;
   for(let it=0;it<10;it++){c.position.copy(t).addScaledVector(dir,d);c.up.set(0,1,0);c.lookAt(t);c.updateMatrixWorld(true);
     let mx=0;for(const q of pts){const v=q.clone().project(c);mx=Math.max(mx,Math.abs(v.x),Math.abs(v.y))}
-    const r=mx/.93;if(Math.abs(r-1)<.004)break;d*=1+(r-1)*.85}
+    const r=mx/(K3.cmp?(K3.lh<380?.69:.79):.93);if(Math.abs(r-1)<.004)break;d*=1+(r-1)*.85}
   return d;
 }
 function camTo(view){if(!K3.ok)return;K3.view=view;const cs=$("#camSel");if(cs&&cs.value!==view&&VIEWS[view])cs.value=view;K3.autoFrame=true;K3.anim={t:0,s:performance.now(),p0:K3.cam.position.clone(),p1:camPos(view),t0:K3.ctl.target.clone(),t1:camTarget()};K3.dirty=true}
 function dispose3D(o){o.traverse(m=>{if(m.isInstancedMesh)m.dispose();if(m.geometry&&!m.geometry.userData.keep)m.geometry.dispose();const ms=Array.isArray(m.material)?m.material:(m.material?[m.material]:[]);ms.forEach(x=>{for(const t of[x.map,x.emissiveMap,x.alphaMap])if(t&&!(t.userData&&t.userData.keep))t.dispose();x.dispose()})})}
-function rrShape(w,d,r){const s=new THREE.Shape(),x=-w/2,y=-d/2;r=Math.min(r,w/2,d/2);
-  s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+d-r);s.quadraticCurveTo(x+w,y+d,x+w-r,y+d);
-  s.lineTo(x+r,y+d);s.quadraticCurveTo(x,y+d,x,y+d-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
-function isoShape(g,r){ // forma de la L invertida centrada en su caja 1.5 x 2 (y hacia arriba = fondo del teclado)
-  const pts=[[0,0],[1.5,0],[1.5,2],[.25,2],[.25,1],[0,1]].map(([a,b])=>[a,b]);
-  // contracción simple para el hueco entre teclas
-  const p=[[g,g],[1.5-g,g],[1.5-g,2-g],[.25+g,2-g],[.25+g,1-g],[g,1-g]].map(([a,b])=>new THREE.Vector2(a-.75,1-b));
-  const s=new THREE.Shape();
-  const n=p.length;
-  for(let i=0;i<n;i++){const a=p[(i+n-1)%n],b=p[i],c=p[(i+1)%n];
-    const v1=a.clone().sub(b).normalize().multiplyScalar(r),v2=c.clone().sub(b).normalize().multiplyScalar(r);
-    const s1=b.clone().add(v1),s2=b.clone().add(v2);
-    if(i===0)s.moveTo(s1.x,s1.y);else s.lineTo(s1.x,s1.y);
-    s.quadraticCurveTo(b.x,b.y,s2.x,s2.y);}
-  s.closePath();return s;
-}
-function wedge(geo,hBase,zFront,tanA){const p=geo.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);if(y<=0)continue;p.setY(i,y+(y/hBase)*(zFront-p.getZ(i))*tanA)}p.needsUpdate=true;geo.computeVertexNormals()}
-function roundPoly(poly,r,m,ne){
-  const n=poly.length,P=poly.map(q=>new THREE.Vector2(q[0],q[1])),C=[],out=[];
-  for(let i=0;i<n;i++){const A=P[(i+n-1)%n],V=P[i],B=P[(i+1)%n],ra=Math.min(r,A.distanceTo(V)/2-1e-4,B.distanceTo(V)/2-1e-4);
-    C.push([V.clone().add(A.clone().sub(V).normalize().multiplyScalar(ra)),V,V.clone().add(B.clone().sub(V).normalize().multiplyScalar(ra))])}
-  for(let i=0;i<n;i++){const [p1,V,p2]=C[i];
-    for(let j=0;j<=m;j++){const t=j/m,a=(1-t)*(1-t),b=2*(1-t)*t,c=t*t;out.push([a*p1.x+b*V.x+c*p2.x,a*p1.y+b*V.y+c*p2.y])}
-    const q=C[(i+1)%n][0];for(let j=1;j<=ne;j++){const t=j/(ne+1);out.push([p2.x+(q.x-p2.x)*t,p2.y+(q.y-p2.y)*t])}}
-  return out;
-}
-const rectPoly=(w,d,cz=0)=>[[w/2,-d/2+cz],[w/2,d/2+cz],[-w/2,d/2+cz],[-w/2,-d/2+cz]];
-// niveles de la pared de la keycap (de abajo arriba): más niveles = canto superior redondeado y suave
-const CAP_FX=[0,.18,.42,.66,.79,.855,.902,.95,.98,1],CAP_FY=[0,.2,.46,.7,.84,.91,.957,.985,.997,1],CAP_AO=[.10,.19,.34,.54,.73,.84,.93,.97,.99,1];
-// malla de keycap: paredes desde la base hasta la cara superior + cara superior con dish (cilíndrico o esférico)
-function buildCap(bot,top,c,H,tilt,dish,cyl,space=false){
-  const N=bot.length,pos=[],uv=[],idx=[];
-  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;top.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)});
-  const hw=(x1-x0)/2,xc=(x0+x1)/2,tt=Math.tan(tilt);
-  const hd=(z1-z0)/2;
-  const yTop=(x,z,s)=>{
-    const dx=(x-xc)/hw,dz=(z-c[1])/hd;
-    // La barra espaciadora se curva hacia fuera de delante a atrás.
-    const inset=space?-.052*(1-dz*dz):cyl?dish*(1-dx*dx):dish*(1-s*s);
-    return H+tt*(c[1]-z)-inset;
-  };
-  const UV=(x,z)=>[(x-x0)/(x1-x0),1-(z-z0)/(z1-z0)];
-  const FX=CAP_FX,FY=CAP_FY,AO=CAP_AO,ty=top.map(([x,z])=>yTop(x,z,1)),col=[];
-  for(let j=0;j<FX.length;j++)for(let i=0;i<N;i++){const [bx,bz]=bot[i],[tx,tz]=top[i];pos.push(bx+(tx-bx)*FX[j],ty[i]*FY[j],bz+(tz-bz)*FX[j]);uv.push(0,0);col.push(AO[j],AO[j],AO[j])}
-  for(let j=0;j<FX.length-1;j++)for(let i=0;i<N;i++){const a=j*N+i,b=j*N+(i+1)%N,u=(j+1)*N+i,v=(j+1)*N+(i+1)%N;idx.push(a,u,b,b,u,v)}
-  const wallN=idx.length,base=pos.length/3,S=dish===0?[1]:!studioDetail()?[1,.8,.55,.28]:[1,.95,.88,.79,.68,.57,.46,.35,.25,.16,.08,.03];
-  for(const sc of S)for(let i=0;i<N;i++){const x=c[0]+(top[i][0]-c[0])*sc,z=c[1]+(top[i][1]-c[1])*sc;pos.push(x,yTop(x,z,sc),z);uv.push(...UV(x,z));const a=1;col.push(a,a,a)}
-  const ci=pos.length/3;pos.push(c[0],yTop(c[0],c[1],0),c[1]);uv.push(...UV(c[0],c[1]));col.push(1,1,1);
-  for(let r=0;r<S.length-1;r++)for(let i=0;i<N;i++){const o=base+r*N+i,o2=base+r*N+(i+1)%N,n=base+(r+1)*N+i,n2=base+(r+1)*N+(i+1)%N;idx.push(o,n,o2,o2,n,n2)}
-  const lr=base+(S.length-1)*N;for(let i=0;i<N;i++)idx.push(lr+i,ci,lr+(i+1)%N);
-  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setAttribute("color",new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);
-  g.addGroup(0,wallN,1);g.addGroup(wallN,idx.length-wallN,0);g.computeVertexNormals();
-  // Las dos superficies tienen UV independientes. Comparte las normales del labio
-  // para que el reflejo pase de la pared a la cara superior sin un corte.
-  const normals=g.attributes.normal,v=new THREE.Vector3(),w=new THREE.Vector3();
-  for(let i=0;i<N;i++){
-    const wall=base-N+i,face=base+i;
-    v.fromBufferAttribute(normals,wall).add(w.fromBufferAttribute(normals,face)).normalize();
-    normals.setXYZ(wall,v.x,v.y,v.z);normals.setXYZ(face,v.x,v.y,v.z)
-  }
-  return{geo:g,topY:yTop(c[0],c[1],0),topW:x1-x0,topD:z1-z0,c,
-    surface:(x,z)=>yTop(c[0]+x,c[1]+z,Math.hypot(x/hw,z/hd))};
-}
-function capGeo(k,row){
-  const P=PROF3[st.profile]||PROF3.cherry,g=.025,mm=1/19.05;
-  const H=P.h[row]*mm,tilt=P.tl[row]*Math.PI/180,dish=P.dish*mm,segments=studioDetail()?8:4,ne=Math.max(3,Math.round((k.iso?2:Math.max(k.w,k.h))*(studioDetail()?6:3)));
-  let bot,top,c,isoTopD=0;
-  if(k.iso){
-    const L=(gx,gb,gf)=>[[-.75+gx,-1+gb],[.75-gx,-1+gb],[.75-gx,1-gf],[-.5+gx,1-gf],[-.5+gx,-gf],[-.75+gx,-gf]];
-    bot=roundPoly(L(g,g,g),P.rb,segments,ne);top=roundPoly(L(g+P.ix,g+P.ib,g+P.fr),P.rt,segments,ne);c=[.12,-.3];isoTopD=1-2*g-P.ib-P.fr;
-  }else{
-    const R2=(ix,ib,fr)=>[[k.w/2-ix,-k.h/2+ib],[k.w/2-ix,k.h/2-fr],[-k.w/2+ix,k.h/2-fr],[-k.w/2+ix,-k.h/2+ib]];
-    bot=roundPoly(R2(g,g,g),P.rb,segments,ne);top=roundPoly(R2(g+P.ix,g+P.ib,g+P.fr),P.rt,segments,ne);c=[0,(P.ib-P.fr)/2];
-  }
-  const cg=buildCap(bot,top,c,H,tilt,dish,P.cyl&&!k.iso&&k.h<2,k.id==="space");cg.isoTopD=isoTopD;cg.tilt=tilt;cg.dishD=k.id==="space"?0:dish;cg.cyl=P.cyl&&!k.iso&&k.h<2;
-  { // geometría de la cara frontal (para las leyendas impresas en el frontal)
-    const zb=(k.iso?1:k.h/2)-g,zt=zb-P.fr,yt=H+Math.tan(tilt)*(c[1]-zt)-(k.id==="space"?0:(P.cyl&&!k.iso&&k.h<2)?dish:0);
-    const wb=(k.iso?1.25:k.w)-2*g,wt=wb-2*P.ix;cg.front={xc:k.iso?.125:0,zb,zt,yt,w:(wb+wt)/2,wb,wt}}
-  return cg;
-}
-/* artisans en 3D: resina esculpida encima de la keycap.
-   - cada capa rellena sale de la superficie de la tecla (nada flota) y las de encima sobresalen un poco más
-   - los trazos (bigotes, nervios de alas, bocas) son cordones redondos que siguen el dibujo
-   - los brillos semitransparentes se pintan encima como barniz
-   - todo sigue la inclinación de la fila (perfiles esculpidos) y el hueco del dish */
-const ART3=new Map();
-function artShapes(a){
-  if(ART3.has(a.id))return ART3.get(a.id);
-  const ld=new THREE.SVGLoader(),ctx=document.createElement("canvas").getContext("2d");
-  const out=a.L.map(([d,c,o])=>{
-    let kind=!/Z/i.test(d)?"stroke":o?"gloss":"fill";
-    if(kind==="fill"&&c.toLowerCase()===String(a.base).toLowerCase())kind="inlay";
-    const data=ld.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}" fill-rule="evenodd"/></svg>`);
-    const p2=new Path2D(d),pts=[];data.paths.forEach(q=>q.subPaths.forEach(sp=>pts.push(sp.getPoints(24))));
-    const inside=(x,y)=>ctx.isPointInPath(p2,x,y,"evenodd");
-    return{kind,c,d,o:o||1,shapes:kind==="stroke"?null:data.paths.flatMap(q=>THREE.SVGLoader.createShapes(q)),pts,inside}});
-  ART3.set(a.id,out);return out;
-}
-// campo de alturas por capa: distancia al borde -> perfil redondeado (como masilla/resina modelada), se cachea por artisan
-function inflateField(ly,vw,vh){
-  if(ly.field)return ly.field;
-  const s=3,W=Math.ceil(vw*s)+2,H=Math.ceil(vh*s)+2,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
-  c.translate(1,1);c.scale(s,s);c.fill(new Path2D(ly.d),"evenodd");const px=c.getImageData(0,0,W,H).data,D=new Float32Array(W*H),INF=1e9;
-  for(let i=0;i<W*H;i++)D[i]=px[i*4+3]>127?INF:0;
-  const at=(x,y)=>x<0||y<0||x>=W||y>=H?0:D[y*W+x];
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!D[i])continue;D[i]=Math.min(D[i],at(x-1,y)+1,at(x,y-1)+1,at(x-1,y-1)+1.414,at(x+1,y-1)+1.414)}
-  for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const i=y*W+x;if(!D[i])continue;D[i]=Math.min(D[i],at(x+1,y)+1,at(x,y+1)+1,at(x+1,y+1)+1.414,at(x-1,y+1)+1.414)}
-  let dm=0;for(let i=0;i<W*H;i++)dm=Math.max(dm,D[i]);const cap=Math.max(1.5,Math.min(dm/s,vw>200?7:9)); // radio de la "almohada" en unidades del dibujo
-  const f=(x,y)=>{const X=x*s+1,Y=y*s+1,x0=Math.floor(X),y0=Math.floor(Y),tx=X-x0,ty=Y-y0;
-    const d=((at(x0,y0)*(1-tx)+at(x0+1,y0)*tx)*(1-ty)+(at(x0,y0+1)*(1-tx)+at(x0+1,y0+1)*tx)*ty)/s;if(d<=0)return -1;const t=Math.min(1,d/cap);return Math.sqrt(1-(1-t)*(1-t))};
-  return(ly.field={f,cap})}
-function inflateGeo(ly,vw,vh){
-  if(ly.igeo)return ly.igeo;const F=inflateField(ly,vw,vh),g=vw>200?1.6:1.1,nx=Math.ceil(vw/g)+1,ny=Math.ceil(vh/g)+1,pos=[],idx=[],map=new Int32Array(nx*ny).fill(-1);
-  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=i*g,y=j*g,h=F.f(x,y);if(h<0)continue;map[j*nx+i]=pos.length/3;pos.push(x,h,y)}
-  for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=map[j*nx+i],b=map[j*nx+i+1],c2=map[(j+1)*nx+i],d=map[(j+1)*nx+i+1];if(a<0||b<0||c2<0||d<0)continue;idx.push(a,c2,b,b,c2,d)}
-  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
-  return(ly.igeo=geo)}
-function addArt3D(mesh,a,cg,inside){
-  const [vw,vh]=a.vb||[100,100],rot=!!a.vb&&cg.topD>cg.topW*1.2,TW=rot?cg.topD:cg.topW,TD=rot?cg.topW:cg.topD,sc=Math.min(TW/vw,TD/vh)*(inside?.86:.94),L=artShapes(a);
-  const G0=new THREE.Group();G0.position.set(cg.c[0],inside?cg.topY*.42:cg.topY,cg.c[1]);G0.rotation.x=inside?0:(cg.tilt||0);mesh.add(G0); // dentro: la figura queda encapsulada a media altura
-  const G=new THREE.Group();if(rot)G.rotation.y=Math.PI/2;G0.add(G);
-  const dishD=inside?0:(cg.dishD||0),hw=TW/2,hd=TD/2;
-  const capAt=(x,y)=>{const lx=(x-vw/2)*sc/hw,lz=(y-vh/2)*sc/hd;return dishD*Math.min(1,cg.cyl?lx*lx:lx*lx+lz*lz)}; // altura de la cara de la tecla bajo el punto
-  const base=inside?(a.vb?.07:.09):dishD+(a.vb?.055:.075),step=a.vb?.01:.013,tops=[];
-  const resin=(c,extra)=>new THREE.MeshPhysicalMaterial(Object.assign({color:new THREE.Color(c),roughness:.22,clearcoat:1,clearcoatRoughness:.06,sheen:.3,sheenRoughness:.4,sheenColor:new THREE.Color(shade(c,.35)),ior:1.5,specularIntensity:.9,envMapIntensity:.85},extra||{}));
-  const puff=[]; // altura extra del abombado de cada capa (en unidades del mundo)
-  const hAt=(x,y,upto)=>{let h=null;for(let j=0;j<upto;j++)if(L[j].kind==="fill"&&L[j].inside(x,y)){const ff=L[j].field,e=ff?Math.max(0,ff.f(x,y))*puff[j]:0;h=Math.max(h??-1,tops[j]+e)}return h};
-  let nFill=0;
-  L.forEach((ly,i)=>{
-    if(ly.kind==="fill"){
-      let hTop=base+step*nFill++;const hBot=-.012;
-      { // si va encima de otra pieza abombada, se apoya sobre su relieve (no queda hundida dentro)
-        let sup0=-1;ly.pts.forEach(pp=>pp.forEach((q,qi)=>{if(qi%3)return;const h=hAt(q.x,q.y,i);if(h!=null)sup0=Math.max(sup0,h)}));
-        if(sup0>0)hTop=Math.max(hTop,sup0+.006)}
-      tops[i]=hTop;
-      const bt=(nFill===1?.014:.009)/sc,bs=(nFill===1?.009:.005)/sc,depth=Math.max(.01,(hTop-hBot)/sc-2*bt);
-      const geo=new THREE.ExtrudeGeometry(ly.shapes,{depth,bevelEnabled:true,bevelThickness:bt,bevelSize:bs,bevelSegments:8,curveSegments:32}); // canto muy redondeado: parece resina pulida
-      geo.rotateX(Math.PI/2);geo.scale(sc,sc,sc);geo.translate(-vw/2*sc,hTop-bt*sc,-vh/2*sc);geo.computeVertexNormals();
-      const mat=resin(ly.c),m=new THREE.Mesh(geo,mat);m.castShadow=!inside;m.receiveShadow=true;m.renderOrder=2;G.add(m);
-      { // encima, el abombado: la pieza deja de ser un recorte plano y queda redondeada como una figura modelada
-        const F=inflateField(ly,vw,vh),hm=Math.min(a.vb?.03:.045,F.cap*sc*.85);puff[i]=hm;
-        const ig=inflateGeo(ly,vw,vh).clone();ig.scale(sc,hm,sc);ig.translate(-vw/2*sc,hTop+.0015,-vh/2*sc);ig.computeVertexNormals();
-        const pm=new THREE.Mesh(ig,mat);pm.castShadow=!inside;pm.receiveShadow=true;pm.renderOrder=2;G.add(pm)}
-      return}
-    // puntos de apoyo: encima de la capa que tenga debajo o, si no hay ninguna, sobre la propia tecla
-    const sup=(x,y)=>{const h=hAt(x,y,i);return h==null?capAt(x,y):h};
-    if(ly.kind==="stroke"){
-      const r=1.5*sc;
-      ly.pts.forEach(pp=>{if(pp.length<2)return;const hs=pp.map(q=>sup(q.x,q.y)),hm=Math.max(...hs);
-        const v=pp.map(q=>new THREE.Vector3((q.x-vw/2)*sc,hm+r*.35,(q.y-vh/2)*sc));
-        const curve=new THREE.CatmullRomCurve3(v,false,"centripetal",.2);
-        const tg=new THREE.TubeGeometry(curve,Math.max(8,pp.length*3),r,10,false);
-        const m=new THREE.Mesh(tg,resin(ly.c));m.castShadow=true;G.add(m);
-        for(const e of[v[0],v[v.length-1]]){const cap=new THREE.Mesh(new THREE.SphereGeometry(r,12,8),m.material);cap.position.copy(e);G.add(cap)}});
-      return}
-    // brillo / barniz semitransparente encima
-    const geo=new THREE.ShapeGeometry(ly.shapes,24);geo.rotateX(Math.PI/2);geo.scale(sc,sc,sc);
-    const pos=geo.attributes.position;
-    for(let q=0;q<pos.count;q++){const x=pos.getX(q)/sc,y=pos.getZ(q)/sc;pos.setXYZ(q,(x-vw/2)*sc,sup(x,y)+.0035,(y-vh/2)*sc)}
-    geo.computeVertexNormals();
-    const m=new THREE.Mesh(geo,ly.kind==="inlay"?new THREE.MeshStandardMaterial({color:new THREE.Color(ly.c),roughness:.55,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2})
-      :new THREE.MeshPhysicalMaterial({color:new THREE.Color(ly.c),transparent:true,opacity:ly.o*.85,roughness:.12,clearcoat:1,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));
-    G.add(m)});
-}
-/* las texturas de las leyendas se guardan entre reconstrucciones: cambiar el color de la carcasa, el peso o el fondo no las vuelve a dibujar
-   (es lo más caro de cada reconstrucción). Se reconocen por todo lo que cambia su dibujo; las menos usadas se liberan. */
-const LEGC=new Map(),LOWMEM=!!((navigator.deviceMemory&&navigator.deviceMemory<=4)||(window.matchMedia&&matchMedia("(pointer:coarse)").matches)); // móviles y equipos justos de memoria: texturas más ligeras
-function legendTextureC(k,top,leg,cg,art){
-  const sig=[studioDetail(),k.id,k.x,k.y,k.w,k.h,k.iso?1:0,top,leg,cg.topW,cg.topD,cg.isoTopD,art?[art.id,art.el?1:0,art.print?1:0].join(","):"",art?"":JSON.stringify(keyLegend(k)),
-    st.legendPos,st.kanaCol,st.pat.id!=="none"?[st.pat.id,st.pat.col,st.pat.op,KB_WH].join(","):"",document.fonts?document.fonts.status:""].join("|");
-  let t=LEGC.get(sig);(K3.legUsed||(K3.legUsed=new Set())).add(sig);if(t){LEGC.delete(sig);LEGC.set(sig,t);return t}
-  t=legendTexture(k,top,leg,cg,art);t.userData.keep=1;LEGC.set(sig,t);
-  if(LEGC.size>(LOWMEM?100:180)){const [k0,t0]=LEGC.entries().next().value;LEGC.delete(k0);t0.dispose()}
-  return t}
-function legendTexture(k,top,leg,cg,art){
-  const PX=studioDetail()?384:192,cw=Math.max(48,Math.round(cg.topW*PX)),ch=Math.max(48,Math.round(cg.topD*PX)); // más píxeles: leyendas y estampados nítidos de cerca
-  const cv=document.createElement("canvas");cv.width=cw;cv.height=ch;const c=cv.getContext("2d");
-  c.fillStyle=top;c.fillRect(0,0,cw,ch);
-  if(art&&!art.img&&!art.print){ // resina: el color tiene profundidad, más claro en el centro y más denso en los bordes
-    const g2=c.createRadialGradient(cw*.45,ch*.4,Math.min(cw,ch)*.08,cw/2,ch/2,Math.max(cw,ch)*.75);g2.addColorStop(0,shade(top,.16));g2.addColorStop(.6,top);g2.addColorStop(1,shade(top,-.22));c.fillStyle=g2;c.fillRect(0,0,cw,ch);
-    let sd=(k.id.length*7919)%2147483647||1;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
-    for(let i=0;i<cw*ch/900;i++){c.fillStyle=`rgba(255,255,255,${.05+rnd()*.16})`;const r=.6+rnd()*1.3;c.beginPath();c.arc(rnd()*cw,rnd()*ch,r,0,7);c.fill()}}
-  if(!art&&top!=="#000000"&&st.pat.id!=="none"){const PP=128,pc=patCanvas(KB_WH[0],KB_WH[1],PP);if(pc){const w2=k.iso?1.5:k.w,h2=k.iso?2:k.h;c.globalAlpha=st.pat.op;c.drawImage(pc,k.x*PP,k.y*PP,w2*PP,h2*PP,0,0,cw,ch);c.globalAlpha=1}}
-  if(art&&art.print){const [vw,vh]=art.vb||[100,100],ah=k.iso?Math.round(cg.isoTopD*PX):ch,sc=Math.min(cw/vw,ah/vh)*.9;
-    c.save();c.translate((cw-vw*sc)/2,(ah-vh*sc)/2);c.scale(sc,sc);c.lineCap="round";c.lineJoin="round";
-    art.L.forEach(([d,col,o])=>{const p2=new Path2D(d);c.globalAlpha=o||1;if(/Z/i.test(d)){c.fillStyle=col;c.fill(p2,"evenodd")}else{c.strokeStyle=col;c.lineWidth=4;c.stroke(p2)}});c.restore();c.globalAlpha=1}
-  else if(art){if(art.img&&art.el){const m=Math.max(cw/art.el.width,ch/art.el.height),w=art.el.width*m,h=art.el.height*m;c.drawImage(art.el,(cw-w)/2,(ch-h)/2,w,h)}}
-  const L=art?null:keyLegend(k);
-  if(L){
-    const ctr=st.legendPos==="center",ah=k.iso?Math.round(cg.isoTopD*PX):ch,pad=PX*.09,cx=cw/2,cy=ah/2;
-    const font=(s,w)=>`${w||500} ${Math.round(s)}px ${FONT}`;
-    const put=(s,x,y,size,al,w,op)=>{c.font=font(size,w);c.textAlign=al||"left";c.globalAlpha=op||1;c.fillStyle=leg;c.fillText(s,x,y);c.globalAlpha=1};
-    const alt=s=>{if(!s)return;if(L.k)put(s,cw-pad,pad+PX*.15,PX*.14,"right",500,.72);else put(s,cw-pad,ah-pad,PX*.17,"right",500,.72)};
-    const kput=(s,x,y,size,al,op)=>{c.font=`500 ${Math.round(size)}px ${KFONT}`;c.textAlign=al;c.globalAlpha=op||1;c.fillStyle=st.kanaCol||leg;c.fillText(s,x,y);c.globalAlpha=1};
-    if(L.k&&st.legendPos!=="front"){if(st.legendPos==="top")kput(L.k,pad,ah-pad,PX*.2,"left",.92);else kput(L.k,cw-pad,ah-pad,PX*.21,"right",.92)}
-    const top=st.legendPos==="top",front=st.legendPos==="front";
-    if(front){} // la leyenda va en la cara frontal (frontLegend), la parte de arriba queda lisa
-    else if(L.t==="kana")kput(L.m,cx,cy+PX*.12,PX*.34,"center");
-    else if(top&&L.t==="letter"){put(L.b,cx,pad+PX*.26,PX*.27,"center",600);alt(L.a)}
-    else if(top&&L.t==="sym"){if(L.s){put(L.s,cx,pad+PX*.2,PX*.2,"center");put(L.b,cx,pad+PX*.43,PX*.2,"center")}else put(L.b,cx,pad+PX*.26,PX*.26,"center");alt(L.a)}
-    else if(top&&L.t==="mod"){let fs=PX*.16;c.font=font(fs);const w=c.measureText(L.m).width;if(w>cw-2*pad)fs=Math.max(PX*.1,fs*(cw-2*pad)/w);put(L.m,cx,pad+fs*1.1,fs,"center")}
-    else if(L.t==="arrow")put(L.m,cx,cy+PX*.11,PX*.32,"center",600);
-    else if(L.t==="art")put(L.m,cx,cy+PX*.16,PX*.46,"center",700);
-    else if(L.t==="letter"){if(ctr)put(L.b,cx,cy+PX*.1,PX*.3,"center",600);else put(L.b,pad,pad+PX*.24,PX*.28,"left",600);alt(L.a)}
-    else if(L.t==="sym"){
-      if(ctr){if(L.s){put(L.s,cx,cy-PX*.03,PX*.22,"center");put(L.b,cx,cy+PX*.24,PX*.22,"center")}else put(L.b,cx,cy+PX*.1,PX*.28,"center")}
-      else{if(L.s){put(L.s,pad,pad+PX*.2,PX*.22);put(L.b,pad,ah-pad,PX*.22)}else put(L.b,pad,pad+PX*.24,PX*.28)}
-      alt(L.a)}
-    else{
-      let fs=PX*.17;const maxW=cw-2*pad,words=L.m.split(" ");c.font=font(fs);let lines=[L.m];
-      if(c.measureText(L.m).width>maxW&&words.length>1)lines=[words[0],words.slice(1).join(" ")];
-      const lw=Math.max(...lines.map(s=>c.measureText(s).width));if(lw>maxW)fs=Math.max(PX*.11,fs*maxW/lw);
-      lines.forEach((s,i)=>{if(ctr)put(s,cx,cy+fs*.35+(i-(lines.length-1)/2)*fs*1.25,fs,"center");else put(s,pad,pad+fs+i*fs*1.25,fs)});
-    }
-  }
-  const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=Math.min(16,K3.r.capabilities.getMaxAnisotropy());
-  return tx;
-}
-function knobTextures(){ // relieve del moleteado y cepillado circular de la tapa (compartidos)
-  if(K3.knobTex)return K3.knobTex;
-  const a=document.createElement("canvas");a.width=1024;a.height=8;const c=a.getContext("2d");
-  for(let i=0;i<1024;i++){const v=128+100*Math.sin(i/1024*Math.PI*2*120);c.fillStyle=`rgb(${v},${v},${v})`;c.fillRect(i,0,1,8)}
-  const knurl=new THREE.CanvasTexture(a);knurl.wrapS=THREE.RepeatWrapping;
-  const b=document.createElement("canvas");b.width=b.height=256;const d=b.getContext("2d");d.fillStyle="#c9ccd2";d.fillRect(0,0,256,256);
-  for(let r2=4;r2<128;r2+=1.2){const tone=137+Math.round(98*Math.sin(r2*17));d.strokeStyle=`rgba(${tone},${tone},${tone},.19)`;d.beginPath();d.arc(128,128,r2,0,Math.PI*2);d.stroke()}
-  const brushed=new THREE.CanvasTexture(b);brushed.encoding=THREE.sRGBEncoding;
-  knurl.userData.keep=brushed.userData.keep=1;return(K3.knobTex={knurl,brushed})}
-function frontLegend(k,cg,col,glow){ // plano pegado a la cara frontal de la keycap con la leyenda
-  const L=keyLegend(k);if(!L||!cg.front)return null;const F=cg.front;
-  let s2=L.t==="mod"?L.m:L.t==="sym"?(L.s?L.s+" "+L.b:L.b):L.t==="letter"?L.b:L.m;if(!s2)return null;if(L.k)s2+=" "+L.k;
-  const len=Math.hypot(F.yt,F.zb-F.zt),PX=320,cv=document.createElement("canvas");cv.width=Math.max(32,Math.round(F.w*PX));cv.height=Math.max(16,Math.round(len*PX));
-  const c=cv.getContext("2d"),FF=(L.k||L.t==="kana")?KFONT:FONT;let fs=cv.height*.36;c.font=`700 ${fs}px ${FF}`;const tw=c.measureText(s2).width;if(tw>cv.width*.8){fs*=cv.width*.8/tw;c.font=`700 ${fs}px ${FF}`}
-  c.textAlign="center";c.textBaseline="middle";c.fillStyle=col;c.fillText(s2,cv.width/2,cv.height*.5);
-  const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=8;
-  const mat=new THREE.MeshStandardMaterial({map:tx,transparent:true,depthWrite:false,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2});
-  if(glow){mat.emissive=new THREE.Color(0xffffff);mat.emissiveMap=tx;mat.emissiveIntensity=.9}
-  // malla que sigue la curva real de la pared frontal (mismos niveles que buildCap) para que no quede enterrada
-  const FX=CAP_FX,FY=CAP_FY,pos=[],uv=[],idx=[],th=Math.atan2(F.zb-F.zt,F.yt),oy=Math.sin(th)*.006,oz=Math.cos(th)*.006;
-  FX.forEach((fx,j)=>{const z=F.zb+(F.zt-F.zb)*fx,y=F.yt*FY[j],hw=(F.wb/2+(F.wt-F.wb)/2*fx)*.86;
-    pos.push(F.xc-hw,y+oy,z+oz,F.xc+hw,y+oy,z+oz);uv.push(.07,FY[j]*.92+.04,.93,FY[j]*.92+.04)});
-  for(let j=0;j<FX.length-1;j++){const a2=j*2;idx.push(a2,a2+1,a2+2,a2+1,a2+3,a2+2)}
-  const gg=new THREE.BufferGeometry();gg.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));gg.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));gg.setIndex(idx);gg.computeVertexNormals();
-  return new THREE.Mesh(gg,mat)}
-function caseMaterial(){
-  const col=new THREE.Color(st.caseColor),m=st.material;
-  const o={color:col,metalness:.1,roughness:.6};
-  if(m==="alu")Object.assign(o,{metalness:.67,roughness:.36});
-  if(m==="ecoat")Object.assign(o,{metalness:.05,roughness:.88});
-  if(m==="abs")Object.assign(o,{metalness:0,roughness:.55});
-  if(m==="brass")Object.assign(o,{metalness:.95,roughness:.18});
-  if(m==="pc")Object.assign(o,{metalness:0,roughness:.3,transparent:true,opacity:.62});
-  if(m==="acr")Object.assign(o,{metalness:0,roughness:.05,transparent:true,opacity:.38});
-  if(m==="wood")Object.assign(o,{metalness:0,roughness:.55,map:woodTexture()});
-  o.envMapIntensity=((m==="alu"||m==="brass")?.9:.45)*(1-.45*lum(st.caseColor)); // los colores claros no se queman
-  if(m==="alu"||m==="ecoat"){Object.assign(o,{clearcoat:m==="alu"?.32:.12,clearcoatRoughness:m==="alu"?.38:.7});return new THREE.MeshPhysicalMaterial(o)} // capa de óxido sellada del anodizado: brillo suave que marca las formas aunque la carcasa sea negra
-  return new THREE.MeshStandardMaterial(o);
-}
 /* resina de artisan: nubes de color dentro de resina transparente (como los artisans de AliExpress) */
 function resinCloud(col,seed,wu,hu){
   const key=[col,seed,wu,hu].join("|");resinCloud.c=resinCloud.c||new Map();if(resinCloud.c.has(key))return resinCloud.c.get(key);
@@ -2200,147 +1988,6 @@ function resinCloud(col,seed,wu,hu){
   c.putImageData(im,0,0);
   for(let i=0;i<W*H/700;i++){c.fillStyle=`rgba(255,255,255,${.15+rnd()*.5})`;c.beginPath();c.arc(rnd()*W,rnd()*H,.4+rnd()*1.1,0,7);c.fill()} // purpurina
   resinCloud.c.set(key,cv);return cv}
-function rgbTexture(){const t=new THREE.CanvasTexture(rgbCanvas(512,96));t.encoding=THREE.sRGBEncoding;return t}
-function pcbTexture(W,H){
-  const PX=48,cv=document.createElement("canvas");cv.width=Math.round(W*PX);cv.height=Math.round(H*PX);const c=cv.getContext("2d");
-  c.fillStyle="#123a28";c.fillRect(0,0,cv.width,cv.height);c.strokeStyle="#1f5a3e";c.lineWidth=2;
-  for(let i=0;i<60;i++){c.beginPath();let x=Math.random()*cv.width,y=Math.random()*cv.height;c.moveTo(x,y);for(let j=0;j<4;j++){if(j%2)x+=(Math.random()-.5)*160;else y+=(Math.random()-.5)*120;c.lineTo(x,y)}c.stroke()}
-  c.fillStyle="#c9a24a";for(let i=0;i<220;i++)c.fillRect(Math.random()*cv.width,Math.random()*cv.height,3,3);
-  c.fillStyle="#0b0b0b";for(let i=0;i<6;i++)c.fillRect(Math.random()*(cv.width-60),Math.random()*(cv.height-40),40+Math.random()*30,22+Math.random()*16);
-  const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;return t;
-}
-function plateAO(keys,W,H,cw,cd,pad,padT,col){
-  const w=cw-.2,d=cd-.2,PX=40;
-  const key=[W,H,cw,cd,pad,padT,col,keys.map(k=>k.dev?"":[k.x,k.y,k.w,k.h,k.iso?1:0].join(",")).join(";")].join("|");
-  plateAO.c=plateAO.c||new Map();let cv=plateAO.c.get(key); // la sombra de la placa solo cambia si cambia el layout o el color: se reutiliza
-  if(!cv){cv=plateAOdraw(keys,w,d,cw,cd,pad,padT,W,H,col,PX);plateAO.c.set(key,cv);if(plateAO.c.size>12)plateAO.c.delete(plateAO.c.keys().next().value)}
-  const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.repeat.set(1/w,1/d);t.offset.set(.5,.5);t.anisotropy=8;return t}
-function plateAOdraw(keys,w,d,cw,cd,pad,padT,W,H,col,PX){
-  const cv=document.createElement("canvas");cv.width=Math.round(w*PX);cv.height=Math.round(d*PX);const c=cv.getContext("2d");
-  c.fillStyle=col;c.fillRect(0,0,cv.width,cv.height);
-  const X=x=>(x/w+.5)*cv.width,Y=z=>(z/d+.5)*cv.height;
-  c.save();c.shadowColor="rgba(0,0,0,.6)";c.shadowBlur=PX*.28;c.fillStyle="rgba(0,0,0,.3)";
-  const rect=(x,z,kw,kh)=>c.fillRect(X(x+.1),Y(z+.1),(kw-.2)*PX,(kh-.2)*PX);
-  for(const k of keys){if(k.dev)continue;const x0=-cw/2+pad+k.x,z0=-cd/2+padT+k.y;
-    if(k.iso){rect(x0,z0,1.5,1);rect(x0+.25,z0+1,1.25,1)}else rect(x0,z0,k.w,k.h)}
-  c.restore();
-  const hx=X(-cw/2+pad-.1),hz=Y(-cd/2+padT-.1),hw=(W+.2)*PX,hh=(H+.2)*PX,e=PX*.4;
-  const lg2=(x0,y0,x1,y1)=>{const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,"rgba(0,0,0,.5)");g.addColorStop(1,"rgba(0,0,0,0)");return g};
-  c.fillStyle=lg2(hx,0,hx+e,0);c.fillRect(hx,hz,e,hh);c.fillStyle=lg2(hx+hw,0,hx+hw-e,0);c.fillRect(hx+hw-e,hz,e,hh);
-  c.fillStyle=lg2(0,hz,0,hz+e);c.fillRect(hx,hz,hw,e);c.fillStyle=lg2(0,hz+hh,0,hz+hh-e);c.fillRect(hx,hz+hh-e,hw,e);
-  return cv}
-/* superficie de mesa en 3D (madera, alfombrilla, mármol…): textura procedural que recibe sombras y se funde con el fondo */
-function deskTexture(kind){const random=studioRandom(731),N=1024,cv=document.createElement("canvas");cv.width=cv.height=N;const c=cv.getContext("2d"),R=(a,b)=>a+random()*(b-a);
-  const noise=(amt,alpha)=>{const im=c.getImageData(0,0,N,N),d=im.data;for(let i=0;i<d.length;i+=4){const n=(random()-.5)*amt;d[i]+=n;d[i+1]+=n;d[i+2]+=n;if(alpha)d[i+3]=255}c.putImageData(im,0,0)};
-  if(kind==="wood"||kind==="walnut"){const base=kind==="wood"?["#8a5f3c","#7a5232","#94683f","#6f4a2d"]:["#3d2719","#33200f","#47301f","#2c1b10"];const pw=N/4;
-    for(let p=0;p<4;p++){c.fillStyle=base[p%base.length];c.fillRect(p*pw,0,pw,N);c.save();c.beginPath();c.rect(p*pw,0,pw,N);c.clip();
-      for(let i=0;i<70;i++){const x=p*pw+R(0,pw),w=R(.6,3.2);c.strokeStyle=`rgba(${kind==="wood"?"40,22,8":"10,5,2"},${R(.05,.22)})`;c.lineWidth=w;c.beginPath();c.moveTo(x,0);
-        for(let y=0;y<=N;y+=32)c.lineTo(x+Math.sin(y/R(60,140)+i)*R(2,7),y);c.stroke()}
-      if(random()<.7){const ky=R(100,N-100),kx=p*pw+R(20,pw-20);for(let r=26;r>2;r-=4){c.strokeStyle=`rgba(30,15,5,${.08})`;c.lineWidth=2;c.beginPath();c.ellipse(kx,ky,r*.55,r*1.6,0,0,Math.PI*2);c.stroke()}}
-      c.restore();c.fillStyle="rgba(0,0,0,.35)";c.fillRect(p*pw,0,2,N)}
-    noise(14)}
-  else if(kind==="mat"){c.fillStyle="#1c1d20";c.fillRect(0,0,N,N);noise(18);for(let i=0;i<N;i+=3){c.fillStyle=`rgba(255,255,255,${R(0,.025)})`;c.fillRect(0,i,N,1)}}
-  else if(kind==="felt"){c.fillStyle="#2f5a42";c.fillRect(0,0,N,N);noise(26)}
-  else if(kind==="marble"){c.fillStyle="#efedea";c.fillRect(0,0,N,N);c.filter="blur(1.5px)";
-    for(let i=0;i<14;i++){c.strokeStyle=`rgba(120,118,115,${R(.08,.3)})`;c.lineWidth=R(.8,3.5);c.beginPath();let x=R(0,N),y=0;c.moveTo(x,y);while(y<N){x+=R(-40,40);y+=R(20,60);c.lineTo(x,y)}c.stroke()}
-    c.filter="none";noise(8)}
-  else{c.fillStyle="#e9e8e4";c.fillRect(0,0,N,N);noise(6)}
-  const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
-function updateDesk(){if(!K3.ok)return;const kind=(BGS[st.bg]||[])[3]||"";if(updateDesk.kind===kind)return;updateDesk.kind=kind;
-  if(K3.desk){K3.scene.remove(K3.desk);K3.desk.geometry.dispose();K3.desk.material.map&&K3.desk.material.map.dispose();K3.desk.material.dispose();K3.desk=null}
-  if(K3.floor)K3.floor.visible=!kind;if(!kind){K3.dirty=true;return}
-  const map=deskTexture(kind),rep={wood:2.2,walnut:2.2,mat:6,felt:5,marble:1.6,studio:3}[kind]||2;map.repeat.set(rep,rep);
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(64,64),new THREE.MeshStandardMaterial({map,transparent:true,depthWrite:false,roughness:{wood:.62,walnut:.5,mat:.95,felt:.98,marble:.25,studio:.85}[kind],metalness:0,envMapIntensity:kind==="marble"?.8:.35}));
-  m.material.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec2 vDeskP;").replace("#include <begin_vertex>","#include <begin_vertex>\nvDeskP=position.xy;");
-    sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nvarying vec2 vDeskP;").replace("#include <output_fragment>","diffuseColor.a*=1.0-smoothstep(11.0,27.0,length(vDeskP*vec2(1.0,1.25)));\n#include <output_fragment>")};
-  m.rotation.x=-Math.PI/2;m.position.y=-.004;m.renderOrder=-3;K3.scene.add(m);K3.desk=m;K3.r.shadowMap.needsUpdate=true;K3.dirty=true}
-function loadArtImg(a){ // imagen de un artisan propio como elemento <img> (cacheado)
-  if(!a||!a.img)return a;if(!loadArtImg.c)loadArtImg.c=new Map();
-  let im=loadArtImg.c.get(a.id);if(!im){im=new Image();im.src=a.img;loadArtImg.c.set(a.id,im);im.onload=()=>schedule3D()}
-  return Object.assign({},a,{el:im.complete&&im.naturalWidth?im:null});
-}
-function badgeTexture(text,style,w,h){ // textura de la placa: lisa con bisel o con el texto del usuario (nunca logos de marca)
-  const PX=256,cv=document.createElement("canvas");cv.width=Math.round(w*PX);cv.height=Math.round(h*PX);const c=cv.getContext("2d");
-  const base={silver:"#d7d9de",gold:"#d6b25a",black:"#1b1c1f",printed:"rgba(0,0,0,0)",light:"#f4f4f6"}[style]||"#d7d9de";
-  if(style!=="printed"){const g=c.createLinearGradient(0,0,cv.width,cv.height);g.addColorStop(0,shade(base,.18));g.addColorStop(.5,base);g.addColorStop(1,shade(base,-.18));c.fillStyle=g;c.fillRect(0,0,cv.width,cv.height)}
-  if(text){let fs=cv.height*.55;c.font=`700 ${fs}px ${FONT}`;const tw=c.measureText(text).width;if(tw>cv.width*.86){fs*=cv.width*.86/tw;c.font=`700 ${fs}px ${FONT}`}
-    c.textAlign="center";c.textBaseline="middle";
-    const ink=style==="black"?"#c9ccd2":style==="printed"?(lum(st.caseColor)>.55?"#2a2b2f":"#d9dce2"):style==="light"?"#7a5cff":shade(base,-.55);
-    if(style!=="printed"&&style!=="light"){c.fillStyle="rgba(255,255,255,.35)";c.fillText(text,cv.width/2+1,cv.height/2+1)}
-    c.fillStyle=ink;c.fillText(text,cv.width/2,cv.height/2)}
-  else if(style!=="printed"){c.strokeStyle="rgba(0,0,0,.18)";c.lineWidth=2;c.strokeRect(5,5,cv.width-10,cv.height-10)}
-  const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
-function badgeMesh(w,h){const L=st.look,tx=badgeTexture(L.bt,L.bs,w,h);
-  if(L.bs==="printed")return L.bt?new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false})):null;
-  const g=new THREE.BoxGeometry(w,h,.035);
-  const mat=L.bs==="light"?new THREE.MeshStandardMaterial({map:tx,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.55,roughness:.4})
-    :new THREE.MeshStandardMaterial({map:tx,metalness:L.bs==="black"?.4:1,roughness:L.bs==="black"?.45:.22,envMapIntensity:1});
-  const side=new THREE.MeshStandardMaterial({color:new THREE.Color(L.bs==="gold"?"#b8933e":L.bs==="black"?"#121214":"#b9bcc2"),metalness:1,roughness:.3});
-  const m=new THREE.Mesh(g,[side,side,side,side,mat,side]);m.castShadow=true;return m}
-function gapTexture(){const cv=document.createElement("canvas"),W=512,H=128;cv.width=W;cv.height=H;const c=cv.getContext("2d");
-  c.fillStyle="#0b0c0f";c.fillRect(0,0,W,H);const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"rgba(255,255,255,.07)");g.addColorStop(1,"rgba(255,255,255,0)");c.fillStyle=g;c.fillRect(0,0,W,H*.5);
-  c.textAlign="center";c.textBaseline="middle";const x0=W-W*.39;
-  for(let i=0;i<3;i++){const cx=x0+i*W*.15,on=i===0;if(on){const r=c.createRadialGradient(cx,H*.38,0,cx,H*.38,26);r.addColorStop(0,"rgba(190,255,215,.9)");r.addColorStop(1,"rgba(190,255,215,0)");c.fillStyle=r;c.fillRect(cx-30,H*.38-30,60,60)}
-    c.fillStyle=on?"#f2fff6":"#2c2f35";c.beginPath();c.arc(cx,H*.38,8,0,Math.PI*2);c.fill();c.fillStyle="#9aa0a8";c.font="600 24px system-ui,sans-serif";c.fillText(GAP_ICONS[i],cx,H*.78)}
-  const L=st.look;if(L.bt&&L.b==="none"){c.textAlign="left";c.fillStyle="#d6d9de";c.font="800 40px system-ui,sans-serif";c.fillText(L.bt.slice(0,12),W*.06,H*.52)}
-  const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
-function buildNumGap(deck,d){const gap=numGap(d.keys);if(!gap)return false;
-  const w=gap.w-.16,dz=.8,hgt=.22,tx=gapTexture();
-  const top=new THREE.MeshPhysicalMaterial({map:tx,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.3,roughness:.22,clearcoat:.6,clearcoatRoughness:.12,envMapIntensity:.4}),side=new THREE.MeshStandardMaterial({color:0x101114,roughness:.5});
-  const m=new THREE.Mesh(new THREE.BoxGeometry(w,hgt,dz),[side,side,top,side,side,side]);m.castShadow=true;m.receiveShadow=true;
-  const zz=-d.cd/2+d.padT+gap.y+.5;m.position.set(-d.cw/2+d.pad+gap.x+gap.w/2,-d.well+hgt/2,(zz-d.zF)/Math.cos(d.a));deck.add(m);return true}
-function buildBadge(G,deck,d){const L=st.look,gapped=buildNumGap(deck,d);
-  if(L.ind!=="none"&&!(gapped&&L.ind==="tr")){ // LEDs de estado
-    const lm=new THREE.MeshBasicMaterial({color:0xf2fff6,toneMapped:false}),gm=new THREE.CylinderGeometry(.035,.035,.03,16);
-    let x0,zz,horiz=true;
-    if(L.ind==="tr"){x0=d.cw/2-d.pad-1.1;zz=-d.cd/2+d.padT*.5}
-    else if(L.ind==="esc"){x0=-d.cw/2+d.pad+.15;zz=-d.cd/2+d.padT*.5}
-    else{const up=d.keys.find(k=>k.id==="up");if(up&&!d.keys.some(k=>!k.dev&&Math.abs(k.y-(up.y-1))<.01&&Math.abs(k.x-up.x)<.6)){x0=-d.cw/2+d.pad+up.x+.2;zz=-d.cd/2+d.padT+up.y-.5}else{x0=d.cw/2-d.pad-1.1;zz=-d.cd/2+d.padT*.5}}
-    for(let i=0;i<3;i++){const m=new THREE.Mesh(gm,i===1?lm:new THREE.MeshStandardMaterial({color:0x2a2c30,roughness:.3}));
-      const zz2=zz;m.position.set(x0+i*.26,(L.ind==="arrows"&&zz>-d.cd/2+d.padT?-d.well:d.bvt)+.01,(zz2-d.zF)/Math.cos(d.a));deck.add(m)}}
-  if(L.b==="none")return;
-  const top=["tr","tc","tl"].includes(L.b);
-  if(top||L.b==="br"||L.b==="arrows"){
-    let x,z,bz,w=1.05;
-    if(top){bz=Math.max(.1,d.padT-.18);z=-d.cd/2+d.padT/2;x=L.b==="tr"?d.cw/2-d.pad-w/2-.15:L.b==="tl"?-d.cw/2+d.pad+w/2+.15:0}
-    else if(L.b==="br"){bz=Math.max(.1,d.padB-.18);z=d.cd/2-d.padB/2;x=d.cw/2-d.pad-w/2-.15}
-    else{const up=d.keys.find(k=>k.id==="up");if(!up)return;bz=.38;w=1.6;x=-d.cw/2+d.pad+up.x+.5;z=-d.cd/2+d.padT+up.y-.55}
-    const h=Math.min(.32,bz),m=badgeMesh(w,h);if(!m)return;
-    m.rotation.x=-Math.PI/2;const onPlate=L.b==="arrows";m.position.set(x,(onPlate?-d.well:d.bvt)+.02,(z-d.zF)/Math.cos(d.a));deck.add(m);return}
-  if(L.b==="front"){const m=badgeMesh(1.3,Math.min(.3,d.hF*.4));if(!m)return;m.position.set(0,d.hF*.45,d.cd/2+d.bvs+.02);G.add(m);return}
-  if(L.b==="back"&&st.look.w!=="none"&&st.look.w!=="glass")return; // el texto va grabado en el peso
-  if(L.b==="back"){const m=badgeMesh(1.6,Math.min(.38,d.backH*.3));if(!m)return;m.rotation.y=Math.PI;m.position.set(0,d.backH*(st.look.w==="none"?.5:.78),-d.cd/2-d.bvs-(st.look.w==="none"?.02:.05));G.add(m);return}
-  if(L.b==="space"&&st.view!=="switches"){const sp=d.keys.find(k=>k.id==="space");if(!sp)return;const m=badgeMesh(.9,.11);if(!m)return;
-    const cz=-d.cd/2+d.padT+sp.y+sp.h;m.position.set(-d.cw/2+d.pad+sp.x+sp.w/2,-d.well+.42,(cz-d.zF)/Math.cos(d.a)+.005);m.rotation.x=-.2;deck.add(m)}}
-function buildRear(G,d){const L=st.look,dark=new THREE.MeshStandardMaterial({color:0x08080a,roughness:.5});
-  const port=()=>{const g=new THREE.Group();const o=new THREE.Mesh(new THREE.BoxGeometry(.5,.2,.05),new THREE.MeshStandardMaterial({color:0x9a9da3,metalness:1,roughness:.3}));g.add(o);
-    const i=new THREE.Mesh(new THREE.BoxGeometry(.42,.13,.06),dark);g.add(i);return g};
-  const p=port(),yb=d.backH*.55;
-  if(L.u==="sl"||L.u==="sr"){const sg=L.u==="sl"?-1:1;p.rotation.y=Math.PI/2;p.position.set(sg*(d.cw/2+d.bvs+.005),Math.min(d.hF*.5,yb),-d.cd/2+1.2)}
-  else if(L.u==="front"){p.position.set(0,d.hF*.45,d.cd/2+d.bvs+.005)}
-  else{const x=L.u==="center"?0:L.u==="right"?d.cw/2-d.pad-1.4:-d.cw/2+d.pad+1.4;p.position.set(x,yb,-d.cd/2-d.bvs+.01)}
-  G.add(p);
-  for(let i=0;i<L.t;i++){ // interruptores deslizantes (modo inalámbrico, Win/Mac…)
-    const g=new THREE.Group(),base=new THREE.Mesh(new THREE.BoxGeometry(.36,.12,.04),dark),knob=new THREE.Mesh(new THREE.BoxGeometry(.12,.08,.06),new THREE.MeshStandardMaterial({color:0x8d9096,roughness:.4,metalness:.4}));
-    knob.position.x=i%2?.08:-.08;g.add(base,knob);
-    if(L.u==="sl"||L.u==="sr"){const sg=L.u==="sl"?-1:1;g.rotation.y=Math.PI/2;g.position.set(sg*(d.cw/2+d.bvs+.005),Math.min(d.hF*.5,yb),-d.cd/2+1.85+i*.5)}
-    else{const x0=L.u==="right"?d.cw/2-d.pad-2.2:L.u==="center"?.75:-d.cw/2+d.pad+2.2;g.position.set(L.u==="right"?x0-i*.5:x0+i*.5,yb,-d.cd/2-d.bvs+.005)}
-    G.add(g)}
-  if(L.w!=="none"){ // peso trasero
-    const col=L.wf==="pvd"?"#2a2b30":L.wf==="colored"?shade(st.caseColor,-.08):st.material==="brass"?"#aeb1b8":(lum(st.caseColor)>.55?"#c9a24a":"#b4b7be");
-    const wtex=(()=>{const cv=document.createElement("canvas");cv.width=512;cv.height=128;const c=cv.getContext("2d");
-      if(L.wf==="brushed"){c.fillStyle="#c8cbd0";c.fillRect(0,0,512,128);for(let i=0;i<260;i++){c.strokeStyle=`rgba(${Math.random()<.5?255:90},${Math.random()<.5?255:90},${Math.random()<.5?255:90},.12)`;c.beginPath();const y=Math.random()*128;c.moveTo(0,y);c.lineTo(512,y+Math.random()*2-1);c.stroke()}}
-      else{const g=c.createLinearGradient(0,0,0,128);g.addColorStop(0,"#f4f5f7");g.addColorStop(.35,"#9a9da3");g.addColorStop(.5,"#e9ebee");g.addColorStop(.62,"#6f7279");g.addColorStop(1,"#c9ccd1");c.fillStyle=g;c.fillRect(0,0,512,128);
-        const h=c.createLinearGradient(0,0,512,0);h.addColorStop(0,"rgba(255,255,255,0)");h.addColorStop(.3,"rgba(255,255,255,.35)");h.addColorStop(.42,"rgba(255,255,255,0)");c.fillStyle=h;c.fillRect(0,0,512,128)}
-      if(L.b==="back"&&L.bt){c.font="700 54px "+FONT;c.textAlign="center";c.textBaseline="middle";c.fillStyle="rgba(0,0,0,.45)";c.fillText(L.bt,257,66);c.fillStyle="rgba(255,255,255,.55)";c.fillText(L.bt,256,64)}
-      const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;return t})();
-    const mat=L.w==="glass"?new THREE.MeshPhysicalMaterial({color:0x101114,metalness:0,roughness:.05,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.2})
-      :new THREE.MeshStandardMaterial({color:new THREE.Color(col),map:L.wf==="colored"?null:wtex,metalness:L.wf==="colored"?.5:.85,roughness:L.wf==="brushed"?.38:L.wf==="colored"?.35:.12,envMapIntensity:1.1});
-    const W2={bar:Math.min(7,d.cw*.5),plate:Math.min(6,d.cw*.36),large:d.cw*.62,glass:d.cw-.5}[L.w],H2={bar:d.backH*.16,plate:d.backH*.42,large:d.backH*.6,glass:d.backH*.62}[L.w];
-    const wgeo=new THREE.ExtrudeGeometry(rrShape(W2,H2,Math.min(.12,H2*.3)),{depth:.03,bevelEnabled:true,bevelThickness:.012,bevelSize:.02,bevelSegments:2,curveSegments:10});
-    {const pp=wgeo.attributes.position,uv=wgeo.attributes.uv;for(let i=0;i<pp.count;i++)uv.setXY(i,(pp.getX(i)+W2/2)/W2,(pp.getY(i)+H2/2)/H2);uv.needsUpdate=true} // UV 0..1 para que el reflejo y el texto ocupen el peso entero
-    wgeo.rotateY(Math.PI);const wg=new THREE.Mesh(wgeo,mat); // con bisel para que pille los reflejos como uno de verdad
-    wg.position.set(L.w==="plate"&&L.u==="left"?d.cw*.12:L.w==="plate"&&L.u==="right"?-d.cw*.12:0,L.w==="bar"?d.backH*.3:d.backH*.47,-d.cd/2-d.bvs-.018);wg.castShadow=true;G.add(wg)}}
 /* ============ carcasa 3D por barrido de perfil ============
    El contorno redondeado de la carcasa se "barre" siguiendo un perfil lateral: canto inferior, pared, junta entre carcasa superior e
    inferior, chaflán o filete superior, tapa y pared interior hasta la placa. Así cada diseño (dos piezas, chaflán pulido, filete
@@ -2358,113 +2005,6 @@ const BODIES={
 function bodyOf(){return BODIES[(st.look&&st.look.sh)||""]||BODIES[""]}
 function bodyC2(){const L=st.look||{};return /^#[0-9a-f]{6}$/i.test(L.c2||"")?L.c2:shade(st.caseColor,lum(st.caseColor)>.5?-.12:.14)}
 function bodyBand(){return bodyOf().band||0}
-// anillo de un rectángulo redondeado: 4 esquinas de NC tramos (el mismo número de puntos en todos los anillos para unirlos con quads)
-function rrRing(cx,cz,w,d,r,NC){r=Math.max(.008,Math.min(r,w/2-.001,d/2-.001));const P=[],hx=w/2-r,hz=d/2-r,C=[[hx,hz],[-hx,hz],[-hx,-hz],[hx,-hz]];
-  for(let k=0;k<4;k++)for(let i=0;i<=NC;i++){const t=(k+i/NC)*Math.PI/2,c=Math.cos(t),s=Math.sin(t);P.push([cx+C[k][0]+r*c,cz+C[k][1]+r*s])}return P}
-/* o: {W0,D0,R (contorno exterior), hole:{x0,x1,z0,z1,r}, prof:[{k:"o"|"h", d, y, m, s(suave)}], NC}
-   cada punto del perfil es un anillo: "o" = contorno exterior metido d hacia dentro; "h" = hueco de las teclas agrandado d */
-function sweepShell(o){const NC=o.NC||10,pos=[],uv=[],col=[],byM=new Map(),rings=[];
-  const ringOf=p=>p.k==="h"?rrRing((o.hole.x0+o.hole.x1)/2,(o.hole.z0+o.hole.z1)/2,o.hole.x1-o.hole.x0+2*p.d,o.hole.z1-o.hole.z0+2*p.d,o.hole.r+p.d,NC)
-                             :rrRing(0,0,o.W0-2*p.d,o.D0-2*p.d,o.R-p.d,NC);
-  const addRing=(pts,y,top,ao)=>{const base=pos.length/3;let s=0;pts.forEach((q,i)=>{if(i)s+=Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]);pos.push(q[0],y,q[1]);uv.push(top?q[0]:s,top?q[1]:y);col.push(ao,ao,ao)});return base};
-  const n=4*(NC+1);let prev=null;
-  o.prof.forEach((p,j)=>{const pts=ringOf(p),flat=j>0&&Math.abs(p.y-o.prof[j-1].y)<1e-6&&p.k!==o.prof[j-1].k;
-    // anillo "de entrada" (cierra el tramo anterior) y "de salida" (abre el siguiente): si el punto es suave se comparten y la normal se promedia
-    const ao=p.ao==null?1:p.ao,inR=addRing(pts,p.y,flat,ao),outR=p.s?inR:addRing(pts,p.y,!!(o.prof[j+1]&&Math.abs(o.prof[j+1].y-p.y)<1e-6&&o.prof[j+1].k!==p.k),ao);
-    if(prev!==null){const idx=byM.get(p.m)||[];byM.set(p.m,idx);
-      for(let i=0;i<n;i++){const i2=(i+1)%n,a=prev+i,b=prev+i2,c=inR+i,d=inR+i2;idx.push(a,c,b,b,c,d)}}
-    rings.push(inR);prev=outR});
-  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setAttribute("color",new THREE.Float32BufferAttribute(col,3)); // oclusión ambiental horneada: oscurece donde la carcasa toca la mesa y el fondo del hueco de las teclas
-  const all=[];[...byM.keys()].sort((a,b)=>a-b).forEach(m=>{const idx=byM.get(m);g.addGroup(all.length,idx.length,m);all.push(...idx)});g.setIndex(all);return g}
-// cizalla de la inclinación: por encima de yT (la parte superior) todo se inclina igual que la placa; por debajo, en proporción
-function shearDeck(g,yT,zF,tanA){const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);if(y<=0)continue;p.setY(i,y+Math.min(1,y/yT)*(zF-p.getZ(i))*tanA)}p.needsUpdate=true;g.computeVertexNormals()}
-// perfil lateral según el diseño: alturas en unidades de tecla (1 u = 19,05 mm)
-function caseProfile(edge,B,hF,bvt,well,fl){const P=[],top=hF+bvt,o=(d,y,m,s,ao)=>P.push({k:"o",d,y,m,s:!!s,ao});
-  const split=B.seam?Math.min(top-.2,Math.max(.18,(B.split||.42)*hF)):0,mb=B.seam?1:0;
-  o(.05,0,mb,false,.45);o(0,.05,mb,false,.72);{const ya=Math.min(.22,B.seam?split-.12:top-.32);if(ya>.08)o(0,ya,mb,false,.95)} // canto inferior achaflanado (más oscuro donde toca la mesa)
-  if(B.seam==="groove"){o(0,split-.035,mb);o(.04,split,3);o(0,split+.035,3)}
-  else if(B.seam==="scoop"){o(0,split-.09,mb);for(let i=1;i<=5;i++){const t=i/5*Math.PI/2;o(.07*(1-Math.cos(t)),split-.09+.09*Math.sin(t),mb,i<5)} // la base se curva hacia dentro (filete cóncavo)
-    o(.075,split+.012,3);o(0,split+.03,0)} // escalón de la carcasa superior
-  else if(B.seam==="halo"){o(0,split-.07,1);o(0,split-.07,3);o(0,split+.02,3);o(0,split+.02,0)} // banda de luz entre la base translúcida y la tapa
-  const mt=B.seam?0:0;
-  if(B.top==="fillet"){const r=Math.min(.24,top*.3);o(0,top-r,mt);for(let i=1;i<=8;i++){const t=i/8*Math.PI/2;o(r*(1-Math.cos(t)),top-r+r*Math.sin(t),mt,i<8)}}
-  else if(B.top==="raised"){const r=.12;o(0,top+.06-r,mt);for(let i=1;i<=6;i++){const t=i/6*Math.PI/2;o(r*(1-Math.cos(t)),top+.06-r+r*Math.sin(t),mt,i<6)}
-    for(let i=1;i<=6;i++){const t=i/6;o(r+t*.3,top+.06-.06*(1-Math.cos(t*Math.PI))/2,mt,i<6)}} // el marco baja suave hasta la tapa
-  else if(edge==="round"){const r=Math.min(.16,top*.25);o(0,top-r,mt);for(let i=1;i<=7;i++){const t=i/7*Math.PI/2;o(r*(1-Math.cos(t)),top-r+r*Math.sin(t),mt,i<7)}}
-  else if(edge==="sharp"){o(0,top-.02,mt);o(.02,top,mt)}
-  else{const c=edge==="diamond"?.09:.075;o(0,top-c,mt);o(c,top,edge==="diamond"?2:mt);o(c,top,mt)} // chaflán (pulido a diamante si toca)
-  P.push({k:"h",d:.05,y:top,m:0});P.push({k:"h",d:0,y:top-.05,m:4});P.push({k:"h",d:0,y:Math.max(.02,hF-well-.004),m:4,ao:.3}); // borde del hueco y pared interior
-  return{P,split}}
-function polishMat(col){return new THREE.MeshStandardMaterial({color:new THREE.Color(mixHex(col,"#ffffff",.55)),metalness:1,roughness:.1,envMapIntensity:1.25})}
-function seamMat(B){if(B.seam!=="halo")return new THREE.MeshStandardMaterial({color:0x0a0a0c,roughness:.7});
-  if(st.rgb){const t=rgbTexture();t.wrapS=THREE.RepeatWrapping;t.repeat.set(1/24,1);return new THREE.MeshBasicMaterial({map:t,toneMapped:false})}return new THREE.MeshPhysicalMaterial({color:0xf2f4f7,roughness:.35,transparent:true,opacity:.9,emissive:0xffffff,emissiveIntensity:.08})}
-function bottomMat(B,cmat){if(!B.seam)return cmat;
-  if(B.bottom==="frost"){const c=new THREE.Color(st.rgb?"#c9c2e8":"#dfe3e8");return new THREE.MeshPhysicalMaterial({color:c,roughness:.5,transparent:true,opacity:.88,clearcoat:.3,clearcoatRoughness:.5,envMapIntensity:.5,emissive:st.rgb?new THREE.Color(rgbAt(.5,.5)):new THREE.Color(0),emissiveIntensity:st.rgb?.18:0})}
-  const m=cmat.clone();m.color=new THREE.Color(st.look&&st.look.c2?st.look.c2:st.caseColor);return m}
-/* detalles propios de cada diseño de carcasa (sacados de las fotos y reseñas de cada modelo) */
-function taperTube(curve,r0,r1,seg,rad){const g=new THREE.TubeGeometry(curve,seg,1,rad,false),p=g.attributes.position,C=new THREE.Vector3();
-  for(let i=0;i<=seg;i++){const t=i/seg,r=r0+(r1-r0)*t;curve.getPointAt(t,C);for(let j=0;j<=rad;j++){const k=i*(rad+1)+j;p.setXYZ(k,C.x+(p.getX(k)-C.x)*r,C.y+(p.getY(k)-C.y)*r,C.z+(p.getZ(k)-C.z)*r)}}
-  p.needsUpdate=true;g.computeVertexNormals();return g}
-function buildBodyFx(G,deck,d){const B=bodyOf(),fx=B.fx||[];if(!fx.length)return;
-  const {cw,cd,pad,padT,hF,backH,bvs,bvt,zF,a,keys,well,W,split,tanA}=d,X=x=>-cw/2+pad+x,Z=z=>-cd/2+padT+z,DZ=z=>(z-zF)/Math.cos(a),has=f=>fx.includes(f);
-  const chrome=()=>new THREE.MeshStandardMaterial({color:0xe9ecf1,metalness:1,roughness:.08,envMapIntensity:1.35});
-  const ledMat=(u)=>st.rgb?new THREE.MeshBasicMaterial({color:new THREE.Color(rgbAt(u,.5)),toneMapped:false}):new THREE.MeshPhysicalMaterial({color:0x1a1b1f,roughness:.15,clearcoat:1,transparent:true,opacity:.92});
-  const topY=z=>hF+bvt+(zF-z)*tanA; // altura de la tapa en una z del mundo
-  if(has("frontLed")){ // tira LED en el frontal (Evo80)
-    const w=Math.min(cw*.46,8),m=new THREE.Mesh(new THREE.BoxGeometry(w,.045,.03),st.rgb?new THREE.MeshBasicMaterial({map:rgbTexture(),toneMapped:false}):ledMat(.5));
-    m.position.set(0,hF*.66,cd/2+bvs+.006);G.add(m)}
-  if(has("mirror")){const up=keys.find(k=>k.id==="up"); // acento pulido a espejo con LEDs entre el bloque de navegación y las flechas (Evo80)
-    if(up&&!keys.some(k=>!k.dev&&k.y<up.y-.01&&k.y+k.h>up.y-1+.01&&k.x+k.w>up.x-1+.01&&k.x<up.x+2-.01)){
-      const g=new THREE.Group(),bar=new THREE.Mesh(new THREE.BoxGeometry(2.7,.06,.62),chrome());bar.castShadow=true;g.add(bar);
-      for(let i=0;i<3;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.012,20),st.rgb?new THREE.MeshBasicMaterial({color:new THREE.Color(rgbAt((up.x+i)/W,.6)),toneMapped:false}):new THREE.MeshStandardMaterial({color:0x2a2c31,roughness:.3}));l.position.set((i-1)*.6,.036,0);g.add(l)}
-      g.position.set(X(up.x+.5),-well+.04,DZ(Z(up.y-.5)));deck.add(g)}}
-  if(has("backpiece")){ // trasera aparte con las baterías, en otro color (Evo)
-    const w=Math.min(cw*.62,11),dz=.5,h=Math.max(.35,backH*.5),geo=new THREE.ExtrudeGeometry(rrShape(w,dz,.14),{depth:h-.06,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:3,curveSegments:12});
-    geo.rotateX(-Math.PI/2);geo.translate(0,.03,0);const m2=caseMaterial();m2.color=new THREE.Color(bodyC2());
-    const m=new THREE.Mesh(geo,m2);m.position.set(0,0,-cd/2-bvs-dz/2+.02);m.castShadow=m.receiveShadow=true;G.add(m)}
-  if(has("ribs")){ // exoesqueleto de los Mercury: nervios en relieve que nacen abajo y suben ondulando por los laterales y el frontal hasta un anillo
-    // pulido que rodea las teclas. Van fundidos con la pared (medio hundidos) y del color de la carcasa con brillo de metal pulido
-    const mat=new THREE.MeshPhysicalMaterial({color:new THREE.Color(mixHex(st.caseColor,"#e9edf2",.42)),metalness:1,roughness:.2,clearcoat:.4,clearcoatRoughness:.2,envMapIntensity:1.2}),o=.22,xo=cw/2+bvs-o,zt=-cd/2-bvs+o,zb=cd/2+bvs-o;
-    { // anillo sobre la tapa, a media anchura del marco
-      const r=.45,pts=[],add=(x,z)=>pts.push(new THREE.Vector3(x,bvt+.006,DZ(z)));
-      for(let k=0;k<4;k++){const cx=[xo-r,-(xo-r),-(xo-r),xo-r][k],cz=[zb-r,zb-r,zt+r,zt+r][k];for(let i=0;i<=6;i++){const t=(k+i/6)*Math.PI/2;add(cx+r*Math.cos(t),cz+r*Math.sin(t))}}
-      const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),300,.04,10,true),mat);m.scale.y=.55;m.castShadow=true;deck.add(m)}
-    // cada nervio es un tubo aplastado contra la pared: queda como un relieve ancho y bajo, medio hundido en la carcasa
-    const vein=(pts,r0,r1,ax,w0)=>{const g=taperTube(new THREE.CatmullRomCurve3(pts),r0,r1,140,14),p=g.attributes.position;
-      for(let i=0;i<p.count;i++){if(ax==="x")p.setX(i,w0+(p.getX(i)-w0)*.32);else p.setZ(i,w0+(p.getZ(i)-w0)*.32)}p.needsUpdate=true;g.computeVertexNormals();
-      const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;G.add(m)};
-    for(const sg of[-1,1]){const xw=sg*(cw/2+bvs); // laterales: tres nervios que suben en diagonal ondulando
-      [[.08,.9,.2,0],[.3,.66,.16,1.3],[.55,.38,.13,2.4]].forEach(([f0,f1,r0,ph])=>{const pts=[];
-        for(let i=0;i<=12;i++){const t=i/12,z=cd/2-.2-(f0+(f1-f0)*t)*(cd-.4),yT=hF+bvt+(zF-z)*tanA;pts.push(new THREE.Vector3(xw,.1+(yT-.28)*Math.pow(t,.85)+.07*Math.sin(t*Math.PI*2+ph),z))}
-        vein(pts,r0,.06,"x",xw)})}
-    for(const f of[-.34,0,.34]){const x=f*(cw-1),zf=cd/2+bvs,pts=[];for(let i=0;i<=10;i++){const t=i/10;pts.push(new THREE.Vector3(x+.4*Math.sin(t*Math.PI)*(f<0?-1:1),.1+(hF+bvt-.3)*t,zf))}
-      vein(pts,.18,.06,"z",zf)}}
-  if(has("claws")){ // patas traseras en forma de garra (Mercury K1 Pro): nacen en las esquinas de atrás, se arquean hacia fuera y apoyan la punta en la mesa
-    const mat=caseMaterial(),pol=new THREE.MeshPhysicalMaterial({color:new THREE.Color(mixHex(st.caseColor,"#e9edf2",.5)),metalness:1,roughness:.15,clearcoat:.5,envMapIntensity:1.3});
-    for(const sg of[-1,1]){const zb=-cd/2-bvs,yb=topY(zb),x0=cw/2+bvs;
-      const P=[[x0-.45,yb-.2,zb+.35],[x0+.05,yb+.18,zb-.25],[x0+.45,yb*.62,zb-.85],[x0+.5,.03,zb-1.12]].map(([x,y,z])=>new THREE.Vector3(sg*x,y,z)),cv=new THREE.CatmullRomCurve3(P);
-      const leg=new THREE.Mesh(taperTube(cv,.3,.05,120,20),mat);leg.castShadow=leg.receiveShadow=true;G.add(leg);
-      const j=new THREE.Mesh(new THREE.TorusGeometry(.28,.05,12,40),pol);j.position.copy(cv.getPointAt(.18));j.lookAt(cv.getPointAt(.24));G.add(j); // articulación
-      const toe=new THREE.Mesh(new THREE.ConeGeometry(.07,.16,16),pol);toe.position.copy(P[3]).add(new THREE.Vector3(0,.04,0));toe.rotation.x=Math.PI;G.add(toe)}}
-  if(has("dials")){ // diales giratorios (modo y volumen) arriba a la izquierda y LED rojo de encendido (8BitDo)
-    const z=DZ(-cd/2+padT*.48),kn=knobTextures(),dm=new THREE.MeshStandardMaterial({color:new THREE.Color(shade(st.caseColor,-.42)),roughness:.5,bumpMap:kn.knurl,bumpScale:.006});
-    [[.75,.36],[1.85,.36]].forEach(([x,r])=>{const g=new THREE.Group(),c=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.04,.24,64),dm);c.position.y=.12;c.castShadow=true;g.add(c);
-      const cap=new THREE.Mesh(new THREE.CylinderGeometry(r*.8,r*.8,.012,48),new THREE.MeshStandardMaterial({color:new THREE.Color(shade(st.caseColor,-.3)),roughness:.35}));cap.position.y=.246;g.add(cap);
-      const mk=new THREE.Mesh(new THREE.BoxGeometry(.04,.01,r*.6),new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:.4}));mk.position.set(0,.255,-r*.45);mk.rotation.y=x>1?-.8:.6;g.add(mk);
-      g.position.set(X(x),bvt,z);deck.add(g)});
-    for(let i=0;i<3;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.1,.3),new THREE.MeshStandardMaterial({color:new THREE.Color(shade(st.caseColor,-.35)),roughness:.45}));b.position.set(X(2.9+i*.68),bvt+.05,z);b.castShadow=true;deck.add(b)}
-    const led=new THREE.Mesh(new THREE.SphereGeometry(.075,20,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:0xff2a2a,toneMapped:false}));led.position.set(X(W-.45),bvt,z);deck.add(led);
-    const ring=new THREE.Mesh(new THREE.TorusGeometry(.1,.018,8,28).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:0x3a3b3f,roughness:.4,metalness:.3}));ring.position.set(X(W-.45),bvt+.005,z);deck.add(ring)}
-  if(has("sideCuts")){ // ventanas mecanizadas en los raíles laterales (IQUNIX EZ)
-    const dark=new THREE.MeshStandardMaterial({color:0x0d0e10,roughness:.85}),rim=new THREE.MeshStandardMaterial({color:new THREE.Color(mixHex(st.caseColor,"#ffffff",.35)),metalness:.9,roughness:.2});
-    for(const sg of[-1,1])for(let i=0;i<3;i++){const L=cd*.2,h=Math.min(.22,(split||hF*.45)*.5),zc=cd/2-cd*(.22+i*.28),yc=(split||hF*.45)*.55;
-      const s=new THREE.Mesh(new THREE.ShapeGeometry(rrShape(L,h,h/2),12),dark);s.rotation.y=sg*Math.PI/2;s.position.set(sg*(cw/2+bvs+.004),yc,zc);G.add(s);
-      const r=new THREE.Mesh(new THREE.ShapeGeometry((()=>{const o=rrShape(L+.05,h+.05,(h+.05)/2);o.holes.push(rrShape(L,h,h/2));return o})(),12),rim);r.rotation.y=sg*Math.PI/2;r.position.set(sg*(cw/2+bvs+.005),yc,zc);G.add(r)}}
-  if(has("fcover")){const f=keys.filter(k=>!k.dev&&k.y<.01),nx=keys.filter(k=>!k.dev&&k.y>.5).reduce((m,k)=>Math.min(m,k.y),9); // la tapa de la fila F es otra pieza: junta que cruza la carcasa
-    if(f.length&&nx<9){const zl=Z((1+nx)/2),gm=new THREE.MeshStandardMaterial({color:0x08080a,roughness:.8}),th=pad+bvs-.08;
-      for(const sg of[-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(th,.006,.022),gm);m.position.set(sg*(cw/2+bvs-th/2),bvt+.002,DZ(zl));deck.add(m);
-        const hh=topY(zl)-(split||hF*.4),v=new THREE.Mesh(new THREE.BoxGeometry(.006,hh,.022),gm);v.position.set(sg*(cw/2+bvs+.002),(split||hF*.4)+hh/2,zl);G.add(v)}}}
-}
 function draw2DBody(p,keys,cw,ch,pad,padT,U){const B=bodyOf(),fx=B.fx||[];
   if(fx.includes("dials")){const cy=padT*.48;[[.75,.36],[1.85,.36]].forEach(([x,r])=>{el("circle",{cx:pad+x*U,cy,r:r*U,fill:shade(st.caseColor,-.42),stroke:"#000","stroke-opacity":.35},p);el("line",{x1:pad+x*U,y1:cy,x2:pad+x*U+r*U*.5,y2:cy-r*U*.5,stroke:"#f2f2f2","stroke-width":2.2,"stroke-linecap":"round"},p)});
     for(let i=0;i<3;i++)el("rect",{x:pad+(2.9+i*.68-.25)*U,y:cy-.15*U,width:.5*U,height:.3*U,rx:4,fill:shade(st.caseColor,-.35)},p);
@@ -2473,179 +2013,45 @@ function draw2DBody(p,keys,cw,ch,pad,padT,U){const B=bodyOf(),fx=B.fx||[];
     const x=pad+(up.x+.5-1.35)*U,y=padT+(up.y-.5-.31)*U;el("rect",{x,y,width:2.7*U,height:.62*U,rx:5,fill:"url(#mirrorG)",stroke:"#fff","stroke-opacity":.35},p)}}}
 function build3D(){
   if(!K3.ok)return;
-  // la escena anterior se libera después de dibujar la nueva: así los shaders compilados se reutilizan en vez de recompilarse en cada cambio
-  if(K3.group){K3.scene.remove(K3.group);(K3.trash=K3.trash||[]).push(K3.group)}
-  const G0=new THREE.Group();K3.group=G0;K3.scene.add(G0);K3.legUsed=new Set();K3.swInst=[];K3.stabG=[];K3.press&&K3.press.clear();
-  const G=new THREE.Group();G.position.y=.07;G0.add(G);
-  const {keys,W,H}=buildLayout(st.size,st.std==="iso");
-  KB_WH=[W,H];const LK=st.look||DEFAULT.look,fl=st.floating,pad=fl?.22:.5,padB=fl?.26:.62,padT=Math.max(st.media?(fl?1.05:1.2):pad,bodyBand()),cw=W+2*pad,cd=H+padT+padB,hF=LK.f?Math.max(.6,Math.min(1.6,LK.f/19.05)):(fl?.7:.9),tanA=Math.tan((LK.a||6)*Math.PI/180),zF=cd/2,well=fl?.03:.36;
-  const first=K3.size===undefined;K3.size=cw;
-  {const sc=K3.sun.shadow.camera,m=Math.max(cw,cd)/2+2.5;Object.assign(sc,{left:-m,right:m,top:m,bottom:-m});sc.updateProjectionMatrix()}
-  G0.add(contactShadow(cw+.12,cd+.12,.32,st.sideLight&&st.rgb));
-  const cmat=caseMaterial();
-  // marco con hueco para las teclas
-  const edge=LK.e==="auto"?(["alu","brass","ecoat"].includes(st.material)?"chamfer":"round"):LK.e;
-  const bvt=edge==="round"?.1:edge==="sharp"?.025:.07,bvs=edge==="round"?.09:edge==="sharp"?.025:.07,B=bodyOf();
-  const {P:prof,split}=caseProfile(edge,B,hF,bvt,well,fl);
-  const fg=sweepShell({W0:cw+2*bvs,D0:cd+2*bvs,R:(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,NC:12,prof,
-    hole:{x0:-cw/2+pad-.1,x1:-cw/2+pad+W+.1,z0:-cd/2+padT-.1,z1:-cd/2+padT+H+.1,r:.12}});
-  shearDeck(fg,Math.max(.02,hF-well-.004),zF,tanA);
-  const cmV=cmat.clone();cmV.vertexColors=true;const fmats=[cmV,bottomMat(B,cmV),polishMat(st.caseColor),seamMat(B),cmV];fmats.forEach(m=>m.vertexColors=true);
-  if(["alu","ecoat","abs","brass"].includes(st.material)){
-    const grain=st.material==="alu"?.8:st.material==="brass"?.24:.56;
-    for(const mat of new Set(fmats.slice(0,2)))finishSurface(mat,grain);
+  if(K3.cmp){
+    KANIM.m3=null;K3.asm=K3.parts=K3.built=null;
+    return buildModel()
   }
-  const frame=new THREE.Mesh(fg,fmats);frame.castShadow=true;frame.receiveShadow=true;G.add(frame);
-  // fondo + placa
-  const sw=st.view==="switches";
-  const plateCol=sw||MATERIALS[st.material].translucent?"#7d838b":shade(st.caseColor,-.45);
-  const pg=new THREE.ExtrudeGeometry(rrShape(cw-.2,cd-.2,.25),{depth:hF-well,bevelEnabled:false});
-  pg.rotateX(-Math.PI/2);wedge(pg,hF-well,zF,tanA);
-  const trans=!!MATERIALS[st.material].translucent;
-  if(!trans){const aoT=plateAO(keys,W,H,cw,cd,pad,padT,plateCol);
-    const plate=new THREE.Mesh(pg,[new THREE.MeshStandardMaterial({map:aoT,metalness:sw?.35:.3,roughness:sw?.55:.6,envMapIntensity:.35}),cmat]);
-    plate.receiveShadow=true;G.add(plate)}
-  else{pg.dispose();const fl=new THREE.ExtrudeGeometry(rrShape(cw-.2,cd-.2,.25),{depth:.08,bevelEnabled:false});fl.rotateX(-Math.PI/2);
-    G.add(new THREE.Mesh(fl,cmat))}
-  // patas de goma, puerto USB-C y peso trasero
-  const footM=new THREE.MeshStandardMaterial({color:0x121214,roughness:.95});
-  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>{const f=new THREE.Mesh(new THREE.CylinderGeometry(.24,.26,.07,28),footM);f.position.set(sx*(cw/2-.9),.035,sz*(cd/2-.55));f.castShadow=true;G0.add(f)});
-  const backH=hF+cd*tanA;
-  buildRear(G,{cw,cd,pad,padT,padB,hF,backH,bvs,tanA});
-  // cubierta inclinada donde van las teclas
-  const deck=new THREE.Group();const a=Math.atan(tanA);
-  deck.position.set(0,hF,zF);deck.rotation.x=a;G.add(deck);
-  const ys=[...new Set(keys.map(k=>k.y))].sort((p,q)=>p-q);
-  const rowOf=y=>5-(ys.length-1-ys.indexOf(y));
-  const cache=new Map(),sideM=new Map();
-  const T=st.theme;
-  const zc=(-cd/2+padT+H/2-zF)/Math.cos(a);
-  if(trans){ // por dentro: placa fina, PCB con pistas y componentes
-    const plt=new THREE.Mesh(new THREE.BoxGeometry(W+.18,.05,H+.18),new THREE.MeshStandardMaterial({color:0x9aa0a8,metalness:.85,roughness:.35}));plt.position.set(0,-well-.025,zc);plt.receiveShadow=true;deck.add(plt);
-    const pcb=new THREE.Mesh(new THREE.BoxGeometry(W+.1,.06,H+.1),[0,1,2,3,4,5].map(i=>new THREE.MeshStandardMaterial(i===2?{map:pcbTexture(W,H),roughness:.55}:{color:0x0f2a1f,roughness:.6})));pcb.position.set(0,-well-.24,zc);deck.add(pcb);
+  const first=!K3.group,now=performance.now(),before=K3.built,after=assemblyState();
+  const mode=assemblyMode(before,after),previous=K3.asm;
+  KANIM.m3=null;
+  // Conservar el reloj sólo al refrescar la misma pieza (p. ej. al llegar una fuente).
+  const resume=!mode&&previous&&before?.view===after.view;
+  const patch=(mode==="switches"||mode==="stabs")&&K3.parts&&before.support===after.support&&!K3.press?.size;
+  if(patch){
+    finishAssembly();replaceMechanisms(mode)
+  }else{
+    K3.asm=null;
+    if(!first&&!mode&&!resume&&now<KANIM.fade)snap3D(180);
+    buildModel()
   }
-  if(st.rgb&&!sw){ // brillo RGB bajo las teclas (se ve entre keycaps y a través de carcasas translúcidas)
-    const gt=new THREE.CanvasTexture(rgbKeyCanvas(keys,W,H,40));gt.encoding=THREE.sRGBEncoding;
-    const glow=new THREE.Mesh(new THREE.PlaneGeometry(W,H).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:gt,transparent:true,opacity:trans?.82:.61,toneMapped:false,depthWrite:false}));
-    glow.position.set(0,-well+.012,zc);deck.add(glow);
-    if(trans){ // tira LED alrededor del PCB: se ve a través de las paredes
-      const lm=new THREE.MeshBasicMaterial({map:rgbTexture(),toneMapped:false});
-      [[W+.16,.09,.035,0,(H+.16)/2],[W+.16,.09,.035,0,-(H+.16)/2],[.035,.09,H+.16,(W+.16)/2,0],[.035,.09,H+.16,-(W+.16)/2,0]].forEach(([w,h,d,x,z])=>{
-        const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),lm);m.position.set(x,-well-.17,zc+z);deck.add(m)});
-      const pl=new THREE.PointLight(0xb98cff,.6,cw);pl.position.set(0,.25,0);G.add(pl)}
+  K3.built=after;
+  if(mode&&K3.ov?._an){K3.ov._an.cancel();K3.ov.remove();K3.ov=null}
+  assemble3D(resume?previous.mode:mode,resume?previous.s:undefined);
+  if(first&&!RM.matches){
+    const p1=K3.cam.position.clone(),t1=K3.ctl.target.clone(),off=p1.clone().sub(t1);
+    off.applyAxisAngle(new THREE.Vector3(0,1,0),-.4).multiplyScalar(1.22);off.y*=1.08;
+    const p0=t1.clone().add(off);K3.cam.position.copy(p0);
+    K3.anim={s:performance.now(),p0,p1,t0:t1.clone(),t1,dur:850}
   }
-  mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl});
-  if(!sw){
-    for(const k of keys){
-      if(k.dev)continue;
-      const row=rowOf(k.y),ck=[k.iso?"iso":k.w,k.h,row].join("|");
-      if(!cache.has(ck))cache.set(ck,capGeo(k,row));
-      const cg=cache.get(ck),{cap,leg}=capColors(k),ov=st.keyOv[k.id],art=ov&&loadArtImg(artById(ov.art));
-      const lc=art?leg:legColor(k,leg),tx=legendTextureC(k,cap,lc,cg,art),abs=st.capMat==="ABS";
-      const resinKey=art&&!art.print,clearResin=resinKey&&!art.img; // los artisans de diseño: resina transparente con el dibujo dentro
-      const top=clearResin?new THREE.MeshPhysicalMaterial({color:new THREE.Color(mixHex(cap,"#ffffff",.45)),transparent:true,opacity:.19,roughness:.02,clearcoat:1,clearcoatRoughness:.01,ior:1.52,specularIntensity:1,envMapIntensity:1.7,depthWrite:false}) // resina transparente: deja ver el interior y brilla en los cantos
-        :resinKey?new THREE.MeshPhysicalMaterial({map:tx,roughness:.1,clearcoat:1,clearcoatRoughness:.03,ior:1.5,specularIntensity:1,envMapIntensity:.95,vertexColors:true}) // artisan: keycap entera de resina pulida
-        :capFinish(abs,{map:tx});
-      let sideOverride=clearResin?top:resinKey?new THREE.MeshPhysicalMaterial({color:new THREE.Color(shade(cap,-.1)),roughness:.1,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:.95,vertexColors:true}):null;
-      if(st.capMat==="PUD"||st.capMat==="JEL"){const glowC=st.rgb?new THREE.Color(rgbAt((k.x+(k.w||1)/2)/KB_WH[0],(k.y+(k.h||1)/2)/KB_WH[1])):null;
-        if(st.capMat==="JEL"){Object.assign(top,{transparent:true,opacity:.72,roughness:.18,envMapIntensity:.6});if(glowC){top.emissive=glowC;top.emissiveIntensity=.35}}
-        sideOverride=new THREE.MeshStandardMaterial({color:new THREE.Color(st.capMat==="PUD"?"#f1f3f5":shade(cap,-.04)),transparent:true,opacity:st.capMat==="PUD"?.78:.62,roughness:.22,metalness:0,envMapIntensity:.5,vertexColors:true});
-        if(glowC){sideOverride.emissive=glowC;sideOverride.emissiveIntensity=st.capMat==="PUD"?.55:.4}}
-      if(!art&&lc!==leg&&lum(cap)<=.6){top.emissive=new THREE.Color(0xffffff);top.emissiveMap=legendTextureC(k,"#000000",lc,cg,null);top.emissiveIntensity=.9}
-      const led=st.rgb&&studioDetail()?rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H):null;
-      const sk=cap+"|"+abs+"|"+led;
-      if(!sideOverride&&!sideM.has(sk))sideM.set(sk,capFinish(abs,{color:new THREE.Color(shade(cap,-.045))},led?new THREE.Color(led):null));
-      const side=sideM.get(sk);
-      const m=new THREE.Mesh(cg.geo,[top,sideOverride||side]);if(st.capMat==="JEL")m.castShadow=false;
-      if(!art&&["f","j","kp5"].includes(k.id))addHomingBar(m,cg,cap);
-      if(clearResin){m.renderOrder=3;m.castShadow=false;
-        let sd=0;for(const ch of k.id)sd=(sd*31+ch.charCodeAt(0))%9973;
-        const H0=cg.topY,bw=k.iso?1.2:k.w-.07,bd=k.iso?.9:k.h-.07,tw=cg.topW,td=k.iso?cg.isoTopD:cg.topD,cz0=k.iso?-.45:0,cx0=k.iso?.12:0;
-        const cms=[0,1,2].map(j=>{const t=new THREE.CanvasTexture(resinCloud(cap,sd+1+j*97,k.iso?1.25:k.w,k.iso?1:k.h));t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
-          return new THREE.MeshStandardMaterial({map:t,transparent:true,opacity:j?.55:.9,depthWrite:false,side:THREE.DoubleSide,roughness:.3,envMapIntensity:.5})});
-        // humo en muchas capas finas a distintas alturas: volumen continuo (como la resina vertida en varias tandas)
-        [.05,.11,.17,.23,.29,.35].forEach((t,i)=>{const w=bw+(tw-bw)*t,d=bd+(td-bd)*t,pl=new THREE.Mesh(new THREE.PlaneGeometry(w*.95,d*.95).rotateX(-Math.PI/2),cms[i%3]);
-          pl.position.set(cx0,H0*t,cz0+(cg.c[1]-cz0)*t);pl.rotation.y=i%2?Math.PI:0;pl.renderOrder=1;m.add(pl)});
-        addArt3D(m,art,cg,true)}
-      else if(art&&!art.img&&!art.print)addArt3D(m,art,cg);
-      if(!art&&st.legendPos==="front"){const fl2=frontLegend(k,cg,lc,lc!==leg&&lum(cap)<=.6);if(fl2)m.add(fl2)}
-      const cx=-cw/2+pad+k.x+(k.iso?.75:k.w/2),cz=-cd/2+padT+k.y+(k.iso?1:k.h/2);
-      { // ninguna tecla real queda perfectamente alineada: holgura del stem de ±0,1 mm y ±0,2°
-        let hsh=0;for(const ch of k.id)hsh=(hsh*31+ch.charCodeAt(0))|0;const rr=n=>((Math.sin(hsh*12.9898+n*78.233)*43758.5453)%1+1)%1-.5;
-        m.rotation.y=rr(1)*.007;m.rotation.z=rr(2)*.005;m.rotation.x=rr(3)*.004;
-        m.position.set(cx+rr(4)*.006,-well+.33+rr(5)*.004,(cz-zF)/Math.cos(a)+rr(6)*.006)}
-      if(!clearResin)m.castShadow=true;m.receiveShadow=true;m.userData.kid=k.id;deck.add(m);
-    }
-  }
-  if(st.media){ // botones multimedia y rueda de volumen moleteada
-    const zt=(-cd/2+padT*.45-zF)/Math.cos(a),xr=cw/2-pad-.55,dk=new THREE.MeshStandardMaterial({color:lum(st.caseColor)>.55?0x2a2b2f:0x101012,roughness:.45,metalness:.2});
-    const ft=bvt+.01; // la tapa del marco queda un pelín por encima del plano de las teclas (bisel)
-    for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.44,.13,.26),dk);b.position.set(xr-.95-i*.62,ft+.03,zt);b.castShadow=true;deck.add(b)}
-    const r=.27,cyl=new THREE.CylinderGeometry(r,r,.62,72,1),pp=cyl.attributes.position;
-    for(let i=0;i<pp.count;i++){const x=pp.getX(i),z=pp.getZ(i),rr=Math.hypot(x,z);if(rr>r*.99){const f=Math.cos(Math.atan2(z,x)*36)>0?1:.94;pp.setX(i,x*f);pp.setZ(i,z*f)}}
-    cyl.computeVertexNormals();cyl.rotateZ(Math.PI/2);
-    const roll=new THREE.Mesh(cyl,new THREE.MeshStandardMaterial({color:0x8a8e95,metalness:.9,roughness:.3,envMapIntensity:1}));roll.position.set(xr,ft+.06,zt);roll.castShadow=true;deck.add(roll);
-    const slot=new THREE.Mesh(new THREE.BoxGeometry(.72,.02,.62),new THREE.MeshStandardMaterial({color:0x050506,roughness:.9}));slot.position.set(xr,ft+.004,zt);deck.add(slot)}
-  if(st.sideLight&&bodyOf().seam!=="halo"){for(const sg of[-1,1]){const col=st.rgb?rgbAt(sg>0?1:0,.5):"#d9dce2";
-    const m=new THREE.Mesh(new THREE.BoxGeometry(.05,.16,cd*.62),st.rgb?new THREE.MeshBasicMaterial({color:new THREE.Color(col),toneMapped:false}):new THREE.MeshStandardMaterial({color:0xd9dce2,roughness:.3,transparent:true,opacity:.7}));
-    m.position.set(sg*(cw/2+bvs+.005),hF*.42,0);G.add(m)}}
-  if(st.wrist){const wc=wristColor(),wd=1.75,wh=.42,ws=rrShape(cw-.4,wd,.45);
-    const wg=new THREE.ExtrudeGeometry(ws,{depth:wh-.16,bevelEnabled:true,bevelThickness:.08,bevelSize:.12,bevelSegments:6,curveSegments:20});
-    wg.rotateX(-Math.PI/2);wg.translate(0,.08,0);
-    const wr=new THREE.Mesh(wg,new THREE.MeshStandardMaterial({color:new THREE.Color(wc),roughness:.9,metalness:0,envMapIntensity:.3*(1-.5*lum(wc))}));
-    wr.position.set(0,-.07,cd/2+bvs+.3+wd/2);wr.castShadow=true;wr.receiveShadow=true;G.add(wr);
-    const sh2=contactShadow(cw-.2,wd,.45);sh2.position.z=cd/2+bvs+.3+wd/2;G0.add(sh2)}
-  buildBadge(G,deck,{cw,cd,pad,padT,padB,hF,backH,bvs,bvt,zF,a,keys,well});
-  buildBodyFx(G,deck,{cw,cd,pad,padT,hF,backH,bvs,bvt,zF,a,keys,well,W,split,tanA});
-  if(st.size==="98s"&&scrMode()==="top"){const tv=new THREE.Group(),z=-cd/2+.12,y0=hF+(zF-z)*tanA;
-    const body=new THREE.Mesh(new THREE.BoxGeometry(2.7,1.65,.7),new THREE.MeshStandardMaterial({color:0x5a3d2b,roughness:.55}));body.position.y=.82;body.castShadow=true;tv.add(body);
-    const cv=document.createElement("canvas");cv.width=440;cv.height=260;drawScreen(cv);const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;K3.tvTex={tx,cv};
-    const scr=new THREE.Mesh(new THREE.PlaneGeometry(2.25,1.3),new THREE.MeshBasicMaterial({map:tx,toneMapped:false}));scr.position.set(0,.84,.352);tv.add(scr);
-    tv.position.set(-cw/2+pad+1.6,y0,z);G.add(tv)}
-  K3.screenTex=null;
-  for(const k of keys){if(!k.dev)continue;
-    const cx=-cw/2+pad+k.x+k.w/2,cz=-cd/2+padT+k.y+k.h/2,g=new THREE.Group();g.position.set(cx,bvt,(cz-zF)/Math.cos(a));deck.add(g);
-    { // la carcasa cubre el hueco de la rueda/pantalla: sale de la tapa, como en los teclados de verdad
-      const eL=k.x<=.01?.14:.03,eR=k.x+k.w>=W-.01?.14:.03,eT=k.y<=.01?.14:.03,eB=k.y+k.h>=H-.01?.14:.03;
-      const fill=new THREE.Mesh(new THREE.BoxGeometry(k.w+eL+eR,well+bvt,k.h+eT+eB),cmat);fill.position.set(cx+(eR-eL)/2,(bvt-well)/2,(cz+(eB-eT)/2-zF)/Math.cos(a));fill.receiveShadow=true;deck.add(fill)}
-    if(k.id==="screen"){
-      const bw=k.w-.1,bd=k.h-.14,bh=.3;
-      const bez=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),new THREE.MeshStandardMaterial({color:0x0b0b0e,roughness:.35,metalness:.2}));bez.position.y=bh/2;bez.castShadow=true;g.add(bez);
-      const cv=document.createElement("canvas");cv.width=Math.round((bw-.12)*220);cv.height=Math.round((bd-.12)*220);drawScreen(cv);
-      const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;K3.screenTex={tx,cv};
-      const scr=new THREE.Mesh(new THREE.PlaneGeometry(bw-.12,bd-.12).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:tx,toneMapped:false}));scr.position.y=bh+.002;g.add(scr);
-      const glass=new THREE.Mesh(new THREE.PlaneGeometry(bw-.04,bd-.04).rotateX(-Math.PI/2),new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.08,roughness:.05,clearcoat:1,envMapIntensity:1}));glass.position.y=bh+.006;g.add(glass);
-    }else{
-      // rueda mecanizada: cuerpo liso con moleteado fino (solo relieve, sin dientes), chaflán pulido y tapa cepillada en círculos
-      const mc=new THREE.Color(lum(st.caseColor)<.18?"#9fa3aa":shade(st.caseColor,.1)),r=.36,hK=.5;
-      const kn=knobTextures();
-      const side=new THREE.Mesh(new THREE.CylinderGeometry(r,r,hK-.04,128,1,true),new THREE.MeshStandardMaterial({color:mc,metalness:1,roughness:.36,bumpMap:kn.knurl,bumpScale:.005,envMapIntensity:.9}));
-      side.position.y=.02+(hK-.04)/2;side.castShadow=true;g.add(side);
-      const prof=[[r,0],[r,.004],[r-.04,.04],[0,.04]].map(([x,y])=>new THREE.Vector2(x,y)); // chaflán pulido continuo con el cuerpo
-      const ch=new THREE.Mesh(new THREE.LatheGeometry(prof,128),new THREE.MeshStandardMaterial({color:mc,metalness:1,roughness:.12,envMapIntensity:1.1}));ch.position.y=.02+hK-.04;g.add(ch);
-      const top=new THREE.Mesh(new THREE.CircleGeometry(r-.04,96).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:mc,metalness:1,roughness:.28,map:kn.brushed,envMapIntensity:.9}));top.position.y=.02+hK+.001;g.add(top);
-      const mark=new THREE.Mesh(new THREE.BoxGeometry(.028,.006,.11),new THREE.MeshStandardMaterial({color:0x2a2b2f,roughness:.5}));mark.position.set(0,.02+hK+.004,-r*.55);g.add(mark);
-      const ring=new THREE.Mesh(new THREE.TorusGeometry(r+.012,.012,10,96).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:0x0c0c0e,roughness:.6}));ring.position.y=.012;g.add(ring); // junta oscura en la base
-    }
-  }
-  const sizeKey=st.size+st.std;K3.dims={w:cw,d:cd,h:hF+cd*tanA+.9};G.updateMatrixWorld(true);
-  const nb=new THREE.Box3().setFromObject(G),ob=K3.box;
-  const changed=!ob||nb.min.distanceTo(ob.min)+nb.max.distanceTo(ob.max)>.05;
-  const kp=!first&&changed&&!K3.autoFrame&&!K3.refit&&K3.lastSize===sizeKey?camKeep():null;
-  K3.box=nb;
-  if(first){K3.cam.position.copy(camPos("iso"));K3.ctl.target.copy(camTarget());K3.ctl.update()}
-  else if(K3.refit||K3.lastSize!==sizeKey)camTo(K3.autoFrame||K3.refit?K3.view:"iso"); // preset nuevo o tamaño nuevo: reencuadra
-  else if(changed){if(K3.autoFrame)camTo(K3.view);else if(kp)camRestore(kp,true)} // reposamuñecas, multimedia…: que siga cabiendo
-  K3.refit=false;K3.lastSize=sizeKey;
-  K3.r.shadowMap.needsUpdate=true;K3.dirty=true;
 }
+
 function export3D(){
+  if(K3.pending){clearTimeout(K3.pending);K3.pending=0;resize3D();K3.cmp?buildCompare():build3D()}
+  finishAssembly();
   const pr0=K3.r.getPixelRatio(),cvs=K3.r.domElement,cw0=cvs.clientWidth,ch0=cvs.clientHeight;
   {const mx=Math.min(8192,K3.r.capabilities.maxTextureSize||8192);K3.r.setPixelRatio(Math.max(pr0,Math.min(studioDetail()?3.5:2,Math.sqrt((studioDetail()?24e6:5e6)/(cw0*ch0)),mx/Math.max(cw0,ch0))))} // PNG a mayor resolución (hasta ~24 Mpx, dentro de lo que aguante la GPU)
   K3.r.shadowMap.needsUpdate=true;K3.r.render(K3.scene,K3.cam);
   setTimeout(()=>{K3.r.setPixelRatio(pr0);K3.dirty=true},0);
   const src=K3.r.domElement,sc=src.width/src.clientWidth||1,n=keyCount(buildLayout(st.size,st.std==="iso").keys);
-  const items=specItems(n).map(([k,v,c])=>[I18N.T(k),I18N.T(v),c]),head=90*sc,W=src.width,colW=(W-100*sc)/3;
+  const items=K3.cmp?K3.pair.flatMap(({state:s},i)=>[
+    [i?"B":"A",i?K3.cmp.nb:K3.cmp.na,CMP_COL[i]],["Switch",s.sw.brand+" "+s.sw.name],["Layout",SIZES[s.size].l+" · "+s.std.toUpperCase()]
+  ]):specItems(n).map(([k,v,c])=>[I18N.T(k),I18N.T(v),c]),head=90*sc,W=src.width,colW=(W-100*sc)/3;
   const cv=document.createElement("canvas");const c=cv.getContext("2d");
   c.font=`600 ${16*sc}px ${FONT}`;const wr=items.map(([,v,col])=>wrapLines(c,v,colW-24*sc-(col?18*sc:0),3)),rowH=[];
   wr.forEach((l,i)=>{const r=Math.floor(i/3);rowH[r]=Math.max(rowH[r]||0,(31+l.length*21)*sc)});
@@ -2653,7 +2059,7 @@ function export3D(){
   cv.width=W;cv.height=H;
   const [,c1,c2]=BGS[st.bg],dark=lum(c1)<.5,fg=dark?"#f2f2f4":"#18181a",mut=dark?"#a3a5ad":"#5d5d63";
   const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,c1);gr.addColorStop(1,c2);c.fillStyle=gr;c.fillRect(0,0,W,H);
-  c.fillStyle=fg;c.font=(document.fonts&&document.fonts.check("600 30px 'Bricolage Grotesque'"))?`600 ${32*sc}px 'Bricolage Grotesque',${FONT}`:`700 ${30*sc}px ${FONT}`;c.fillText(st.name||I18N.T("Mi teclado"),50*sc,58*sc);
+  c.fillStyle=fg;c.font=(document.fonts&&document.fonts.check("600 30px 'Bricolage Grotesque'"))?`600 ${32*sc}px 'Bricolage Grotesque',${FONT}`:`700 ${30*sc}px ${FONT}`;c.fillText(K3.cmp?"A / B":st.name||I18N.T("Mi teclado"),50*sc,58*sc);
   c.fillStyle=mut;c.font=`600 ${14*sc}px ${FONT}`;c.textAlign="right";c.fillText("KeebLab",W-50*sc,58*sc);c.textAlign="left";
   c.drawImage(src,0,head);
   items.forEach(([k,v,col],i)=>{const x=50*sc+(i%3)*colW,y=head+src.height+30*sc+rowY[Math.floor(i/3)];
@@ -2668,14 +2074,19 @@ function export3D(){
 /* ============ render principal ============ */
 let RS=0,RSskip=true;
 function renderSoon(skip){RSskip=RSskip&&!!skip;if(RS)return;RS=requestAnimationFrame(()=>{RS=0;const s2=RSskip;RSskip=true;render.inRaf=true;try{render(s2)}finally{render.inRaf=false}})}
-function render(skipInputs){
+function render(skipInputs,backgroundOnly=false){
+  if(st.kana&&st.kana!=="off")loadKana();
   const ev=window.event;
   if(ev&&ev.type==="input"&&!render.inRaf)return renderSoon(skipInputs); // un solo render por fotograma mientras arrastras
   if(RS){cancelAnimationFrame(RS);RS=0;skipInputs=skipInputs&&RSskip;RSskip=true}
   let n;
   if(st.mode==="3d"){const L=buildLayout(st.size,st.std==="iso");KB_WH=[L.W,L.H];n=keyCount(L.keys);render.kbStale=true} // el SVG está oculto: se dibuja al volver a 2D
   else{n=renderKeyboard();render.kbStale=false}
-  renderSpec(n);
+  if(K3.cmp&&(st.mode!=="3d"||(!K3.cmp.ids?.includes("cur")&&K3.cmp.editor!==cmpEditorKey())))cmp3DExit();
+  if(K3.cmp){
+    if(K3.cmp.ids?.includes("cur")&&K3.cmp.editor!==cmpEditorKey())updateCurrentPair();
+    compareSpec()
+  }else renderSpec(n);
   ["size","std","lang","kana","legendPos","spaceColor","view","mode","screen","legStyle","capMat","stab"].forEach(id=>setPressed($("#"+id),st[id]));
   {const sel=$("#stabModel"),kit=st.kit&&kitByName(st.kit),incl=kit&&kit.stab.inc===true;
    sel.innerHTML=`<option value="">${incl?"Los que trae el kit":"Genéricos ("+STABS[st.stab].c.toLowerCase()+") ≈ "+fmtE(STAB_EUR[st.stab])}</option>`+STAB_PROD.filter(p=>p.t===st.stab).map(p=>`<option value="${p.id}">${p.n} · ${p.ex?"":"~"}${fmtE(p.eur)}</option>`).join("");
@@ -2687,9 +2098,12 @@ function render(skipInputs){
   setPressed($("#gradDir"),st.grad.dir);setPressed($("#gradLeg"),st.grad.leg);
   $("#screenBox").hidden=!hasScreen();
   const is3=st.mode==="3d";
+  if(!is3){$("#lightPanel").hidden=true;$("#lightButton").setAttribute("aria-expanded","false")}
+  syncBase();
   $("#macro").hidden=!is3||st.view!=="switches"||!!K3.cmp;
   $("#kb").style.display=is3?"none":"";$("#three").hidden=!is3;$("#ctl3d").hidden=!is3;
-  if(is3){schedule3D()}else{stop3D();if(K3.cmp){K3.cmp=null;cmpBanner()}}
+
+  if(is3){if(!backgroundOnly||!K3.group)schedule3D()}else stop3D();
   $("#caseSw").querySelectorAll(".sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c.toLowerCase()===st.caseColor.toLowerCase())));
   if($("#secCaps").open)syncThemes();
   $("#pCount").textContent=customCount()?`${customCount()} teclas custom en este layout`:"";
@@ -2712,7 +2126,8 @@ function render(skipInputs){
   $("#langHint").textContent=hint[st.lang][st.std]+(st.size==="40"?" En 40% muchos símbolos van por capas.":"")+(hasKnob()?" Rueda de volumen arriba a la derecha.":"")+(st.size==="75s"?" Estilo Ajazz AK820 Pro / Yunzii AL80: pantalla y rueda arriba a la derecha.":st.size==="98s"?" Estilo 98% compacto con pantalla y rueda sobre el numpad.":"");
   const [,c1,c2]=BGS[st.bg];$("#stage").style.background=`linear-gradient(180deg,${c1},${c2})`;
   if(st.mode==="3d"&&K3.ok)updateDesk();
-  renderSwCur();updateSwSel();
+  renderSwCur();updateSwSel();soundUI();
+  if(st.mode==="3d"&&keyAudio.on&&!keyAudio.loading)loadStrikes().then(soundUI);
   clearTimeout(render.h);render.h=setTimeout(()=>{try{history.replaceState(history.state,"","#b="+encodeState(st))}catch(e){}},250);
 }
 function loadFromHash(){const m=location.hash.match(/#b=([^&]+)/);if(m){const s=decodeState(m[1]);if(s){st=s;return true}}return false}
@@ -2749,7 +2164,9 @@ function caseGeom(s){return withSt(s,()=>{const {keys,W,H}=buildLayout(s.size,s.
 const parseDims=t=>{const m=String(t||"").match(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(mm|cm)/i);if(!m)return null;const f=m[4].toLowerCase()==="cm"?10:1,v=[1,2,3].map(i=>parseFloat(m[i].replace(",","."))*f).sort((a,b)=>b-a);return{w:v[0],d:v[1],h:v[2]}};
 function cmpInfo(id){const s=cmpState(id);if(!s)return null;const [t,ni]=String(id).split(":"),i=+ni;
   let pr=t==="p"?PRESETS[i]:null,kit=t==="k"?KITS[i]:(s.kit?kitByName(s.kit):null);
-  if(!pr&&!kit&&s.retail)pr=PRESETS.find(p=>`${p[0]} ${p[1]}`===s.name)||null; // build cargado desde un teclado de serie
+  if(!pr&&!kit&&(s.caseModel||s.retail))pr=PRESETS.find(p=>`${p[0]} ${p[1]}`===(s.caseModel||s.name))||null;
+  if(pr&&pr[2].size!==s.size)pr=null;
+  if(kit&&kit.size!==s.size)kit=null; // build cargado desde un teclado de serie
   const stock=pr&&withSt(s,stockBuild),kind=t==="p"?"De serie":t==="k"?(kit&&kit.caseOnly?"Carcasa suelta":"Kit barebone"):(id==="cur"?"Tu build":"Guardado")+(stock?" · tal cual viene de serie":kit?" · sobre el kit "+kit.b+" "+kit.m:"");
   const spec=pr?(SPECS[`${pr[0]} ${pr[1]}`]||{}):{},geo=caseGeom(s),n=keyCount(geo.keys);
   const real={};
@@ -2792,7 +2209,7 @@ function cmpShapes(A,B){const L=[A,B],mmW=Math.max(...L.map(I=>I.real.w||I.geo.w
     top+=`<text x="${x+d.w/2}" y="${-M-12+(i?+FS*1.25:0)}" class="dim" fill="${CMP_COL[i]}" text-anchor="middle">${nm[i]} · ${Math.round(d.w)} × ${Math.round(d.d)} mm</text>`});
   top+=`</svg>`;
   // perfil (delante a la izquierda)
-  const hMax=Math.max(...D.map(d=>d.hb+L[0].geo.cap+4)),SW=mmD+2*M,SH=hMax+2*M;
+  const hMax=Math.max(...D.map((d,i)=>d.hb+L[i].geo.cap+4)),SW=mmD+2*M,SH=hMax+2*M;
   let side=`<svg viewBox="${-M} ${-hMax-M} ${SW} ${SH}" class="cmpsvg" style="font-size:${FS}px;width:${Math.max(48,SW/W0*100).toFixed(1)}%" role="img" aria-label="Perfiles laterales">${grid(-M,-hMax-M,SW,SH)}<line x1="${-M}" y1="0" x2="${SW-M}" y2="0" class="floor"/>`;
   D.forEach((d,i)=>{const x=al==="c"?(mmD-d.d)/2:0,I=L[i],cap=I.geo.cap,ins=Math.min(d.d*.06,9);
     side+=`<path d="M${x},0 L${x+d.d},0 L${x+d.d},${-d.hb} L${x+ins},${-d.hf} Q${x},${-d.hf} ${x},${-d.hf+Math.min(4,d.hf/3)} Z" fill="${CMP_COL[i]}" fill-opacity=".13" stroke="${CMP_COL[i]}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
@@ -2839,43 +2256,150 @@ function cmpTable(A,B){const L=[A,B],esc=t=>String(t==null||t===""?"—":t).repl
   rows.push(`<tr><th>Fuentes</th>${src.map(x=>`<td><small>${x}</small></td>`).join("")}</tr>`);
   return`<div class="cmptbl"><table><thead><tr><th></th>${L.map((I,i)=>`<th style="color:${CMP_COL[i]}">${esc(I.name)}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>
     <p class="hint">La comodidad es una estimación de KeebLab: parte de 6 y suma o resta por altura delantera, inclinación, montaje, fuerza del switch y reposamuñecas. En verde, lo mejor de cada fila cuando se puede comparar. «Sin datos» = no lo hemos podido confirmar.</p>`}
-function cmpOpen(){if(!CMP.b){const i=PRESETS.findIndex(p=>p[1]==="Q1 Pro");CMP.b="p:"+(i<0?0:i)}$("#cmp").hidden=false;cmpRender();setTimeout(()=>{const f=$("#cmpA");f&&f.focus()},30)}
+function cmpOpen(){if(!CMP.b){const i=PRESETS.findIndex(p=>p[1]==="Q1 Pro");CMP.b="p:"+(i<0?0:i)}$("#cmp").hidden=false;cmpRender(true);setTimeout(()=>{const f=$("#cmpA");f&&f.focus()},30)}
 function cmpClose(){$("#cmp").hidden=true}
-function cmpRender(){if(!cmpState(CMP.a))CMP.a="cur";if(!cmpState(CMP.b))CMP.b="cur"; // un guardado borrado o un id viejo no deja el selector en blanco
-  const A=cmpInfo(CMP.a),B=cmpInfo(CMP.b),opts=cmpOptions();
+function cmpRender(reopen=false){
+  let A=cmpInfo(CMP.a),B=cmpInfo(CMP.b);
+  if(!A)A=cmpInfo(CMP.a="cur");
+  if(!B)B=cmpInfo(CMP.b="cur"); // un guardado borrado o un id viejo no deja el selector en blanco
+  if(reopen||!$("#cmpA")){
+  const opts=cmpOptions();
   const sel=(id,v,i)=>`<label class="cmpsel"><span class="dot" style="background:${CMP_COL[i]}"></span><b class="ab" style="color:${CMP_COL[i]}">${i?"B":"A"}</b><select id="${id}" aria-label="Teclado ${i?"B":"A"}">${opts}</select></label>`;
   $("#cmpBody").innerHTML=`<div class="cmphead"><h2 id="cmpT">Comparar teclados</h2><p class="cmphow">Elige aquí arriba los dos teclados que quieres comparar:</p><div class="cmpsels">${sel("cmpA",CMP.a,0)}<span class="vs">vs</span>${sel("cmpB",CMP.b,1)}</div>
     <div class="seg cmptabs" role="tablist"><button data-t="shape" aria-pressed="${CMP.tab==="shape"}">Tamaño</button><button data-t="table" aria-pressed="${CMP.tab==="table"}">Ficha y funciones</button><button data-t="3d">Ver los dos en 3D</button></div></div>
-    <div id="cmpView">${CMP.tab==="table"?cmpTable(A,B):cmpShapes(A,B)}</div>
+    <div id="cmpView"></div>
     <div class="cmpfoot"><button class="btn" data-load="a">Cargar el A en el editor</button><button class="btn" data-load="b">Cargar el B en el editor</button><button class="btn" id="cmpSwap">⇄ Intercambiar</button></div>`;
+  }
+  const view=$("#cmpView");
+  if(view.dataset.tab!==CMP.tab)view.scrollTop=0;
+  view.dataset.tab=CMP.tab;
+  view.innerHTML=CMP.tab==="table"?cmpTable(A,B):cmpShapes(A,B);
   $("#cmpA").value=CMP.a;$("#cmpB").value=CMP.b;
   $("#cmpA").onchange=e=>{CMP.a=e.target.value;cmpRender()};$("#cmpB").onchange=e=>{CMP.b=e.target.value;cmpRender()};
   $("#cmpSwap").onclick=()=>{[CMP.a,CMP.b]=[CMP.b,CMP.a];cmpRender()};
-  $("#cmpBody").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{if(b.dataset.t==="3d"){cmp3DStart(A.s,B.s,A.name,B.name);return}CMP.tab=b.dataset.t;cmpRender()});
+  $("#cmpBody").querySelectorAll("[data-t]").forEach(b=>{
+    if(b.dataset.t!=="3d")b.setAttribute("aria-pressed",String(CMP.tab===b.dataset.t));
+    b.onclick=()=>{
+      if(b.dataset.t==="3d"){cmp3DStart(A.s,B.s,A.name,B.name);return}
+      if(CMP.tab!==b.dataset.t){CMP.tab=b.dataset.t;cmpRender()}
+    }
+  });
   $("#cmpBody").querySelectorAll("[data-al]").forEach(b=>b.onclick=()=>{CMP.align=b.dataset.al;cmpRender()});
-  $("#cmpBody").querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{const I=b.dataset.load==="a"?A:B;if(I.id!=="cur"){const s=cmpState(I.id);if(s){replaceSt(s);K3.refit=true;render();toast(`${I.name} cargado en el editor`)}}cmpClose()})}
+  $("#cmpBody").querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{const I=b.dataset.load==="a"?A:B;cmp3DExit();if(I.id!=="cur"){const s=cmpState(I.id);if(s){replaceSt(s);K3.refit=true;render();toast(`${I.name} cargado en el editor`)}}cmpClose()})}
 /* ---------- los dos en 3D, a la misma escala ---------- */
-function cmp3DStart(a,b,na,nb){cmpClose();K3.cmp={a:cloneSt(a),b:cloneSt(b),na,nb};if(st.mode!=="3d"){st.mode="3d"}render();schedule3D();cmpBanner()}
+function cmpEditorKey(){
+  const {mode,view,bg,...build}=st;
+  return JSON.stringify(build)
+}
+function cmp3DStart(a,b,na,nb){
+  cmpClose();if(PAINT.on)setPaint(false);
+  if(K3.auto)$("#autoRot").click();
+  K3.cmp={a:cloneSt(a),b:cloneSt(b),na,nb,side:0,ids:[CMP.a,CMP.b],
+    editor:cmpEditorKey(),previous:K3.cmp?.previous||K3.view||"iso"};
+  K3.pair=null;st.mode="3d";cmpBanner();render()
+}
+function compareSpec(){
+  const C=K3.cmp,box=$("#spec"),en=I18N.lang==="en";
+  box.replaceChildren();
+  const head=document.createElement("h3");
+  head.textContent=en?"Choose A or B to type":"Elige A o B para escribir";
+  const grid=document.createElement("div");grid.className="compareKeys";
+  for(const [side,s] of [C.a,C.b].entries()){
+    const btn=document.createElement("button"),name=document.createElement("b");
+    btn.dataset.side=side;btn.style.setProperty("--side",CMP_COL[side]);
+    btn.setAttribute("aria-pressed",String(side===C.side));
+    btn.onclick=e=>{cmpSelect(side);if(e.detail)btn.blur()};
+    name.textContent=(side?"B · ":"A · ")+(side?C.nb:C.na);
+    const sw=s.sw,model=document.createElement("span"),info=document.createElement("small");
+    model.textContent=sw.brand+" "+sw.name;
+    info.textContent=[I18N.T(TYPES[sw.type]||""),sw.force&&sw.force+" gf",
+      sw.travel&&String(sw.travel).replace(".",I18N.dec)+" mm"].filter(Boolean).join(" · ");
+    btn.append(name,model,info);grid.append(btn)
+  }
+  const link=document.createElement("button");link.className="btn";link.textContent=en?"Change keyboards":"Cambiar teclados";
+  link.onclick=cmpOpen;box.append(head,grid,link)
+}
+function cmpSelect(side){
+  K3.cmp.side=side;soundUI();
+  document.querySelectorAll("#cmpBar [data-side],#spec [data-side]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.side===side)))
+}
 function cmpBanner(){
-  $("#macro").hidden=!!K3.cmp||st.view!=="switches"||st.mode!=="3d";const el=$("#cmpBar");if(!K3.cmp){el.hidden=true;return}const esc=t=>String(t).replace(/</g,"&lt;");
-  el.innerHTML=`<span><i style="background:${CMP_COL[0]}"></i>${esc(K3.cmp.na)}</span><span class="vs">vs</span><span><i style="background:${CMP_COL[1]}"></i>${esc(K3.cmp.nb)}</span><button class="btn" id="cmpExit">Salir de la comparación</button>`;
-  el.hidden=false;$("#cmpExit").onclick=cmp3DExit}
-function cmp3DExit(){if(!K3.cmp)return;K3.cmp=null;cmpBanner();K3.refit=true;schedule3D()}
-function buildCompare(){const C=K3.cmp,keep=st,used=new Set();let gA,gB,dA;
-  const fin=()=>{if(K3.asm){K3.asm.s-=1e5;stepAsm()}}; // el montaje animado se da por terminado: si no, las teclas del primero se quedarían a medio caer
-  let dB;
-  try{st=C.a;build3D();fin();gA=K3.group;dA=K3.dims;(K3.legUsed||[]).forEach(x=>used.add(x));K3.scene.remove(gA);K3.group=null;
-      st=C.b;build3D();fin();gB=K3.group;dB=K3.dims;(K3.legUsed||[]).forEach(x=>used.add(x));K3.scene.remove(gB)}finally{st=keep}
-  K3.legUsed=used;
-  const P=new THREE.Group(),bA=new THREE.Box3().setFromObject(gA),bB=new THREE.Box3().setFromObject(gB),gap=1.2;
-  // lado a lado, con los frontales alineados: así se ve qué teclado es más ancho y cuál tiene más fondo
-  gA.position.x=-gap/2-bA.max.x;gB.position.x=gap/2-bB.min.x;gA.position.z=-bA.max.z;gB.position.z=-bB.max.z;
-  P.add(gA,gB);const c=new THREE.Box3().setFromObject(P).getCenter(new THREE.Vector3());P.position.set(-c.x,0,-c.z);K3.scene.add(P);K3.group=P;
-  [[gA,dA],[gB,dB]].forEach(([g,d],i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(d.w,.09).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(CMP_COL[i]),transparent:true,opacity:.6,depthWrite:false}));
-    m.position.set(0,.006,d.d/2+.55);g.add(m)}); // raya de color delante de cada uno (en su propio sistema: el teclado está centrado en su grupo)
-  P.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(P);K3.box=box;K3.dims={w:box.max.x-box.min.x,d:box.max.z-box.min.z,h:box.max.y};
-  {const sc=K3.sun.shadow.camera,m=Math.max(K3.dims.w,K3.dims.d)/2+2.5;Object.assign(sc,{left:-m,right:m,top:m,bottom:-m});sc.updateProjectionMatrix()}
-  K3.autoFrame=true;K3.anim=null;K3.cam.position.copy(camPos(K3.view||"iso"));K3.ctl.target.copy(camTarget());K3.ctl.update();K3.lastSize="cmp";K3.r.shadowMap.needsUpdate=true;K3.dirty=true}
+  const C=K3.cmp,el=$("#cmpBar"),en=I18N.lang==="en";
+  $("#macro").hidden=!!C||st.view!=="switches"||st.mode!=="3d";
+  $("#camSel option[value=port]").disabled=!!C;
+  el.hidden=!C;el.replaceChildren();if(!C)return;
+  for(const [i,name] of [C.na,C.nb].entries()){
+    const b=document.createElement("button"),label=document.createElement("span");
+    const sw=(i?C.b:C.a).sw;
+    b.dataset.side=i;b.style.setProperty("--side",CMP_COL[i]);
+    b.title=(en?"Play on ":"Escribir en ")+name+" · "+sw.brand+" "+sw.name;
+    label.textContent=name;b.append(i?"B":"A",label);b.onclick=e=>{cmpSelect(i);if(e.detail)b.blur()};el.append(b)
+  }
+  const exit=document.createElement("button");exit.id="cmpExit";exit.className="btn";
+  exit.textContent=en?"Exit":"Salir";exit.title=en?"Exit comparison":"Salir de la comparación";
+  exit.onclick=cmp3DExit;el.append(exit);cmpSelect(C.side||0)
+}
+function cmp3DExit(){
+  if(!K3.cmp)return;
+  K3.view=K3.cmp.previous||"iso";$("#camSel").value=K3.view;
+  K3.pair=K3.cmp=null;K3.press?.clear();cmpBanner();soundUI();K3.refit=true;
+  renderSpec(keyCount(buildLayout(st.size,st.std==="iso").keys));schedule3D()
+}
+function updateCurrentPair(){
+  const C=K3.cmp;
+  if(C.ids[0]==="cur"){C.a=cloneSt(st);C.na=st.name}
+  if(C.ids[1]==="cur"){C.b=cloneSt(st);C.nb=st.name}
+  C.editor=cmpEditorKey();cmpBanner()
+}
+function buildCompare(){
+  const C=K3.cmp,keep=st,wh=KB_WH,used=new Set(),pair=[];
+  try{
+    for(const state of [C.a,C.b]){
+      st={...state,view:keep.view,bg:keep.bg};build3D();
+      const {group,dims,box,keyMap,hitTargets,switchIds,swInst,screenTex}=K3;
+      pair.push({state:st,group,dims,box,keyMap,hitTargets,switchIds,swInst,screenTex});
+      K3.legUsed.forEach(x=>used.add(x));
+      K3.scene.remove(group);K3.group=null
+    }
+  }finally{st=keep;KB_WH=wh}
+  K3.screenTex=null;K3.legUsed=used;K3.pair=pair;
+  const P=K3.group=new THREE.Group();
+  for(const [i,{group,dims:d,box}] of pair.entries()){
+    const mark=new THREE.Mesh(new THREE.PlaneGeometry(d.w,.07).rotateX(-Math.PI/2),
+      new THREE.MeshBasicMaterial({color:CMP_COL[i],transparent:true,opacity:.75,depthWrite:false}));
+    mark.position.set(0,.006,box.max.z+.22);group.add(mark);P.add(group)
+  }
+  K3.scene.add(P);
+  if(!C.ready){
+    C.ready=true;K3.view=$("#camSel").value="top";K3.autoFrame=true
+  }
+  positionPair();
+  K3.lastSize="cmp";K3.refit=false
+}
+function positionPair(){
+  const [a,b]=K3.pair,stack=K3.cam.aspect<1.84,gap=.58;
+  K3.cmp.stack=stack;
+  if(stack){
+    a.group.position.set(0,0,-gap-a.box.max.z);b.group.position.set(0,0,gap-b.box.min.z)
+  }else{
+    a.group.position.set(-gap-a.box.max.x,0,-a.box.max.z);b.group.position.set(gap-b.box.min.x,0,-b.box.max.z)
+  }
+  const box=K3.box=new THREE.Box3();
+  for(const item of K3.pair){
+    item.worldBox=item.box.clone().translate(item.group.position);box.union(item.worldBox)
+  }
+  const c=box.getCenter(new THREE.Vector3()).negate();c.y=0;
+  K3.group.position.copy(c);K3.group.updateMatrixWorld(true);
+  for(const item of K3.pair)item.worldBox.translate(c);
+  box.translate(c);
+  K3.dims={w:box.max.x-box.min.x,d:box.max.z-box.min.z,h:box.max.y};
+  const sc=K3.sun.shadow.camera,m=Math.hypot(K3.dims.w,K3.dims.d)/2+1.5;
+  Object.assign(sc,{left:-m,right:m,top:m,bottom:-m});sc.updateProjectionMatrix();
+  if(K3.autoFrame||K3.refit){
+    K3.anim=null;K3.cam.position.copy(camPos(K3.view));K3.ctl.target.copy(camTarget());K3.ctl.update()
+  }
+  K3.r.shadowMap.needsUpdate=true;K3.dirty=true
+}
 
 /* ============ asistente: ¿qué quieres hacer hoy? ============ */
 const WZ={step:0,mode:null,budget:120,color:null,feel:null};
@@ -3054,6 +2578,7 @@ function tsDown(e){if(!TS.on)return;e.preventDefault();e.stopPropagation();
   if(e.repeat)return;
   const ids=tsIds(e),now=performance.now();let cls="";
   ids.forEach(id=>{const s=TS.S[id];if(s.up&&now-s.up<TS.CH){s.ch++;cls="x"}s.n++;s.last=now});
+  testerSound(ids,false);
   TS.held.set(e.code||e.key,ids);TS.max=Math.max(TS.max,TS.held.size);
   if(!ids.length)TS.extra.add(e.code);
   tsAddLog("▼",e,ids,cls?"chatter":"",cls);ids.forEach(tsPaint);tsStats();tsLog()}
@@ -3062,6 +2587,7 @@ function tsUp(e){if(!TS.on)return;e.preventDefault();e.stopPropagation();
   if(!TS.held.has(key)){ // algunas teclas (Impr Pant en Windows, rueda) solo mandan "soltar"
     ids.forEach(id=>{TS.S[id].n++;TS.S[id].last=now})}
   let ms="";ids.forEach(id=>{const s=TS.S[id];if(s.last)ms=Math.round(now-s.last)+" ms";s.up=now});
+  if(TS.held.has(key))testerSound(ids,true);
   TS.held.delete(key);tsAddLog("▲",e,ids,ms,"u");ids.forEach(tsPaint);tsStats();tsLog()}
 function tsClearHeld(){if(!TS.held.size)return;const ids=[...TS.held.values()].flat();TS.held.clear();ids.forEach(tsPaint);tsStats()}
 function tsSync(){$("#tsSize").value=TS.size;setPressed($("#tsStd"),TS.iso?"iso":"ansi");setPressed($("#tsLang"),TS.lang)}
@@ -3070,6 +2596,7 @@ function tsOpen(fromLoad){
   if(!TS.on){TS.size=st.size;TS.iso=st.std==="iso";TS.lang=st.lang}
   TS.on=true;$("#tester").hidden=false;document.body.style.overflow="hidden";
   $("#tsTouch").hidden=!(matchMedia("(pointer:coarse)").matches&&!matchMedia("(pointer:fine)").matches);
+  soundUI();if(keyAudio.on)loadStrikes().then(soundUI);
   tsSync();tsBuild();if(document.activeElement)document.activeElement.blur();
   if(!fromLoad&&!testerInURL()){try{const u=new URL(location.href);u.hash="b="+encodeState(st);history.replaceState(history.state,"",u.href);u.searchParams.set("probar","");history.pushState({...history.state,keeblabTester:true},"",u.href)}catch(e){}}
   document.title="Probador de teclado · KeebLab"}
@@ -3090,11 +2617,26 @@ function tsInit(){
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#cmp").hidden)cmpClose()});
   window.addEventListener("keydown",tsDown,true);
   { // escribir con tu teclado real hace que las teclas del 3D se hundan
-    const ids=e=>{if(TS.on||st.mode!=="3d"||e.ctrlKey||e.metaKey||e.altKey)return[];const t=e.target;if(t&&t.closest&&t.closest("input,textarea,select,[contenteditable]"))return[];
-      const out=[];for(const k of buildLayout(st.size,st.std==="iso").keys)if(TS_CODE[k.id]===e.code)out.push(k.id);return out};
-    window.addEventListener("keydown",e=>{const L=ids(e);if(!L.length)return;if(e.code==="Space"&&(e.target===document.body||e.target===document.documentElement))e.preventDefault();if(!e.repeat)L.forEach(id=>press3D(id,true))});
-    window.addEventListener("keyup",e=>{if(st.mode!=="3d"||!K3.press)return;for(const k of buildLayout(st.size,st.std==="iso").keys)if(TS_CODE[k.id]===e.code)press3D(k.id,false)});
-    window.addEventListener("blur",()=>{if(K3.press)for(const id of K3.press.keys())press3D(id,false)})}
+    const ids=new Map(),held=new Map();
+    for(const [id,code] of Object.entries(TS_CODE)){
+      if(!ids.has(code))ids.set(code,[]);
+      ids.get(code).push(id)
+    }
+    const release=code=>{
+      for(const p of held.get(code)||[])if(K3.press?.get(p.key)===p)press3D(p.id,false,p.side);
+      held.delete(code)
+    };
+    window.addEventListener("keydown",e=>{
+      if(TS.on||st.mode!=="3d"||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.defaultPrevented)return;
+      if(e.target.closest?.("input,textarea,select,[contenteditable]")||document.querySelector('[role="dialog"]:not([hidden])'))return;
+      if((e.code==="Space"||e.code==="Enter")&&e.target.closest?.("a,button,summary"))return;
+      if(e.code==="Space")e.preventDefault();
+      if(e.repeat||!ids.has(e.code))return;
+      held.set(e.code,ids.get(e.code).map(id=>press3D(id,true)).filter(Boolean))
+    });
+    window.addEventListener("keyup",e=>release(e.code));
+    window.addEventListener("blur",()=>{for(const code of held.keys())release(code);silenceKeys()})}
+
   $("#kanaCol").addEventListener("input",e=>{st.kanaCol=e.target.value;render()});$("#kanaColX").addEventListener("click",()=>{st.kanaCol="";render()});window.addEventListener("keyup",tsUp,true);
   window.addEventListener("blur",tsClearHeld);
   window.addEventListener("popstate",()=>{if(testerInURL())tsOpen(true);else tsClose(true)});
@@ -3127,8 +2669,7 @@ function mobInit(){
     h.addEventListener("touchstart",e=>{y0=e.touches[0].clientY},{passive:true});
     h.addEventListener("touchmove",e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0;if(dy>0)$("#side").style.transform=`translateY(${dy}px)`},{passive:true});
     h.addEventListener("touchend",e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;$("#side").style.transform="";y0=null;if(dy>70)mobSheet(null)})}
-  $("#verM").textContent=VERSION;
-  if(COARSE.matches)$("#hint3d").textContent="Arrastra para girar · pellizca para zoom · dos dedos para mover";
+  $("#hint3d").textContent=COARSE.matches?(I18N.lang==="en"?"Pinch to zoom · Double tap for detail":"Pellizca para acercar · Doble toque para ver el detalle"):(I18N.lang==="en"?"Drag to orbit · Scroll over a part or double-click to zoom":"Arrastra para girar · Rueda o doble clic sobre una pieza para acercar");
   [MOBQ,COARSE].forEach(q=>q.addEventListener?q.addEventListener("change",applyMob):q.addListener(applyMob));
   window.addEventListener("orientationchange",()=>setTimeout(applyMob,200));
   applyMob()}
@@ -3141,8 +2682,8 @@ const EASE={
   outCubic:x=>1-Math.pow(1-x,3),
   inOutCubic:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,
   outBack:(x,c1=1.70158)=>{const c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)}};
-const KANIM={until:0,k3:true,sig:"",m3:"full",sig3:""}; // la primera vez que abres el 3D también se monta
-function kickAnim(){KANIM.until=performance.now()+320;KANIM.fade=KANIM.until;KANIM.k3=true;KANIM.m3="full"}
+const KANIM={until:0,sig:"",m3:"full"}; // la primera vez que abres el 3D también se monta
+function kickAnim(){KANIM.until=performance.now()+320;KANIM.fade=KANIM.until;KANIM.m3="full"}
 function capsAnim(){if(KANIM.m3!=="full")KANIM.m3="caps"} // cambian las keycaps: se ven colocándose sobre los switches
 function fadeAnim(){KANIM.fade=performance.now()+260} // cambios de color/material: fundido sin que caigan las teclas
 // acordeones que se abren y cierran suaves (en vez de saltar)
@@ -3161,76 +2702,163 @@ function accInit(){
 function kbAnim(){const sig=[st.size,st.std,st.floating,st.view].join("|");if(sig!==KANIM.sig){KANIM.sig=sig;KANIM.until=Math.max(KANIM.until,performance.now()+320)}
   if(RM.matches||performance.now()>KANIM.until)return;const pos={};buildLayout(st.size,st.std==="iso").keys.forEach(k=>pos[k.id]=k);
   $("#kb").querySelectorAll("g[data-id]").forEach(g=>{const k=pos[g.getAttribute("data-id")];if(!k)return;g.style.setProperty("--d",Math.round(k.x*6+k.y*17)+"ms");g.classList.add("kin")})}
-// y en 3D las keycaps bajan sobre los switches con un pequeño rebote
-function drop3D(){if(!KANIM.k3||RM.matches||!K3.group||st.view==="switches")return;KANIM.k3=false;const L=[];
-  K3.group.traverse(o=>{if(o.isMesh&&o.userData&&o.userData.kid)L.push(o)});if(!L.length)return;
-  let x0=1e9,x1=-1e9;L.forEach(o=>{x0=Math.min(x0,o.position.x);x1=Math.max(x1,o.position.x)});
-  K3.drop={s:performance.now()+80,L:L.map(o=>({o,y:o.position.y,d:(o.position.x-x0)/((x1-x0)||1)*380+(o.position.z+3)*28+Math.random()*40}))};
-  L.forEach(o=>o.position.y+=.7);K3.dirty=true}
-/* montaje en 3D: carcasa vacía → switches fila a fila → keycaps (o solo keycaps si cambias el set) */
-function asmOrder(pts){ // orden de colocación: de la fila de arriba a la de abajo y de izquierda a derecha
-  let x0=1e9,x1=-1e9;pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0])});
-  const rows=[...new Set(pts.map(p=>Math.round(p[1]*4)/4))].sort((a,b)=>a-b),R=rows.length||1;
-  return p=>(rows.indexOf(Math.round(p[1]*4)/4)+(p[0]-x0)/((x1-x0)||1)*.92)/R}
-function assemble3D(){const mode=KANIM.m3;KANIM.m3=null;if(!mode||RM.matches||!K3.group)return;K3.press&&K3.press.clear();
-  const caps=[];K3.group.traverse(o=>{if(o.isMesh&&o.userData&&o.userData.kid)caps.push(o)});
-  const doSw=mode==="full"&&K3.swInst.length,doCaps=st.view!=="switches"&&caps.length;if(!doSw&&!doCaps)return;
-  const A={s:performance.now(),mode,sw:[],st:[],caps:[]},M=new THREE.Matrix4(),n=caps.length||(K3.swInst[0].count/(K3.swInst[0].userData.np||1));
-  let tCaps=120;
-  if(doSw){const T=Math.min(940,270+n*6),t0=120,base=K3.swInst[0].userData.items.filter((_,i)=>i%K3.swInst[0].userData.np===0),ord=asmOrder(base.map(q=>[q.x,q.z]));
-    const del=base.map(q=>t0+ord([q.x,q.z])*T+((q.x*7.3+q.z*3.1)%1+1)%1*40);
-    M.makeScale(0,0,0);
-    K3.swInst.forEach(im=>{const np=im.userData.np||1;for(let i=0;i<im.count;i++)im.setMatrixAt(i,M);im.instanceMatrix.needsUpdate=true;A.sw.push({im,np,d:del})});
-    K3.stabG.forEach(g=>{A.st.push({g,y:g.position.y,d:t0+ord([g.position.x,g.position.z])*T+60});g.visible=false});
-    tCaps=t0+T+200}
-  if(doCaps){const T=Math.min(830,240+n*5),ord=asmOrder(caps.map(o=>[o.position.x,o.position.z]));
-    caps.forEach(o=>{A.caps.push({o,y:o.position.y,rx:o.rotation.x,rz:o.rotation.z,tx:Math.sin(o.position.x)*.075,tz:Math.cos(o.position.z)*.06,d:tCaps+ord([o.position.x,o.position.z])*T});o.visible=false})}
-  K3.asm=A;K3.dirty=true}
+// Se decide por las piezas que cambian, también al usar un preset guardado.
+function assemblyState(){
+  const {sw,stab,stabModel,bg,...body}=st;
+  return {
+    layout:[st.size,st.std,st.floating,st.kit,st.caseModel].join("|"),
+    switches:JSON.stringify(sw),stabs:[stab,stabModel].join("|"),
+    caps:[st.themeName,st.profile,st.capMat].join("|"),view:st.view,
+    support:st.view==="switches"?JSON.stringify([studioDetail(),body]):null
+  }
+}
+function assemblyMode(before,after){
+  if(!before||before.layout!==after.layout||KANIM.m3==="full")return "full";
+  if(after.view==="switches"){
+    const sw=before.switches!==after.switches,stab=before.stabs!==after.stabs;
+    return sw&&stab?"both":sw?"switches":stab?"stabs":null
+  }
+  return before.view!==after.view||before.caps!==after.caps||KANIM.m3==="caps"?"caps":null
+}
+// Una onda diagonal ordenada. Se mantiene la separación entre piezas de la misma fila.
+function assemblyDelays(points,spread){
+  const xs=points.map(p=>p.x),zs=points.map(p=>p.z);
+  const x0=Math.min(...xs),z0=Math.min(...zs);
+  const w=Math.max(...xs)-x0||1,d=Math.max(...zs)-z0||1;
+  return points.map(p=>spread*(.43*(p.x-x0)/w+.57*(p.z-z0)/d))
+}
+function assemble3D(mode,start){
+  if(!mode||RM.matches||!K3.group)return;
+  const A={s:start??performance.now(),mode,sw:[],st:[],caps:[],lastShadow:-100};
+  const full=mode==="full",both=full||mode==="both";
+  if((both||mode==="stabs")&&K3.stabG.length){
+    const delay=assemblyDelays(K3.stabG.map(g=>g.position),both?275:350);
+    K3.stabG.forEach((g,i)=>{
+      A.st.push({g,y:g.position.y,d:delay[i]});
+      g.visible=false
+    })
+  }
+  if((both||mode==="switches")&&K3.swInst.length){
+    const {items,np}=K3.swInst[0].userData;
+    const points=items.filter((_,i)=>!(i%np));
+    A.delays=assemblyDelays(points,Math.min(625,266+points.length*3.35))
+      .map(t=>t+(both?185:0));
+    // Las piezas de un switch viajan juntas sin cambiar de tamaño. Una sola
+    // trayectoria por tecla, aunque la carcasa contenga decenas de instancias.
+    for(const im of K3.swInst){
+      const rest=im.instanceMatrix.array.slice();
+      im.instanceMatrix.array.fill(0);im.instanceMatrix.needsUpdate=true;
+      A.sw.push({im,np:im.userData.np,rest})
+    }
+  }
+  if((full||mode==="caps")&&st.view!=="switches"){
+    const caps=Array.from(K3.keyMap.values()).flatMap(k=>k.L);
+    const delay=assemblyDelays(caps.map(o=>o.position),Math.min(620,265+caps.length*3.2));
+    caps.forEach((o,i)=>{
+      A.caps.push({o,y:o.position.y,rx:o.rotation.x,rz:o.rotation.z,
+        tx:Math.sin(o.position.x)*.085,tz:Math.cos(o.position.z)*.068,d:delay[i]+(full?680:0)});
+      o.visible=false
+    })
+  }
+  if(!A.sw.length&&!A.st.length&&!A.caps.length)return;
+  K3.asm=A;K3.dirty=true;K3.r.shadowMap.needsUpdate=true
+}
+// Descenso acelerado, contacto y rebote amortiguado, sin atravesar la placa.
+function seating(u){
+  if(u>=1)return 0;
+  if(u<.68){const t=u/.68;return 1-t*(.23+.77*t)}
+  const t=(u-.68)/.32;
+  return .073*(1-t)**2*Math.abs(Math.sin(t*Math.PI*1.78))
+}
+function finishAssembly(){
+  if(!K3.asm)return;
+  K3.asm.s-=1e5;stepAsm();K3.dirty=true
+}
+function stepAsm(){
+  const A=K3.asm;if(!A)return false;
+  const t=RM.matches?Infinity:performance.now()-A.s;
+  let done=true;
+  if(A.sw.length){
+    let changed=false;
+    for(let j=0;j<A.delays.length;j++){
+      const d=A.delays[j],u=(t-d)/380;
+      if(u<1)done=false;
+      if(u<0||A.last>=d+380)continue;
+      const rise=1.28*seating(u);
+      for(const {im,np,rest} of A.sw){
+        const arr=im.instanceMatrix.array,first=j*np*16,end=first+np*16;
+        if(A.last==null||A.last<d)arr.set(rest.subarray(first,end),first);
+        for(let i=first+13;i<end;i+=16)arr[i]=rest[i]+rise
+      }
+      changed=true
+    }
+    if(changed)for(const {im} of A.sw)im.instanceMatrix.needsUpdate=true
+  }
+  for(const q of A.st){
+    const u=(t-q.d)/440;
+    if(u<1)done=false;
+    if(u<0)continue;
+    q.g.visible=true;q.g.position.y=q.y+1.16*seating(u)
+  }
+  for(const q of A.caps){
+    const u=(t-q.d)/455;
+    if(u<1)done=false;
+    if(u<0)continue;
+    const w=seating(u);
+    q.o.visible=true;q.o.position.y=q.y+1.56*w;
+    q.o.rotation.x=q.rx+q.tx*w;q.o.rotation.z=q.rz+q.tz*w
+  }
+  A.last=t;
+  if(done||(!K3.lowRes&&t-A.lastShadow>105)){
+    K3.r.shadowMap.needsUpdate=true;A.lastShadow=t
+  }
+  if(done)K3.asm=null;
+  return true
+}
 // coloca una pieza de switch: centro del switch + desplazamiento escalado (así el switch entero se aplasta/estira como una unidad)
 const SWM={M:null,Q:null,P:null,S:null,Z:null};
 function swSet(im,i,dy,sx,sy,press){if(!SWM.M){SWM.M=new THREE.Matrix4();SWM.Q=new THREE.Quaternion();SWM.P=new THREE.Vector3();SWM.S=new THREE.Vector3();SWM.Z=new THREE.Vector3(0,0,1)}
   const q=im.userData.items[i],mv=im.userData.mv;let oy=q.oy*sy,scy=sy;
   if(press){if(mv===1)oy-=press;else if(mv===2){const k=Math.max(.13,1-press/.25);oy=q.oy;scy=k}} // stem baja; muelle se comprime
   SWM.P.set(q.x+q.ox*sx,q.y+dy+oy,q.z+q.oz*sx);SWM.Q.setFromAxisAngle(SWM.Z,q.rz);SWM.S.set(sx,scy,sx);SWM.M.compose(SWM.P,SWM.Q,SWM.S);im.setMatrixAt(i,SWM.M)}
-function stepAsm(){const A=K3.asm;if(!A)return false;const t=performance.now()-A.s;let done=true;
-  for(const L of A.sw){
-    const {im,np,d}=L;let changed=false;
-    for(let j=0;j<d.length;j++){
-      const u=Math.min(1,(t-d[j])/305);
-      if(u<1)done=false;
-      if(u<=0||L.last>=d[j]+305)continue;
-      const rise=.54*(1-EASE.outBack(u,.62));
-      for(let k=0;k<np;k++)swSet(im,j*np+k,rise,1,1);
-      changed=true;
-    }
-    if(changed)im.instanceMatrix.needsUpdate=true;
-    L.last=t;
-  }
-  for(const q of A.st){const u=Math.min(1,Math.max(0,(t-q.d)/315));if(u<1)done=false;q.g.visible=u>0;q.g.position.y=q.y+.54*(1-EASE.outBack(u,.62))}
-  for(const q of A.caps){const u=Math.min(1,Math.max(0,(t-q.d)/380));if(u<1)done=false;q.o.visible=u>0;q.o.position.y=q.y+.55*(1-EASE.outBack(u,.85));
-    const w=Math.pow(1-u,2.2)*Math.cos(u*Math.PI*2.6);q.o.rotation.x=q.rx+q.tx*w;q.o.rotation.z=q.rz+q.tz*w} // la keycap cae algo ladeada y se asienta con un pequeño vaivén
-  if(done){K3.asm=null;K3.r.shadowMap.needsUpdate=true}
-  return true}
 /* pulsar teclas en 3D: clic en una keycap o escribir con tu teclado real; baja el recorrido del switch y vuelve con rebote */
-function press3D(id,down){if(!K3.ok||!K3.group||K3.asm||st.mode!=="3d")return;if(!K3.press)K3.press=new Map();
-  const now=performance.now(),p=K3.press.get(id);
-  if(down){if(p&&p.down)return;const L=[];K3.group.traverse(o=>{if(o.userData&&o.userData.kid===id){if(o.userData.y0==null)o.userData.y0=o.position.y;L.push(o)}});
-    const sg=K3.stabG.find(g=>g.userData.stab===id),mv=sg?sg.children.filter(c=>c.userData.mv):[];mv.forEach(c=>{if(c.userData.y0==null)c.userData.y0=c.position.y});
-    K3.press.set(id,{down:true,t0:now,a0:p?pressAmt(p,now):0,L,mv,rod:sg?.userData.rod,j:K3.swIdx?K3.swIdx[id]:null})}
-  else if(p&&p.down){p.aUp=pressAmt(p,now);p.down=false;p.tUp=now}
-  K3.dirty=true}
-function pressAmt(p,now){if(p.down){const u=Math.min(1,(now-p.t0)/75);return p.a0+(1-p.a0)*EASE.outCubic(u)}
-  const r=(now-p.tUp)/1000;return p.aUp*Math.exp(-r*18)*Math.cos(r*19)}
-function stepPress(){const P=K3.press;if(!P||!P.size)return false;const now=performance.now(),d=Math.max(.1,(st.sw.travel||4)/19.05),touched=new Set();
+function press3D(id,down,side=K3.cmp?.side||0){
+  if(!K3.ok||!K3.group||st.mode!=="3d")return;
+  if(K3.asm&&down&&K3.keyMap?.has(id))finishAssembly();
+  K3.press??=new Map();
+  const key=K3.cmp?side+":"+id:id,now=performance.now(),p=K3.press.get(key);
+  if(down){
+    if(p?.down||(!K3.cmp&&K3.lastSize==="cmp"))return;
+    const board=K3.cmp?K3.pair?.[side]:K3,part=board?.keyMap?.get(id);
+    if(!part)return;
+    const state=K3.cmp?board.state:st;
+    const q={...part,key,id,side,state,swInst:board.swInst,travel:Math.max(.1,(state.sw.travel||4)/19.05),
+      down:true,t0:now,a0:p?pressAmt(p,now):0,sound:unlockSound()};
+    K3.press.set(key,q);
+    if(q.sound)playKey(state,id,q.mv.length,false);
+    K3.dirty=true;return q
+  }
+  if(!p?.down)return;
+  // Incluso un toque de un solo fotograma completa su carrera antes del retorno.
+  p.tUp=Math.max(now,p.t0+46);p.aUp=pressAmt(p,p.tUp);p.down=false;
+  if(p.sound)playKey(p.state,id,p.mv.length,true,(p.tUp-now)/1000);
+  K3.dirty=true
+}
+function pressAmt(p,now){
+  if(p.down||now<p.tUp)return p.a0+(1-p.a0)*EASE.outCubic(Math.min(1,(now-p.t0)/46));
+  const r=(now-p.tUp)/1000;return p.aUp*Math.exp(-r*27)*(Math.cos(r*23)+.55*Math.sin(r*23))
+}
+function stepPress(){const P=K3.press;if(!P||!P.size)return false;const now=performance.now(),touched=new Set();
   let changed=false;
   for(const [id,p] of P){
     if(p.down&&p.atBottom)continue;
-    const a=pressAmt(p,now),dy=a*d,end=!p.down&&now-p.tUp>310;
+    const a=pressAmt(p,now),dy=a*p.travel,end=!p.down&&now-p.tUp>216;
     changed=true;
     if(p.down&&a>=1){p.atBottom=true;K3.r.shadowMap.needsUpdate=true}
+    if(end)K3.r.shadowMap.needsUpdate=true;
     p.L.forEach(o=>o.position.y=o.userData.y0-(end?0:dy));p.mv.forEach(o=>o.position.y=o.userData.y0-(end?0:dy));
     if(p.rod)p.rod.rotation.x=end?0:Math.atan2(.207,.396)-Math.asin(Math.max(-1,Math.min(1,(.207-dy)/Math.hypot(.207,.396))));
-    if(p.j!=null)K3.swInst.forEach(im=>{if(!im.userData.mv)return;const np=im.userData.np;for(let k=0;k<np;k++)swSet(im,p.j*np+k,0,1,1,end?0:dy);touched.add(im)});
+    if(p.j!=null)p.swInst.forEach(im=>{if(!im.userData.mv)return;const np=im.userData.np;for(let k=0;k<np;k++)swSet(im,p.j*np+k,0,1,1,end?0:dy);touched.add(im)});
     if(end)P.delete(id)}
   touched.forEach(im=>im.instanceMatrix.needsUpdate=true);if(!P.size&&K3.r)K3.r.shadowMap.needsUpdate=true;return changed}
 // foto del último fotograma 3D encima del lienzo, que se desvanece mientras aparece la escena nueva (adiós a los cambios bruscos)
@@ -3253,7 +2881,7 @@ mobInit();
 accInit();
 document.body.classList.add("boot");setTimeout(()=>document.body.classList.remove("boot"),1700);
 { // enganches de animación (sin tocar la lógica original)
-  {const o=applyPack;applyPack=function(...a){fadeAnim();capsAnim();return o.apply(this,a)}}
+  {const o=applyPack;applyPack=function(...a){capsAnim();KANIM.until=performance.now()+240;return o.apply(this,a)}}
   // tocar algo de keycaps (perfil, material, leyendas, acentos, idioma, kana…): animación de colocar keycaps
   $("aside").addEventListener("click",e=>{const t=e.target.closest("button,.theme,input[type=checkbox]");if(!t)return;
     if(t.closest(".cpro"))return;if(t.closest("#secCaps")||t.closest("#lang,#kana"))capsAnim()},true);
@@ -3275,16 +2903,6 @@ document.body.classList.add("boot");setTimeout(()=>document.body.classList.remov
     const ease="cubic-bezier(.16,1,.3,1)",kf=[{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}];
     const h=sp.querySelector("h3");if(h&&h.animate)h.animate(kf,{duration:375,easing:ease,fill:"backwards"});
     sp.querySelectorAll(".it").forEach((it,i)=>{if(it.animate)it.animate(kf,{duration:360,delay:i*19,easing:ease,fill:"backwards"})})};
-  const b3=build3D;build3D=function(...a){
-    const first=!K3.group,now=performance.now();if(!first)snap3D(now<KANIM.until?320:now<(KANIM.fade||0)?220:145);
-    const pa=K3.asm;K3.asm=null;K3.drop=null; // si se reconstruye a mitad de montaje (p. ej. al cargar una fuente), el montaje sigue donde iba en vez de cortarse en seco
-    {const sig3=[st.size,st.std,st.floating,st.kit].join("|");if(KANIM.sig3&&sig3!==KANIM.sig3)KANIM.m3="full";KANIM.sig3=sig3} // otro tamaño o kit: montaje completo
-    if(pa&&!KANIM.m3)KANIM.m3=pa.mode;
-    const r=b3.apply(this,a);assemble3D();if(pa&&K3.asm&&K3.asm.mode===pa.mode)K3.asm.s=pa.s;
-    if(first&&!RM.matches&&K3.ok){ // entrada de cámara la primera vez: llega girando desde más lejos
-      const p1=K3.cam.position.clone(),t1=K3.ctl.target.clone(),off=p1.clone().sub(t1);off.applyAxisAngle(new THREE.Vector3(0,1,0),-.55).multiplyScalar(1.35);off.y*=1.15;
-      const p0=t1.clone().add(off);K3.cam.position.copy(p0);K3.anim={t:0,s:performance.now(),p0,p1,t0:t1.clone(),t1,dur:960};K3.dirty=true}
-    return r};
   const wr=wzRender;wzRender=function(...a){wr.apply(this,a);const B=$("#wzBody");B.classList.remove("wzin");requestAnimationFrame(()=>B.classList.add("wzin"))}; // sin forzar un reflow
   KANIM.until=performance.now()+400}
 const fromLink=loadFromHash();

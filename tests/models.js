@@ -1,0 +1,39 @@
+()=>{
+ const states=[...PRESETS.map((_,i)=>presetState(i,0)),...KITS.map((_,i)=>kitState(i))];
+ const counts={entries:states.length,models:BASE_PROFILES.size,approx:0,switches:0};
+ for(const s of states){
+   const m=modelBase(s);
+   if(!m||m.name!==s.name||s.customBase)throw new Error(s.name);
+   if(m.approx)counts.approx++;
+   s.name="Rename";
+   const copy=decodeState(encodeState(s));
+   if(modelBase(copy)?.name!==m.name)throw new Error("restore "+m.name);
+   const other=cloneSt(copy);other.size=other.size==="100"?"60":"100";
+   if(modelBase(other))throw new Error("size "+m.name);
+   withSt(s,()=>{
+     const g=new THREE.Group(),{W,H}=buildLayout(st.size,st.std==="iso");
+     const cmat=caseMaterial();
+     buildRear(g,{cw:W+1,cd:H+1.12,pad:.5,hF:.8,backH:1.04,bvs:.07,cmat,fmats:[cmat.clone()]});
+     const base=g.getObjectByName("underside");
+     if(!base||base.userData.profile!==m.name||base.children.length<2)throw new Error("missing "+m.name);
+     const bounds=new THREE.Box3().setFromObject(base);
+     if(![...bounds.min.toArray(),...bounds.max.toArray()].every(Number.isFinite))throw new Error("bounds "+m.name);
+     dispose3D(g)
+   })
+ }
+ const save={swIdx:K3.swIdx,swInst:K3.swInst,stabG:K3.stabG};
+ try{
+   for(const sw of BASE_SW){
+     const deck=new THREE.Group();
+     K3.swInst=[];K3.stabG=[];
+     withSt({...st,sw,plat:platOfSw(sw)},()=>{
+       mountMechanisms({keys:[{id:"f",x:0,y:0,w:1,h:1}],sw:true,deck,cw:3,cd:3,pad:1,padT:1,zF:1.5,a:0,well:.35,trans:false,fl:false});
+       const moving=K3.swInst.filter(m=>m.userData.mv===1);
+       if(moving.length<2||K3.swInst.some(m=>!m.instanceMatrix.array.every(Number.isFinite)))throw new Error(sw.name);
+       if(sw.type==="HE"&&K3.swInst.some(m=>m.geometry===K3.geoC.get("leaf")))throw new Error("leaf "+sw.name);
+       counts.switches++;dispose3D(deck);
+     })
+   }
+ }finally{Object.assign(K3,save)}
+ return counts
+}

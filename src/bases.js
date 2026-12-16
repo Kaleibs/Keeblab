@@ -1,0 +1,399 @@
+// Base de serie, apoyos y detalles visibles. Las claves son independientes del orden del catálogo.
+// Referencias y límites de reconstrucción en docs/undersides.md.
+const BASE_PROFILES=new Map([
+  ["Yunzii AL80","mirror strip hex approx"],
+  ["Yunzii B75 Pro","label flip approx"],
+  ["Glorious GMMK Pro","glorious six hex"],
+  ["Glorious GMMK 2 65%","label flip"],
+  ["Akko 5075B Plus","label flip toggle"],
+  ["Akko 3068B Plus","label double toggle"],
+  ["Corsair K70 RGB PRO","label flip cable"],
+  ["Corsair K65 RGB MINI","label strip"],
+  ["Corsair K65 PLUS","label flip"],
+  ["Razer BlackWidow V4 75%","razer double"],
+  ["Razer BlackWidow V3","label flip cable"],
+  ["Razer Huntsman Mini","razer double"],
+  ["Logitech G PRO X TKL","label flip radio"],
+  ["Logitech G512","label flip"],
+  ["Mars Gaming MK80","maze flip approx"],
+  ["Mars Gaming MK80 Blanco","maze flip approx"],
+  ["Newskill Serike V2 TKL","label sideways approx"],
+  ["Newskill Serike V2 Ivory","label sideways approx"],
+  ["Redragon K552 Kumara","label flip"],
+  ["Redragon K617 Fizz","label flip"],
+  ["Redragon K556 Devarajas","label flip"],
+  ["Keychron Q1 Pro","plain round brass approx"],
+  ["Ajazz AK820 Pro","label double radio"],
+  ["Keychron K2","label flip"],
+  ["Keychron K8","label flip approx"],
+  ["Keychron K6","label flip"],
+  ["Keychron V1 (con rueda)","label double brass"],
+  ["Keychron Q2","plain round brass"],
+  ["Ducky One 3 Mini","ducky double dip"],
+  ["Ducky One 3 SF","ducky double dip"],
+  ["Ducky One 3 TKL","ducky double dip approx"],
+  ["Ducky One 3","ducky double dip"],
+  ["HyperX Alloy Origins 60","label double"],
+  ["HyperX Alloy Origins Core","label double"],
+  ["SteelSeries Apex Pro TKL","label flip cable"],
+  ["Wooting 60HE","wooting yellow"],
+  ["Wooting 80HE","wooting five"],
+  ["ASUS ROG Azoth","azoth double"],
+  ["Epomaker TH80 Pro","label double"],
+  ["Epomaker RT100","label flip"],
+  ["AULA F75","alloy double"],
+  ["MonsGeek FUN60 Pro","plain strip approx"],
+  ["MonsGeek FUN60 Ultra","plain strip hex"],
+  ["Gamakay TK75 Pro","plain strip approx"],
+  ["Gamakay LK75","alloy flip"],
+  ["Royal Kludge R75","label flip"],
+  ["AULA F75 Max","alloy double"],
+  ["Royal Kludge RK61","label strip toggle"],
+  ["Royal Kludge RK84","label strip magnet approx"],
+  ["Logitech G PRO X 60","label flip radio"],
+  ["Corsair K100 RGB","label flip cable"],
+  ["Razer Huntsman V3 Pro TKL","razer double"],
+  ["Glorious GMMK 3 Pro 75%","glorious strip hex"],
+  ["Leopold FC900R","label flip cable"],
+  ["Leopold FC750R","label flip cable"],
+  ["Varmilo VA87M","label flip"],
+  ["Krom Kasic","plain flip approx"],
+  ["Tempest K20 Beast","plain strip approx"],
+  ["Trust GXT 865 Asta","label flip cable"],
+  ["Keychron Q1 HE","plain round brass"],
+  ["MonsGeek M1W V3","serial strip hex approx"],
+  ["Corsair K70 MAX","label flip cable"],
+  ["Ajazz AK680 MAX","label double"],
+  ["NuPhy Halo75 V2","halo double"],
+  ["Razer Huntsman V3 Pro Mini","razer double"],
+  ["Yunzii AL71 (68%)","gloss round"],
+  ["Newskill Gungnyr TKL Pro","plain flip approx"],
+  ["GravaStar Mercury K1 Pro","mercury strip"],
+  ["GravaStar Mercury K1","vents strip"],
+  ["ATK 68 V2","plain strip approx"],
+  ["ATK RS6 Ultra","atk strip"],
+  ["ATK Edge 75 HE","plain strip approx"],
+  ["8BitDo Retro Mechanical Keyboard","retro retro"],
+  ["8BitDo Retro 108","retro retro"],
+  ["Qwertykeys Evo80","evo strip"],
+  ["Evoworks Evo75","evo75 strip"],
+  ["IQUNIX EZ80","plain strip approx"],
+  ["IQUNIX ZX75","iqunix round approx"],
+  ["Zuoya GMK67 (V2 VIA)","label double"],
+  ["Zuoya GMK81","label flip"],
+  ["Zuoya GMK87","label double"],
+  ["Weikav Nut65","acorn strip"],
+  ["Weikav Lucky65 V3","lucky strip"],
+  ["Weikav Nut75","wave strip approx"],
+  ["MonsGeek M1 V5 VIA","label strip hex"],
+  ["MonsGeek M3W","plain strip hex approx"],
+  ["MonsGeek M5W","plain strip hex approx"],
+  ["MonsGeek M7W","plain strip hex"],
+  ["Akko MOD007 V3","silver strip approx"],
+  ["Leobog Hi75","label white"],
+  ["KiiBOOM Phantom 81 V2","kiiboom round approx"],
+  ["KiiBOOM Loop65","loop round approx"],
+  ["Feker IK75 Pro","label flip"],
+  ["CIDOO V65 V2","cidoo round"],
+  ["KBDfans Tofu65 2.0","tofu round hex"],
+  ["KBDfans KBD67 Lite R4","kbdfans strip"],
+  ["KBDfans KBD75 V3.1","vents strip hex"],
+  ["KBDfans Tiger Lite","plain strip"],
+  ["Keychron Q1 Max (Barebone)","plain round brass"],
+  ["Keychron Q2 Pro (Barebone)","plain round brass approx"],
+  ["Keychron V1 Max (Barebone)","label double brass"],
+  ["Keychron Q3 Pro (Barebone)","plain round brass approx"],
+  ["Glorious GMMK Pro (Barebone 75%)","glorious six hex"],
+  ["Glorious GMMK 3 Pro (Barebones 75%)","glorious strip hex"],
+  ["Wuque Studio Zoom65 V3","zoom round"],
+  ["Wuque Studio Zoom75 TIGA","lattice strip"],
+  ["Qwertykeys QK65 v2","coffee round"],
+  ["Qwertykeys QK75N","qk strip approx"],
+  ["Qwertykeys Neo65 Core Plus","orbit round"],
+  ["Qwertykeys Neo80","neo strip"],
+  ["Mode Designs Sonnet","mode rails four"],
+  ["Mode Designs Envoy","envoy strip"],
+  ["CannonKeys Bakeneko65 CNC","cat strip"],
+  ["KBDfans Tofu60 2.0","tofu round hex approx"],
+  ["KBDfans Tofu60 Redux V2 (solo carcasa)","plain strip approx"],
+  ["KBDfans Tofu60 3.0","plain round hex approx"],
+  ["Wuque Studio Zoom98","zoom98 strip"],
+  ["Keychron Q5 Max (Barebone, knob)","plain round brass approx"],
+  ["Keychron Q6 Max (Barebone, knob)","plain round brass approx"],
+  ["KPrepublic BM40 RGB Hotswap (PCB ortolineal)","pcb none approx"],
+  ["Leobog Hi8","plain strip approx"],
+  ["MonsGeek M2 (QMK)","plain strip hex"],
+  ["Qwertykeys Neo60 Core","orbit60 round"],
+  ["Chilkey ND75","chilkey strip"],
+  ["Wuque Studio Zoom TKL Dyna","lattice strip approx"],
+  ["Qwertykeys QK80 MK2","pod strip"]
+]);
+
+function modelBase(s){
+  const name=s.caseModel;
+  const desc=BASE_PROFILES.get(name);
+  if(!desc)return null;
+  const original=s.kit?kitByName(name):PRESETS.find(([b,m])=>b+" "+m===name)?.[2];
+  if(!original||original.size!==s.size)return null;
+  const [design,feet,...flags]=desc.split(" ");
+  return {name,design,feet,flags,approx:flags.includes("approx")}
+}
+function syncBase(){
+  const m=modelBase(st),el=$("#baseStyle"),en=I18N.lang==="en";
+  el.parentElement.hidden=!m;
+  if(!m)return;
+  el.value=st.customBase?"custom":"model";
+  el.options[0].textContent=m.approx?(en?"Approximate base":"Base aproximada"):(en?"Model base":"Base del modelo");
+  el.options[1].textContent=en?"Custom":"Personalizada";
+  $("#baseTitle").textContent=m.name;
+  el.title=en?"Visual reconstruction. Finish and hardware may vary.":"Reconstrucción visual. El acabado y la tornillería pueden variar.";
+}
+
+
+// El origen es el centro de la cara inferior. La cara exterior queda en z=.07.
+// Las serigrafías no incluyen números de serie ni sellos de homologación.
+function buildModelBase(model,{bottom,shell,cw,cd,slab,add,high,metal,rubber,black,steel,nickel,resin,screw,socket}){
+  const {name,design:d,feet,flags}=model;
+  const light=lum(st.caseColor)>.52;
+  const label=name.replace(/ *\(.+?\)/g,"");
+  const gold=metal(0xd3a55e,.29),chrome=metal(0xcfd4df,.11,.97);
+  const darkSteel=metal(0x424451,.27),silver=metal(0xb7bac3,.36);
+  const ink=light?"#302e36":"#ececf1",accent=light?darkSteel:silver;
+  if(high){
+    for(const m of [silver,gold,steel,darkSteel])finishSurface(m,.38);
+    finishSurface(rubber,.75)
+  }
+  const pad=feet==="yellow"?metal(0xfec83f,.65,.02):
+    feet==="five"||feet==="white"?metal(0xe4e4e6,.66,.03):rubber;
+  const disk=(mat,x,y,z,r,h)=>add(bottom,new THREE.CylinderGeometry(r,r+.005,h,high?48:20).rotateX(Math.PI/2),mat,x,y,z+h/2);
+  const piece=(mat,x,y,w,h,r=.1,z=.017,b=.009)=>slab(bottom,mat,x,y,z,w,h,r,.013,b);
+  function inset(mat,x,y,w,h,r=.1){
+    slab(bottom,black,x,y,.011,w+.08,h+.08,r+.04,.005,.004);
+    piece(mat,x,y,w,h,r,.018,.012)
+  }
+  function mark(x,y,w,h,draw,z=.048,rot=0){
+    const c=document.createElement("canvas");
+    c.width=Math.min(high?1536:768,Math.ceil(w*(high?222:120)));
+    c.height=Math.max(32,Math.round(c.width*h/w));
+    const ctx=c.getContext("2d");ctx.scale(c.width/w,c.height/h);
+    ctx.translate(w/2,h/2);ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.lineJoin="round";ctx.lineCap="round";
+    function type(str,size,color=ink,dx=0,dy=0,font="700",mw=w*.94){
+      ctx.fillStyle=color;ctx.font=font+" "+size*100+"px sans-serif";
+      ctx.save();ctx.scale(.01,.01);ctx.fillText(str,dx*100,dy*100,mw*100);ctx.restore()
+    }
+    draw(ctx,type);
+    const map=new THREE.CanvasTexture(c);map.encoding=THREE.sRGBEncoding;map.anisotropy=8;
+    const m=add(bottom,new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map,transparent:true,depthWrite:false,roughness:.52,metalness:.22}),x,y,z);
+    m.rotation.z=rot;m.renderOrder=4
+  }
+  function engraving(str,w,h,x=0,y=0,col=ink,z=.045){
+    mark(x,y,w,h,(c,t)=>{
+      t(str,h*.84,"rgba(255,255,255,.55)",0,-.013,"900");
+      t(str,h*.84,"rgba(0,0,0,.8)",0,.013,"900");
+      c.globalAlpha=.7;t(str,h*.84,col,0,0,"900")
+    },z)
+  }
+  function tag(metallic=false,rotation=0){
+    const w=Math.min(cw*.34,4.22),h=d==="serial"?.48:1.04;
+    const bg=metallic?silver:light?metal(0xe6e5e3,.61,.03):resin;
+    const m=piece(bg,0,0,w,h,.064,.012,.003);m.rotation.z=rotation;
+    mark(0,0,w-.06,h-.04,(c,t)=>{
+      const col=metallic?"#30333a":ink;
+      if(d==="serial"){t(label,.2,col);return}
+      t(d==="retro"?"8BitDo":label,.257,col,0,-.175,"800",w-.27);
+      c.fillStyle=col;c.globalAlpha=.67;c.fillRect(-w*.445,-.022,w*.89,.012);
+      t(d==="retro"?label:"MECHANICAL KEYBOARD",.126,col,0,.2,"500",w-.34)
+    },.031,rotation)
+  }
+  function foot(x,y,round=false){
+    if(round){
+      disk(black,x,y,.011,.246,.013);disk(pad,x,y,.024,.213,.046)
+    }else{
+      const width=feet==="yellow"?.94:feet==="rails"?cw*.84:1.13;
+      slab(bottom,black,x,y,.01,width+.084,.307,.106,.009,.005);
+      slab(bottom,pad,x,y,.022,width,.236,.09,.035,.013)
+    }
+  }
+  function hinge(x,y,sign){
+    const g=new THREE.Group();bottom.add(g);g.position.set(x,y,0);
+    if(feet==="sideways")g.rotation.z=sign*Math.PI*.5;
+    const plastic=d==="halo"?metal(sign<0?0x48a99d:0xf05a4d,.55,.02):shell;
+    const inner=(mat,w,h,z,dy=0)=>slab(g,mat,0,dy,z,w,h,.065,.01,.006);
+    const surround=metal(lum(st.caseColor)>.5?0x766f71:0x101017,.62,.03);
+    inner(surround,1.12,.894,.013);
+    inner(plastic,1.012,.795,.025);
+    if(feet==="double"){
+      inner(surround,.768,.532,.035,.062);inner(plastic,.694,.47,.045,.062)
+    }
+    inner(pad,.85,.132,.054,-.281);
+    if(high)for(let i=-1;i<=1;i++)slab(g,surround,0,.065+.066*i,.061,.32,.012,.005,.002,.001);
+    if(high){
+      const pin=new THREE.CylinderGeometry(.032,.032,.87,10).rotateZ(Math.PI/2);
+      add(g,pin,resin,0,.35,.038)
+    }
+  }
+  if(feet==="rails"){
+    for(const q of [-1,1])foot(0,q*(cd/2-.35))
+  }else if(feet!=="none"){
+    const round=feet==="round";
+    for(const q of [-1,1]){
+      const x=q*(cw/2-(round?.615:1.02));
+      foot(x,cd/2-.45,round);
+      if(["flip","double","retro","sideways"].includes(feet)){
+        hinge(x,-cd/2+.83,q);
+        if(feet==="double")foot(x-q*1.41,-cd/2+.423)
+      }else foot(x,-cd/2+.45,round)
+    }
+    if(feet==="six")for(const q of [-1,1])foot(0,q*(cd/2-.45));
+    if(feet==="retro"||feet==="five")foot(0,cd/2-.45)
+  }
+  if(high&&flags.some(k=>["hex","brass","four"].includes(k))){
+    const count=flags.includes("four")?2:cw>18?5:4;
+    for(const q of [-1,1])for(let i=0;i<count;i++){
+      const x=(i/(count-1)-.5)*(cw-1.08),y=q*(cd/2-(i===0||i===count-1?1.14:.48));
+      disk(black,x,y,.011,.104,.01);
+      add(bottom,screw,flags.includes("brass")?gold:nickel,x,y,.023);
+      add(bottom,socket,black,x,y,.028).rotation.z=q*i*.38
+    }
+  }
+  if(flags.includes("cable")){
+    const track=(x,y,w,h)=>slab(bottom,resin,x,y,.011,w,h,.11,.007,.004);
+    track(0,-cd*.36,.24,cd*.248);track(0,-cd*.255,cw-.2,.218)
+  }
+  if(flags.includes("toggle")){
+    piece(black,-cw*.21,0,.6,.23,.053);
+    piece(resin,-cw*.21-.13,0,.205,.168,.03,.035)
+  }
+  if(flags.includes("radio")){
+    inset(black,cw*.274,-cd*.29,1.22,.55);
+    piece(steel,cw*.274-.19,-cd*.29,.67,.39,.042,.034);
+    piece(resin,cw*.274+.289,-cd*.29,.32,.412,.035,.04)
+  }
+  if(flags.includes("dip")){
+    piece(black,0,-cd*.229,1.13,.53);
+    for(let i=0;i<4;i++)piece(silver,(i-1.5)*.24,-cd*.24,.106,.212,.018,.034)
+  }
+  if(flags.includes("magnet"))for(const q of [-1,1])disk(steel,q*(cw/2-2.37),-cd/2+.5,.012,.244,.017);
+  const W=cw*.72,H=cd*.53;
+  function pattern(kind,x,y,w,h){
+    mark(x,y,w,h,(c,t)=>{
+      c.globalAlpha=.34;c.strokeStyle=ink;c.lineWidth=.016;
+      for(let i=-w;i<w;i+=kind==="wave"?.118:.39){
+        c.beginPath();c.moveTo(i,-h/2);c.lineTo(i+h*.57,h/2);
+        if(kind==="lattice"){c.moveTo(i,h/2);c.lineTo(i+h*.57,-h/2)}
+        c.stroke()
+      }
+    },.044)
+  }
+  const branded=st.look.b==="back"&&st.look.bt;
+  switch(d){
+    case "pcb":{
+      // Kit de PCB sin carcasa de serie.
+      piece(metal(0x282e37,.62,.09),0,0,cw-.26,cd-.22,.19);
+      const W=12,H=4;
+      mark(0,0,W,H,(c,t)=>{
+        c.lineWidth=.014;
+        for(let i=0;i<48;i++){
+          if(i===42)continue;
+          const x=i%12+(i===41?1:.5)-W/2,y=Math.floor(i/12)+.5-H/2;
+          c.strokeStyle="#69746d";c.beginPath();c.moveTo(x-.47,y-.24);c.lineTo(x-.17,y-.24);c.lineTo(x+.13,y+.06);c.lineTo(x+.53,y+.06);c.stroke();
+          c.fillStyle="#101116";c.fillRect(x-.315,y-.18,.63,.24);
+          for(const sg of [-1,1]){c.fillStyle="#e1ae6e";c.fillRect(x+sg*.233-.04,y-.14,.08,.14)}
+        }
+        for(let i=0;i<6;i++){
+          c.fillStyle="#a5a7ad";c.fillRect(2*i-5.111,-.107,.222,.214);
+          c.fillStyle="#e9dd9d";c.fillRect(2*i-5.074,-.068,.148,.136)
+        }
+        t("BM40",.16,"#efefed",.47,H/2-.16)
+      });
+      break
+    }
+    case "loop":{
+      const line=piece(accent,0,0,cw*.867,.04,.019);
+      line.rotation.z=.194;break
+    }
+    case "plain":break;
+    case "serial":case "label":case "retro":case "halo":case "wooting":
+      if(!branded)tag();break;
+    case "alloy":if(!branded)tag(true);break;
+    case "azoth":
+      pattern("rib",cw*.316,0,cw*.18,H);
+      engraving("REPUBLIC OF GAMERS",cw*.31,.33,0,1.15);
+      if(!branded)tag(false,-.16);break;
+    case "razer":case "maze":
+      mark(0,0,cw-.37,cd-.38,(c,t)=>{
+        c.rotate(-.43);c.globalAlpha=.072;
+        for(let i=-9;i<10;i+=.364)t(d==="razer"?"FOR GAMERS. BY GAMERS.  ".repeat(6):"◤◢ ".repeat(37),.256,ink,0,i)
+      },.012);
+      if(!branded)tag();break;
+    case "glorious":engraving("GLORIOUS",cw*.57,1.45,0,0,st.caseColor);break;
+    case "ducky":engraving("Ducky",3,.73);break;
+    case "gloss":engraving("Glossy Metallic Aluminium Design",5.2,.26);break;
+    case "atk":engraving("ATK  RS6",4.1,.86);engraving("DESIGNED BY ATK",3.2,.19,0,-.62);break;
+    case "iqunix":case "kbdfans":case "chilkey":case "cat":
+      engraving(({iqunix:"IQUNIX",kbdfans:"KBDfans",chilkey:"Chilkey",cat:"Bakeneko"})[d],3.2,.55,0,0,st.caseColor);break;
+    case "cidoo":inset(silver,0,0,3.8,.85);engraving("CIDOO   V65",3.4,.42,0,0,"#30323b",.047);break;
+    case "mirror":case "silver":case "mercury":case "wave":case "lattice":
+      inset(d==="mirror"?metal(0x767788,.098):d==="wave"||d==="lattice"?darkSteel:chrome,0,0,W,H,.186);
+      if(d==="lattice"||d==="wave")pattern(d,0,0,W-.27,H-.21);
+      if(d==="mercury")engraving("GRAVASTAR",W*.56,.76);
+      break;
+    case "zoom98":
+      inset(gold,0,0,cw*.77,cd*.218,.084);
+      disk(darkSteel,0,0,.043,cd*.093,.008);
+      engraving("98",1.14,.47,0,0,"#edcb89",.053);
+      break;
+    case "tofu":case "envoy":
+      inset(gold,0,d==="envoy"?cd*.25:0,cw*(d==="envoy"?.9:.63),cd*.174,.084);break;
+    case "mode":engraving("MODE",3.05,.63);break;
+    case "evo":{
+      const w=cw*.77,p=w*.618;
+      inset(silver,(p-w)/2,0,p-.052,cd*.355,.093);
+      inset(chrome,p/2,0,w-p-.052,cd*.355,.093);break
+    }
+    case "evo75":
+      inset(accent,0,cd*.19,W*.78,cd*.28,.154);
+      engraving("Evo75",3.4,.64,0,cd*.19,light?"#eeeef1":"#363845");break;
+    case "vents":for(let i=-4;i<=4;i++)piece(resin,0,i*.16,3.8,.068,.025);break;
+    case "kiiboom":inset(steel,0,0,W*.6,1.64);engraving("KiiBOOM",4.8,.92);break;
+    case "neo":inset(chrome,0,0,W,cd*.18);engraving("neo",2,.78,0,0,"#454350");break;
+    case "acorn":case "lucky":case "orbit":case "orbit60":case "coffee":case "zoom":case "pod":case "qk":{
+      const orbit=d==="orbit"||d==="orbit60";
+      const r=d==="zoom"?cd*.242:cd*.142;
+      if(d==="lucky"||d==="acorn"||d==="orbit60"||d==="pod"||d==="qk"||d==="zoom")
+        inset(d==="acorn"?shell:d==="zoom"?darkSteel:d==="pod"?chrome:gold,0,0,W,H,.18);
+      if(d==="orbit"||d==="coffee")inset(orbit?gold:darkSteel,0,cd*.156,cw*.91,cd*.342);
+      if(orbit||d==="zoom"||d==="pod"){
+        disk(black,0,0,.043,r+.041,.004);
+        disk(d==="zoom"?chrome:darkSteel,0,0,.047,r,.009)
+      }
+      mark(0,0,r*(d==="lucky"?6:2),r*2,(c,t)=>{
+        c.scale(r,r);c.strokeStyle=orbit||d==="coffee"||d==="zoom"?"#f6da9a":"#332c34";c.fillStyle=c.strokeStyle;c.lineWidth=.044;
+        function oval(x,y,a,b,angle=0){c.beginPath();c.ellipse(x,y,a,b,angle,0,2*Math.PI);c.stroke()}
+        if(orbit){
+          oval(0,0,.41,.41);oval(0,0,.78,.197,-.52);oval(.52,-.43,.055,.055);c.fill()
+        }else if(d==="lucky"){
+          for(let i=0;i<4;i++){oval(-1.88+Math.cos(i*Math.PI/2)*.28,Math.sin(i*Math.PI/2)*.28,.215,.215);c.fill()}
+          t("Lucky",.97,"#4a3831",.43,0,"italic 700",3.3)
+        }else if(d==="acorn"){
+          c.strokeStyle=ink;
+          c.beginPath();c.moveTo(-.52,-.16);c.quadraticCurveTo(-.49,.48,0,.7);c.quadraticCurveTo(.49,.48,.52,-.16);
+          c.closePath();c.moveTo(-.61,-.16);c.bezierCurveTo(-.6,-.76,.6,-.76,.61,-.16);c.closePath();
+          c.moveTo(0,-.62);c.lineTo(.1,-.8);c.stroke()
+        }else if(d==="coffee"){
+          c.strokeRect(-.34,-.24,.65,.47);oval(.38,-.01,.108,.13);
+          for(let i=-1;i<=1;i++){c.beginPath();c.moveTo(.155*i,-.37);c.lineTo(.155*i+.054,-.61);c.stroke()}
+          t("wake up!",.243,"#fae2ad",0,.52)
+        }else if(d==="zoom"){
+          oval(-.18,-.34,.455,.45);oval(-.08,-.42,.421,.382);
+          for(let i=0;i<3;i++){c.beginPath();c.moveTo(-.73+i*.16,.07+.176*i);c.quadraticCurveTo(-.12,-.12+.176*i,.7-i*.085,.126+.176*i);c.stroke()}
+        }else t(d==="pod"?"QK80":"QK75N",.31,d==="pod"?"#eeeef5":"#564435")
+      },.058);break
+    }
+  }
+  if(branded){
+    const mark=badgeMesh(3,.58);
+    if(mark){mark.position.set(0,cd*.338,.034);bottom.add(mark)}
+  }
+}

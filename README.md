@@ -5,7 +5,7 @@
 A web app for designing custom keyboards in 2D and 3D: brand keyboards and barebone kits with their real specs, switches, stabilizers, keycap sets, artisans, approximate prices in euros, a budget wizard and a keyboard tester.
 
 The build produces two versions of the same site:
-- **`dist/`** for a server: a light `index.html` with the resources split into `assets/` (app, styles and three.js). The Spanish editor loads about 229 KB compressed, plus the monospace font if used. The wizard adds 32 KB of previews when opened. Three.js (160 KB) loads on entering the 3D view. On later visits the browser only revalidates `index.html` and takes everything else from its cache.
+- **`dist/`** for a server: a light `index.html` with the resources split into `assets/` (app, styles and three.js). The Spanish editor loads about 209 KB compressed, plus the monospace font if used. The wizard adds 32 KB of previews when opened. Three.js and geometry (185 KB) load when opening the 3D view. Audio samples (160 KB compressed) and Japanese glyphs (13 KB) load on demand. On later visits the browser only revalidates `index.html` and takes everything else from its cache.
 - **`index.html`** at the repo root: everything in a single file (three.js included), so you can open it with a double click on your PC without a server.
 
 It doesn't need the internet at all: fonts and icons are bundled into the site.
@@ -18,11 +18,27 @@ The site is available in **English and Spanish**. Use the **ES / EN** switch at 
 
 ## 3D finishes
 
+Enable **Sound** in the 3D toolbar or keyboard tester. Select **Listen** on a switch card to hear a preview. The preference stays on the device.
+
+Cherry MX Red, Brown and Blue downstrokes use 33 Mechvibes samples recorded with ABS caps, distributed by Clacketier 0.1.0 under the [MIT license](vendor/audio/LICENSE.txt). Other switches are approximations based on these samples. All releases are modeled. If the samples fail to load, both strokes are synthesized locally.
+
+[keeblab-switches.mp3](docs/keeblab-switches.mp3) plays MX Red, MX Brown, MX Blue, Oil King, Box Jade and MX Silent Red in order. Each group consists of four letters and a space.
+
+Changing a set in 3D seats the keycaps in a diagonal wave. In the switches view, only the parts being changed drop into place. Reduced motion disables these animations.
+
+In the 3D comparison, choose **A** or **B** to route your physical keyboard to either model. Tapping a key selects that model. Switch between keycaps and switches, zoom into a detail or export both boards together as a PNG.
+
 Choose **Studio** in the viewer for fine surface grain, LED spill between keys and sharper shadows. Try **Lite** if rotation stutters. **Auto quality** picks Lite on devices with a coarse primary pointer or up to 4 GB of reported memory. The browser remembers your choice separately from shared builds.
 
-![Glorious GMMK Pro with GMK Night Sakura in the KeebLab viewer](docs/screenshots/studio-3d.png)
+![Night Sakura with the Neon lighting preset](docs/screenshots/studio-lighting.png)
 
 Choose **3D → Switches → Detail** and press a switch or stabilizer to see it move. The frame button brings the whole keyboard back into view. On mobile, use the magnifier for a close-up and the three dots for more tools. Parts are visual approximations and may differ from manufacturer specifications.
+
+Point at a key and scroll or pinch to zoom around it. Double-click or double-tap to centre a detail. Drag to orbit below the case, or select **Underside** for the feet and weight. **USB-C** frames the configured connector. The selected case controls the port position, switches and weight finish.
+
+Open **Light** to adjust direction, elevation, intensity, fill, colour, warmth and exposure. Studio, Sunset and Neon provide starting points. Reset restores the default light. Lighting stays on the device and does not change the shared keyboard.
+
+Choose **3D → Underside** on a preset or kit to see its base. Changing the weight or finish activates the custom base. Switch back in **Case → Realistic details**. The [reference list](docs/undersides.md) covers the 128 catalogue entries and identifies the 38 that lack a clear reference for the exact revision. Hardware positions, labels and finishes are visual estimates.
 
 ## Screenshots
 
@@ -34,7 +50,9 @@ Choose **3D → Switches → Detail** and press a switch or stabilizer to see it
 
 | Animated 3D assembly | Switches and stabs up close |
 |---|---|
-| <img src="docs/screenshots/montaje.gif" alt="Assembly: empty case, switches row by row and keycaps dropping in" width="440"> | <img src="docs/screenshots/switches-stabs.png" alt="MX switches and spacebar stabilizer in 3D" width="440"> |
+| <img src="docs/screenshots/montaje.gif" alt="Assembly: empty case, switches row by row and keycaps dropping in" width="440"> | <img src="docs/screenshots/studio-switches.png" alt="MX switches and Backspace stabilizer in 3D" width="440"> |
+| **Recessed USB-C socket** | **Neo60 Core weight** |
+| <img src="docs/screenshots/studio-usb-c.png" alt="USB-C contact detail and selector" width="440"> | <img src="docs/screenshots/studio-base.png" alt="Orbit cover and metal weight" width="440"> |
 | **2D view** | **Color customizer** |
 | <img src="docs/screenshots/app-2d.png" alt="2D editor" width="440"> | <img src="docs/screenshots/colores.png" alt="Manual colors with WCAG contrast and palettes" width="440"> |
 | **Budget wizard** | **Keyboard tester** |
@@ -67,9 +85,14 @@ The loaded version is shown at the top left, under "KeebLab". The single-file `i
 ```
 src/index.html     page structure (/*@...*/ markers where the rest is injected)
 src/styles.css     styles
+src/geometry.js    on-demand geometry and materials
 src/mechanics.js   switches, stabilizers and close-up view
-src/studio.js      finishes, lighting and viewer controls
+src/studio.js      finishes and quality settings
+src/viewer.js      point zoom, camera and lighting controls
+src/chassis.js     sockets, sliders, feet and custom underside weights
+src/bases.js       catalogue base profiles and model-specific details
 src/*.webp         viewer previews for the wizard
+src/audio.js       local switch synthesis with Web Audio
 src/app.js         main app logic (data, 2D, 3D, wizard, tester…)
 src/i18n.js        language switch and English translation of the interface
 src/i18n-en.json   Spanish → English dictionary (supports {} templates)
