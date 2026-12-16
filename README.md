@@ -1,46 +1,91 @@
-# KeebLab — custom keyboard configurator
+# KeebLab
 
-[Español](README.es.md) · **English**
+[Español](README.es.md) · **English** · [Download the offline app](https://github.com/Kaleibs/Keeblab/raw/refs/heads/main/index.html) · [Watch the sound demo](docs/media/keeblab-switches.mp4)
 
-A web app for designing custom keyboards in 2D and 3D: brand keyboards and barebone kits with their real specs, switches, stabilizers, keycap sets, artisans, approximate prices in euros, a budget wizard and a keyboard tester.
+Design a mechanical keyboard in 2D, inspect it in 3D and compare two builds before buying parts. Start with a budget, pick a prebuilt keyboard or put together a custom build.
 
-The build produces two versions of the same site:
-- **`dist/`** for a server: a light `index.html` with the resources split into `assets/` (app, styles and three.js). The Spanish editor loads about 209 KB compressed, plus the monospace font if used. The wizard adds 32 KB of previews when opened. Three.js and geometry (185 KB) load when opening the 3D view. Audio samples (160 KB compressed) and Japanese glyphs (13 KB) load on demand. On later visits the browser only revalidates `index.html` and takes everything else from its cache.
-- **`index.html`** at the repo root: everything in a single file (three.js included), so you can open it with a double click on your PC without a server.
+**78 prebuilt keyboards · 50 kits · 194 switches · 82 keycap options · 32 artisan designs**
 
-It doesn't need the internet at all: fonts and icons are bundled into the site.
+## Hear and see each keystroke
 
-The site is available in **English and Spanish**. Use the **ES / EN** switch at the top left (top right on mobile). On the first visit it follows your browser language, and after that it remembers your choice. You can also force a language with `?lang=en` or `?lang=es` in the URL.
+[![Cherry MX Red switches and Backspace stabilizers in Detail view. Click to open the video with sound.](docs/screenshots/studio-sound.png)](docs/media/keeblab-switches.mp4)
 
-> Prices are approximate, in euros, taken from Spanish/EU stores (VAT included), and the "where to buy" buttons search Amazon.es and AliExpress.
+**[Watch with sound · 12 seconds · MP4](docs/media/keeblab-switches.mp4)**
 
-<p align="center"><img src="docs/screenshots/app-3d.png" alt="KeebLab in 3D: white AULA F75 Max with Night Sakura style keycaps" width="900"></p>
+The demo repeats the same keystrokes with the keycaps on and off. Listen to the **MX Red** at the start, the **MX Brown** at 4 seconds and the **MX Blue** at 8 seconds.
 
-## 3D finishes
+Open **3D → Switches → Detail** and turn on **Sound**. Type on a physical keyboard or tap a switch to see it travel down and spring back up. You can also select **Listen** on a switch card or enable sound in the keyboard tester.
 
-Enable **Sound** in the 3D toolbar or keyboard tester. Select **Listen** on a switch card to hear a preview. The preference stays on the device.
+The three Cherry models use 33 recorded downstrokes from Mechvibes with ABS keycaps, distributed by [Clacketier under the MIT license](vendor/audio/README.md). All releases and the other switch models are simulated. The browser synthesizes the sound if the samples are unavailable.
 
-Cherry MX Red, Brown and Blue downstrokes use 33 Mechvibes samples recorded with ABS caps, distributed by Clacketier 0.1.0 under the [MIT license](vendor/audio/LICENSE.txt). Other switches are approximations based on these samples. All releases are modeled. If the samples fail to load, both strokes are synthesized locally.
+[Listen to six switches in sequence · MP3](docs/keeblab-switches.mp3) plays MX Red, MX Brown, MX Blue, Oil King, Box Jade and MX Silent Red in that order.
 
-[keeblab-switches.mp3](docs/keeblab-switches.mp3) plays MX Red, MX Brown, MX Blue, Oil King, Box Jade and MX Silent Red in order. Each group consists of four letters and a space.
+## Watch the parts fit together
 
-Changing a set in 3D seats the keycaps in a diagonal wave. In the switches view, only the parts being changed drop into place. Reduced motion disables these animations.
+| Switches | Keycaps |
+| --- | --- |
+| ![MX Red switches settling into the plate in a diagonal wave](docs/media/switches.gif) | ![Bento keycaps dropping onto the switches and settling into place](docs/media/keycaps.gif) |
 
-In the 3D comparison, choose **A** or **B** to route your physical keyboard to either model. Tapping a key selects that model. Switch between keycaps and switches, zoom into a detail or export both boards together as a PNG.
+Pick a different set in **Keycaps** to see it drop into place. In **Switches** view, changing switches or stabilizers animates just the parts you replaced. The GIFs play at half speed. The app respects the system setting for reduced motion.
 
-Choose **Studio** in the viewer for fine surface grain, LED spill between keys and sharper shadows. Try **Lite** if rotation stutters. **Auto quality** picks Lite on devices with a coarse primary pointer or up to 4 GB of reported memory. The browser remembers your choice separately from shared builds.
+## Compare two keyboards at the same scale
 
-![Night Sakura with the Neon lighting preset](docs/screenshots/studio-lighting.png)
+![Keychron Q1 Pro and Qwertykeys Neo60 Core in the 3D comparator with keyboard A selected](docs/screenshots/studio-compare.png)
 
-Choose **3D → Switches → Detail** and press a switch or stabilizer to see it move. The frame button brings the whole keyboard back into view. On mobile, use the magnifier for a close-up and the three dots for more tools. Parts are visual approximations and may differ from manufacturer specifications.
+Compare dimensions, outlines, prices and specifications. In 3D, select **A** or **B** to choose which model responds to your physical keyboard. You can also tap keys directly on either board. The layout adapts to the available space and you can export both keyboards in one PNG.
 
-Point at a key and scroll or pinch to zoom around it. Double-click or double-tap to centre a detail. Drag to orbit below the case, or select **Underside** for the feet and weight. **USB-C** frames the configured connector. The selected case controls the port position, switches and weight finish.
+## Studio mode
 
-Open **Light** to adjust direction, elevation, intensity, fill, colour, warmth and exposure. Studio, Sunset and Neon provide starting points. Reset restores the default light. Lighting stays on the device and does not change the shared keyboard.
+- **Framing.** Scroll or pinch to zoom into a specific area. Double-click or double-tap to center a detail. Use the frame button to see the whole board again.
+- **Lighting.** Start with [Studio, Sunset or Neon](docs/screenshots/studio-lighting.png). Adjust direction, elevation, intensity, fill, color, warmth and exposure.
+- **Case details.** Orbit underneath to see the feet and weight, or choose USB-C to inspect the port. The [reference list](docs/undersides.md) identifies 38 of the 128 catalogue entries without clear imagery of the exact revision. Hardware details are visual estimates.
+- **Quality.** Studio adds fine surface grain, sharper shadows and light spill between keys. Try Lite if rotation stutters. Quality and lighting preferences stay on your device.
 
-Choose **3D → Underside** on a preset or kit to see its base. Changing the weight or finish activates the custom base. Switch back in **Case → Realistic details**. The [reference list](docs/undersides.md) covers the 128 catalogue entries and identifies the 38 that lack a clear reference for the exact revision. Hardware positions, labels and finishes are visual estimates.
+## Design, test and share
 
-## Screenshots
+- Combine layouts from 40% to full size, ISO or ANSI, keycap profiles and case finishes. Paint individual keys, edit legends or create a palette from a photo.
+- Open the tester with `?probar` to check your physical keyboard for missed keys and possible double presses.
+- Save builds locally, share a link or export a `.keeblab` file to include your own images. Links to a local IP only work from a network that can reach the server.
+- Prices in euros are estimates for Spain and the EU. Shopping searches and external videos require internet access.
+
+The app works on phones and desktops. Select **ES / EN** or use `?lang=es` or `?lang=en` in the URL. The language of the key legends is a separate setting.
+
+<details>
+<summary>Catalog and customization options</summary>
+
+- **Keyboard tester** (⌨ Test keyboard button, or directly at `http://IP:1707/?probar`): plug in your keyboard and press every key. It shows which ones work (green), which are missing, which **double-press** (chatter, in orange), how many keys it reads at once (rollover) and a log with each key's code and how long it was held. Choose the size, ISO/ANSI and language to match yours; Fn is shown as undetectable, and the knob is marked if it sends volume.
+- **Wizard** (shown on the first visit and with the 🧭 Wizard button): "What do you want to do today?" → browse a ready-made build or make your own; then budget, colors and tactile/linear, and it sets up the keyboard (or gives you 3 options) without going over budget. For your own build it adds up kit + switches + stabs + approximate keycaps.
+- Sizes: 100%, TKL, 75%, 65%, 60%, 40%, **65/75%/TKL/96% + knob**, **75% + screen** (Ajazz AK820 Pro / Yunzii AL80 style) and **98% + screen**, with a metal knob. The screen can show a clock, the build's name, your own image or be off · ISO/ANSI · Spanish or English legends (UK on ISO, US on ANSI) · **Japanese sublegends** (hiragana in JIS positions): Latin + kana or kana only, in 2D and 3D, with a bundled Japanese font (a subset of Noto Sans CJK JP, OFL licence) and its own color for the kana.
+- Case: material/finish + 16 colors or a custom one.
+- **194 switches** to build with, with filters by type and brand and a search box; verified ones are marked ✓. Proprietary switches from commercial brands (Razer, Logitech, Corsair, SteelSeries…) only come fitted to their keyboard. **Compatibility**: each keyboard has its own PCB (mechanical MX, magnetic Hall effect, proprietary optical or EC) and only lets you choose switches that work on it. A **🔊 Sound** button lets you hear each switch on YouTube.
+- **Stabs**: screw-in, clip-in or plate-mount, with an explanation of each type and how many the layout needs (2u and spacebar). In the Switches view you can see the screws or the plate mounting. Stab models with an average price: Durock V2, TX AP, C³ Equalz V3, Owlab V3, WS V3.1, Gateron Ink, GMK, Zeal V2, Akko, Cherry, Everglide Panda V3 and Gateron plate-mount V2.
+- **78 brand keyboards** (Krom, Tempest, Trust, MonsGeek, NuPhy, Yunzii, Glorious, Akko, Corsair, Razer, Logitech, Mars Gaming, Newskill, Redragon, Keychron, Ajazz, Ducky, HyperX, SteelSeries, Wooting, ASUS ROG, Epomaker, AULA, Royal Kludge, Leopold, Varmilo, GravaStar, ATK, 8BitDo, IQUNIX…) to load and modify. Those sold in several colors offer a **Stock color** choice. Each one loads its stock keycaps (colors, accent keys like Keychron's orange Esc or NuPhy's red Enter, PBT/ABS, backlit or printed legends, profile) and the defining features of its case: floating keys, media keys with a knob, side lights, wrist rest, lighting type. Colors are approximated from official spec sheets, stores and reviews.
+- **50 barebone kits** with all their data (layout, material and finish, colors, mounting, plates, PCB, connectivity and battery, firmware, angle and weight, stabs, foams and approximate price, with links to the sources). "Build this kit" changes the case, layout, color and stabs and keeps your switches and keycaps.
+- **Prices in euros** (Nov 2026, VAT included, Spanish/EU stores; "~" = estimated from the series): price per switch and for the total the layout needs, brand keyboards, kits and stab sets. The spec sheet works out the **approximate build price without keycaps**.
+- **Screens where they belong**: under the knob (Yunzii AL80), key-sized next to the arrows (Ajazz AK820 Pro), knob + screen (ROG Azoth), a separate TV on top (Epomaker RT100), TKL with a screen (Apex Pro TKL, GMK87, QK80 MK2…).
+- **Mobile interface**: switches on automatically on phones. A bottom bar with Brands, Kits, Keyboard, Case, Switches, Keycaps and Artisans; each opens a sheet that slides up from the bottom, and the keyboard stays visible at the top so you can see changes instantly and paint keys with your finger.
+- **Resolution.** Studio can render at up to 2.75× for the viewer and about 24 MP for PNG exports, depending on the GPU and window size.
+- **Realistic details** (Case → Realistic details): badge, USB-C port, rear switches, rear weight, status LEDs, edges, real front height and angle. Brand logos are not reproduced.
+- **.keeblab files**: save the build to a file (with your artisan and screen photos) and open it or drag it onto the site to share it.
+- Optional **RGB** in rainbow, per row or a single color; with an acrylic or polycarbonate case you can see the switches, plate, PCB and LED strip inside.
+- **Legends**: in the corner, top-centered, centered or on the front face; printed or backlit. PBT (matte) or ABS (glossy) keycaps.
+- **Keycap sets**: GMK-style sets (colors approximate), basics, 44 AliExpress-style sets (original designs, no logos or characters), **My sets** saved in the browser, and **set from a photo** (upload or paste a photo and click on its colors). Plus hand-made **gradients and patterns**, pudding and jelly materials and the MOA profile.
+- **Artisans**: 21 1u designs and 11 long ones for the spacebar, shifts, Enter or Backspace, placed with the brush and sculpted in resin in 3D, plus **resin artisans** with the design encapsulated inside and a selectable resin color. You can also upload a photo of your own artisan.
+- **Single-keycap brush**: paint specific keys with their own color or legend, in 2D or 3D.
+- **Profiles with real measurements** per row (Cherry, OEM, SA, MT3, KAT, XDA, DSA; OSA, KSA and MDA approximated), with a side view in the panel.
+- **3D mode**: auto-framing, Front/Side/Top/3/4 views, auto-rotate, press keys with the mouse or your real keyboard, and "Export PNG" with the spec sheet. It only redraws when something changes.
+- **Copy link**: the URL contains the full build, so whoever opens it sees exactly the same thing.
+- **Export PNG** with the spec sheet underneath · **Present** mode · saved builds.
+
+Note: links with your local IP only work inside your network, unless you expose the server (Tailscale, Cloudflare Tunnel…).
+Switch forces and travel are approximate: every manufacturer measures differently (actuation vs. bottom-out).
+
+</details>
+
+<details>
+<summary>More screenshots of the app</summary>
+
+![Keyboard with Night Sakura keycaps](docs/screenshots/app-3d.png)
 
 > The screenshots show the Spanish interface.
 
@@ -60,10 +105,14 @@ Choose **3D → Underside** on a preset or kit to see its base. Changing the wei
 | **Where to buy** | **Mobile** |
 | <img src="docs/screenshots/comprar.png" alt="Amazon.es and AliExpress searches for each part" width="440"> | <img src="docs/screenshots/movil.png" alt="Mobile interface" width="220"> |
 
+</details>
+
 ## Using it on your PC
+
 Download `index.html` (the single-file one at the repo root) and open it with a double click. That's it.
 
 ## Hosting it on ZimaOS
+
 1. With the ZimaOS **Files** app, create the folder `/DATA/AppData/keeblab` and upload **the contents** of `dist/` there: `index.html`, `index.html.gz` and the whole `assets` folder. You should end up with `/DATA/AppData/keeblab/index.html` and `/DATA/AppData/keeblab/assets/…`, not `/DATA/AppData/keeblab/dist/…`.
 2. In the dashboard: **App Store → "+" (top right) → Install a customized app → Import**, and paste the contents of `docker-compose.yml`.
 3. Install. It will be at `http://ZIMA-IP:1707`.
@@ -72,16 +121,15 @@ If port 1707 is taken, change the number on the left in `ports`.
 
 **If you already had the single-file version installed**: delete the old `index.html`, upload the contents of `dist/` and replace the compose file with the new one. If your ZimaOS lets you edit the app's YAML, paste the new `docker-compose.yml` there; if not, uninstall the KeebLab app and import it again as in step 2. Nothing is lost, because the site lives in your folder, not inside the container. The old compose file also works, but without the long cache for `assets/` or the precompressed `.gz` files.
 
-**To update the site**: delete the old `assets` folder and `index.html`, upload the new ones and reload. There's no need to restart the container. If you forget to delete `assets`, nothing breaks: the old files just sit there unused.
+**To update the site**, upload new files from `dist/assets/` first. Then replace both `index.html` and `index.html.gz` from the same `dist/` build. Reload and verify the site before removing unused assets. The container can keep running.
 
 What the nginx in the compose file does:
 - It serves the `.gz` files the build already ships (maximum compression, without using the Zima's CPU). If they're missing, it compresses on the fly.
 - Files in `assets/` carry part of their content hash in the name (`app.7794b772fd.js`), so the browser keeps them for a year without asking again: when they change, the name changes.
 - `index.html` is revalidated on every visit. If it hasn't changed, the server answers right away with a 304, and if there's a new version you see it immediately.
 
-The loaded version is shown at the top left, under "KeebLab". The single-file `index.html` also works on the server, if you prefer it.
-
 ## Repository layout
+
 ```
 src/index.html     page structure (/*@...*/ markers where the rest is injected)
 src/styles.css     styles
@@ -92,48 +140,67 @@ src/viewer.js      point zoom, camera and lighting controls
 src/chassis.js     sockets, sliders, feet and custom underside weights
 src/bases.js       catalogue base profiles and model-specific details
 src/*.webp         viewer previews for the wizard
-src/audio.js       local switch synthesis with Web Audio
+src/audio.js       sample playback and synthesis using Web Audio
 src/app.js         main app logic (data, 2D, 3D, wizard, tester…)
 src/i18n.js        language switch and English translation of the interface
 src/i18n-en.json   Spanish → English dictionary (supports {} templates)
 vendor/            three.js r147 plus its OrbitControls, RoomEnvironment and SVGLoader extras (MIT)
+vendor/audio/      sample bank and MIT license
 vendor/fonts/      Geist, Geist Mono and Bricolage Grotesque fonts, subset to Latin (OFL, see README.txt)
 build.mjs          minifies with esbuild and generates both versions
 dist/              the site for a server: index.html + assets/ (with their .gz); this is what goes on ZimaOS
 index.html         the site in a single file, for use on a PC without a server
 tests/smoke.py     Playwright smoke tests
+tests/qa.py        Playwright regression tests
+tests/*.js         model and assembly checks
+docs/media/        sound demo and assembly GIFs
 docker-compose.yml nginx for ZimaOS
 ```
 
 ## Development
+
+Use Node.js 22 and Python 3.12 to match GitHub Actions.
+
 ```bash
-npm install          # only installs esbuild
-npm run build        # builds minified dist/ and index.html
-npm run build:dev    # unminified, for debugging
-python3 tests/smoke.py                    # tests the single-file version
-python3 tests/smoke.py dist/index.html    # and the multi-file one (needs: pip install playwright && playwright install chromium)
+npm ci
+npm run build
+python3 -m pip install playwright
+python3 -m playwright install chromium
+python3 tests/smoke.py index.html
+python3 tests/smoke.py dist/index.html
+python3 tests/qa.py index.html
+python3 tests/qa.py dist/index.html
 ```
-Adding `?debug` to the URL turns on three.js shader checking (slower).
+
+For debugging, run `npm run build:dev` and add `?debug` to the URL to check shaders. Run `npm run build` again before publishing.
+
+## Performance
+
+The [dist/](dist/) server build loads about **209 KB compressed** for the Spanish editor, plus the monospace font when needed. Assets use content hashes for caching. The browser revalidates `index.html` (13 KB compressed) on each visit.
+
+| Resource | Loaded when | Approx. size |
+| --- | --- | ---: |
+| Wizard images | Opening the wizard | 32 KB |
+| Translation | Using English | 50 KB |
+| Three.js and geometry | Opening 3D | 185 KB |
+| Audio samples | Enabling sound | 160 KB |
+| Japanese glyphs | Used in a build | 13 KB |
+
+The viewer stops drawing when the scene is still. If the GPU struggles, it lowers resolution during movement and restores detail once the view settles. The single-file build bundles the assets for offline use.
 
 ## Translations
+
 Spanish is the source language: all text is written in Spanish in `src/app.js` and `src/index.html`. In English, `src/i18n.js` translates the page on the fly using the dictionary in `src/i18n-en.json`:
 - Each key is the Spanish text and its value is the English text. Keys can contain `{}` for the parts that change (names, prices, numbers): `"{} teclas": "{} keys"`. The value can use `{1}`, `{2}`… to reorder them.
 - If a text isn't in the dictionary as-is, it is tried sentence by sentence and in pieces split on ` · `, ` — `, ` + `, `: `… Anything without a translation stays in Spanish.
 - Keyboard legends are not translated (the legend language is a separate build setting), and neither is anything inside `data-noi18n`.
-- In `dist/` the dictionary is a separate file (`assets/en.*.js`, ~49 KB gzipped) that is only downloaded in English; in the single-file `index.html` it is embedded.
+- In `dist/` the dictionary is a separate file (`assets/en.*.js`, ~50 KB gzipped) that is only downloaded in English; in the single-file `index.html` it is embedded.
 
 To add or fix a translation, edit `src/i18n-en.json` and run `npm run build` again.
 
-## Performance
-- three.js and its extras are only compiled when you open the 3D view. In `dist/` they also live in a separate file that isn't even downloaded until then. While it arrives, the 3D view shows "Loading 3D…", and if the connection fails it warns you and stays in 2D. In the single-file `index.html` they are embedded as text.
-- In `dist/` resources are named by content and cached for a year: on return visits only `index.html` (8 KB gzipped) is revalidated.
-- In 3D the hidden 2D keyboard isn't redrawn, and dragging colors or sliders batches the changes into one render per frame.
-- The previous 3D scene is released after the new one is drawn, so shaders are reused instead of recompiled on every change. The plate shadow and the contact shadow are cached.
-- Adaptive resolution: if the GPU can't keep up while you rotate the camera, the resolution drops and recovers when you let go.
-- Fonts are bundled (subset to Latin and to the weights in use, ~62 KB in total) and load without blocking the first paint; in `dist/` they're preloaded and cached for a year.
-- The gradient-and-grain background is a fixed layer behind everything. It used to be a blended layer on top of the page, which forced the whole screen to repaint on every 3D frame.
+<details>
+<summary>Earlier releases</summary>
 
-## Features
 - **v42 · English**: the site and the README are now also in English, with an ES / EN switch (remembered in the browser; your build is kept when you switch). In English, dates and decimals use English formatting and a new keyboard starts as ANSI with US legends.
 - **v41 · visual polish, fully offline**: new fonts bundled into the site (Geist for the interface and legends, Bricolage Grotesque for headings and Geist Mono for labels), so it looks the same with or without a connection and no external server is ever contacted. The emojis in the top bar, the mobile navigation and the buttons are now SVG icons (Lucide) that look the same on Windows, Mac, Android and iPhone. Tabular figures in prices, the open accordion is marked with a colored bar, and the auto-rotate icon spins. Exported PNGs use the same typeface as the site, and long spec lines (price, feel…) wrap instead of overlapping.
 - **v40.1**: in the comparator, the A/B selectors and tabs always stay visible at the top (only the content scrolls). "Size" has a color legend, and each dimension is labeled with its keyboard's name.
@@ -191,29 +258,5 @@ To add or fix a translation, edit `src/i18n-en.json` and run `npm run build` aga
 - **Animated 3D assembly (v33)**: when you change keyboard (brand, kit, size, random build or wizard) you first see the empty case, then the switches and stabs placed row by row (1–3 s depending on size), then the keycaps the same way. When only the keycaps change, you see the new keycaps going onto the switches. The first time you open the 3D view it is assembled too.
 - **Seamless transitions (v32)**: any change in 3D crossfades from the previous frame instead of switching abruptly; in 2D the previous drawing fades out over the new one. **More realism on every keyboard**: switches are visible between keycaps, the plate has soft contact shadows and the keyboard casts a tight shadow on the desk.
 - **Motion (v31)**: staggered page entrance, smoothly opening accordions, keys dropping into place when you change keyboard or keycap set, an eased 3D camera, and the wizard and notices with a springy entrance. They're turned off if the system has "reduce motion" enabled.
-- **Keyboard tester** (⌨ Test keyboard button, or directly at `http://IP:1707/?probar`): plug in your keyboard and press every key. It shows which ones work (green), which are missing, which **double-press** (chatter, in orange), how many keys it reads at once (rollover) and a log with each key's code and how long it was held. Choose the size, ISO/ANSI and language to match yours; Fn is shown as undetectable, and the knob is marked if it sends volume.
-- **Wizard** (shown on the first visit and with the 🧭 Wizard button): "What do you want to do today?" → browse a ready-made build or make your own; then budget, colors and tactile/linear, and it sets up the keyboard (or gives you 3 options) without going over budget. For your own build it adds up kit + switches + stabs + approximate keycaps.
-- Sizes: 100%, TKL, 75%, 65%, 60%, 40%, **65/75%/TKL/96% + knob**, **75% + screen** (Ajazz AK820 Pro / Yunzii AL80 style) and **98% + screen**, with a metal knob. The screen can show a clock, the build's name, your own image or be off · ISO/ANSI · Spanish or English legends (UK on ISO, US on ANSI) · **Japanese sublegends** (hiragana in JIS positions): Latin + kana or kana only, in 2D and 3D, with a bundled Japanese font (a subset of Noto Sans CJK JP, OFL licence) and its own color for the kana.
-- Case: material/finish + 16 colors or a custom one.
-- **194 switches** to build with, with filters by type and brand and a search box; verified ones are marked ✓. Proprietary switches from commercial brands (Razer, Logitech, Corsair, SteelSeries…) only come fitted to their keyboard. **Compatibility**: each keyboard has its own PCB (mechanical MX, magnetic Hall effect, proprietary optical or EC) and only lets you choose switches that work on it. A **🔊 Sound** button lets you hear each switch on YouTube.
-- **Stabs**: screw-in, clip-in or plate-mount, with an explanation of each type and how many the layout needs (2u and spacebar). In the Switches view you can see the screws or the plate mounting. Stab models with an average price: Durock V2, TX AP, C³ Equalz V3, Owlab V3, WS V3.1, Gateron Ink, GMK, Zeal V2, Akko, Cherry, Everglide Panda V3 and Gateron plate-mount V2.
-- **78 brand keyboards** (Krom, Tempest, Trust, MonsGeek, NuPhy, Yunzii, Glorious, Akko, Corsair, Razer, Logitech, Mars Gaming, Newskill, Redragon, Keychron, Ajazz, Ducky, HyperX, SteelSeries, Wooting, ASUS ROG, Epomaker, AULA, Royal Kludge, Leopold, Varmilo, GravaStar, ATK, 8BitDo, IQUNIX…) to load and modify. Those sold in several colors offer a **Stock color** choice. Each one loads its stock keycaps (colors, accent keys like Keychron's orange Esc or NuPhy's red Enter, PBT/ABS, backlit or printed legends, profile) and the defining features of its case: floating keys, media keys with a knob, side lights, wrist rest, lighting type. Colors are approximated from official spec sheets, stores and reviews.
-- **50 barebone kits** with all their data (layout, material and finish, colors, mounting, plates, PCB, connectivity and battery, firmware, angle and weight, stabs, foams and approximate price, with links to the sources). "Build this kit" changes the case, layout, color and stabs and keeps your switches and keycaps.
-- **Prices in euros** (Nov 2026, VAT included, Spanish/EU stores; "~" = estimated from the series): price per switch and for the total the layout needs, brand keyboards, kits and stab sets. The spec sheet works out the **approximate build price without keycaps**.
-- **Screens where they belong**: under the knob (Yunzii AL80), key-sized next to the arrows (Ajazz AK820 Pro), knob + screen (ROG Azoth), a separate TV on top (Epomaker RT100), TKL with a screen (Apex Pro TKL, GMK87, QK80 MK2…).
-- **Mobile interface**: switches on automatically on phones. A bottom bar with Brands, Kits, Keyboard, Case, Switches, Keycaps and Artisans; each opens a sheet that slides up from the bottom, and the keyboard stays visible at the top so you can see changes instantly and paint keys with your finger.
-- **Fits any screen**, from phones to 4K; the 3D view renders at up to 2.5× resolution and the 3D PNG is exported at up to ~36 MP.
-- **Realistic details** (Case → Realistic details): badge, USB-C port, rear switches, rear weight, status LEDs, edges, real front height and angle. Brand logos are not reproduced.
-- **.keeblab files**: save the build to a file (with your artisan and screen photos) and open it or drag it onto the site to share it.
-- Optional **RGB** in rainbow, per row or a single color; with an acrylic or polycarbonate case you can see the switches, plate, PCB and LED strip inside.
-- **Legends**: in the corner, top-centered, centered or on the front face; printed or backlit. PBT (matte) or ABS (glossy) keycaps.
-- **Keycap sets**: GMK-style sets (colors approximate), basics, 44 AliExpress-style sets (original designs, no logos or characters), **My sets** saved in the browser, and **set from a photo** (upload or paste a photo and click on its colors). Plus hand-made **gradients and patterns**, pudding and jelly materials and the MOA profile.
-- **Artisans**: 19 1u designs and 9 long ones for the spacebar, shifts, Enter or Backspace, placed with the brush and sculpted in resin in 3D, plus **resin artisans** with the design encapsulated inside and a selectable resin color. You can also upload a photo of your own artisan.
-- **Single-keycap brush**: paint specific keys with their own color or legend, in 2D or 3D.
-- **Profiles with real measurements** per row (Cherry, OEM, SA, MT3, KAT, XDA, DSA; OSA, KSA and MDA approximated), with a side view in the panel.
-- **3D mode**: auto-framing, Front/Side/Top/3/4 views, auto-rotate, press keys with the mouse or your real keyboard, and "Export PNG" with the spec sheet. It only redraws when something changes.
-- **Copy link**: the URL contains the full build, so whoever opens it sees exactly the same thing.
-- **Export PNG** with the spec sheet underneath · **Present** mode · saved builds.
 
-Note: links with your local IP only work inside your network, unless you expose the server (Tailscale, Cloudflare Tunnel…).
-Switch forces and travel are approximate: every manufacturer measures differently (actuation vs. bottom-out).
+</details>
