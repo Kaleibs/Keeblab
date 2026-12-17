@@ -35,5 +35,31 @@
       kinds.forEach((k,i)=>check(diff(before[i],render(board,k,up))===k.startsWith("enter"),k+" "+slot))
     }finally{pack[slot]=original;keyAudio.cache.clear()}
   }
+  // Mismo preset, switch, material, tecla, toma y frecuencia de muestreo.
+  check(board.sw.name==="V3 Cream Yellow Pro"&&board.capMat==="PBT","preset");
+  function t95(x){
+    const target=.95*x.reduce((s,v)=>s+v*v,0);
+    let sum=0;
+    for(let i=0;i<x.length;i++)if((sum+=x[i]*x[i])>=target)return (i+1)*1000/ctx.sampleRate;
+    throw Error("No energy")
+  }
+  for(const up of [false,true]){
+    const all=Object.keys(PROFILES).map(profile=>render({...board,profile},0,up));
+    all.forEach((x,i)=>check(all.slice(0,i).every(y=>diff(x,y)),"duplicate cap "+i));
+    const trio=["cherry","xda","sa"].map(profile=>render({...board,profile},0,up));
+    const levels=trio.map(rms),times=trio.map(t95);
+    check(20*Math.log10(Math.max(...levels)/Math.min(...levels))<.5,"profile RMS");
+    check(times[1]>times[0]+1&&times[2]>times[1]+1,"T95 "+times);
+    // Medir la respuesta a un impulso para aislar el perfil de la grabación.
+    const modes=["cherry","xda","sa"].map(profile=>{
+      const x=new Float32Array(4800);x[1]=1;
+      capResponse(x,ctx.sampleRate,CAP_SOUND[profile],null,up,false);
+      let crossings=0;
+      for(let i=480;i<1440;i++)if(x[i-1]<0&&x[i]>=0)crossings++;
+      return crossings
+    });
+    check(new Set(modes).size===3,"resonances "+modes)
+  }
+  check(keyAudio.cache.size<=32,"cache");
   return true
 })()

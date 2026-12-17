@@ -246,6 +246,52 @@ function keyVoice(id,stab,iso){
   if(id==="lshift"||id==="rshift")return "shift";
   return id.startsWith("kp")?"numpad":"other"
 }
+// Parámetros de escucha, no mediciones. Frecuencia del primer modo (Hz),
+// constante de caída (ms), energía relativa en amplitud y brillo del ataque.
+// El perfil no modifica la velocidad de la muestra del switch.
+const CAP_SOUND={
+  cherry:[1190, 6.0,.38,1.00], oem:[1070, 8.3,.42,.96],
+  xda:   [ 960,12.0,.52, .85], dsa:[1360, 4.7,.35,1.09],
+  sa:    [ 680,20.0,.56, .76], mt3:[ 745,15.8,.53,.80],
+  kat:   [ 875,10.4,.45, .90], osa:[ 985, 9.5,.44,.93],
+  ksa:   [ 790,14.2,.51, .84], mda:[ 910,12.2,.47,.86],
+  moa:   [1020,10.8,.46, .92]
+};
+function capResponse(data,sr,profile,wide,up,silent){
+  const [hz,ms,mix,brightness]=profile;
+  const base=hz*(wide?Math.sqrt(wide[1]):1)*(up?1.12:1);
+  const seconds=ms*.001*(up?.66:1)*(silent?.46:1);
+  const wet=new Float32Array(data.length);
+  // Excitar cuatro modos amortiguados con el propio transitorio. Los agudos
+  // se apagan antes. La excitación diferencial evita amplificar continua.
+  for(const [ratio,weight] of [[1,1],[1.43,.78],[2.12,.54],[3.17,.35]]){
+    const w=2*Math.PI*base*ratio/sr,r=Math.exp(-Math.sqrt(ratio)/(sr*seconds));
+    const a=2*r*Math.cos(w),b=r*r;
+    let last=0,older=0;
+    for(let i=1;i<data.length;i++){
+      const y=data[i]-data[i-1]+a*last-b*older;
+      wet[i]+=weight*y;older=last;last=y
+    }
+  }
+  let dryPower=0,wetPower=0;
+  for(let i=0;i<data.length;i++){
+    dryPower+=data[i]*data[i];wetPower+=wet[i]*wet[i]
+  }
+  if(!dryPower||!wetPower)return;
+  // Conservar la energía de esta toma, incluidos los retornos y switches silenciosos.
+  const level=mix*Math.sqrt(dryPower/wetPower),lp=1-Math.exp(-2*Math.PI*2300/sr);
+  // Amortiguar la cola de la toma original después del impacto principal.
+  const fade=Math.exp(-1/(seconds*6*sr));
+  let low=0,power=0,envelope=1;
+  for(let i=0;i<data.length;i++){
+    low+=lp*(data[i]-low);
+    if(i>sr*.018)envelope*=fade;
+    data[i]=(low+brightness*(data[i]-low))*envelope+level*wet[i];
+    power+=data[i]*data[i]
+  }
+  const gain=Math.sqrt(dryPower/power);
+  for(let i=0;i<data.length;i++)data[i]*=gain
+}
 function keyBuffer(ctx,state,kind,up,take=0){
   const wide=WIDE_KEYS[kind];
   const sw=state.sw,p=voiceOf(sw),sr=ctx.sampleRate,model=state.caseModel||state.kit||"";
@@ -271,7 +317,7 @@ function keyBuffer(ctx,state,kind,up,take=0){
   if(own&&!up){clip=own;rate=24000}
   const fixed=direct||cherry,raw=own&&!up;
   const pitch=raw?1:(fixed?1:p.pitch)*(direct==="apex"?1:tune)*
-    (state.capMat==="ABS"?1.024:.991)*({"sa":.91,"mt3":.94,"dsa":1.055,"oem":.983}[state.profile]||1);
+    (state.capMat==="ABS"?1.024:.991);
   const cutoff=raw?12000:Math.min(fixed?11800:p.cutoff,filter*(up?.84:1.04))*(wide?.[4]??1);
   const strength=Math.min(1.13,.77+(Number(sw.bottom)||p.force+12)*.0035);
   const amp=raw?.87:(up?(p.silent?.26:.34):.76)*strength*(p.silent?.27:1);
@@ -318,6 +364,7 @@ function keyBuffer(ctx,state,kind,up,take=0){
       hit(impact+.0004,1740*body*pitch,.003,tick,1.2);
       hit(impact+gap*(up?.0007:.001),2210*body*pitch,.0036,tick*.77,1.35)
     }else if(direct!=="apex")hit(impact,resonance*pitch,.008*tail,.037,1.15)
+    capResponse(data,sr,CAP_SOUND[state.profile]||CAP_SOUND.cherry,wide,up,p.silent)
   }
   let peak=0;for(const x of data)peak=Math.max(peak,Math.abs(x));
   if(peak>.92)for(let i=0;i<data.length;i++)data[i]*=.92/peak;
