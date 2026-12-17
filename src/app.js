@@ -769,7 +769,7 @@ function renderKitCard(){const k=KITS[+$("#kitSel").value];const box=$("#kitCard
   if(k.src.length){const sr=document.createElement("div");sr.className="hint";sr.append("Fuentes: ");k.src.forEach((u,i)=>{const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";a.textContent=(new URL(u)).hostname.replace(/^www\./,"");sr.append(a);if(i<k.src.length-1)sr.append(" · ")});box.appendChild(sr)}}
 const KITCOL={};
 function kitState(i,base){const k=KITS[i];if(!k)return null;const col=k.col[KITCOL[k.m]||0][1],s=cloneSt(base||DEFAULT);
-  Object.assign(s,{size:k.size,material:k.mat,caseColor:"#"+hex6(col),floating:false,media:false,wrist:false,sideLight:k.rgb==="side light",rgb:k.rgb!=="none",caseModel:`${k.b} ${k.m}`,customBase:false,kit:`${k.b} ${k.m}`,name:`${k.b} ${k.m}`,retail:0,retailKey:""});
+  Object.assign(s,{size:k.size,material:k.mat,caseColor:"#"+hex6(col),floating:false,media:false,wrist:false,sideLight:k.rgb==="side light",rgb:k.rgb!=="none",caseModel:`${k.b} ${k.m}`,customBase:false,kit:`${k.b} ${k.m}`,name:`${k.b} ${k.m}`,retail:0,retailKey:"",acPlate:"",acMount:"",acFoam:"",acLube:"",acStab:""});
   s.look=Object.assign({},DEFAULT.look,{w:"none"},k.look||{});delete s.look.k;
   if(k.stab.type)s.stab=k.stab.type;s.stabModel="";
   s.plat=/magn/i.test(k.hs||"")?"he":"mx";withSt(s,()=>ensureCompat(true));return s}
@@ -782,7 +782,7 @@ function presetState(i,vi,base){
   const vv=cfg0.vars&&cfg0.vars[vi|0],cfg=Object.assign({},cfg0,vv?Object.fromEntries(Object.entries(vv).filter(([k])=>k!=="n"&&k!=="c")):{});delete cfg.vars;
   const s=cloneSt(base||DEFAULT);
   Object.assign(s,{profile:"cherry",rgb:false,keyOv:{},accEsc:false,accEnter:false,accArrows:false,spaceColor:"alpha",view:"caps",legendPos:"corner",
-    legStyle:"print",capMat:"PBT",floating:false,media:false,wrist:false,sideLight:false,rgbMode:"wave",rgbColor:"#ffffff",screen:"clock",stab:"plate",stabModel:"",kana:"off",kanaCol:"",kit:""},JSON.parse(JSON.stringify(cfg)),{caseModel:`${brand} ${model}`,customBase:false,name:`${brand} ${model}`});
+    legStyle:"print",capMat:"PBT",floating:false,media:false,wrist:false,sideLight:false,rgbMode:"wave",rgbColor:"#ffffff",screen:"clock",stab:"plate",stabModel:"",kana:"off",kanaCol:"",kit:"",acPlate:"",acMount:"",acFoam:"",acLube:"",acStab:""},JSON.parse(JSON.stringify(cfg)),{caseModel:`${brand} ${model}`,customBase:false,name:`${brand} ${model}`});
   s.look=Object.assign({},DEFAULT.look,{w:"none"},cfg.look||{});delete s.look.k;s.grad=Object.assign({},DEFAULT.grad);s.pat=Object.assign({},DEFAULT.pat);s.kcPrice=0;
   s.plat=platOfSw(s.sw);
   delete s.info;delete s.lookInfo;s.retail=cfg.price||0;delete s.price;delete s.priceX;s.retailKey=withSt(s,retailKey);return s}
@@ -805,6 +805,7 @@ const DEFAULT={caseModel:"",customBase:false,name:I18N.T("Mi teclado"),size:"65"
   sw:Object.assign({},BASE_SW.find(x=>x.name==="Oil King")),themeName:"Carbón",theme:Object.assign({},THEMES[0][1]),
   profile:"cherry",legendPos:"corner",spaceColor:"alpha",accEsc:true,accEnter:true,accArrows:false,view:"caps",mode:"2d",bg:0,keyOv:{},screen:"clock",rgb:false,
   legStyle:"print",capMat:"PBT",floating:false,media:false,wrist:false,sideLight:false,rgbMode:"wave",rgbColor:"#ffffff",stab:"screw",stabModel:"",kit:"",retail:0,retailKey:"",plat:"mx",kana:"off",kanaCol:"",
+  acPlate:"",acMount:"",acFoam:"",acLube:"",acStab:"",
   grad:{on:false,c1:"#ff7a59",c2:"#8a5cff",c3:"",dir:"h",leg:"auto"},pat:{id:"none",col:"#ffffff",op:.7},kcPrice:0,
   look:{b:"none",bs:"silver",bt:"",u:"left",w:"plate",wf:"mirror",t:0,ind:"none",e:"auto",f:0,a:0,scr:"",sh:"",c2:""}};
 const LOOK_OPT={b:["none","tr","tc","tl","br","arrows","front","back","space"],bs:["silver","gold","black","printed","light"],u:["left","center","right","sl","sr","front"],w:["none","bar","plate","large","glass"],wf:["mirror","brushed","pvd","colored"],ind:["none","tr","arrows","esc"],e:["auto","chamfer","diamond","round","sharp"],sh:["","split","evo","evo75","halo","skel","skel2","retro","rails"],scr:["","fr","frk","under","key","top","end"]};
@@ -835,6 +836,12 @@ function sanitize(o){
   n.rgbColor="#"+hex6(n.rgbColor);
   if(!["screw","clip","plate"].includes(n.stab))n.stab="screw";
   n.stabModel=STAB_PROD.some(p=>p.id===n.stabModel&&p.t===n.stab)?n.stabModel:"";
+  // Construcción acústica: vacío = de serie.
+  if(!["","steel","alu","brass","cf","fr4","pc","pom","none"].includes(n.acPlate))n.acPlate="";
+  if(!["","tray","integrated","top","oring","gasket","leaf"].includes(n.acMount))n.acMount="";
+  if(!["","0","1","2","3"].includes(n.acFoam))n.acFoam="";
+  if(!["","none","factory","hand"].includes(n.acLube))n.acLube="";
+  if(!["","yes","no"].includes(n.acStab))n.acStab="";
   if(n.size==="60k")n.size="60";
   n.kit=String(n.kit).slice(0,80);
   if(!Object.prototype.hasOwnProperty.call(PLAT,n.plat))n.plat=platOfSw(n.sw);
@@ -2112,7 +2119,7 @@ function render(skipInputs,backgroundOnly=false){
   syncBase();
   $("#macro").hidden=!is3||st.view!=="switches"||!!K3.cmp;
   syncAssemblyOptions();
-  $("#kb").style.display=is3?"none":"";$("#three").hidden=!is3;$("#ctl3d").hidden=!is3;
+  $("#kb").style.display=is3?"none":"";$("#three").hidden=!is3;$("#ctl3d").hidden=!is3;$("#acoustic").hidden=!is3; // el sonido solo existe en 3D
 
   if(is3){if(!backgroundOnly||!K3.group)schedule3D()}else stop3D();
   $("#caseSw").querySelectorAll(".sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c.toLowerCase()===st.caseColor.toLowerCase())));

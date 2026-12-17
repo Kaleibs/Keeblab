@@ -170,6 +170,7 @@ function soundUI(){
     (en?"YouTube reference · ":"Referencia de YouTube · ")+st.caseModel,en);
   audioReference($("#switchRecording"),SWITCH_VIDEOS.get(swName),
     (en?"YouTube · Same switch · ":"YouTube · Mismo switch · ")+swName,en);
+  acousticUI();
   for(const id of ["keySound","tsSound"]){
     const button=$("#"+id),board=id==="keySound"&&K3.cmp?[K3.cmp.a,K3.cmp.b][K3.cmp.side||0]:st,sw=board.sw;
     button.setAttribute("aria-pressed",String(keyAudio.on));
@@ -192,7 +193,7 @@ function setSound(on){
   if(!on){++keyAudio.serial;silenceKeys()}
 }
 function initKeyAudio(){
-  initRecording();
+  initRecording();initAcoustic();
   keyAudio.on=store.get("keeblab-sound",false)===true;
   soundUI();
   for(const button of [$("#keySound"),$("#tsSound")])button.onclick=e=>{
@@ -219,7 +220,7 @@ function unlockSound(){
     if(!keyAudio.ctx){
       const ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});
       const out=ctx.createDynamicsCompressor();
-      out.threshold.value=-13;out.ratio.value=5;out.attack.value=.002;out.release.value=.075;
+      out.threshold.value=-10;out.knee.value=8;out.ratio.value=6;out.attack.value=.002;out.release.value=.11;
       out.connect(ctx.destination);
       Object.assign(keyAudio,{ctx,out})
     }
@@ -232,13 +233,54 @@ function unlockSound(){
 
 // Ajustes auditivos relativos. No son mediciones de laboratorio.
 // Elegir una familia acústica antes de ajustar el tono. Cada grupo tiene
-// ataques separados y las vueltas se toman de otra grabación.
+// ataques separados y las vueltas se toman de otra grabación. El remuestreo
+// se limita a pocos puntos: el timbre lo cambian ecualizaciones y resonancias.
+// Materiales [tapa, base, tallo] contrastados (REFERENCES.md, tanda 5). null = sin dato.
+// Fuentes: kbd.news, Milktooth, rtings, Monaco Keys, Tom's Hardware, Canada Computers.
+const SW_MAT=new Map([
+  ["Gateron Oil King",["nylon","ink","pom"]],["Gateron Ink Black V2",["ink","ink","pom"]],["Gateron Ink Red V2",["ink","ink","pom"]],
+  ["JWK Alpaca V2",["pc","nylon","pom"]],["JWK Ultimate Black",["pc","nylon","pom"]],
+  ["HMX Hyacinth V2",["pc","nylon","pom"]],["HMX Xinhai",["pa12","nylon","pom"]],["HMX Swift",["pa12","nylon","ly"]],["HMX Cloud",["pa12","nylon","ly"]],
+  ["NovelKeys Cream",["pom","pom","pom"]],["Kailh Box Cream",["pom","pom","pom"]],
+  ["KTT Kang White V3",["pc","nylon","pom"]],["KTT Rose",["pc","nylon","pom"]],
+  ["Gazzew Boba U4",["boba","boba",null]],["Gazzew Boba U4T",["boba","boba",null]],
+  ["Durock Mocha Silk",["pok","pok","pom"]],["Durock Daybreak",["pc","nylon",null]],["Durock Koala",["pc","nylon","pom"]],
+  ["HMX Sunset Gleam V2",["pc","nylon",null]],["TTC Gold Pink",["pc","nylon",null]],
+  ["Akko CS Lavender Purple",["pc","nylon","pom"]],["Akko CS Rose Red",["pc","nylon","pom"]],
+  ["Akko V3 Cream Yellow Pro",["pc","nylon","pom"]],["Akko V3 Cream Blue Pro",["pc","nylon","pom"]],
+  ["Outemu Red",["pc","nylon",null]],["Outemu Brown",["pc","nylon",null]],["Outemu Blue",["pc","nylon",null]]
+]);
+// [graves medios en dB a 520 Hz, agudos en dB desde 3 kHz] de cada plástico. El nylon
+// (PA66) amortigua y oscurece; PC, POK e INK suenan duros y brillantes; POM y UHMW,
+// densos y suaves; el plástico "boba" de Gazzew es el más blando y grave.
+const HOUSING_AC={nylon:[2,-2.2],pa12:[1.4,-1.2],pc:[-1,2.2],pok:[-.6,1.8],ink:[-.4,1.4],pom:[.6,.6],pe:[1.4,-.6],boba:[2.4,-2.6],mix:[0,0]};
+const STEM_AC={pom:[.3,-.2],ly:[-.3,.6],pok:[-.3,.6],pe:[.4,-.4]};
+function housingOf(sw){
+  const n=(sw.note||"")+" "+sw.name,known=SW_MAT.get(sw.brand+" "+sw.name);
+  let top,bottom,stem=known?.[2]||(/tallo (de )?POM|POM stem/i.test(n)?"pom":null);
+  if(known)[top,bottom]=known;
+  else if(/nylon|nailon|\bPA ?(?:66|12)?\b/i.test(n))top=bottom="nylon";
+  else if(/UHMW|\bPE\b|polietileno/i.test(n))top=bottom="pe";
+  else if(/todo POM|full POM/i.test(n))top=bottom=stem="pom";
+  else if(/\bPOM\b/i.test(n))top=bottom="pom";
+  // Cherry fabrica la carcasa de los MX y MX2A en nylon (PA66) arriba y abajo.
+  else if(sw.brand==="Cherry"&&/^MX/.test(sw.name))top=bottom="nylon";
+  // Una tapa transparente casi siempre es de PC sobre una base de nylon (Gateron, Kailh Box...).
+  else if(/\bPC\b|policarbonato/i.test(n)||sw.housing==="c"){top="pc";bottom="nylon"}
+  else if(sw.housing==="m")top=bottom="nylon";
+  else top=bottom="mix";
+  // La tapa radia sobre todo el chasquido (agudos); la base recibe el tope (graves).
+  const [tb,tt]=HOUSING_AC[top],[bb,bt]=HOUSING_AC[bottom],[sb,sTilt]=STEM_AC[stem]||[0,0];
+  return {label:top===bottom?top:top+"/"+bottom,body:.4*tb+.6*bb+sb,tilt:.6*tt+.4*bt+sTilt,top,bottom,stem}
+}
 function voiceOf(sw){
   const name=sw.name,t=sw.type,silent=/^(SL|ST)$/.test(t)||/silent|silencioso|phoenix|fairy|zilents|roselios|boba u4$|deep sea|dolphin|frozen/i.test(name);
   const tactile=["T","ST"].includes(t),force=Number(sw.force)||50,travel=Number(sw.travel)||4;
-  const bar=t==="C"&&/box/i.test(name);
+  const bar=t==="C"&&/box/i.test(name),clicky=t==="C";
   const dark=/oil king|ink black|milky|rosewood|morandi|u4|black lotus|nixie|matcha|black pro|reaper|wisteria|gateron yellow/i.test(name);
-  const crisp=/speed|silver|xinhai|hyacinth|jade|mirror|baby kangaroo|ice|clear|white|piano/i.test(name);
+  // "Clear" solo indica un sonido agudo si la carcasa es transparente: el MX Clear de Cherry
+  // es un táctil de nylon con el tallo transparente.
+  const crisp=/speed|silver|xinhai|hyacinth|jade|mirror|baby kangaroo|ice|white|piano/i.test(name)||/clear/i.test(name)&&sw.housing==="c";
   const creamy=/cream|milk|kang white|smoothie|sakura|banana|mint|macchiato|gift|pom|botany|mocha/i.test(name);
   const magnetic=t==="HE"||t==="AO",optical=/optical|óptico|opx/i.test(name);
   let hash=37;
@@ -247,22 +289,30 @@ function voiceOf(sw){
     tactile?(/lavender|purple|ocean|lilac/i.test(name)?"lavender":/brown|orange|copper/i.test(name)?"mxbrown":"holypanda"):
     magnetic||optical?(crisp?"turquoise":"apex"):dark?"blackink":creamy?"cream":crisp?"turquoise":
     /red|pink|rose/i.test(name)?"redink":force>=58?"mxblack":"alpaca";
-  const pitch=(dark?.79:creamy?.90:crisp?1.13:t==="EC"?.91:magnetic?1.06:1)*
-    (1+(.5-(hash%97)/97)*.096+(4-travel)*.057-(force-50)*.0027);
-  const cutoff=silent?1250:dark?3270:creamy?4650:crisp?10200:t==="C"?11000:sw.housing==="c"?9050:6800;
-  return {pack,pitch,cutoff,silent,bar,magnetic,travel,tactile,force,hash}
+  // Antes: hasta un 21 % de remuestreo. Ahora como mucho un 6 % y el resto en el espectro.
+  const pitch=(dark?.95:creamy?.975:crisp?1.035:t==="EC"?.975:magnetic?1.015:1)*
+    (1+(.5-(hash%97)/97)*.036+(4-travel)*.018-(force-50)*.0009);
+  const mat=housingOf(sw),housing=mat.label,hBody=mat.body,hTop=mat.tilt;
+  // Tallo en caja (Kailh Box): apenas bailan, menos ruido grave de roce y un tope más definido.
+  // Akko V3 Cream Yellow / Blue Pro: tallo de POM en caja parcial (kbd.news, Milktooth), a medio camino.
+  const box=/\bbox\b/i.test(name)&&!bar?1:sw.brand==="Akko"&&/^V3 Cream (Yellow|Blue) Pro$/.test(name)?.5:0;
+  const body=(dark?2.6:creamy?1.5:crisp?-1:t==="EC"?1.8:0)+hBody-box*.8;
+  const tilt=(dark?-2.8:creamy?-1.4:crisp?2.4:t==="C"?1.2:magnetic?.6:0)+hTop+box*1.2;
+  const cutoff=silent?1250:dark?4200:creamy?6200:crisp?11000:t==="C"?11500:sw.housing==="c"?9800:8200;
+  return {pack,pitch,cutoff,silent,bar,clicky,magnetic,travel,tactile,force,hash,housing,body,tilt}
 }
 // En los bancos 5, 6 y 7 son Enter, Espacio y Retroceso. Solo Enter usa 5.
 // El Enter ISO comparte el golpe base con ANSI, con una cavidad y unos apoyos distintos.
-// [ranura, frecuencia relativa, caída en ms, intervalo entre apoyos en ms, corte relativo]
+// [ranura, frecuencia relativa, caída en ms, intervalo entre apoyos en ms, corte relativo,
+//  superficie en unidades: el Enter ISO ocupa unas 2,75 u entre sus dos filas]
 const WIDE_KEYS={
-  space:     [6,.52,19,3.8,.72],
-  enterAnsi: [5,.84,12,2.1,.94],
-  enterIso:  [5,.73,15,2.9,.84],
-  bksp:      [7,.93,10,1.7,1.04],
-  shift:     [null,.77,13,2.5,.89],
-  numpad:    [null,.96,11,1.9,.98],
-  other:     [null,.88,12,2,.95]
+  space:     [6,.52,19,3.8,.72,6.25],
+  enterAnsi: [5,.84,12,2.1,.94,2.25],
+  enterIso:  [5,.62,18,2.9,.84,2.75],
+  bksp:      [7,.93,10,1.7,1.04,2],
+  shift:     [null,.77,13,2.5,.89,2.5],
+  numpad:    [null,.96,11,1.9,.98,2],
+  other:     [null,.88,12,2,.95,2]
 };
 function keyVoice(id,stab,iso){
   if(id==="space"||id==="bksp")return id;
@@ -273,19 +323,24 @@ function keyVoice(id,stab,iso){
 }
 // Parámetros de escucha, no mediciones. Frecuencia del primer modo (Hz),
 // constante de caída (ms), energía relativa en amplitud y brillo del ataque.
-// El perfil no modifica la velocidad de la muestra del switch.
+// El perfil no modifica la velocidad de la muestra del switch. Las keycaps altas y gruesas
+// (SA, MT3, XDA) radian más energía modal que las bajas, además de durar más.
 const CAP_SOUND={
-  cherry:[1190, 6.0,.38,1.00], oem:[1070, 8.3,.42,.96],
-  xda:   [ 960,12.0,.52, .85], dsa:[1360, 4.7,.35,1.09],
-  sa:    [ 680,20.0,.56, .76], mt3:[ 745,15.8,.53,.80],
-  kat:   [ 875,10.4,.45, .90], osa:[ 985, 9.5,.44,.93],
-  ksa:   [ 790,14.2,.51, .84], mda:[ 910,12.2,.47,.86],
-  moa:   [1020,10.8,.46, .92]
+  cherry:[1190, 6.0,.38,1.00], oem:[1070, 8.3,.48,.96],
+  xda:   [ 960,12.0,.70, .85], dsa:[1360, 4.7,.33,1.09],
+  sa:    [ 680,20.0,.95, .76], mt3:[ 745,15.8,.82,.80],
+  kat:   [ 875,10.4,.58, .90], osa:[ 985, 9.5,.55,.93],
+  ksa:   [ 790,14.2,.70, .84], mda:[ 910,12.2,.62,.86],
+  moa:   [1020,10.8,.58, .92]
 };
-function capResponse(data,sr,profile,wide,up,silent){
-  const [hz,ms,mix,brightness]=profile;
-  const base=hz*(wide?Math.sqrt(wide[1]):1)*(up?1.12:1);
-  const seconds=ms*.001*(up?.66:1)*(silent?.46:1);
+// Material de la keycap: [frecuencia de los modos, caída, brillo añadido].
+// El ABS y el PC son más finos o rígidos que el PBT: modos más altos y menos amortiguados.
+const CAP_MATERIAL={PBT:[1,1,0],ABS:[1.08,.84,.07],PUD:[1.06,.88,.05],JEL:[1.13,.72,.1]};
+function capResponse(data,sr,profile,wide,up,silent,material){
+  const [hz,ms,mix,brightness0]=profile,[mf,md,mb]=CAP_MATERIAL[material]||CAP_MATERIAL.PBT;
+  const brightness=brightness0+mb;
+  const base=hz*mf*(wide?Math.sqrt(wide[1]):1)*(up?1.12:1);
+  const seconds=ms*md*.001*(up?.66:1)*(silent?.46:1);
   const wet=new Float32Array(data.length);
   // Excitar cuatro modos amortiguados con el propio transitorio. Los agudos
   // se apagan antes. La excitación diferencial evita amplificar continua.
@@ -317,13 +372,209 @@ function capResponse(data,sr,profile,wide,up,silent){
   const gain=Math.sqrt(dryPower/power);
   for(let i=0;i<data.length;i++)data[i]*=gain
 }
-function keyBuffer(ctx,state,kind,up,take=0){
+
+// ---------- Construcción del teclado ----------
+// Valores de escucha relativos, documentados en vendor/audio/PROGRESS.md.
+// Placa: [rigidez 0-1, amortiguación 0-1, modo de flexión en Hz, agudos dB, graves medios dB]
+const PLATE_AC={
+  steel:[1,.15,2650,2.4,-1.2], alu:[.8,.27,2250,1.1,0], brass:[.95,.12,1750,1.4,1.6],
+  cf:[.78,.35,2450,1,-.4], fr4:[.6,.45,1950,-.5,.9], pc:[.36,.62,1500,-2.8,2],
+  pom:[.3,.76,1300,-3.4,2.6], none:[.14,.86,1150,-4.4,3.1]
+};
+// Montaje: [aislamiento 0-1, sensibilidad a la posición 0-1, cavidad dB, caída relativa de la cavidad]
+const MOUNT_AC={
+  tray:[0,1,2.4,1.25], integrated:[.04,.65,1.6,1.1], top:[.22,.45,.9,1],
+  oring:[.6,.3,0,.85], gasket:[.55,.34,0,.86], leaf:[.62,.3,-.2,.82]
+};
+// Carcasa: [cavidad en Hz para un 65 %, caída en ms, nivel relativo, agudos dB, paredes dB].
+// Las paredes de plástico o madera vibran y colorean los graves medios aunque la cavidad
+// esté llena de espuma; el metal, denso y rígido, apenas lo hace.
+const CASE_AC={
+  alu:[315,19,.42,.5,0], ecoat:[305,18,.4,0,0], brass:[255,27,.46,1,-.4], abs:[385,14,.62,-.4,1.6],
+  pc:[420,12,.55,1.9,1], acr:[440,11,.55,2.4,.8], wood:[290,9,.3,-2,1.2]
+};
+// Espumas: 0 ninguna, 1 de carcasa, 2 carcasa y sándwich, 3 pila completa con IXPE o PET.
+// [nivel de la cavidad, caída de la cavidad, nivel del modo de placa, agudos dB, presencia a 4,2 kHz dB]
+const FOAM_AC=[[1,1,1,0,0],[.58,.7,.85,-.4,0],[.38,.55,.6,-.9,.4],[.27,.5,.5,-1.2,2.2]];
+const FOAM_N=["Sin espuma","Espuma de carcasa","Carcasa y sándwich","Completa (IXPE / PET)"];
+const PLATE_N={steel:"acero",alu:"aluminio",brass:"latón",cf:"fibra de carbono",fr4:"FR4",pc:"PC",pom:"POM",none:"sin placa"};
+const MOUNT_N={tray:"tray mount",integrated:"placa integrada",top:"top mount",oring:"O-ring",gasket:"gasket",leaf:"leaf spring"};
+// Construcción de serie: [placa, montaje, espumas, lubricación de stabs, fuente].
+// v = ficha o análisis contrastado (REFERENCES.md), e = estimación por clase de producto.
+const BOARD_BUILD=new Map([
+  ["Yunzii AL80",["pc","gasket",3,1,"e"]],["Yunzii B75 Pro",["pc","gasket",3,1,"e"]],
+  ["Glorious GMMK Pro",["alu","gasket",1,0,"v"]],["Glorious GMMK 2 65%",["alu","integrated",1,0,"v"]],
+  ["Akko 5075B Plus",["pc","gasket",3,1,"v"]],["Akko 3068B Plus",["steel","tray",2,0,"v"]],
+  ["Corsair K70 RGB PRO",["alu","integrated",0,0,"e"]],["Corsair K65 RGB MINI",["steel","integrated",0,0,"e"]],
+  ["Corsair K65 PLUS",["pc","gasket",2,1,"e"]],["Razer BlackWidow V4 75%",["fr4","gasket",2,1,"e"]],
+  ["Razer BlackWidow V3",["alu","integrated",0,0,"e"]],["Razer Huntsman Mini",["alu","integrated",0,0,"e"]],
+  ["Logitech G PRO X TKL",["steel","integrated",0,0,"e"]],["Logitech G512",["alu","integrated",0,0,"e"]],
+  ["Mars Gaming MK80",["steel","integrated",0,0,"e"]],["Mars Gaming MK80 Blanco",["steel","integrated",0,0,"e"]],
+  ["Newskill Serike V2 TKL",["alu","integrated",0,0,"e"]],["Newskill Serike V2 Ivory",["alu","integrated",0,0,"e"]],
+  ["Redragon K552 Kumara",["steel","integrated",0,0,"e"]],["Redragon K617 Fizz",["steel","integrated",0,0,"e"]],
+  ["Redragon K556 Devarajas",["alu","integrated",0,0,"e"]],["Keychron Q1 Pro",["pc","gasket",2,1,"v"]],
+  ["Ajazz AK820 Pro",["pc","gasket",3,1,"e"]],["Keychron K2",["steel","tray",1,0,"e"]],
+  ["Keychron K8",["steel","tray",1,0,"e"]],["Keychron K6",["steel","tray",1,0,"e"]],
+  ["Keychron V1 (con rueda)",["steel","tray",2,1,"e"]],["Keychron Q2",["steel","gasket",2,1,"e"]],
+  ["Ducky One 3 Mini",["steel","tray",2,0,"e"]],["Ducky One 3 SF",["steel","tray",2,0,"e"]],
+  ["Ducky One 3 TKL",["steel","tray",2,0,"e"]],["Ducky One 3",["steel","tray",2,0,"e"]],
+  ["HyperX Alloy Origins 60",["alu","integrated",0,0,"e"]],["HyperX Alloy Origins Core",["alu","integrated",0,0,"e"]],
+  ["SteelSeries Apex Pro TKL",["alu","integrated",0,0,"e"]],["Wooting 60HE",["steel","tray",2,1,"v"]],
+  ["Wooting 80HE",["pc","gasket",2,1,"v"]],["ASUS ROG Azoth",["pc","gasket",3,1,"e"]],
+  ["Epomaker TH80 Pro",["pc","gasket",2,0,"e"]],["Epomaker RT100",["pc","gasket",2,0,"e"]],
+  ["AULA F75",["pc","gasket",3,1,"v"]],["MonsGeek FUN60 Pro",["pc","tray",2,1,"e"]],
+  ["MonsGeek FUN60 Ultra",["pc","gasket",2,1,"e"]],["Gamakay TK75 Pro",["pc","gasket",3,1,"e"]],
+  ["Gamakay LK75",["pc","gasket",3,1,"e"]],["Royal Kludge R75",["pc","gasket",3,1,"e"]],
+  ["AULA F75 Max",["pc","gasket",3,1,"v"]],["Royal Kludge RK61",["steel","tray",0,0,"e"]],
+  ["Royal Kludge RK84",["steel","tray",0,0,"e"]],["Logitech G PRO X 60",["steel","integrated",1,0,"e"]],
+  ["Corsair K100 RGB",["alu","integrated",0,0,"e"]],["Razer Huntsman V3 Pro TKL",["alu","integrated",1,0,"e"]],
+  ["Glorious GMMK 3 Pro 75%",["alu","gasket",2,1,"v"]],["Leopold FC900R",["steel","tray",1,0,"e"]],
+  ["Leopold FC750R",["steel","tray",1,0,"e"]],["Varmilo VA87M",["steel","tray",1,0,"e"]],
+  ["Krom Kasic",["steel","integrated",0,0,"e"]],["Tempest K20 Beast",["steel","integrated",0,0,"e"]],
+  ["Trust GXT 865 Asta",["steel","integrated",0,0,"e"]],["Keychron Q1 HE",["alu","gasket",3,1,"v"]],
+  ["MonsGeek M1W V3",["pc","gasket",3,1,"e"]],["Corsair K70 MAX",["alu","integrated",2,1,"e"]],
+  ["Ajazz AK680 MAX",["pc","gasket",2,1,"e"]],["NuPhy Halo75 V2",["pc","gasket",3,1,"e"]],
+  ["Razer Huntsman V3 Pro Mini",["alu","integrated",1,0,"e"]],["Yunzii AL71 (68%)",["pc","gasket",3,1,"v"]],
+  ["Newskill Gungnyr TKL Pro",["alu","integrated",0,0,"e"]],["GravaStar Mercury K1 Pro",["pc","gasket",2,1,"e"]],
+  ["GravaStar Mercury K1",["pc","gasket",2,1,"e"]],["ATK 68 V2",["fr4","tray",2,1,"e"]],
+  ["ATK RS6 Ultra",["fr4","gasket",2,1,"e"]],["ATK Edge 75 HE",["fr4","gasket",2,1,"e"]],
+  ["8BitDo Retro Mechanical Keyboard",["steel","tray",1,0,"e"]],["8BitDo Retro 108",["steel","tray",1,0,"e"]],
+  ["Qwertykeys Evo80",["pc","gasket",3,1,"e"]],["Evoworks Evo75",["pc","gasket",3,1,"e"]],
+  ["IQUNIX EZ80",["pc","gasket",3,1,"e"]],["IQUNIX ZX75",["pc","gasket",3,1,"e"]]
+]);
+// Las marcas de gama de entrada no suelen lubricar sus switches de serie.
+const DRY_SWITCHES=/^(Outemu|Mars Gaming|Krom|Tempest|Trust|Newskill|Royal Kludge|Redragon|HyperX)$/;
+function plateOfName(s){
+  s=String(s||"").toLowerCase();
+  return /acero|steel/.test(s)?"steel":/lat[óo]n|brass/.test(s)?"brass":/fibra|carbon/.test(s)?"cf":
+    /fr4/.test(s)?"fr4":/pom/.test(s)?"pom":/\bpc\b|policarbonato/.test(s)?"pc":/alum/.test(s)?"alu":null
+}
+function mountOfName(s){
+  s=String(s||"").toLowerCase();
+  return /leaf/.test(s)?"leaf":/gasket/.test(s)?"gasket":/o-ring/.test(s)?"oring":/top mount|block/.test(s)?"top":/tray/.test(s)?"tray":null
+}
+function buildOf(state){
+  const model=state.caseModel||state.kit||"",known=BOARD_BUILD.get(model),find=typeof kitByName==="function"?kitByName:()=>null;
+  // La ficha de un kit está documentada: manda sobre una estimación por tipo de teclado
+  // (TH80 Pro y M1W V3 existen como kit y como teclado montado).
+  const kit=state.kit&&find(state.kit)||(known?.[4]!=="v"&&find(model))||null,preset=kit?null:known;
+  let plate,mount,foam,stabLube,source;
+  if(preset){[plate,mount,foam,stabLube,source]=preset}
+  else if(kit){
+    plate=plateOfName((kit.plates||[])[0])||"alu";mount=mountOfName(kit.mount)||"gasket";
+    const f=(kit.foam||[]).join(" ");
+    foam=/ixpe|pet/i.test(f)?3:(kit.foam||[]).length>=2?2:(kit.foam||[]).length?1:0;
+    stabLube=kit.stab?.lube?1:0;source="kit"
+  }else{
+    const plastic=state.material==="abs";
+    plate="alu";mount=plastic?"tray":"gasket";foam=plastic?1:2;stabLube=1;source="custom"
+  }
+  const lubeStock=/lubricad|lubed|prelub/i.test(state.sw.note+" "+state.sw.name)?"factory":
+    DRY_SWITCHES.test(state.sw.brand)?"none":"factory";
+  const own=STAB_PROD.find(s=>s.id===state.stabModel);
+  if(own)stabLube=own.lube?1:0;
+  const user={plate:PLATE_AC[state.acPlate]?state.acPlate:"",mount:MOUNT_AC[state.acMount]?state.acMount:"",
+    foam:/^[0-3]$/.test(state.acFoam||"")?+state.acFoam:null,lube:["none","factory","hand"].includes(state.acLube)?state.acLube:"",
+    stab:state.acStab==="yes"?1:state.acStab==="no"?0:null};
+  return {plate:user.plate||plate,mount:user.mount||mount,foam:user.foam??foam,lube:user.lube||lubeStock,
+    stabLube:user.stab??stabLube,source,stock:{plate,mount,foam,lube:lubeStock,stabLube},
+    edited:!!(user.plate||user.mount||user.foam!=null||user.lube||user.stab!=null)}
+}
+// Posición normalizada de cada tecla dentro de su distribución.
+const keyPlaces=new Map();
+function keyPlace(state,id,iso){
+  const tag=state.size+(iso?"/iso":"/ansi");
+  let map=keyPlaces.get(tag);
+  if(!map){
+    map=new Map();
+    try{
+      const keys=buildLayout(state.size,iso).keys.filter(k=>k.id&&!k.dev);
+      let W=0,H=0;
+      for(const k of keys){W=Math.max(W,k.x+(k.w||1));H=Math.max(H,k.y+(k.h||1))}
+      for(const k of keys)map.set(k.id,[(k.x+(k.w||1)/2)/W,(k.y+(k.h||1)/2)/H])
+    }catch{}
+    keyPlaces.set(tag,map)
+  }
+  return map.get(id)||[.5,.5]
+}
+// 0 borde, 1 zona intermedia, 2 centro. Pocas zonas para no agotar la caché.
+function keyZone([x,y]){
+  const edge=Math.max(Math.abs(x-.5)*2,Math.abs(y-.5)*1.4);
+  return edge>.72?0:edge>.38?1:2
+}
+
+// ---------- Utilidades DSP sin dependencias ----------
+// Filtro biquad (Robert Bristow-Johnson) aplicado en el sitio.
+function eq(data,sr,type,f,q,db){
+  if(!db)return;
+  const A=Math.pow(10,db/40),w=2*Math.PI*Math.min(f,sr*.45)/sr,cs=Math.cos(w),sn=Math.sin(w),al=sn/(2*q);
+  let b0,b1,b2,a0,a1,a2;
+  if(type==="peak"){b0=1+al*A;b1=-2*cs;b2=1-al*A;a0=1+al/A;a1=-2*cs;a2=1-al/A}
+  else{
+    const s=2*Math.sqrt(A)*al,sign=type==="high"?1:-1;
+    b0=A*((A+1)+sign*(A-1)*cs+s);b1=-2*sign*A*((A-1)+sign*(A+1)*cs);b2=A*((A+1)+sign*(A-1)*cs-s);
+    a0=(A+1)-sign*(A-1)*cs+s;a1=2*sign*((A-1)-sign*(A+1)*cs);a2=(A+1)-sign*(A-1)*cs-s
+  }
+  b0/=a0;b1/=a0;b2/=a0;a1/=a0;a2/=a0;
+  let x1=0,x2=0,y1=0,y2=0;
+  for(let i=0;i<data.length;i++){
+    const x=data[i],y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;
+    x2=x1;x1=x;y2=y1;y1=y;data[i]=y
+  }
+}
+// Paso banda de ganancia unitaria en el centro (RBJ). Devuelve una copia filtrada.
+function bandpass(data,sr,f,q){
+  const w=2*Math.PI*f/sr,al=Math.sin(w)/(2*q),a0=1+al,b0=al/a0,b2=-al/a0,a1=-2*Math.cos(w)/a0,a2=(1-al)/a0;
+  const out=new Float32Array(data.length);let x1=0,x2=0,y1=0,y2=0;
+  for(let i=0;i<data.length;i++){const x=data[i],y=b0*x+b2*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;out[i]=y}
+  return out
+}
+// Resonador de dos polos excitado por la propia señal derivada.
+// Devuelve la respuesta sin mezclar para poder igualar su energía.
+function resonate(data,sr,hz,ms){
+  const out=new Float32Array(data.length);
+  if(!(hz>20&&hz<sr*.45))return out;
+  const r=Math.exp(-1/(ms*.001*sr)),w=2*Math.PI*hz/sr,a=2*r*Math.cos(w),b=r*r;
+  let y1=0,y2=0;
+  for(let i=1;i<data.length;i++){
+    const y=(data[i]-data[i-1])+a*y1-b*y2;
+    y2=y1;y1=y;out[i]=y
+  }
+  return out
+}
+const power=x=>{let s=0;for(let i=0;i<x.length;i++)s+=x[i]*x[i];return s};
+function addScaled(data,wet,level){
+  const dry=power(data),p=power(wet);
+  if(!dry||!p||!level)return;
+  const g=level*Math.sqrt(dry/p);
+  for(let i=0;i<data.length;i++)data[i]+=g*wet[i]
+}
+
+// Nivel, ataque y fin del cuerpo de cada toma (80 % de su energía), medidos una vez.
+const clipInfos=new WeakMap();
+function clipInfo(clip,rate){
+  if(!clipInfos.has(clip)){
+    const n=Math.min(clip.length,Math.round(rate*.04));let sum=0,total=0,peak=0;
+    for(let i=0;i<clip.length;i++){const v=clip[i]*clip[i];if(i<n)sum+=v;total+=v;peak=Math.max(peak,Math.abs(clip[i]))}
+    let onset=0,body=clip.length,acc=0;
+    while(onset<clip.length&&Math.abs(clip[onset])<peak*.3)onset++;
+    for(let i=0;i<clip.length;i++)if((acc+=clip[i]*clip[i])>=total*.8){body=i;break}
+    // Último golpe fuerte: en un clicky o un táctil el tope llega después del clic o del bulto.
+    let last=clip.length-1;
+    while(last>onset&&Math.abs(clip[last])<peak*.3)last--;
+    clipInfos.set(clip,{level:Math.sqrt(sum/Math.max(1,n))||.12,onset:onset/rate,body:body/rate,last:last/rate})
+  }
+  return clipInfos.get(clip)
+}
+function keyBuffer(ctx,state,kind,up,take=0,zone=1){
   const wide=WIDE_KEYS[kind];
   const sw=state.sw,p=voiceOf(sw),sr=ctx.sampleRate,model=state.caseModel||state.kit||"";
-  const key=JSON.stringify([model,state.size,sw.brand,sw.name,sw.type,sw.force,sw.bottom,sw.pre,sw.travel,sw.housing,
-    state.material,state.capMat,state.profile,wide&&state.stabModel,wide&&state.stab,kind,up,take,sr]);
+  const build=buildOf(state);
+  const key=JSON.stringify([model,state.size,sw.brand,sw.name,sw.type,sw.force,sw.bottom,sw.pre,sw.travel,sw.housing,sw.note,
+    state.material,state.capMat,state.profile,build.plate,build.mount,build.foam,build.lube,build.stabLube,
+    wide&&state.stabModel,wide&&state.stab,kind,up,take,zone,sr]);
   if(keyAudio.cache.has(key))return keyAudio.cache.get(key);
-  const random=studioRandom(p.hash+take*97+(up?201:0)),buf=ctx.createBuffer(1,Math.ceil(sr*.21),sr);
+  const random=studioRandom(p.hash+take*97+(up?201:0)+zone*389),buf=ctx.createBuffer(1,Math.ceil(sr*.21),sr);
   const data=buf.getChannelData(0),metal=["brass","alu","ecoat"].includes(state.material);
   const compact=/^(40|60|65)/.test(state.size),small=compact?1.09:state.size==="100"?.9:1;
   const [tune,filter,resonance,tail]=BOARD_AUDIO.get(model)||[small,metal?9000:6300,(metal?515:399)*small,metal?1.08:.87];
@@ -341,58 +592,160 @@ function keyBuffer(ctx,state,kind,up,take=0){
   }
   if(own&&!up){clip=own;rate=24000}
   const fixed=direct||cherry,raw=own&&!up;
-  const pitch=raw?1:(fixed?1:p.pitch)*(direct==="apex"?1:tune)*
-    (state.capMat==="ABS"?1.024:.991);
-  const cutoff=raw?12000:Math.min(fixed?11800:p.cutoff,filter*(up?.84:1.04))*(wide?.[4]??1);
+  // Los dos bancos se normalizaron de forma distinta. Igualar cada toma por su energía
+  // de los primeros 40 ms para que el volumen dependa del tipo de switch y no del banco.
+  // En un táctil con muestra ajena el bulto suena antes del tope: dejar 4 ms delante.
+  const lead=clip&&!raw&&!up&&!fixed&&p.tactile?Math.round(sr*.004):0;
+  const info=clip&&clipInfo(clip,rate),calibrate=info&&!raw?Math.min(2.5,Math.max(.5,.12/info.level)):1;
+  const [plateStiff,plateDamp,plateHz,plateTop,plateBody]=PLATE_AC[build.plate];
+  const [isolation,placeSense,hollow,cavityDecay]=MOUNT_AC[build.mount];
+  const [caseHz,caseMs,caseLevel,caseTop,caseWall]=CASE_AC[state.material]||CASE_AC.alu;
+  const [foamCavity,foamDecay,foamPlate,foamTop,foamPop]=FOAM_AC[build.foam];
+  // El ajuste por modelo se reparte: un poco de tono y el resto como inclinación espectral.
+  const boardPitch=1+(tune-1)*.35,boardTilt=(tune-1)*8;
+  const capPitch=state.capMat==="ABS"||state.capMat==="JEL"?1.008:1;
+  const pitch=raw?1:(fixed?1:p.pitch)*(direct==="apex"?1:boardPitch)*capPitch;
+  // El filtro por modelo ya no tiene que imitar la caja (lo hacen la ecualización y las
+  // resonancias): se suaviza. El clic de un clicky sale del propio switch y apenas se filtra.
+  const cutoff=raw?12000:Math.max(p.clicky&&!up?9000:0,Math.min(fixed?11800:p.cutoff,filter*(up?1.2:1.5)))*(wide?.[4]??1);
   const strength=Math.min(1.13,.77+(Number(sw.bottom)||p.force+12)*.0035);
-  const amp=raw?.87:(up?(p.silent?.26:.34):.76)*strength*(p.silent?.27:1);
+  // Retorno: un muelle más duro devuelve el vástago con más energía contra el tope superior.
+  const spring=Math.pow(Math.max(30,p.force)/50,.38);
+  const lubed=build.lube==="hand"?.82:build.lube==="factory"?.93:1;
+  const amp=raw?.87:(up?(p.silent?.26:.34)*spring*lubed:.76)*strength*(p.silent?.42:1)*(p.clicky&&!up?1.15:1);
+  // Variación sutil entre tomas: ±0,5 dB y unas décimas de milisegundo.
+  const vary=raw?1:1+(random()-.5)*.12,jitter=raw?0:(random()-.5)*.0003;
   if(clip){
     const step=rate*pitch/sr,lp=1-Math.exp(-2*Math.PI*cutoff/sr);
     const decay=Math.exp(-(raw?0:p.silent?63:up?15:Math.max(0,1.08-tail)*19)/sr);
     // Las tomas largas de estos tres bancos incluyen otro transitorio tardío.
     // Cerrar el ataque con un fundido antes de que suene al mantener pulsada la tecla.
-    const end=!raw&&!up&&["green","apex","lavender"].includes(pack)?
+    // El retorno es un único choque contra el tope superior. Lo que suena después
+    // en las tomas (rebotes, el dedo, otras teclas) se cierra con un fundido.
+    const end=raw?clip.length:up?Math.min(clip.length,rate*.034):["green","apex","lavender"].includes(pack)?
       Math.min(clip.length,rate*.063):clip.length;
-    let low=0,envelope=amp;
-    for(let i=0;i<data.length;i++){
+    let low=0,envelope=amp*vary*calibrate;
+    for(let i=0;i+lead<data.length;i++){
       const cursor=i*step,j=Math.floor(cursor);if(j>=end-1)break;
       const x=clip[j]+(clip[j+1]-clip[j])*(cursor-j);
       low+=lp*(x-low);
-      data[i]=(raw?x:low*Math.min(1,(end-cursor)/(rate*.006)))*envelope;envelope*=decay
+      data[i+lead]=(raw?x:low*Math.min(1,(end-cursor)/(rate*.006)))*envelope;envelope*=decay
     }
   }
-  // Ataque y resonancia corta. Evitar el pitido tonal al final de las muestras.
+  // Golpe corto: ruido filtrado por un resonador. Sin senos sostenidos ni pitidos.
   function hit(at,hz,decay,gain,noise){
-    const first=Math.round(sr*at),omega=2*Math.PI*hz/sr,d=Math.exp(-1/(decay*sr));
-    let env=amp*gain,low=0;
-    for(let i=first;i<data.length&&env>.00002;i++,env*=d){
-      low+=((random()*2-1)-low)*(p.silent?.19:.74);
-      data[i]+=env*(Math.sin((i-first)*omega)+noise*low)*Math.min(1,(i-first)/(sr*.00034))
+    const first=Math.max(0,Math.round(sr*(at+jitter)));if(first>=data.length)return;
+    const r=Math.exp(-1/(decay*sr)),w=2*Math.PI*Math.min(hz,sr*.45)/sr,a=2*r*Math.cos(w),b=r*r;
+    const burst=Math.max(6,Math.round(sr*.0005)),n=Math.min(data.length-first,Math.ceil(decay*sr*7)+burst);
+    const tone=new Float32Array(n),grit=new Float32Array(n);
+    let y1=0,y2=0,low=0,peak=0;
+    for(let k=0;k<n;k++){
+      const e=k<burst?(random()*2-1)*(1-k/burst):0;
+      low+=(e-low)*(p.silent?.19:.74);
+      const y=e+a*y1-b*y2;y2=y1;y1=y;tone[k]=y;grit[k]=low;
+      peak=Math.max(peak,Math.abs(y))
     }
+    if(!peak)return;
+    for(let k=0;k<n;k++)data[first+k]+=amp*gain*(tone[k]/peak+noise*grit[k]*.6)*Math.min(1,k/(sr*.00034))
   }
-  const impact=up?0:Math.min(.016,p.travel*.0026);
+  // El tope se oye en el ataque de la toma. Solo la síntesis sin muestra estima el recorrido.
+  const impact=info?lead/sr+info.onset/pitch:up?0:Math.min(.016,p.travel*.0026);
+  // Las espumas y el aislamiento absorben parte de la cola de la toma, que incluye
+  // la caja en la que se grabó. El ataque de los primeros 4 ms no se toca. En las teclas
+  // grandes la cola es sobre todo keycap y estabilizador, que la espuma apenas toca.
+  if(clip&&!raw){
+    const absorb=Math.min(.78,[0,.25,.45,.6][build.foam]+isolation*.25)*(wide?.4:1),from=Math.round(sr*(Math.max(lead/sr+Math.max(info.body,info.last+.002)/pitch,impact+.004)));
+    const k=Math.exp(-1/(sr*.009));let env=1;
+    for(let i=from;i<data.length;i++){env*=k;data[i]*=1-absorb*(1-env)}
+  }
   if(!clip){
     hit(impact,1600*pitch,.004,.145,2);hit(impact,710*pitch,.009,.12,.7);
     if(sw.type==="C")hit(.001,4000*pitch,.0035,.19,2.4)
   }
   if(!raw){
-    if(!fixed&&!up&&p.tactile)hit(Math.min(.009,(+sw.pre||1.7)*.003),1090*pitch,.0027,.041,1.3);
+    // Lubricación: roce del vástago antes del tope y vibración del muelle si va en seco.
+    if(build.lube!=="hand"&&!p.magnetic){
+      const until=Math.round(sr*(up?.004:Math.max(.002,impact-.0004))),level=amp*(build.lube==="none"?.03:.011);
+      let low=0;
+      for(let i=0;i<until&&i<data.length;i++){
+        low+=((random()*2-1)-low)*.55;
+        data[i]+=low*level*Math.sin(Math.PI*i/until)
+      }
+    }
+    if(build.lube==="none"&&!p.silent){
+      hit(impact+.0012,6150*pitch,.011,.007,0);hit(impact+.0012,8930*pitch,.008,.004,0)
+    }
+    if(!fixed&&!up&&p.tactile)hit(clip?Math.max(0,impact-.0012-(+sw.pre||1.7)*.0006):Math.min(.009,(+sw.pre||1.7)*.003),1090*pitch,.0027,.041,1.3);
     if(p.bar&&up)hit(.003,2940*pitch,.002,.048,1.45);
-    if(!p.silent&&metal)hit(impact+.001,2520*pitch,.008,.003,1);
     if(wide){
-      const [,body,ms,gap]=wide,lubed=STAB_PROD.find(s=>s.id===state.stabModel)?.lube;
+      const [,body,ms,gap,,units]=wide;
       // El retorno golpea el tope superior. Menos cuerpo y apoyos más próximos.
       const hz=resonance*body*pitch*(up?1.31:1),duration=ms*.001*tail*(up?.58:1);
-      const tick=(lubed?.009:state.stab==="plate"?.031:.018)*(up?.74:1);
-      hit(impact,hz,duration,up?.036:.064,.58);
-      hit(impact+.0008,hz*1.69,duration*.52,up?.026:.034,.85);
-      hit(impact+.0004,1740*body*pitch,.003,tick,1.2);
-      hit(impact+gap*(up?.0007:.001),2210*body*pitch,.0036,tick*.77,1.35)
-    }else if(direct!=="apex")hit(impact,resonance*pitch,.008*tail,.037,1.15)
-    capResponse(data,sr,CAP_SOUND[state.profile]||CAP_SOUND.cherry,wide,up,p.silent)
+      const dry=!build.stabLube,tick=(dry?(state.stab==="plate"?.075:.06):.014)*(up?.74:1);
+      // Cuerpo de la keycap grande y su cable: más masa, más nivel y más duración.
+      const mass=.05+.012*units;
+      hit(impact,hz,duration*(.85+.06*units),up?mass*.56:mass,.58);
+      hit(impact+.0008,hz*1.69,duration*.52,up?mass*.4:mass*.53,.85);
+      // Los apoyos del cable son contactos metálicos: su brillo depende poco del tamaño.
+      hit(impact+.0004,1740*Math.sqrt(body)*pitch,.003,tick,1.2);
+      hit(impact+gap*(up?.0007:.001),2210*Math.sqrt(body)*pitch,.0036,tick*.77,1.35);
+      // Cable sin lubricar: un segundo contacto tras el rebote, mayor cuanto más larga es la tecla.
+      // La toma de la tecla grande ya trae el cable de su teclado. Lubricado, ese traqueteo
+      // (1,8-4 kHz después del tope) se atenúa unos 8 dB.
+      if(!dry&&clip){
+        const rattle=bandpass(data,sr,2700,.9),from=Math.round(sr*(impact+.0025));
+        for(let i=from;i<data.length;i++)data[i]-=.6*rattle[i]*Math.min(1,(i-from)/(sr*.0015))
+      }
+      if(dry)for(const [at,g,hz] of [[2.4,.8,2900],[4.1,.5,3350],[5.6,.3,2700]])
+        hit(impact+gap*at*.001*(up?.8:1),hz*pitch,.0022,tick*g*Math.min(1.6,units/2.5),1.5)
+      // Una keycap más ancha mueve más aire por debajo de 400 Hz. Un pistón pequeño radia
+      // una potencia proporcional al cuadrado de su superficie (+6 dB por cada doble) y la
+      // tecla más pesada baja algo más despacio: se toman +4,5 dB por doble de superficie,
+      // medidos frente a la tecla que se grabó en la toma (Enter 2,25u, espacio 6,25u,
+      // retroceso 2u, el resto 1u). Enter ISO (2,75u de superficie) queda +1,3 dB sobre ANSI.
+      const taken=slot!=null&&!raw&&((cherry&&!up)||source?.[(up?"r":"p")+slot]);
+      const recorded=taken?[,,,,,2.25,6.25,2][slot]:1;
+      eq(data,sr,"low",380,.7,(up?.5:1)*Math.min(6,4.5*Math.log2(units/recorded)));
+    }else if(direct!=="apex")// Resonancia propia del modelo, amortiguada por las espumas y el aislamiento.
+      hit(impact,resonance*pitch,.008*tail*foamDecay*(1-isolation*.35),.037*Math.sqrt(foamCavity),1.15);
+    // Tono del switch, la placa, la carcasa y las espumas.
+    // Una toma del propio switch ya contiene su carcasa y su tallo: no se colorea otra vez.
+    const genuine=direct||(cherry&&!up);
+    eq(data,sr,"peak",520,.9,(genuine?0:p.body)+plateBody+(build.lube==="hand"?.8:0));
+    // El clic de un clicky se radia por encima de la placa: la construcción lo filtra menos.
+    const reach=p.clicky&&!up?.45:1;
+    eq(data,sr,"high",3000,.7,(genuine?0:p.tilt)+reach*(plateTop+caseTop*(1-isolation*.5)+foamTop-isolation*1.5+boardTilt)+
+      (state.capMat==="ABS"?1:state.capMat==="JEL"?1.6:state.capMat==="PUD"?.6:0)-(build.lube==="hand"?.9:0));
+    eq(data,sr,"peak",4200,1.4,foamPop+(build.plate==="steel"?.8:0));
+    // El aislamiento del gasket suaviza los primeros milisegundos del impacto.
+    if(isolation>0){
+      const n=Math.max(1,Math.round(sr*.00025*isolation)),end=Math.min(data.length,Math.round(sr*(impact+.003)));
+      let sum=0;const hist=new Float32Array(n);
+      for(let i=0;i<end;i++){
+        sum+=data[i]-hist[i%n];hist[i%n]=data[i];
+        data[i]=data[i]*(1-isolation*.6)+sum/n*isolation*.6
+      }
+    }
+    // Cavidad de la carcasa: más grave en teclados grandes y en el centro de un tray mount.
+    const size=state.size.startsWith("100")?.8:/^(98|tkl)/.test(state.size)?.87:state.size.startsWith("75")?.94:state.size.startsWith("60")?1.07:state.size==="40"?1.2:1;
+    const centre=(zone-1)*placeSense;
+    const cavityHz=caseHz*size*(1-centre*.05)*(wide?.9:1);
+    const cavityMs=caseMs*foamDecay*cavityDecay*(1+centre*.18);
+    const hollowGain=Math.pow(10,(hollow*(1+centre*.6))/20);
+    const cavity=resonate(data,sr,cavityHz,cavityMs),second=resonate(data,sr,cavityHz*2.27,cavityMs*.55);
+    for(let i=0;i<cavity.length;i++)cavity[i]+=.45*second[i];
+    addScaled(data,cavity,caseLevel*foamCavity*hollowGain*.42*(up?.7:1)*(p.silent?.6:1));
+    eq(data,sr,"peak",cavityHz,.9,caseWall*(1-isolation*.3));
+    // Modo de flexión de la placa: corto y amortiguado según el material y las espumas.
+    const ring=resonate(data,sr,plateHz*(1+(take%3-1)*.012),(2+7*(1-plateDamp))*(1-isolation*.4));
+    addScaled(data,ring,plateStiff*.2*foamPlate*(build.mount==="integrated"?1.6:1)*(1-isolation*.45)*(up?.6:1));
+    if(metal&&!p.silent)hit(impact+.001,2520*pitch,.008,.003*foamPlate,1);
+    capResponse(data,sr,CAP_SOUND[state.profile]||CAP_SOUND.cherry,wide,up,p.silent,state.capMat)
   }
-  let peak=0;for(const x of data)peak=Math.max(peak,Math.abs(x));
-  if(peak>.92)for(let i=0;i<data.length;i++)data[i]*=.92/peak;
+  let peak=0,finite=true;
+  for(const x of data){if(!Number.isFinite(x)){finite=false;break}peak=Math.max(peak,Math.abs(x))}
+  if(!finite)data.fill(0);
+  else if(peak>.92)for(let i=0;i<data.length;i++)data[i]*=.92/peak;
   if(keyAudio.cache.size>=32)keyAudio.cache.delete(keyAudio.cache.keys().next().value);
   keyAudio.cache.set(key,buf);return buf
 }
@@ -400,15 +753,19 @@ function playKey(state,id,stab,up,delay=0,iso=state.std==="iso"){
   if(!keyAudio.on||!keyAudio.ctx)return;
   const {ctx,out,voices}=keyAudio;
   try{
-    const v=ctx.createBufferSource(),kind=keyVoice(id,stab,iso);
+    const v=ctx.createBufferSource(),kind=keyVoice(id,stab,iso),place=keyPlace(state,id,iso);
     // Mantener el mismo timbre al repetir una tecla y alternar tomas cercanas.
     let slot=id.charCodeAt(0)%8;
     if(!up&&id===keyAudio.lastId)slot=(keyAudio.take+1)%8;
     if(!up){keyAudio.take=slot;keyAudio.lastId=id}
-    v.buffer=keyBuffer(ctx,state,kind,up,kind||up?0:slot);
-    v.playbackRate.value=localRecording(state)?1:.994+Math.random()*.012;
+    v.buffer=keyBuffer(ctx,state,kind,up,kind||up?0:slot,keyZone(place));
+    v.playbackRate.value=localRecording(state)?1:.996+Math.random()*.008;
     if(voices.size>=16){const old=voices.values().next().value;old.stop();voices.delete(old)}
-    v.connect(out);voices.add(v);v.onended=()=>{voices.delete(v);v.disconnect()};
+    // Imagen estéreo discreta según la columna, como al escuchar el teclado de frente.
+    let tail=v;
+    if(ctx.createStereoPanner){const pan=ctx.createStereoPanner();pan.pan.value=(place[0]-.5)*.5;v.connect(pan);tail=pan}
+    tail.connect(out);voices.add(v);
+    v.onended=()=>{voices.delete(v);v.disconnect();if(tail!==v)tail.disconnect()};
     v.start(ctx.currentTime+delay)
   }catch{soundUnavailable()}
 }
@@ -416,4 +773,32 @@ function testerSound(ids,up){
   if(!ids.length||!unlockSound())return;
   const k=TS.keys.find(k=>k.id===ids[0]);
   if(k&&!k.dev)playKey(st,k.id,hasStab(k),up,0,!!k.iso)
+}
+// Controles de construcción acústica. Vacío = construcción de serie.
+const AC_FIELDS=[["acPlate","plate"],["acMount","mount"],["acFoam","foam"],["acLube","lube"],["acStab","stabLube"]];
+function acousticUI(){
+  const box=$("#acHint");if(!box)return;
+  const en=I18N.lang==="en",b=buildOf(st),s=b.stock;
+  for(const [id] of AC_FIELDS){const el=$("#"+id);if(el&&el.value!==(st[id]||""))el.value=st[id]||""}
+  const plate=en?{steel:"steel plate",alu:"aluminum plate",brass:"brass plate",cf:"carbon fiber plate",fr4:"FR4 plate",pc:"PC plate",pom:"POM plate",none:"plateless"}[s.plate]:
+    s.plate==="none"?"sin placa":"placa de "+PLATE_N[s.plate];
+  const mount=en?{tray:"tray mount",integrated:"integrated plate",top:"top mount",oring:"O-ring",gasket:"gasket",leaf:"leaf spring"}[s.mount]:MOUNT_N[s.mount];
+  const foam=en?["no foam","case foam","case and sandwich foam","full foam stack (IXPE / PET)"][s.foam]:FOAM_N[s.foam].toLowerCase();
+  const lube=en?{none:"dry switches",factory:"factory-lubed switches",hand:"hand-lubed switches"}[s.lube]:
+    {none:"switches en seco",factory:"switches lubricados de fábrica",hand:"switches lubricados a mano"}[s.lube];
+  const stabs=en?(s.stabLube?"lubed stabilizers":"dry stabilizers"):(s.stabLube?"stabs lubricados":"stabs en seco");
+  const origin={v:en?"spec sheet checked":"ficha contrastada",e:en?"estimated for this class of keyboard":"estimado por tipo de teclado",
+    kit:en?"from the kit spec sheet":"según la ficha del kit",custom:en?"typical for this case material":"habitual en este material"}[b.source];
+  box.textContent=(en?"Stock: ":"De serie: ")+[plate,mount,foam,lube,stabs].join(", ")+" · "+origin+
+    (b.edited?(en?" · your changes only affect the preview":" · tus cambios solo afectan a la preescucha"):"")
+}
+function initAcoustic(){
+  for(const [id] of AC_FIELDS){
+    const el=$("#"+id);if(!el)continue;
+    el.addEventListener("change",()=>{
+      st[id]=el.value;keyAudio.cache.clear();acousticUI();
+      render();
+      if(keyAudio.on)previewSwitch(st)
+    })
+  }
 }

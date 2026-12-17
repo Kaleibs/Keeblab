@@ -14,7 +14,7 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <!-- Tipografías incluidas (Geist, Geist Mono y Bricolage Grotesque, licencia SIL OFL 1.1): funcionan sin internet -->
 <link rel="preload" href="assets/geist.c8397d9e0d.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/bricolage-grotesque.b33bd7c319.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/app.9d1c2e95e0.js" as="script">
+<link rel="preload" href="assets/app.172e1197dc.js" as="script">
 <style id="fontcss">@font-face{font-family:"Geist";src:url(assets/geist.c8397d9e0d.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}@font-face{font-family:"Bricolage Grotesque";src:url(assets/bricolage-grotesque.b33bd7c319.woff2) format("woff2");font-weight:500 700;font-style:normal;font-display:swap}@font-face{font-family:"Geist Mono";src:url(assets/geist-mono.300ab8ba3f.woff2) format("woff2");font-weight:400 600;font-style:normal;font-display:swap}</style>
 <link rel="stylesheet" href="assets/styles.feaeef5194.css">
 </head>
@@ -165,6 +165,17 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <div class="seg" id="stab"><button data-v="screw">Atornillados</button><button data-v="clip">Clip-in</button><button data-v="plate">De placa</button></div>
 <select id="stabModel" aria-label="Modelo de stabs" style="margin-top:8px"></select>
 <p class="hint" id="stabHint"></p>
+<details class="sub" id="acoustic" style="margin-top:10px">
+<summary><span>Acústica del montaje (placa, montaje, espumas, lubricación)</span></summary>
+<div class="sb look">
+<label>Placa<select id="acPlate"><option value="">De serie</option><option value="steel">Acero</option><option value="alu">Aluminio</option><option value="brass">Latón</option><option value="cf">Fibra de carbono</option><option value="fr4">FR4</option><option value="pc">Policarbonato (PC)</option><option value="pom">POM</option><option value="none">Sin placa (plateless)</option></select></label>
+<label>Montaje<select id="acMount"><option value="">De serie</option><option value="tray">Tray mount</option><option value="integrated">Placa integrada (gaming)</option><option value="top">Top mount</option><option value="oring">O-ring</option><option value="gasket">Gasket</option><option value="leaf">Leaf spring</option></select></label>
+<label>Espumas<select id="acFoam"><option value="">De serie</option><option value="0">Sin espuma</option><option value="1">Espuma de carcasa</option><option value="2">Carcasa y sándwich</option><option value="3">Completa (IXPE / PET)</option></select></label>
+<label>Lubricación de switches<select id="acLube"><option value="">De serie</option><option value="none">Sin lubricar</option><option value="factory">De fábrica</option><option value="hand">A mano</option></select></label>
+<label>Lubricación de stabs<select id="acStab"><option value="">De serie</option><option value="no">Sin lubricar</option><option value="yes">Lubricados</option></select></label>
+</div>
+<p class="hint" id="acHint" data-noi18n></p>
+</details>
 <label class="lbl">Elegir switch</label>
 <input type="search" id="swSearch" aria-label="Buscar switch" placeholder="Buscar (ej. oil king, box jade, cream…)">
 <label class="lbl">Tipo</label>
@@ -487,7 +498,7 @@ SOFTWARE.
 <script type="application/octet-stream" id="strikes" data-src="assets/cherry.dfa4c0ca4a.bin"></script>
 <script type="text/plain" id="vendor3d" data-src="assets/three.d5ffc97169.js"></script>
 <!-- traducción inglesa (src/i18n-en.json): incrustada aquí en el archivo único; en dist/ va aparte y solo se descarga en inglés -->
-<script>if(document.documentElement.dataset.lang==="en")document.write('<script src="assets/en.de3919fc59.js"><\/script>')</script>
-<script src="assets/app.9d1c2e95e0.js"></script>
+<script>if(document.documentElement.dataset.lang==="en")document.write('<script src="assets/en.c069332ba1.js"><\/script>')</script>
+<script src="assets/app.172e1197dc.js"></script>
 </body>
 </html>
