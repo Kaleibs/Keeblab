@@ -724,10 +724,10 @@ html.mob #ctl3d .btn{min-width:30px}
 .assemblyOptions select{flex:1;min-width:0}
 .assemblyOptions button{flex:none}
 #motionHelp{margin:.5rem 0}
-#motionHelp[hidden],#strikeFile[hidden],#strikeClear[hidden],#boardRecording[hidden]{display:none}
-#ownStrike,#boardRecording{font-size:13px;margin:10px 0 14px}
+#motionHelp[hidden],#strikeFile[hidden],#strikeClear[hidden],#boardRecording[hidden],#switchRecording[hidden]{display:none}
+#ownStrike,#boardRecording,#switchRecording{font-size:13px;margin:10px 0 14px}
 #ownStrike .btn{font-size:12px;padding:5px 10px}
 #ownStrike summary{cursor:pointer;color:var(--mut)}
-#boardRecording{display:block;color:#cebbff;text-decoration:underline;text-underline-offset:3px}
+#boardRecording,#switchRecording{display:block;color:#cebbff;text-decoration:underline;text-underline-offset:3px}
 #swAudioLabel{display:block;margin-top:5px;color:#cebbff}
 html.forceAssembly #kb g.kin{animation-duration:.42s!important;animation-delay:var(--d)!important}

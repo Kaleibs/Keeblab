@@ -61,5 +61,18 @@
     check(new Set(modes).size===3,"resonances "+modes)
   }
   check(keyAudio.cache.size<=32,"cache");
+  const link=document.createElement("a");
+  const targets=PRESETS.filter(([brand])=>["Akko","Razer","Yunzii"].includes(brand));
+  for(const [brand,model] of targets){
+    const ref=BOARD_VIDEOS.get(brand+" "+model);
+    check(ref&&/^[a-zA-Z0-9_-]{11}$/.test(ref[0]),model+" reference")
+  }
+  audioReference(link,BOARD_VIDEOS.get(board.caseModel),"Akko",false);
+  check(link.href==="https://www.youtube.com/watch?v=n8gcLIyMNUQ","5075B Plus");
+  audioReference(link,BOARD_VIDEOS.get("Akko 3068B Plus"),"Akko",true);
+  check(link.textContent.includes("Jelly Black"),"3068B variant");
+  audioReference(link,undefined,"",false);
+  check(link.hidden&&!link.hasAttribute("href"),"stale video");
+  check(!sampleFor(board)&&SWITCH_VIDEOS.has(board.sw.brand+" "+board.sw.name),"Akko simulation");
   return true
 })()

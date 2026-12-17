@@ -2,6 +2,10 @@
 
 A sample identifies the switch or family in the recording. It is not a measurement of every keyboard equipped with it. YouTube references open externally and are never sampled or downloaded by KeebLab.
 
+[Listening references by board and switch](REFERENCES.md) · [Test results and next steps](PROGRESS.md) · [Cherry / XDA / SA simulated comparison](Cherry-XDA-SA.wav)
+
+The cap model uses damped modes and decay at the original switch playback speed. Level matching is relative to each individual strike. The two Enter shapes share an underlying strike with different modeled bodies. Other stabilized keys use their own slots or a regular strike. Releases use separate clips where available and synthesis otherwise.
+
 ## Sources and credits
 
 - **Keyboard sounds from Mechvibes (https://mechvibes.com)** by Hai Nguyen. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), see the [upstream pack license](https://github.com/hainguyents13/mechvibes/blob/main/soundpacks/LICENSE). The 33 Cherry MX Red, Brown and Blue ABS presses came via [Clacketier 0.1.0](https://www.npmjs.com/package/clacketier/v/0.1.0). [Original notice](LICENSE.txt). Cut, faded, normalized and converted to mono. Each clip in `cherry.pcm` has a little-endian 16-bit sample count followed by 44.1 kHz mono PCM16.

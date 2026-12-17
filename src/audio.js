@@ -37,24 +37,51 @@ function loadStrikes(){
   })().catch(()=>{keyAudio.loading=null});
   return keyAudio.loading
 }
-// Las referencias de vídeo corresponden al modelo de teclado. No se descargan ni se usan para la síntesis.
-// tono del conjunto, corte (Hz), resonancia de la caja (Hz), duración relativa, vídeo
+// tono del conjunto, corte (Hz), resonancia de la caja (Hz), duración relativa
 const BOARD_AUDIO=new Map([
-  ["Yunzii AL80",             [.84, 3650, 330, .86,"-cJyCWQmfnc"]],
-  ["Yunzii B75 Pro",          [.93, 5120, 448, .78,"W2hgN7grVXE"]],
-  ["Yunzii AL71 (68%)",       [1.01,6900, 526, .94,"BjPvItlwCmk"]],
-  ["Akko 5075B Plus",         [.92, 4750, 392, .78,"3j254aHvdyQ"]],
-  ["Akko 3068B Plus",         [1.07,7800, 585,1.14,"1PbPqOyU2-E"]],
-  ["Razer BlackWidow V4 75%", [.99, 6400, 440, .79,"uas-6Tfw2iI"]],
-  ["Razer BlackWidow V3",     [1,   9950, 615,1.13,"PIgYINwoD04"]],
-  ["Razer Huntsman Mini",     [1.12,8250, 628, .66,"eJtlMc_Ig0w"]],
-  ["Razer Huntsman V3 Pro TKL",[1.08,8650,524, .79,"3JvhgI-rv8A"]],
-  ["Razer Huntsman V3 Pro Mini",[1.15,9700,674,.73,"txe6DKJ1kmE"]],
+  ["Yunzii AL80",             [.84, 3650, 330, .86]],
+  ["Yunzii B75 Pro",          [.93, 5120, 448, .78]],
+  ["Yunzii AL71 (68%)",       [1.01,6900, 526, .94]],
+  ["Akko 5075B Plus",         [.92, 4750, 392, .78]],
+  ["Akko 3068B Plus",         [1.07,7800, 585,1.14]],
+  ["Razer BlackWidow V4 75%", [.99, 6400, 440, .79]],
+  ["Razer BlackWidow V3",     [1,   9950, 615,1.13]],
+  ["Razer Huntsman Mini",     [1.12,8250, 628, .66]],
+  ["Razer Huntsman V3 Pro TKL",[1.08,8650,524, .79]],
+  ["Razer Huntsman V3 Pro Mini",[1.15,9700,674,.73]],
   ["AULA F75",                [.86, 3900, 325, .75]],
   ["AULA F75 Max",            [.89, 4280, 375, .80]],
   ["Wooting 60HE",            [1.07,8600, 590,1.04]],
   ["Wooting 80HE",            [.98, 6850, 438, .82]]
 ]);
+// Solo enlaces. El vídeo identifica su propio montaje aunque se cambie el switch.
+// [id, descripción del switch en el vídeo, segundo inicial opcional]
+const BOARD_VIDEOS=new Map([
+  ["Yunzii AL80",["-cJyCWQmfnc","Cocoa Cream V2"]],
+  ["Yunzii B75 Pro",["W2hgN7grVXE","Milk",106]],
+  ["Yunzii AL71 (68%)",["BjPvItlwCmk","Crystal White"]],
+  ["Akko 5075B Plus",["n8gcLIyMNUQ","Black & Silver · V3 Cream Yellow Pro / Blue Pro"]],
+  ["Akko 3068B Plus",["9SH6FB7TOsE","Jelly Black"]],
+  ["Razer BlackWidow V4 75%",["txhcD_uL124","Orange"]],
+  ["Razer BlackWidow V3",["ge2e3I_Ety8","Green"]],
+  ["Razer Huntsman Mini",["eJtlMc_Ig0w","Linear Optical Red"]],
+  ["Razer Huntsman V3 Pro TKL",["3JvhgI-rv8A","",840]],
+  ["Razer Huntsman V3 Pro Mini",["txe6DKJ1kmE","",296]]
+]);
+const SWITCH_VIDEOS=new Map([
+  ["Yunzii Cocoa Cream V2",["GEt4Gl10No0","Yunzii AL68"]],
+  ["Yunzii Milk",["7cTmTqjgMXs","KBD67 Lite / MonsGeek M3",109]],
+  ["Akko V3 Cream Yellow Pro",["vUoHgR3UYiw","GMK67"]],
+  ["Razer Green",["83C1GMDtJeA","BlackWidow V3 TKL"]]
+]);
+function audioReference(link,video,label,en){
+  link.hidden=!video;
+  if(!video){link.removeAttribute("href");link.textContent="";return}
+  const [id,detail,start]=video;
+  link.href="https://www.youtube.com/watch?v="+id+(start?"&t="+start+"s":"");
+  link.textContent=label+(detail?" · "+detail:"");
+  link.title=en?"YouTube reference only. The preview uses local audio.":"Referencia de YouTube. La preescucha usa audio local."
+}
 const STOCK_AUDIO=new Map([
   ["Cherry MX Black","mxblack"],["Kailh Box Navy","boxnavy"],
   ["NovelKeys Cream","cream"],["Drop Invyr Holy Panda","holypanda"],
@@ -73,7 +100,7 @@ function soundCaption(state){
   if(localRecording(state))return en?"Your recording · modeled release":"Tu grabación · retorno simulado";
   if(!keyAudio.bank&&keyAudio.on)return en?"Synthesized":"Sintetizado";
   if(name==="apex")return en?"Apex Pro TKL V2 sample · modeled release":"Muestra del Apex Pro TKL V2 · retorno simulado";
-  if(name==="green")return en?"Razer Green recorded on BlackWidow Elite":"Razer Green grabado en BlackWidow Elite";
+  if(name==="green")return en?"Green sample from BlackWidow Elite · modeled release":"Muestra Green de BlackWidow Elite · retorno simulado";
   if(name==="lavender")return en?"Akko Lavender sample · modeled release":"Muestra Akko Lavender · retorno simulado";
   if(name)return en?"Switch samples · modeled case":"Muestras del switch · carcasa simulada";
   if(recordedSwitch(sw))return en?"Recorded press · modeled release":"Pulsación grabada · retorno simulado";
@@ -138,13 +165,11 @@ function soundUI(){
   const hint=$("#swAudioLabel");
   if(hint)hint.textContent=soundCaption(st);
   $("#strikeClear").hidden=!localRecording(st);
-  const reference=$("#boardRecording"),id=BOARD_AUDIO.get(st.caseModel)?.[4];
-  reference.hidden=!id;
-  if(id){
-    reference.href="https://www.youtube.com/watch?v="+id;
-    reference.textContent=(en?"Real keyboard video · ":"Vídeo del teclado real · ")+st.caseModel;
-    reference.title=en?"YouTube · switch variant may differ":"YouTube · puede variar el switch de serie"
-  }
+  const swName=st.sw.brand+" "+st.sw.name;
+  audioReference($("#boardRecording"),BOARD_VIDEOS.get(st.caseModel),
+    (en?"YouTube reference · ":"Referencia de YouTube · ")+st.caseModel,en);
+  audioReference($("#switchRecording"),SWITCH_VIDEOS.get(swName),
+    (en?"YouTube · Same switch · ":"YouTube · Mismo switch · ")+swName,en);
   for(const id of ["keySound","tsSound"]){
     const button=$("#"+id),board=id==="keySound"&&K3.cmp?[K3.cmp.a,K3.cmp.b][K3.cmp.side||0]:st,sw=board.sw;
     button.setAttribute("aria-pressed",String(keyAudio.on));

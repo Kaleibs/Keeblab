@@ -18,6 +18,8 @@ Open **3D → Switches → Detail** and turn on **Sound**. Type on a physical ke
 
 The engine combines 33 Cherry key presses with 14 additional sample banks for presses and releases. The switch card labels recordings and simulations. For example, the Razer Green sample was recorded on a BlackWidow Elite. The Yunzii AL80 and Akko 5075B Plus use modeled sound. [Sources and licenses](vendor/audio/README.md).
 
+[Compare Cherry, XDA and SA](vendor/audio/Cherry-XDA-SA.wav) on the same simulated Akko 5075B Plus. The three sections start at 0, 3 and 6 seconds. Each plays two regular strikes, Space, ANSI Enter, ISO Enter and Backspace. [Reference videos and variants](vendor/audio/REFERENCES.md) · [Audio checks](vendor/audio/PROGRESS.md).
+
 Open **Switches → Use my own recording** to add an isolated keystroke. KeebLab remembers the clip on this device for that keyboard and switch. **Reset** restores the bundled sound. Selected models also link to a video of the actual keyboard.
 
 [Listen to six switches in sequence · MP3](docs/keeblab-switches.mp3) plays MX Red, MX Brown, MX Blue, Oil King, Box Jade and MX Silent Red in that order.

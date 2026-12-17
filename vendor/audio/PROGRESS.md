@@ -23,3 +23,11 @@ T95 mide el tiempo hasta acumular el 95 % de la energía del buffer de una tecla
 
 - Chrome y Playwright, HTML autónomo. Los 11 perfiles producen señales distintas en ambas fases. La regresión mide T95, nivel y cruces por cero de la respuesta impulsional del trío. Repetidos los 4352 buffers, sin valores inválidos ni retornos más fuertes.
 - Siguiente paso: verificar vídeos por modelo y switch, enlazar el Akko indicado y separar la procedencia de la preescucha de la referencia externa.
+
+## 3 · Referencias y distribuciones
+
+- [Inventario](REFERENCES.md) con 23 vídeos únicos, diez modelos y cuatro comparaciones por switch. Los 14 enlaces de la aplicación figuran en el inventario. Separados los parámetros acústicos y los enlaces. Las fuentes se han cotejado por metadatos y capítulos. No se han importado muestras externas nuevas.
+- Compilación con Node 26.14.0 y esbuild 0.28.2. Regenerados `index.html` y `dist/`. La compilación previa al cambio reproducía el HTML original de main byte a byte.
+- Chrome con Playwright para Node. Pasan las regresiones de audio y los 4352 buffers tanto en archivo único como en la distribución dividida. Verificadas las pulsaciones y liberaciones reales del probador en ANSI e ISO, la detección de repetición, la vista 3D en español ISO e inglés ANSI, la carga y borrado de la muestra privada, el montaje y la vista móvil emulada. El WAV vuelve a generarse con PCM idéntico.
+- Limitaciones: el navegador bloqueó HTTP en localhost. Se entregaron los recursos de dist mediante rutas de Playwright, comparando los gzip descomprimidos con los originales. Playwright para Python no estaba instalado. Se ejecutó la nueva prueba JavaScript directamente y se comprobó la sintaxis de qa.py, sin ejecutar las suites completas de Python ni GitHub Actions.
+- Siguiente tanda: buscar el 3068B Plus Black & Gold con V3 Cream Yellow Pro y el AL71 con Crystal White en otro montaje. Seguir por AULA F75 / F75 Max y Wooting 60HE / 80HE. Comprobar generación de switch, distribución y modificaciones. Antes de integrar, ejecutar las suites completas de smoke y qa en los dos formatos y hacer escucha comparada con niveles igualados. Mantener los vídeos fuera del banco salvo licencia documentada.
