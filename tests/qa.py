@@ -391,5 +391,13 @@ with sync_playwright() as playwright:
         expect(page.locator("#kb")).to_be_visible()
         expect(page.locator("#three canvas")).to_have_count(0)
     page.close()
+    # Acústica: Playwright pulsa teclas (y hace clic) en la vista 3D y se graba lo que suena.
+    # dist/ compila el mismo motor: allí basta la versión rápida.
+    sys.path.insert(0, str(pathlib.Path(__file__).parent))
+    import acoustics
+    page = browser.new_page(viewport={"width": 1400, "height": 900})
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    acoustics.run(page, url, quick=path.parent.name == "dist", log=lambda m: print(f"{path}: {m}", flush=True))
+    page.close()
     assert not errors, errors
     browser.close()
