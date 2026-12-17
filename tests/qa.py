@@ -123,6 +123,21 @@ with sync_playwright() as playwright:
                         return ['f','j'].every(id=>caps[id]?.children.length>0) &&
                             Object.values(caps).every(m=>m.geometry.attributes.normal.array.every(Number.isFinite));
                     }""")
+                # Montaje en tiempo real. No modificar el reloj ni llamar a stepAsm desde la prueba.
+                page.evaluate("""() => {
+                    window.assemblyFrames = [];
+                    const poll = () => {
+                        const a = K3.asm;
+                        if (a?.mode === "full") assemblyFrames.push(a.last);
+                        if (!a && assemblyFrames.length) return;
+                        requestAnimationFrame(poll)
+                    };
+                    document.querySelector("#replayAssembly").click();
+                    requestAnimationFrame(poll);
+                }""")
+                page.wait_for_function("assemblyFrames.length>=6 && !K3.asm && !K3.pending",timeout=60000)
+                assert page.evaluate("assemblyFrames.some(ms=>ms>100 && ms<600)")
+                assert page.evaluate("!keyAudio.bank && !keyAudio.ctx")
                 models = page.evaluate(pathlib.Path(__file__).with_name("models.js").read_text())
                 print("3D catalogue", models)
                 assert models["entries"] == page.evaluate("PRESETS.length+KITS.length")
@@ -182,7 +197,20 @@ with sync_playwright() as playwright:
                 page.locator("#keySound").click()
                 expect(page.locator("#keySound")).to_have_attribute("aria-pressed","true")
                 page.wait_for_function("keyAudio.ctx?.state==='running'")
-                page.wait_for_function("keyAudio.bank?.length === 33")
+                page.wait_for_function("keyAudio.bank?.length === 33 && keyAudio.packs?.size === 14")
+                assert page.evaluate("""() => {
+                    const state = model => presetState(PRESETS.findIndex(p=>p[1]===model),0);
+                    const a=state("5075B Plus"), b=state("3068B Plus");
+                    if(a.sw.name!==b.sw.name || sampleFor(state("BlackWidow V3"))!=="green" ||
+                       sampleFor(state("Apex Pro TKL"))!=="apex") return false;
+                    const first = keyBuffer(keyAudio.ctx,a,0,false).getChannelData(0);
+                    const second = keyBuffer(keyAudio.ctx,b,0,false).getChannelData(0);
+                    return first!==second && first.some((v,i)=>Math.abs(v-second[i])>.02) &&
+                      PRESETS.every((_,i)=>[false,true].every(up=>{
+                        const x=keyBuffer(keyAudio.ctx,presetState(i,0),0,up).getChannelData(0);
+                        return x.every(v=>Number.isFinite(v)&&Math.abs(v)<=1)&&x.some(v=>Math.abs(v)>.001);
+                      }));
+                }""")
                 assert page.evaluate("""() => {
                     const clip = (i,take=0,up=false) =>
                         keyBuffer(keyAudio.ctx,{...st,sw:BASE_SW[i]},0,up,take).getChannelData(0);

@@ -1,9 +1,3 @@
-// Temporary reproducibility check for this draft. Read-only CI, no deployment.
-import {execFileSync} from "node:child_process";
-if(process.env.GITHUB_ACTIONS==="true"){
-  execFileSync("npm",["install","--no-save","--ignore-scripts","playwright-core@1.55.0"],{stdio:"inherit"});
-  execFileSync(process.execPath,["vendor/audio/pack.cjs"],{stdio:"inherit"});
-}
 // KeebLab · build: genera las dos versiones de la web a partir de src/ y vendor/
 //   index.html  -> un solo archivo autocontenido (para abrirlo con doble clic en el PC), con la traducción inglesa incrustada
 //   dist/       -> versión para el servidor en varios archivos: index.html ligero + assets/ con nombre por contenido
@@ -82,11 +76,3 @@ if(multi.includes("/*@"))throw new Error("dist/index.html: quedó una marca sin 
 put("index.html",multi);
 const first=files.filter(f=>!f[0].endsWith(".webp")&&!f[0].includes("three.")&&!f[0].includes("cherry.")&&!f[0].includes("kana.")&&!f[0].includes("geist-mono")&&!f[0].includes("/en.")).reduce((a,f)=>a+f[2],0);
 console.log("dist/: "+files.map(([r,n,z])=>`${r} ${kb(n)} (${kb(z)} gzip)`).join(" · ")+` · editor sin asistente ni 3D ≈ ${kb(first)} gzip`);
-
-if(process.env.GITHUB_ACTIONS==="true"){
- const paths=["vendor/audio/switches.bin","index.html","dist/index.html","dist/index.html.gz",...files.flatMap(x=>/\.(woff2|webp)$/.test(x[0])?[]:["dist/"+x[0],"dist/"+x[0]+".gz"])];
- for(const p of new Set(paths)){
-   const content=readFileSync(out(p));
-   console.log("KeebLabAsset",p,createHash("sha1").update("blob "+content.length+String.fromCharCode(0)).update(content).digest("hex"))
- }
-}

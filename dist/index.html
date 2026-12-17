@@ -14,9 +14,9 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <!-- Tipografías incluidas (Geist, Geist Mono y Bricolage Grotesque, licencia SIL OFL 1.1): funcionan sin internet -->
 <link rel="preload" href="assets/geist.c8397d9e0d.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/bricolage-grotesque.b33bd7c319.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/app.35101b9ff5.js" as="script">
+<link rel="preload" href="assets/app.65410f6c8f.js" as="script">
 <style id="fontcss">@font-face{font-family:"Geist";src:url(assets/geist.c8397d9e0d.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}@font-face{font-family:"Bricolage Grotesque";src:url(assets/bricolage-grotesque.b33bd7c319.woff2) format("woff2");font-weight:500 700;font-style:normal;font-display:swap}@font-face{font-family:"Geist Mono";src:url(assets/geist-mono.300ab8ba3f.woff2) format("woff2");font-weight:400 600;font-style:normal;font-display:swap}</style>
-<link rel="stylesheet" href="assets/styles.ac7a9805b3.css">
+<link rel="stylesheet" href="assets/styles.b25a9e1576.css">
 </head>
 <body>
 <!-- iconos: Lucide (ISC, https://lucide.dev) -->
@@ -65,6 +65,18 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <details class="ctl" id="secKb" open>
 <summary><h2><span class="n">1</span>Teclado</h2></summary>
 <div class="body">
+<div id="motionOptions" data-noi18n>
+<label class="lbl" for="assemblyMotion">Animación de montaje</label>
+<div class="assemblyOptions">
+<select id="assemblyMotion">
+<option value="auto">Según el sistema</option>
+<option value="on">Activada</option>
+<option value="off">Desactivada</option>
+</select>
+<button type="button" class="btn" id="replayAssembly">Repetir</button>
+</div>
+<p class="hint" id="motionHelp" hidden></p>
+</div>
 <label class="lbl">Tamaño</label>
 <div class="chips" id="size"></div>
 <label class="lbl">Formato</label>
@@ -140,6 +152,14 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <select id="plat" aria-label="Tipo de PCB"><option value="mx">Hot-swap MX (switches mecánicos)</option><option value="he">Magnético Hall effect (solo switches magnéticos)</option><option value="optical">Óptico propietario (solo sus switches)</option><option value="ec">Capacitivo EC/Topre</option></select>
 <p class="hint" id="platHint" style="margin-top:4px"></p>
 <div class="swcur" id="swCur"></div>
+<a id="boardRecording" data-noi18n hidden target="_blank" rel="noopener noreferrer"></a>
+<details id="ownStrike" data-noi18n>
+<summary>Usar mi grabación</summary>
+<p class="hint">Elige una pulsación aislada, sin música (hasta 10 s y 3 MB). Se guardan los primeros 200 ms del golpe en este dispositivo para este teclado y switch.</p>
+<input type="file" id="strikeFile" hidden accept="audio/*">
+<button type="button" class="btn" id="strikeChoose">Elegir audio</button>
+<button type="button" class="btn" id="strikeClear" hidden>Restablecer</button>
+</details>
 <label class="lbl">Stabs</label>
 <div class="seg" id="stab"><button data-v="screw">Atornillados</button><button data-v="clip">Clip-in</button><button data-v="plate">De placa</button></div>
 <select id="stabModel" aria-label="Modelo de stabs" style="margin-top:8px"></select>
@@ -390,7 +410,25 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 </div>
 </div>
 <!-- three.js r147 + OrbitControls + RoomEnvironment + SVGLoader (MIT, https://threejs.org): van como texto y solo se compilan al abrir el 3D -->
-<!-- Keyboard sounds in this folder (mx-blue, mx-brown, mx-red)
+<!-- Keyboard sounds from Mechvibes (https://mechvibes.com), Hai Nguyen, CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/ · trimmed, converted to PCM and processed.
+Additional recordings from kbsim (https://github.com/tplai/kbsim), trimmed and encoded as 24 kHz mono.
+Copyright (c) Thomas Lai
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Standalone audio assets under GPL-3.0, processed for playback:
+Razer Green (BlackWidow Elite) by Akira via sahaj-b/wayvibes, Apex Pro TKL V2 by Akira via
+nathan-fiscaletti/keyboardsounds and Akko Lavenders via LeanBitLab/LeanType-SoundPacks (Monkeytype).
+Audio sources, conversion script and full terms: https://github.com/Kaleibs/Keeblab/tree/main/vendor/audio
+https://www.gnu.org/licenses/gpl-3.0.html
+
+Original notice for the Clacketier distribution:
+Keyboard sounds in this folder (mx-blue, mx-brown, mx-red)
 
 These are real recordings of Cherry MX Blue, Brown and Red switches with ABS
 keycaps, cut from the "CherryMX Blue/Brown/Red - ABS keycaps" sound packs of the
@@ -445,10 +483,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  -->
-<script type="application/octet-stream" id="strikes" data-src="assets/cherry.cc36a098b9.bin"></script>
+<script type="application/octet-stream" id="strikes" data-src="assets/cherry.dfa4c0ca4a.bin"></script>
 <script type="text/plain" id="vendor3d" data-src="assets/three.d5ffc97169.js"></script>
 <!-- traducción inglesa (src/i18n-en.json): incrustada aquí en el archivo único; en dist/ va aparte y solo se descarga en inglés -->
 <script>if(document.documentElement.dataset.lang==="en")document.write('<script src="assets/en.de3919fc59.js"><\/script>')</script>
-<script src="assets/app.35101b9ff5.js"></script>
+<script src="assets/app.65410f6c8f.js"></script>
 </body>
 </html>
