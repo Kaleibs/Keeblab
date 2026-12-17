@@ -1038,6 +1038,7 @@ function drawSwitch(p,k,x,y,U){
   if(k.iso){cx=x+.875*U;cy=y+U}
   const co=.735*U;el("rect",{x:cx-co/2,y:cy-co/2,width:co,height:co,rx:1.2,fill:"#26282c"},p); // hueco de la placa
   if(hasStab(k)){ // stabs con su alambre
+    p=el("g",{"data-part":"stabs"},p);
     const off=stabOffset(k)*U,v=k.h>=2;
     for(const sg of[-1,1]){const sx=v?cx:cx+sg*off,sy=v?cy+sg*off:cy;
       el("rect",{x:sx-(v?10:6.5),y:sy-(v?6.5:10),width:v?20:13,height:v?13:20,rx:1.5,fill:"#26282c"},p);
@@ -1047,7 +1048,9 @@ function drawSwitch(p,k,x,y,U){
       else if(st.stab==="plate"){el("rect",{x:sx-(v?9:5.5),y:sy-(v?5.5:9),width:v?18:11,height:v?11:18,rx:2,fill:"none",stroke:"#c9ccd2","stroke-width":.8,"stroke-dasharray":"2 1.5"},p)}}
     const wpath=v?`M${cx+2} ${cy-off}Q${cx+11} ${cy-off} ${cx+11} ${cy-off+6}V${cy+off-6}Q${cx+11} ${cy+off} ${cx+2} ${cy+off}`:`M${cx-off} ${cy+2}Q${cx-off} ${cy+11} ${cx-off+6} ${cy+11}H${cx+off-6}Q${cx+off} ${cy+11} ${cx+off} ${cy+2}`;
     el("path",{d:wpath,fill:"none",stroke:"#55585e","stroke-width":2.4,"stroke-linecap":"round"},p);el("path",{d:wpath,fill:"none",stroke:"#dfe2e6","stroke-width":1.3,"stroke-linecap":"round"},p);
+    p=p.parentNode;
   }
+  p=el("g",{"data-part":"switches"},p);
   const hc=HOUSING[s.housing]||"#1d1d1f",clear=hc==="clear";
   const fill=clear?"rgba(222,230,238,0.62)":hc,edge=clear?"rgba(255,255,255,0.9)":shade(hc,-.4);
   const hs=.8*U,c=4.5,h2=hs/2;
@@ -1421,7 +1424,7 @@ function buildStaticUI(){
   ["accEsc","accEnter","accArrows"].forEach(id=>$("#"+id).addEventListener("change",e=>{st[id]=e.target.checked;render()}));
   $("#name").addEventListener("input",e=>{st.name=e.target.value;renderSoon(true);if(K3.screenTex&&st.screen==="name"){drawScreen(K3.screenTex.cv);K3.screenTex.tx.needsUpdate=true;K3.dirty=true}});
   $("#bg").innerHTML=BGS.map((b,i)=>`<option value="${i}">${b[0]}</option>`).join("");
-  initQuality();initKeyAudio();
+  initQuality();initKeyAudio();initAssemblyOptions();
   $("#camSel").addEventListener("change",e=>e.target.value==="port"?inspectPort():camTo(e.target.value));
   $("#bg").addEventListener("change",e=>{st.bg=+e.target.value;render(false,true)});
   // switches
@@ -1935,6 +1938,12 @@ function loop3D(){ // solo dibuja cuando algo cambia (cámara, animación, giro 
   let need=K3.dirty;
   if(K3.anim){const a=K3.anim;a.t=Math.min(1,(performance.now()-a.s)/(RM.matches?1:(a.dur||620)));const u=a.t,e=u*u*(3-2*u);
     cameraArc(a,e);if(a.t>=1)K3.anim=null;need=true}
+  // No consumir el montaje mientras se compilan los shaders o está oculta la pestaña.
+  if(K3.asm){
+    const a=K3.asm,now=performance.now();
+    a.s+=Math.max(0,now-a.frame-50);
+    a.frame=now;
+  }
   if(stepAsm())need=true;
   if(stepPress())need=true;
   if(need||K3.drag||K3.auto||K3.damping){
@@ -2033,6 +2042,7 @@ function build3D(){
   K3.built=after;
   if(mode&&K3.ov?._an){K3.ov._an.cancel();K3.ov.remove();K3.ov=null}
   assemble3D(resume?previous.mode:mode,resume?previous.s:undefined);
+  if(resume&&K3.asm)K3.asm.frame=previous.frame;
   if(first&&!RM.matches){
     const p1=K3.cam.position.clone(),t1=K3.ctl.target.clone(),off=p1.clone().sub(t1);
     off.applyAxisAngle(new THREE.Vector3(0,1,0),-.4).multiplyScalar(1.22);off.y*=1.08;
@@ -2101,6 +2111,7 @@ function render(skipInputs,backgroundOnly=false){
   if(!is3){$("#lightPanel").hidden=true;$("#lightButton").setAttribute("aria-expanded","false")}
   syncBase();
   $("#macro").hidden=!is3||st.view!=="switches"||!!K3.cmp;
+  syncAssemblyOptions();
   $("#kb").style.display=is3?"none":"";$("#three").hidden=!is3;$("#ctl3d").hidden=!is3;
 
   if(is3){if(!backgroundOnly||!K3.group)schedule3D()}else stop3D();
@@ -2676,6 +2687,44 @@ function mobInit(){
 
 /* ============ movimiento: curvas de easings.net ============ */
 const RM=matchMedia("(prefers-reduced-motion: reduce)");
+function assemblyEnabled(){
+  const choice=$("#assemblyMotion").value;
+  return choice==="on"||choice==="auto"&&!RM.matches
+}
+function syncAssemblyOptions(){
+  const en=I18N.lang==="en",mode=$("#assemblyMotion").value;
+  const help=$("#motionHelp"),replay=$("#replayAssembly");
+  const reduced=mode==="auto"&&RM.matches;
+  help.hidden=!reduced&&!K3.cmp;
+  help.textContent=K3.cmp?(en?"Exit comparison to replay assembly.":"Sal del comparador para repetir el montaje."):
+    reduced?(en?"Reduced motion is on. Choose On to allow assembly animations.":"El sistema reduce el movimiento. Elige Activada para ver el montaje."):"";
+  replay.disabled=!assemblyEnabled()||!!K3.cmp;
+  document.documentElement.classList.toggle("forceAssembly",mode==="on")
+}
+function initAssemblyOptions(){
+  const sel=$("#assemblyMotion"),replay=$("#replayAssembly"),en=I18N.lang==="en";
+  const saved=store.get("keeblab-assembly","auto");
+  if(["on","off","auto"].includes(saved))sel.value=saved;
+  if(en){
+    $("label[for=assemblyMotion]").textContent="Assembly animation";
+    [...sel.options].forEach((el,i)=>el.textContent=["System","On","Off"][i]);
+    replay.textContent="Replay"
+  }
+  function update(){
+    syncAssemblyOptions();
+    if(!assemblyEnabled()){
+      finishAssembly();KANIM.m3=null;KANIM.until=0;
+      $("#kb").querySelectorAll(".kin").forEach(g=>g.classList.remove("kin"))
+    }
+  }
+  sel.onchange=()=>{store.set("keeblab-assembly",sel.value);update();if(assemblyEnabled())replay.click()};
+  replay.onclick=()=>{
+    if(!assemblyEnabled()||K3.cmp)return;
+    kickAnim();
+    if(st.mode==="3d")schedule3D();else render()
+  };
+  RM.addEventListener("change",update);update()
+}
 const EASE={
   outQuint:x=>1-Math.pow(1-x,5),
   outExpo:x=>x===1?1:1-Math.pow(2,-10*x),
@@ -2699,9 +2748,27 @@ function accInit(){
     d._an.onfinish=()=>{if(closing)d.open=false;d.style.overflow="";d._an=null};
     d._an.oncancel=()=>{d.style.overflow=""}},true)}
 // teclas que caen en su sitio al cambiar de teclado, pack o tamaño (2D)
-function kbAnim(){const sig=[st.size,st.std,st.floating,st.view].join("|");if(sig!==KANIM.sig){KANIM.sig=sig;KANIM.until=Math.max(KANIM.until,performance.now()+320)}
-  if(RM.matches||performance.now()>KANIM.until)return;const pos={};buildLayout(st.size,st.std==="iso").keys.forEach(k=>pos[k.id]=k);
-  $("#kb").querySelectorAll("g[data-id]").forEach(g=>{const k=pos[g.getAttribute("data-id")];if(!k)return;g.style.setProperty("--d",Math.round(k.x*6+k.y*17)+"ms");g.classList.add("kin")})}
+function kbAnim(){
+  const sig=[st.size,st.std,st.floating,st.view].join("|"),now=performance.now();
+  const sw=st.sw.brand+"|"+st.sw.name,stab=st.stab+"|"+st.stabModel;
+  const full=sig!==KANIM.sig||now<KANIM.until;
+  const parts=[];
+  if(st.view==="switches"&&!full){
+    if(sw!==KANIM.flatSw)parts.push('[data-part="switches"]');
+    if(stab!==KANIM.flatStab)parts.push('[data-part="stabs"]')
+  }
+  Object.assign(KANIM,{sig,flatSw:sw,flatStab:stab});
+  if(!assemblyEnabled()||!full&&!parts.length)return;
+  const pos={};buildLayout(st.size,st.std==="iso").keys.forEach(k=>pos[k.id]=k);
+  $("#kb").querySelectorAll("g[data-id]").forEach(g=>{
+    const k=pos[g.getAttribute("data-id")];if(!k)return;
+    const groups=full?[g]:g.querySelectorAll(parts.join(","));
+    for(const node of groups){
+      node.style.setProperty("--d",Math.round(k.x*12+k.y*38)+"ms");
+      node.classList.add("kin")
+    }
+  })
+}
 // Se decide por las piezas que cambian, también al usar un preset guardado.
 function assemblyState(){
   const {sw,stab,stabModel,bg,...body}=st;
@@ -2728,8 +2795,8 @@ function assemblyDelays(points,spread){
   return points.map(p=>spread*(.43*(p.x-x0)/w+.57*(p.z-z0)/d))
 }
 function assemble3D(mode,start){
-  if(!mode||RM.matches||!K3.group)return;
-  const A={s:start??performance.now(),mode,sw:[],st:[],caps:[],lastShadow:-100};
+  if(!mode||!assemblyEnabled()||!K3.group)return;
+  const A={s:start??performance.now(),frame:performance.now(),mode,sw:[],st:[],caps:[],lastShadow:-100};
   const full=mode==="full",both=full||mode==="both";
   if((both||mode==="stabs")&&K3.stabG.length){
     const delay=assemblyDelays(K3.stabG.map(g=>g.position),both?275:350);
@@ -2776,7 +2843,7 @@ function finishAssembly(){
 }
 function stepAsm(){
   const A=K3.asm;if(!A)return false;
-  const t=RM.matches?Infinity:performance.now()-A.s;
+  const t=!assemblyEnabled()?Infinity:performance.now()-A.s;
   let done=true;
   if(A.sw.length){
     let changed=false;
@@ -2852,6 +2919,8 @@ function stepPress(){const P=K3.press;if(!P||!P.size)return false;const now=perf
   let changed=false;
   for(const [id,p] of P){
     if(p.down&&p.atBottom)continue;
+    // Incluso un toque más corto que un fotograma debe mostrar el fondo de la carrera.
+    if(!p.down&&!p.atBottom&&now>=p.tUp){p.tUp=now;p.atBottom=true}
     const a=pressAmt(p,now),dy=a*p.travel,end=!p.down&&now-p.tUp>216;
     changed=true;
     if(p.down&&a>=1){p.atBottom=true;K3.r.shadowMap.needsUpdate=true}
@@ -2894,7 +2963,7 @@ document.body.classList.add("boot");setTimeout(()=>document.body.classList.remov
   {const W=o=>function(...a){kickAnim();return o.apply(this,a)};applyPreset=W(applyPreset);applyKit=W(applyKit);randomBuild=W(randomBuild);wzApply=W(wzApply)}
   const rk=renderKeyboard;renderKeyboard=function(...a){
     const now=performance.now(),sig=[st.size,st.std,st.floating,st.view].join("|"),big=now<KANIM.until||now<(KANIM.fade||0)||(KANIM.sig&&sig!==KANIM.sig);
-    const h0=big?ghost2D(now<KANIM.until||sig!==KANIM.sig?460:300):null;
+    const h0=big&&(!assemblyEnabled()||st.view!=="switches"&&now>=KANIM.until)?ghost2D(now<KANIM.until||sig!==KANIM.sig?460:300):null;
     const r=rk.apply(this,a);kbAnim();
     if(h0){const stg=$("#stage"),h1=stg.getBoundingClientRect().height;if(Math.abs(h1-h0)>4&&stg.animate){if(stg._an)stg._an.cancel();
       stg._an=stg.animate({height:[h0+"px",h1+"px"]},{duration:330,easing:"cubic-bezier(.16,1,.3,1)"});stg._an.onfinish=()=>{stg._an=null}}}
