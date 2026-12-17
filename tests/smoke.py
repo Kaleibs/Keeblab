@@ -53,7 +53,9 @@ with sync_playwright() as p:
     pg.evaluate("st.mode='3d';render()")
     pg.wait_for_function("!!window.THREE&&K3.ok",timeout=60000)
     check("three_cargado_3d",True)
-    pg.wait_for_function("K3.ok&&K3.group&&!K3.asm",timeout=30000)
+    # SwiftShader puede tardar varios segundos por fotograma. El montaje limita
+    # su avance a 50 ms por cuadro, así que hay que esperar al final real.
+    pg.wait_for_function("K3.ok&&K3.group&&!K3.asm",timeout=90000)
     pr=pg.evaluate("()=>{build3D();if(K3.asm){K3.asm.s-=1e5;stepAsm()}const id=buildLayout(st.size,st.std==='iso').keys.find(k=>k.id&&!k.dev).id;press3D(id,true);const a=K3.press.size;press3D(id,false);return a===1&&K3.press.get(id).down===false}")
     check("pulsar_3d",pr,pr)
     assembly=pg.evaluate(pathlib.Path(__file__).with_name("assembly.js").read_text())
