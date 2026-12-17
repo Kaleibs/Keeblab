@@ -1,5 +1,5 @@
 // Banco local de pulsaciones, con reserva sintética para errores de red.
-// El retorno es siempre modelado. El audio sólo se abre con un gesto del usuario.
+// Retornos independientes, grabados o modelados. El audio sólo se abre con un gesto del usuario.
 const keyAudio={on:false,cache:new Map(),voices:new Set(),serial:0};
 function loadStrikes(){
   if(keyAudio.loading)return keyAudio.loading;
@@ -227,10 +227,30 @@ function voiceOf(sw){
   const cutoff=silent?1250:dark?3270:creamy?4650:crisp?10200:t==="C"?11000:sw.housing==="c"?9050:6800;
   return {pack,pitch,cutoff,silent,bar,magnetic,travel,tactile,force,hash}
 }
-function keyBuffer(ctx,state,wide,up,take=0){
+// En los bancos 5, 6 y 7 son Enter, Espacio y Retroceso. Solo Enter usa 5.
+// El Enter ISO comparte el golpe base con ANSI, con una cavidad y unos apoyos distintos.
+// [ranura, frecuencia relativa, caída en ms, intervalo entre apoyos en ms, corte relativo]
+const WIDE_KEYS={
+  space:     [6,.52,19,3.8,.72],
+  enterAnsi: [5,.84,12,2.1,.94],
+  enterIso:  [5,.73,15,2.9,.84],
+  bksp:      [7,.93,10,1.7,1.04],
+  shift:     [null,.77,13,2.5,.89],
+  numpad:    [null,.96,11,1.9,.98],
+  other:     [null,.88,12,2,.95]
+};
+function keyVoice(id,stab,iso){
+  if(id==="space"||id==="bksp")return id;
+  if(id==="enter")return iso?"enterIso":"enterAnsi";
+  if(!stab)return 0;
+  if(id==="lshift"||id==="rshift")return "shift";
+  return id.startsWith("kp")?"numpad":"other"
+}
+function keyBuffer(ctx,state,kind,up,take=0){
+  const wide=WIDE_KEYS[kind];
   const sw=state.sw,p=voiceOf(sw),sr=ctx.sampleRate,model=state.caseModel||state.kit||"";
   const key=JSON.stringify([model,state.size,sw.brand,sw.name,sw.type,sw.force,sw.bottom,sw.pre,sw.travel,sw.housing,
-    state.material,state.capMat,state.profile,wide&&state.stabModel,wide&&state.stab,wide,up,take,sr]);
+    state.material,state.capMat,state.profile,wide&&state.stabModel,wide&&state.stab,kind,up,take,sr]);
   if(keyAudio.cache.has(key))return keyAudio.cache.get(key);
   const random=studioRandom(p.hash+take*97+(up?201:0)),buf=ctx.createBuffer(1,Math.ceil(sr*.21),sr);
   const data=buf.getChannelData(0),metal=["brass","alu","ecoat"].includes(state.material);
@@ -238,30 +258,36 @@ function keyBuffer(ctx,state,wide,up,take=0){
   const [tune,filter,resonance,tail]=BOARD_AUDIO.get(model)||[small,metal?9000:6300,(metal?515:399)*small,metal?1.08:.87];
   const own=localRecording(state),direct=sampleFor(state),cherry=recordedSwitch(sw);
   const pack=direct||p.pack,source=keyAudio.packs?.get(pack);
-  const slot=wide===3?7:wide===2?6:wide?5:take%5;
-  let clip=source?.[(up?"r":"p")+slot]||source?.[up?"r0":"p"+take%5]||source?.p0;
-  if(up&&!source?.r0)clip=keyAudio.packs?.get(p.tactile?"holypanda":sw.type==="C"?"mxblue":"redink")?.["r"+slot]||keyAudio.packs?.get("redink")?.r0;
+  const slot=wide?.[0];
+  // Nunca usar p* para un retorno ni pedir Enter para Shift, +, 0 o Intro numérico.
+  let clip=up ? source?.["r"+(slot??0)]||source?.r0 :
+    source?.["p"+(slot??take%5)]||source?.["p"+take%5]||source?.p0;
   let rate=24000;
   if(cherry&&!up){
-    clip=keyAudio.bank?.[({"MX Red":0,"MX Brown":1,"MX Blue":2})[sw.name]*11+(wide?slot+3:take%8)];
+    const base=({"MX Red":0,"MX Brown":1,"MX Blue":2})[sw.name]*11;
+    clip=keyAudio.bank?.[base+(slot==null?take%8:slot+3)];
     rate=44100
   }
   if(own&&!up){clip=own;rate=24000}
   const fixed=direct||cherry,raw=own&&!up;
   const pitch=raw?1:(fixed?1:p.pitch)*(direct==="apex"?1:tune)*
     (state.capMat==="ABS"?1.024:.991)*({"sa":.91,"mt3":.94,"dsa":1.055,"oem":.983}[state.profile]||1);
-  const cutoff=raw?12000:Math.min(fixed?11800:p.cutoff,filter*(up?.84:1.04));
+  const cutoff=raw?12000:Math.min(fixed?11800:p.cutoff,filter*(up?.84:1.04))*(wide?.[4]??1);
   const strength=Math.min(1.13,.77+(Number(sw.bottom)||p.force+12)*.0035);
-  const amp=raw?.87:(up?.34:.76)*strength*(p.silent?.27:1);
+  const amp=raw?.87:(up?(p.silent?.26:.34):.76)*strength*(p.silent?.27:1);
   if(clip){
     const step=rate*pitch/sr,lp=1-Math.exp(-2*Math.PI*cutoff/sr);
     const decay=Math.exp(-(raw?0:p.silent?63:up?15:Math.max(0,1.08-tail)*19)/sr);
+    // Las tomas largas de estos tres bancos incluyen otro transitorio tardío.
+    // Cerrar el ataque con un fundido antes de que suene al mantener pulsada la tecla.
+    const end=!raw&&!up&&["green","apex","lavender"].includes(pack)?
+      Math.min(clip.length,rate*.063):clip.length;
     let low=0,envelope=amp;
     for(let i=0;i<data.length;i++){
-      const cursor=i*step,j=Math.floor(cursor);if(j>=clip.length-1)break;
+      const cursor=i*step,j=Math.floor(cursor);if(j>=end-1)break;
       const x=clip[j]+(clip[j+1]-clip[j])*(cursor-j);
       low+=lp*(x-low);
-      data[i]=(raw?x:low)*envelope;envelope*=decay
+      data[i]=(raw?x:low*Math.min(1,(end-cursor)/(rate*.006)))*envelope;envelope*=decay
     }
   }
   // Ataque y resonancia corta. Evitar el pitido tonal al final de las muestras.
@@ -278,31 +304,36 @@ function keyBuffer(ctx,state,wide,up,take=0){
     hit(impact,1600*pitch,.004,.145,2);hit(impact,710*pitch,.009,.12,.7);
     if(sw.type==="C")hit(.001,4000*pitch,.0035,.19,2.4)
   }
-  if(!raw&&direct!=="apex"){
+  if(!raw){
     if(!fixed&&!up&&p.tactile)hit(Math.min(.009,(+sw.pre||1.7)*.003),1090*pitch,.0027,.041,1.3);
     if(p.bar&&up)hit(.003,2940*pitch,.002,.048,1.45);
     if(!p.silent&&metal)hit(impact+.001,2520*pitch,.008,.003,1);
-    hit(impact,(wide===2?resonance*.54:wide?resonance*.78:resonance)*pitch,(wide?.014:.008)*tail,.037,1.15);
     if(wide){
-      const lubed=STAB_PROD.find(s=>s.id===state.stabModel)?.lube;
-      hit(impact+.003,2080*pitch,.005,lubed?.009:state.stab==="plate"?.042:.022,1.45)
-    }
+      const [,body,ms,gap]=wide,lubed=STAB_PROD.find(s=>s.id===state.stabModel)?.lube;
+      // El retorno golpea el tope superior. Menos cuerpo y apoyos más próximos.
+      const hz=resonance*body*pitch*(up?1.31:1),duration=ms*.001*tail*(up?.58:1);
+      const tick=(lubed?.009:state.stab==="plate"?.031:.018)*(up?.74:1);
+      hit(impact,hz,duration,up?.036:.064,.58);
+      hit(impact+.0008,hz*1.69,duration*.52,up?.026:.034,.85);
+      hit(impact+.0004,1740*body*pitch,.003,tick,1.2);
+      hit(impact+gap*(up?.0007:.001),2210*body*pitch,.0036,tick*.77,1.35)
+    }else if(direct!=="apex")hit(impact,resonance*pitch,.008*tail,.037,1.15)
   }
   let peak=0;for(const x of data)peak=Math.max(peak,Math.abs(x));
   if(peak>.92)for(let i=0;i<data.length;i++)data[i]*=.92/peak;
   if(keyAudio.cache.size>=32)keyAudio.cache.delete(keyAudio.cache.keys().next().value);
   keyAudio.cache.set(key,buf);return buf
 }
-function playKey(state,id,stab,up,delay=0){
+function playKey(state,id,stab,up,delay=0,iso=state.std==="iso"){
   if(!keyAudio.on||!keyAudio.ctx)return;
   const {ctx,out,voices}=keyAudio;
   try{
-    const v=ctx.createBufferSource(),wide=id==="space"?2:id==="bksp"?3:stab?1:0;
+    const v=ctx.createBufferSource(),kind=keyVoice(id,stab,iso);
     // Mantener el mismo timbre al repetir una tecla y alternar tomas cercanas.
     let slot=id.charCodeAt(0)%8;
     if(!up&&id===keyAudio.lastId)slot=(keyAudio.take+1)%8;
     if(!up){keyAudio.take=slot;keyAudio.lastId=id}
-    v.buffer=keyBuffer(ctx,state,wide,up,wide||up?0:slot);
+    v.buffer=keyBuffer(ctx,state,kind,up,kind||up?0:slot);
     v.playbackRate.value=localRecording(state)?1:.994+Math.random()*.012;
     if(voices.size>=16){const old=voices.values().next().value;old.stop();voices.delete(old)}
     v.connect(out);voices.add(v);v.onended=()=>{voices.delete(v);v.disconnect()};
@@ -312,5 +343,5 @@ function playKey(state,id,stab,up,delay=0){
 function testerSound(ids,up){
   if(!ids.length||!unlockSound())return;
   const k=TS.keys.find(k=>k.id===ids[0]);
-  if(k&&!k.dev)playKey(st,k.id,hasStab(k),up)
+  if(k&&!k.dev)playKey(st,k.id,hasStab(k),up,0,!!k.iso)
 }
