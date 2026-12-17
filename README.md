@@ -16,7 +16,9 @@ The demo repeats the same keystrokes with the keycaps on and off. Listen to the 
 
 Open **3D → Switches → Detail** and turn on **Sound**. Type on a physical keyboard or tap a switch to see it travel down and spring back up. You can also select **Listen** on a switch card or enable sound in the keyboard tester.
 
-The three Cherry models use 33 recorded downstrokes from Mechvibes with ABS keycaps, distributed by [Clacketier under the MIT license](vendor/audio/README.md). All releases and the other switch models are simulated. The browser synthesizes the sound if the samples are unavailable.
+The engine combines 33 Cherry key presses with 14 additional sample banks for presses and releases. The switch card labels recordings and simulations. For example, the Razer Green sample was recorded on a BlackWidow Elite. The Yunzii AL80 and Akko 5075B Plus use modeled sound. [Sources and licenses](vendor/audio/README.md).
+
+Open **Switches → Use my own recording** to add an isolated keystroke. KeebLab remembers the clip on this device for that keyboard and switch. **Reset** restores the bundled sound. Selected models also link to a video of the actual keyboard.
 
 [Listen to six switches in sequence · MP3](docs/keeblab-switches.mp3) plays MX Red, MX Brown, MX Blue, Oil King, Box Jade and MX Silent Red in that order.
 
@@ -27,6 +29,8 @@ The three Cherry models use 33 recorded downstrokes from Mechvibes with ABS keyc
 | ![MX Red switches settling into the plate in a diagonal wave](docs/media/switches.gif) | ![Bento keycaps dropping onto the switches and settling into place](docs/media/keycaps.gif) |
 
 Pick a different set in **Keycaps** to see it drop into place. In **Switches** view, changing switches or stabilizers animates just the parts you replaced. The GIFs play at half speed. The app respects the system setting for reduced motion.
+
+Under **Keyboard → Assembly animation**, select **On** to allow assembly even when the system requests reduced motion. **Replay** runs it again. The default follows your system preferences.
 
 ## Compare two keyboards at the same scale
 
@@ -176,14 +180,14 @@ For debugging, run `npm run build:dev` and add `?debug` to the URL to check shad
 
 ## Performance
 
-The [dist/](dist/) server build loads about **209 KB compressed** for the Spanish editor, plus the monospace font when needed. Assets use content hashes for caching. The browser revalidates `index.html` (13 KB compressed) on each visit.
+The [dist/](dist/) server build loads about **214 KB compressed** for the Spanish editor, plus the monospace font when needed. Assets use content hashes for caching. The browser revalidates `index.html` (13 KB compressed) on each visit.
 
 | Resource | Loaded when | Approx. size |
 | --- | --- | ---: |
 | Wizard images | Opening the wizard | 32 KB |
 | Translation | Using English | 50 KB |
 | Three.js and geometry | Opening 3D | 185 KB |
-| Audio samples | Enabling sound | 160 KB |
+| Audio samples | Enabling sound | 394 KB |
 | Japanese glyphs | Used in a build | 13 KB |
 
 The viewer stops drawing when the scene is still. If the GPU struggles, it lowers resolution during movement and restores detail once the view settles. The single-file build bundles the assets for offline use.

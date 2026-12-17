@@ -1,3 +1,21 @@
+Keyboard sounds from Mechvibes (https://mechvibes.com), Hai Nguyen, CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/ · trimmed, converted to PCM and processed.
+Additional recordings from kbsim (https://github.com/tplai/kbsim), trimmed and encoded as 24 kHz mono.
+Copyright (c) Thomas Lai
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Standalone audio assets under GPL-3.0, processed for playback:
+Razer Green (BlackWidow Elite) by Akira via sahaj-b/wayvibes, Apex Pro TKL V2 by Akira via
+nathan-fiscaletti/keyboardsounds and Akko Lavenders via LeanBitLab/LeanType-SoundPacks (Monkeytype).
+Audio sources, conversion script and full terms: https://github.com/Kaleibs/Keeblab/tree/main/vendor/audio
+https://www.gnu.org/licenses/gpl-3.0.html
+
+Original notice for the Clacketier distribution:
 Keyboard sounds in this folder (mx-blue, mx-brown, mx-red)
 
 These are real recordings of Cherry MX Blue, Brown and Red switches with ABS

@@ -65,6 +65,18 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
   <details class="ctl" id="secKb" open>
     <summary><h2><span class="n">1</span>Teclado</h2></summary>
     <div class="body">
+    <div id="motionOptions" data-noi18n>
+      <label class="lbl" for="assemblyMotion">Animación de montaje</label>
+      <div class="assemblyOptions">
+        <select id="assemblyMotion">
+          <option value="auto">Según el sistema</option>
+          <option value="on">Activada</option>
+          <option value="off">Desactivada</option>
+        </select>
+        <button type="button" class="btn" id="replayAssembly">Repetir</button>
+      </div>
+      <p class="hint" id="motionHelp" hidden></p>
+    </div>
     <label class="lbl">Tamaño</label>
     <div class="chips" id="size"></div>
     <label class="lbl">Formato</label>
@@ -142,6 +154,14 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
     <select id="plat" aria-label="Tipo de PCB"><option value="mx">Hot-swap MX (switches mecánicos)</option><option value="he">Magnético Hall effect (solo switches magnéticos)</option><option value="optical">Óptico propietario (solo sus switches)</option><option value="ec">Capacitivo EC/Topre</option></select>
     <p class="hint" id="platHint" style="margin-top:4px"></p>
     <div class="swcur" id="swCur"></div>
+    <a id="boardRecording" data-noi18n hidden target="_blank" rel="noopener noreferrer"></a>
+    <details id="ownStrike" data-noi18n>
+      <summary>Usar mi grabación</summary>
+      <p class="hint">Elige una pulsación aislada, sin música (hasta 10 s y 3 MB). Se guardan los primeros 200 ms del golpe en este dispositivo para este teclado y switch.</p>
+      <input type="file" id="strikeFile" hidden accept="audio/*">
+      <button type="button" class="btn" id="strikeChoose">Elegir audio</button>
+      <button type="button" class="btn" id="strikeClear" hidden>Restablecer</button>
+    </details>
     <label class="lbl">Stabs</label>
     <div class="seg" id="stab"><button data-v="screw">Atornillados</button><button data-v="clip">Clip-in</button><button data-v="plate">De placa</button></div>
     <select id="stabModel" aria-label="Modelo de stabs" style="margin-top:8px"></select>

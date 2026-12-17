@@ -1,5 +1,17 @@
-# Cherry MX ABS recordings
+# KeebLab audio
 
-Source package [Clacketier 0.1.0](https://www.npmjs.com/package/clacketier/v/0.1.0), directory `sounds/`, from Mechvibes. See [LICENSE.txt](LICENSE.txt). The license travels with both HTML builds.
+A sample identifies the switch or family in the recording. It is not a measurement of every keyboard equipped with it. YouTube references open externally and are never sampled or downloaded by KeebLab.
 
-The bank concatenates the original PCM frames of the mono 44,100 Hz WAVs without re-encoding. Each clip starts with an unsigned little-endian 16-bit frame count followed by signed little-endian 16-bit samples. In order, the folders are mx-red, mx-brown and mx-blue. Each contains key-1 through key-8, enter, space and backspace. The demo uses processed keystrokes, including synthesized release and case sounds.
+## Sources and credits
+
+- **Keyboard sounds from Mechvibes (https://mechvibes.com)** by Hai Nguyen. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), see the [upstream pack license](https://github.com/hainguyents13/mechvibes/blob/main/soundpacks/LICENSE). The 33 Cherry MX Red, Brown and Blue ABS presses came via [Clacketier 0.1.0](https://www.npmjs.com/package/clacketier/v/0.1.0). [Original notice](LICENSE.txt). Cut, faded, normalized and converted to mono. Each clip in `cherry.pcm` has a little-endian 16-bit sample count followed by 44.1 kHz mono PCM16.
+- [Thomas Lai, kbsim](https://github.com/tplai/kbsim/tree/ba103f3b0afa9dab80447aa2e7e2ed80b6bd80e4/src/assets/audio), [MIT](LICENSE.txt). Alpaca, Black Ink, Red Ink, Cream, MX Black, MX Brown, MX Blue, Holy Panda, Box Navy, Topre and Turquoise Tealios. Recorded returns and wide keys are used where available.
+- [Razer Green on BlackWidow Elite by Akira](https://github.com/sahaj-b/wayvibes/tree/ff2042eef16c94bda6b14d6f87dc9287ab75bcf3/soundpacks/Razer%20Green%20%28Blackwidow%20Elite%29%20-%20Akira), [SteelSeries Apex Pro TKL V2 by Akira](https://github.com/nathan-fiscaletti/keyboardsounds/tree/6785c7ac17b9f4db1f3d7f3d1d87a23067944517/keyboardsounds/profiles/apex-pro-tkl-v2) and [Akko Lavenders from Monkeytype via LeanType](https://github.com/LeanBitLab/LeanType-SoundPacks/tree/755459e08b2353e98afe1863819a699df96c3f32/packs/akko-lavenders). These audio assets and their adapted samples are distributed under [GPL-3.0](GPL-3.0.txt). The Razer Green recording is a switch reference for BlackWidow V3. The Akko Lavender sample is not a recording of a Cream Yellow keyboard.
+
+## Rebuilding the additional sample bank
+
+The [sources](sources/) include the original encoded audio clips as base64 in JSON. Changes made on 2026-12-17 include trimming silence, short fades, level matching, resampling to mono 24 kHz and 8-bit μ-law compression. The JSON directory in `switches.bin` indexes each clip by byte offset and sample count. The regular site build reads the ready-made banks without any audio tools.
+
+To regenerate the second bank, install Google Chrome, run `npm install --no-save playwright-core@1.55.0`, then run `node vendor/audio/pack.cjs` from the project root. Different browser decoders can give slightly different samples. Run `npm run build` to refresh both distributions.
+
+Custom recordings are clipped locally to 200 ms, stored separately per keyboard, material and switch in the browser, and never included in shared builds.

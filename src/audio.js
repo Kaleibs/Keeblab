@@ -18,31 +18,138 @@ function loadStrikes(){
       for(let i=0;i<n;i++,pos+=2)clip[i]=view.getInt16(pos,true)/32768;
       bank.push(clip)
     }
-    if(pos!==bytes.byteLength)throw Error();
+    const data=new Uint8Array(bytes,pos),end=data.indexOf(10);
+    if(end<0||end>10000)throw Error("Invalid sample header");
+    const directory=JSON.parse(new TextDecoder().decode(data.subarray(0,end)));
+    const pcm=data.subarray(end+1),expand=Float32Array.from({length:256},(_,i)=>
+      Math.sign(i-128)*Math.expm1(Math.abs(i-128)*Math.log(256)/127)/255);
+    const packs=new Map();
+    for(const [name,slots] of Object.entries(directory)){
+      const pack={};
+      for(const [slot,[offset,n]] of Object.entries(slots)){
+        if(offset<0||n<1||n>2880||offset+n>pcm.length)throw Error("Invalid sample range");
+        pack[slot]=Float32Array.from(pcm.subarray(offset,offset+n),v=>expand[v])
+      }
+      packs.set(name,pack)
+    }
+    keyAudio.packs=packs;
     keyAudio.bank=bank;keyAudio.cache.clear()
   })().catch(()=>{keyAudio.loading=null});
   return keyAudio.loading
 }
+// Las referencias de vídeo corresponden al modelo de teclado. No se descargan ni se usan para la síntesis.
+// tono del conjunto, corte (Hz), resonancia de la caja (Hz), duración relativa, vídeo
+const BOARD_AUDIO=new Map([
+  ["Yunzii AL80",             [.84, 3650, 330, .86,"-cJyCWQmfnc"]],
+  ["Yunzii B75 Pro",          [.93, 5120, 448, .78,"W2hgN7grVXE"]],
+  ["Yunzii AL71 (68%)",       [1.01,6900, 526, .94,"BjPvItlwCmk"]],
+  ["Akko 5075B Plus",         [.92, 4750, 392, .78,"3j254aHvdyQ"]],
+  ["Akko 3068B Plus",         [1.07,7800, 585,1.14,"1PbPqOyU2-E"]],
+  ["Razer BlackWidow V4 75%", [.99, 6400, 440, .79,"uas-6Tfw2iI"]],
+  ["Razer BlackWidow V3",     [1,   9950, 615,1.13,"PIgYINwoD04"]],
+  ["Razer Huntsman Mini",     [1.12,8250, 628, .66,"eJtlMc_Ig0w"]],
+  ["Razer Huntsman V3 Pro TKL",[1.08,8650,524, .79,"3JvhgI-rv8A"]],
+  ["Razer Huntsman V3 Pro Mini",[1.15,9700,674,.73,"txe6DKJ1kmE"]],
+  ["AULA F75",                [.86, 3900, 325, .75]],
+  ["AULA F75 Max",            [.89, 4280, 375, .80]],
+  ["Wooting 60HE",            [1.07,8600, 590,1.04]],
+  ["Wooting 80HE",            [.98, 6850, 438, .82]]
+]);
+const STOCK_AUDIO=new Map([
+  ["Cherry MX Black","mxblack"],["Kailh Box Navy","boxnavy"],
+  ["NovelKeys Cream","cream"],["Drop Invyr Holy Panda","holypanda"],
+  ["Razer Green","green"],["Akko CS Lavender Purple","lavender"]
+]);
+function sampleFor(state){
+  const sw=state.sw;
+  if(state.caseModel==="SteelSeries Apex Pro TKL"&&sw.brand==="SteelSeries"&&sw.name==="OmniPoint 2.0")return "apex";
+  return STOCK_AUDIO.get(sw.brand+" "+sw.name)
+}
 function recordedSwitch(sw){
   return sw.brand==="Cherry"&&["MX Red","MX Brown","MX Blue"].includes(sw.name)
 }
-function soundCaption(sw){
-  const en=I18N.lang==="en";
-  if(!keyAudio.bank)return en?"Synthesized":"Sintetizado";
-  return recordedSwitch(sw)?(en?"Recorded press · modeled release":"Pulsación grabada · retorno simulado"):
-    (en?"Modeled from samples":"Simulación con muestras")
+function soundCaption(state){
+  const en=I18N.lang==="en",name=sampleFor(state),sw=state.sw;
+  if(localRecording(state))return en?"Your recording · modeled release":"Tu grabación · retorno simulado";
+  if(!keyAudio.bank&&keyAudio.on)return en?"Synthesized":"Sintetizado";
+  if(name==="apex")return en?"Apex Pro TKL V2 sample · modeled release":"Muestra del Apex Pro TKL V2 · retorno simulado";
+  if(name==="green")return en?"Razer Green recorded on BlackWidow Elite":"Razer Green grabado en BlackWidow Elite";
+  if(name==="lavender")return en?"Akko Lavender sample · modeled release":"Muestra Akko Lavender · retorno simulado";
+  if(name)return en?"Switch samples · modeled case":"Muestras del switch · carcasa simulada";
+  if(recordedSwitch(sw))return en?"Recorded press · modeled release":"Pulsación grabada · retorno simulado";
+  return (en?"Simulation":"Simulación")+(state.caseModel?" · "+state.caseModel:"")
+}
+// Las muestras personales nunca se incluyen en un enlace o un archivo .keeblab.
+const ownAudio=new Map();
+function recordingId(s){
+  return "keeblab-clip-"+JSON.stringify([s.caseModel||s.kit||s.size,s.material,s.sw.brand,s.sw.name])
+}
+function localRecording(s){
+  const id=recordingId(s);
+  if(!ownAudio.has(id)){
+    let clip=null;
+    try{
+      const data=store.get(id,null);
+      if(typeof data==="string"&&data.length<=15000){
+        const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+        if(bytes.length&&!(bytes.length%2))clip=Float32Array.from(new Int16Array(bytes.buffer),v=>v/32768)
+      }
+    }catch{}
+    ownAudio.set(id,clip)
+  }
+  return ownAudio.get(id)
+}
+async function importStrike(file){
+  if(!file)return;
+  const en=I18N.lang==="en",id=recordingId(st);
+  try{
+    if(file.size>3000000)throw Error();
+    const buffer=await new OfflineAudioContext(1,1,24000).decodeAudioData(await file.arrayBuffer());
+    if(buffer.duration>10)throw Error();
+    const samples=buffer.getChannelData(0),abs=samples.map(Math.abs),peak=abs.reduce((m,x)=>Math.max(m,x),0);
+    if(!(peak>.002))throw Error();
+    const start=Math.max(0,abs.findIndex(x=>x>peak*.09)-44);
+    const clip=samples.slice(start,start+4800);
+    if(clip.length<240)throw Error();
+    for(let i=0;i<clip.length;i++)clip[i]*=.74/peak*Math.min(1,i/20,(clip.length-i-1)/240);
+    const pcm=Int16Array.from(clip,x=>Math.round(x*32767));
+    const saved=store.set(id,btoa(String.fromCharCode(...new Uint8Array(pcm.buffer))));
+    ownAudio.set(id,clip);keyAudio.cache.clear();
+    if(recordingId(st)===id){soundUI();if(keyAudio.on)previewSwitch(st)}
+    if(!saved)toast(en?"Recording kept for this session only":"Grabación disponible solo en esta sesión")
+  }catch{toast(en?"Choose a clear, isolated key press (up to 10 seconds, 3 MB).":"Elige una pulsación aislada y clara (máximo 10 s y 3 MB).")}
+}
+function initRecording(){
+  const file=$("#strikeFile"),reset=$("#strikeClear");
+  if(I18N.lang==="en"){
+    $("#ownStrike summary").textContent="Use my own recording";
+    $("#ownStrike p").textContent="Choose one clean press without music (max 10 s, 3 MB). The first 200 ms of the strike stay on this device for this keyboard and switch.";
+    $("#strikeChoose").textContent="Choose audio";reset.textContent="Reset"
+  }
+  $("#strikeChoose").onclick=()=>file.click();
+  file.onchange=()=>{importStrike(file.files[0]);file.value=""};
+  reset.onclick=()=>{
+    try{localStorage.removeItem(recordingId(st))}catch{}
+    ownAudio.delete(recordingId(st));keyAudio.cache.clear();soundUI()
+  }
 }
 function soundUI(){
   const en=I18N.lang==="en",label=en?"Sound":"Sonido";
   const hint=$("#swAudioLabel");
-  if(hint)hint.textContent=keyAudio.bank?soundCaption(st.sw):
-    recordedSwitch(st.sw)?(en?"Recorded press · modeled release":"Pulsación grabada · retorno simulado"):
-    (en?"Modeled sound":"Sonido simulado");
+  if(hint)hint.textContent=soundCaption(st);
+  $("#strikeClear").hidden=!localRecording(st);
+  const reference=$("#boardRecording"),id=BOARD_AUDIO.get(st.caseModel)?.[4];
+  reference.hidden=!id;
+  if(id){
+    reference.href="https://www.youtube.com/watch?v="+id;
+    reference.textContent=(en?"Real keyboard video · ":"Vídeo del teclado real · ")+st.caseModel;
+    reference.title=en?"YouTube · switch variant may differ":"YouTube · puede variar el switch de serie"
+  }
   for(const id of ["keySound","tsSound"]){
-    const button=$("#"+id),sw=(id==="keySound"&&K3.cmp?[K3.cmp.a,K3.cmp.b][K3.cmp.side||0]:st).sw;
+    const button=$("#"+id),board=id==="keySound"&&K3.cmp?[K3.cmp.a,K3.cmp.b][K3.cmp.side||0]:st,sw=board.sw;
     button.setAttribute("aria-pressed",String(keyAudio.on));
     button.querySelector("span").textContent=label;
-    button.title=label+" · "+sw.brand+" "+sw.name+(keyAudio.on?" · "+soundCaption(sw):"");
+    button.title=label+" · "+sw.brand+" "+sw.name+(keyAudio.on?" · "+soundCaption(board):"");
     button.setAttribute("aria-label",button.title)
   }
 }
@@ -52,7 +159,7 @@ async function previewSwitch(state){
   await loadStrikes();
   if(!keyAudio.on||token!==keyAudio.serial)return;
   soundUI();
-  toast(state.sw.brand+" "+state.sw.name+" · "+soundCaption(state.sw));
+  toast(state.sw.brand+" "+state.sw.name+" · "+soundCaption(state));
   playKey(state,"a",false,false);playKey(state,"a",false,true,.116)
 }
 function setSound(on){
@@ -60,6 +167,7 @@ function setSound(on){
   if(!on){++keyAudio.serial;silenceKeys()}
 }
 function initKeyAudio(){
+  initRecording();
   keyAudio.on=store.get("keeblab-sound",false)===true;
   soundUI();
   for(const button of [$("#keySound"),$("#tsSound")])button.onclick=e=>{
@@ -98,51 +206,65 @@ function unlockSound(){
 }
 
 // Ajustes auditivos relativos. No son mediciones de laboratorio.
+// Elegir una familia acústica antes de ajustar el tono. Cada grupo tiene
+// ataques separados y las vueltas se toman de otra grabación.
 function voiceOf(sw){
-  const type=sw.type,name=sw.name,silent=/^(SL|ST)$/.test(type)||/silent|silencioso/i.test(name);
-  const bar=type==="C"&&/box/i.test(name),thick=bar&&/jade|navy/i.test(name);
-  const deep=/oil king|ink black|milky yellow|rosewood|morandi|boba u4|alpaca|cream yellow/i.test(name);
-  const bright=/speed|silver|xinhai|hyacinth|magnetic jade|baby kangaroo/i.test(name);
-  const tactile=["T","ST","EC"].includes(type),exact=recordedSwitch(sw);
-  const group=type==="C"?2:tactile?1:0;
+  const name=sw.name,t=sw.type,silent=/^(SL|ST)$/.test(t)||/silent|silencioso|phoenix|fairy|zilents|roselios|boba u4$|deep sea|dolphin|frozen/i.test(name);
+  const tactile=["T","ST"].includes(t),force=Number(sw.force)||50,travel=Number(sw.travel)||4;
+  const bar=t==="C"&&/box/i.test(name);
+  const dark=/oil king|ink black|milky|rosewood|morandi|u4|black lotus|nixie|matcha|black pro|reaper|wisteria|gateron yellow/i.test(name);
+  const crisp=/speed|silver|xinhai|hyacinth|jade|mirror|baby kangaroo|ice|clear|white|piano/i.test(name);
+  const creamy=/cream|milk|kang white|smoothie|sakura|banana|mint|macchiato|gift|pom|botany|mocha/i.test(name);
+  const magnetic=t==="HE"||t==="AO",optical=/optical|óptico|opx/i.test(name);
   let hash=37;
   for(const c of sw.brand+" "+name)hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;
-  const force=+sw.force||50,travel=+sw.travel||4;
-  const pitch=exact?1:(deep?.83:thick?.88:bright?1.12:type==="EC"?.76:type==="HE"?1.05:1)*
-    (1+(.5-(hash%97)/97)*.042+(4-travel)*.045-(force-50)*.0014);
-  const cutoff=silent?1640:deep?3600:type==="EC"?2300:bright?10100:sw.housing==="c"?9050:6700;
-  const gain=(silent?.26:thick?1.22:1)*Math.min(1.13,.77+(+sw.bottom||force+12)*.0035);
-  return {hash,silent,bar,thick,deep,exact,group,pitch,cutoff,gain,travel,tactile}
+  let pack=t==="EC"?"topre":bar?"boxnavy":t==="C"?(/green/i.test(name)?"green":"mxblue"):
+    tactile?(/lavender|purple|ocean|lilac/i.test(name)?"lavender":/brown|orange|copper/i.test(name)?"mxbrown":"holypanda"):
+    magnetic||optical?(crisp?"turquoise":"apex"):dark?"blackink":creamy?"cream":crisp?"turquoise":
+    /red|pink|rose/i.test(name)?"redink":force>=58?"mxblack":"alpaca";
+  const pitch=(dark?.79:creamy?.90:crisp?1.13:t==="EC"?.91:magnetic?1.06:1)*
+    (1+(.5-(hash%97)/97)*.096+(4-travel)*.057-(force-50)*.0027);
+  const cutoff=silent?1250:dark?3270:creamy?4650:crisp?10200:t==="C"?11000:sw.housing==="c"?9050:6800;
+  return {pack,pitch,cutoff,silent,bar,magnetic,travel,tactile,force,hash}
 }
 function keyBuffer(ctx,state,wide,up,take=0){
-  const sw=state.sw,p=voiceOf(sw),sr=ctx.sampleRate;
-  const key=[sw.brand,sw.name,sw.type,sw.force,sw.bottom,sw.pre,sw.travel,sw.housing,
-    state.material,state.capMat,state.profile,wide&&state.stabModel,wide&&state.stab,wide,up,take,sr].join("|");
+  const sw=state.sw,p=voiceOf(sw),sr=ctx.sampleRate,model=state.caseModel||state.kit||"";
+  const key=JSON.stringify([model,state.size,sw.brand,sw.name,sw.type,sw.force,sw.bottom,sw.pre,sw.travel,sw.housing,
+    state.material,state.capMat,state.profile,wide&&state.stabModel,wide&&state.stab,wide,up,take,sr]);
   if(keyAudio.cache.has(key))return keyAudio.cache.get(key);
-  const random=studioRandom(p.hash+take*97+(up?201:0)),buf=ctx.createBuffer(1,Math.ceil(sr*.195),sr);
+  const random=studioRandom(p.hash+take*97+(up?201:0)),buf=ctx.createBuffer(1,Math.ceil(sr*.21),sr);
   const data=buf.getChannelData(0),metal=["brass","alu","ecoat"].includes(state.material);
-  const pitch=p.pitch*(up?1.24:1)*(state.capMat==="ABS"?1.025:1)*(state.profile==="sa"?.935:1);
-  const amp=p.gain*(up?.39:.77),slot=wide===3?10:wide===2?9:wide?8:take;
-  // El clic de la camisa se produce en la bajada. La barra del BOX
-  // también suena al volver, con un impacto más ligero.
-  const source=up&&p.group===2&&!p.bar?0:p.group;
-  const clip=keyAudio.bank?.[source*11+slot];
-  const impact=up?0:Math.min(.016,p.travel*.0026);
+  const compact=/^(40|60|65)/.test(state.size),small=compact?1.09:state.size==="100"?.9:1;
+  const [tune,filter,resonance,tail]=BOARD_AUDIO.get(model)||[small,metal?9000:6300,(metal?515:399)*small,metal?1.08:.87];
+  const own=localRecording(state),direct=sampleFor(state),cherry=recordedSwitch(sw);
+  const pack=direct||p.pack,source=keyAudio.packs?.get(pack);
+  const slot=wide===3?7:wide===2?6:wide?5:take%5;
+  let clip=source?.[(up?"r":"p")+slot]||source?.[up?"r0":"p"+take%5]||source?.p0;
+  if(up&&!source?.r0)clip=keyAudio.packs?.get(p.tactile?"holypanda":sw.type==="C"?"mxblue":"redink")?.["r"+slot]||keyAudio.packs?.get("redink")?.r0;
+  let rate=24000;
+  if(cherry&&!up){
+    clip=keyAudio.bank?.[({"MX Red":0,"MX Brown":1,"MX Blue":2})[sw.name]*11+(wide?slot+3:take%8)];
+    rate=44100
+  }
+  if(own&&!up){clip=own;rate=24000}
+  const fixed=direct||cherry,raw=own&&!up;
+  const pitch=raw?1:(fixed?1:p.pitch)*(direct==="apex"?1:tune)*
+    (state.capMat==="ABS"?1.024:.991)*({"sa":.91,"mt3":.94,"dsa":1.055,"oem":.983}[state.profile]||1);
+  const cutoff=raw?12000:Math.min(fixed?11800:p.cutoff,filter*(up?.84:1.04));
+  const strength=Math.min(1.13,.77+(Number(sw.bottom)||p.force+12)*.0035);
+  const amp=raw?.87:(up?.34:.76)*strength*(p.silent?.27:1);
   if(clip){
-    // Interpolación fraccional y amortiguación del plástico. La tapa al soltar
-    // tiene menos cuerpo, y su resonancia termina antes que la del fondo.
-    const rate=44100*pitch/sr,lp=1-Math.exp(-2*Math.PI*p.cutoff/sr);
-    const damping=Math.exp(-(up?62:p.silent?72:0)/sr);
-    let low=0,body=0,envelope=amp;
+    const step=rate*pitch/sr,lp=1-Math.exp(-2*Math.PI*cutoff/sr);
+    const decay=Math.exp(-(raw?0:p.silent?63:up?15:Math.max(0,1.08-tail)*19)/sr);
+    let low=0,envelope=amp;
     for(let i=0;i<data.length;i++){
-      const t=i*rate,j=Math.floor(t);if(j>=clip.length-1)break;
-      const x=clip[j]+(clip[j+1]-clip[j])*(t-j);
-      low+=lp*(x-low);body+=.09*(low-body);
-      const mix=p.exact&&!up?x:low+(p.deep?.39:up?-.52:0)*body;
-      data[i]=mix*envelope;envelope*=damping
+      const cursor=i*step,j=Math.floor(cursor);if(j>=clip.length-1)break;
+      const x=clip[j]+(clip[j+1]-clip[j])*(cursor-j);
+      low+=lp*(x-low);
+      data[i]=(raw?x:low)*envelope;envelope*=decay
     }
   }
-  // Ataque breve, resonancias no armónicas del conjunto, barra y muelle.
+  // Ataque y resonancia corta. Evitar el pitido tonal al final de las muestras.
   function hit(at,hz,decay,gain,noise){
     const first=Math.round(sr*at),omega=2*Math.PI*hz/sr,d=Math.exp(-1/(decay*sr));
     let env=amp*gain,low=0;
@@ -151,19 +273,20 @@ function keyBuffer(ctx,state,wide,up,take=0){
       data[i]+=env*(Math.sin((i-first)*omega)+noise*low)*Math.min(1,(i-first)/(sr*.00034))
     }
   }
+  const impact=up?0:Math.min(.016,p.travel*.0026);
   if(!clip){
-    hit(impact,1610*pitch,.004,.145,2);
-    hit(impact,680*pitch,.009,.12,.7);
-    if(p.group===2)hit(.001,4020*pitch,.0035,.19,2.4)
+    hit(impact,1600*pitch,.004,.145,2);hit(impact,710*pitch,.009,.12,.7);
+    if(sw.type==="C")hit(.001,4000*pitch,.0035,.19,2.4)
   }
-  if(!p.exact&&p.tactile)hit(Math.min(.009,(+sw.pre||1.7)*.003),1090*pitch,.0027,.057,1.3);
-  if(p.bar)hit(up?.003:.009,p.thick?2460:3820,.0028,.1,1.3);
-  if(!p.silent&&sw.type!=="EC")hit(impact+.001,metal?2870:2340,.016,.005,1);
-  hit(impact,(wide===2?226:wide?337:427)*pitch,wide===2?.022:.011,clip?.038:.14,.32);
-  hit(impact,(metal?822:591)*pitch,metal?.012:.006,.028,.53);
-  if(wide){
-    const lubed=STAB_PROD.find(s=>s.id===state.stabModel)?.lube;
-    hit(impact+.003,2080*pitch,.005,lubed?.013:state.stab==="plate"?.046:.029,1.45)
+  if(!raw&&direct!=="apex"){
+    if(!fixed&&!up&&p.tactile)hit(Math.min(.009,(+sw.pre||1.7)*.003),1090*pitch,.0027,.041,1.3);
+    if(p.bar&&up)hit(.003,2940*pitch,.002,.048,1.45);
+    if(!p.silent&&metal)hit(impact+.001,2520*pitch,.008,.003,1);
+    hit(impact,(wide===2?resonance*.54:wide?resonance*.78:resonance)*pitch,(wide?.014:.008)*tail,.037,1.15);
+    if(wide){
+      const lubed=STAB_PROD.find(s=>s.id===state.stabModel)?.lube;
+      hit(impact+.003,2080*pitch,.005,lubed?.009:state.stab==="plate"?.042:.022,1.45)
+    }
   }
   let peak=0;for(const x of data)peak=Math.max(peak,Math.abs(x));
   if(peak>.92)for(let i=0;i<data.length;i++)data[i]*=.92/peak;
@@ -175,9 +298,12 @@ function playKey(state,id,stab,up,delay=0){
   const {ctx,out,voices}=keyAudio;
   try{
     const v=ctx.createBufferSource(),wide=id==="space"?2:id==="bksp"?3:stab?1:0;
-    if(!up&&!wide)keyAudio.take=((keyAudio.take??-1)+1)%8;
-    v.buffer=keyBuffer(ctx,state,wide,up,wide?0:keyAudio.take||0);
-    v.playbackRate.value=.986+Math.random()*.028;
+    // Mantener el mismo timbre al repetir una tecla y alternar tomas cercanas.
+    let slot=id.charCodeAt(0)%8;
+    if(!up&&id===keyAudio.lastId)slot=(keyAudio.take+1)%8;
+    if(!up){keyAudio.take=slot;keyAudio.lastId=id}
+    v.buffer=keyBuffer(ctx,state,wide,up,wide||up?0:slot);
+    v.playbackRate.value=localRecording(state)?1:.994+Math.random()*.012;
     if(voices.size>=16){const old=voices.values().next().value;old.stop();voices.delete(old)}
     v.connect(out);voices.add(v);v.onended=()=>{voices.delete(v);v.disconnect()};
     v.start(ctx.currentTime+delay)

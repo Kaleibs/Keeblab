@@ -16,7 +16,9 @@ La misma secuencia de teclas, primero con las keycaps puestas y después con los
 
 En **3D → Switches → Detalle**, activa **Sonido**. Escribe con tu teclado o toca un switch para ver cómo baja y vuelve a su posición. También puedes pulsar **Escuchar** en la ficha del switch o activar el sonido en el probador de teclado.
 
-Las pulsaciones de los tres modelos Cherry usan 33 muestras de Mechvibes grabadas con keycaps ABS y distribuidas por [Clacketier con licencia MIT](vendor/audio/README.md). El retorno de la tecla y los demás modelos se simulan. Si las muestras no están disponibles, el navegador sintetiza el sonido.
+El motor usa 33 pulsaciones Cherry y 14 bancos adicionales con muestras de pulsación y retorno. La ficha distingue las grabaciones de las simulaciones. Por ejemplo, el Razer Green se grabó en un BlackWidow Elite. El sonido de los Yunzii AL80 y Akko 5075B Plus se aproxima a partir de otras muestras. [Fuentes y licencias](vendor/audio/README.md).
+
+En **Switches → Usar mi grabación** puedes añadir una pulsación de tu teclado. KeebLab guarda el golpe en este dispositivo para esa combinación de teclado y switch. **Restablecer** recupera el sonido incluido. Algunos modelos también tienen un enlace a un vídeo del teclado real.
 
 [Escuchar seis switches seguidos · MP3](docs/keeblab-switches.mp3) incluye MX Red, MX Brown, MX Blue, Oil King, Box Jade y MX Silent Red, en ese orden.
 
@@ -27,6 +29,8 @@ Las pulsaciones de los tres modelos Cherry usan 33 muestras de Mechvibes grabada
 | ![Los switches MX Red encajan en la placa por filas en diagonal](docs/media/switches.gif) | ![Las keycaps Bento descienden sobre los switches y se asientan](docs/media/keycaps.gif) |
 
 Al elegir otro set en **Keycaps**, las teclas caen en diagonal. En la vista **Switches** puedes cambiar los switches o los estabilizadores y ver cómo se montan por separado. Los GIF se reproducen a media velocidad. La web respeta la preferencia del sistema para reducir el movimiento.
+
+En **Teclado → Animación de montaje**, elige **Activada** para ver el montaje aunque el sistema reduzca el movimiento. **Repetir** vuelve a montarlo. La opción predeterminada sigue los ajustes del sistema.
 
 ## Compara dos teclados a la misma escala
 
@@ -181,14 +185,14 @@ Para depurar, ejecuta `npm run build:dev` y añade `?debug` a la URL para compro
 
 ## Rendimiento
 
-La versión de servidor en [dist/](dist/) carga unos **209 KB comprimidos** para el editor en español, más la fuente monoespaciada cuando se usa. Los recursos con nombre basado en su contenido se guardan en caché. El navegador revalida `index.html` (13 KB comprimidos) en cada visita.
+La versión de servidor en [dist/](dist/) carga unos **214 KB comprimidos** para el editor en español, más la fuente monoespaciada cuando se usa. Los recursos con nombre basado en su contenido se guardan en caché. El navegador revalida `index.html` (13 KB comprimidos) en cada visita.
 
 | Recurso | Cuándo se carga | Tamaño aprox. |
 | --- | --- | ---: |
 | Imágenes del asistente | Al abrir el asistente | 32 KB |
 | Traducción | Al usar inglés | 50 KB |
 | Three.js y geometría | Al entrar en 3D | 185 KB |
-| Muestras de audio | Al activar el sonido | 160 KB |
+| Muestras de audio | Al activar el sonido | 394 KB |
 | Caracteres japoneses | Al usarlos | 13 KB |
 
 El visor deja de dibujar cuando la escena está quieta. Si la GPU necesita margen, reduce la resolución durante el movimiento y recupera el detalle al parar. La versión de un solo archivo incluye los recursos para usarlos sin conexión.
