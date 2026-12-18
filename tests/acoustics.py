@@ -59,7 +59,7 @@ def run(page, url, quick=False, log=print):
         check(abs_cap["centroid"] > pbt["centroid"] * 1.03 and abs_cap["hf"] > pbt["hf"], "cap material")
     # Lubricación del switch: el roce añade agudos y el retorno se suaviza al lubricar.
     lube = [M("lube " + l, acLube=l) for l in ["none", "factory", "hand"]]
-    check(lube[0]["press"]["hf"] > lube[1]["press"]["hf"] > lube[2]["press"]["hf"], "switch lube treble")
+    check(lube[0]["press"]["hf"] > lube[1]["press"]["hf"] > lube[2]["press"]["hf"], "switch lube treble " + "/".join(f"{m['press']['hf']:.4f}" for m in lube))
     check(lube[0]["release"]["rms"] > lube[2]["release"]["rms"] + 1, "switch lube release")
     # Estabilizadores: un cable en seco rebota y traquetea entre 1,8 y 4 kHz.
     rattle = {}
@@ -101,7 +101,7 @@ def run(page, url, quick=False, log=print):
         for (const sw of BASE_SW) { if (recordedSwitch(sw)) continue; const v = voiceOf(sw); (groups.get(v.pack) || groups.set(v.pack, []).get(v.pack)).push([sw, v]) }
         for (const list of groups.values()) for (let i = 1; i < list.length && out.length < n; i++) {
             const [a, va] = list[0], [b, vb] = list[i];
-            if (va.housing === vb.housing && Math.abs(va.tilt - vb.tilt) < 1) continue;
+            if (va.housing === vb.housing && Math.abs(va.tilt - vb.tilt) + Math.abs(va.shell - vb.shell) < 1) continue;
             out.push([a.name, b.name, vb.pitch / va.pitch])
         }
         return out
@@ -126,7 +126,11 @@ def run(page, url, quick=False, log=print):
     # Con el ratón: un clic en la keycap también la hunde y suena como la del teclado.
     rig.set(BOARD, keys=("space", "a"))
     for key in ("a", "space"):
-        clicked, typed = rig.click(key, "click " + key)["press"], rig.press(key, "type " + key)["press"]
+        # El clic suelta la tecla a los 102 ms: se comparan los primeros 70 ms (solo la pulsación)
+        # y se comprueba aparte que el retorno también suena.
+        clicked = rig.click(key, "click " + key, win=.07)
+        check(clicked["release"] is not None and clicked["release"]["rms"] > -70, f"mouse release {key}")
+        clicked, typed = clicked["press"], rig.press(key, "type " + key, win=.07)["press"]
         check(abs(clicked["centroid"] - typed["centroid"]) < .25 * typed["centroid"] and abs(clicked["rms"] - typed["rms"]) < 4,
               f"mouse {key} {clicked['centroid']:.0f}/{typed['centroid']:.0f}")
     # Datos de construcción (sin sonido): presets, kits, enlace y caché.

@@ -81,9 +81,9 @@
   const strip = m => m && Object.fromEntries(Object.entries(m).filter(([k]) => !["P", "mono"].includes(k)));
   // Separa la pulsación y la liberación de una toma grabada: cada buffer dura 210 ms y
   // la tecla se mantiene 300 ms, así que entre los dos hay silencio digital.
-  rig.cut = async name => {
+  rig.cut = async (name, win = .215) => {
     await rig.stop();
-    const { L, R, sr } = rig, thr = 1e-5, len = Math.round(sr * .215);
+    const { L, R, sr } = rig, thr = 1e-5, len = Math.round(sr * win);
     const loud = i => Math.abs(L[i]) + Math.abs(R[i]) > thr;
     // La escucha llega con unos milisegundos de retraso: si la grabación empieza con la cola
     // de la tecla anterior, se salta hasta 20 ms de silencio antes de buscar el nuevo golpe.
@@ -91,7 +91,16 @@
     if (loud(0)) { while (on < L.length && quiet < sr * .02) { quiet = loud(on) ? 0 : quiet + 1; on++ } }
     while (on < L.length && !loud(on)) on++;
     if (on >= L.length) throw Error("sin sonido: " + name);
-    let up = on + len; while (up < L.length && !loud(up)) up++;
+    // Retorno: el siguiente ataque, 13 dB más que 3 ms antes en bloques de 1 ms, aunque
+    // la cola de la pulsación siga sonando (un clic de ratón suelta la tecla a los 102 ms).
+    const n = Math.max(1, Math.round(sr * .001)), energy = i => { let e = 0; for (let j = i; j < i + n && j < L.length; j++) e += L[j] * L[j] + R[j] * R[j]; return e / n };
+    let pk = 0; for (let i = on; i < on + len && i < L.length; i += n) pk = Math.max(pk, energy(i));
+    const floor = Math.max(thr * thr, pk * 1e-5); // a menos de 50 dB del golpe: no una ondulación de la cola
+    // Un retorno que crece sobre la cola tarda unos milisegundos: se compara con 3 ms antes.
+    let up = on + len;
+    const back = [energy(up - 3 * n), energy(up - 2 * n), energy(up - n)];
+    while (up < L.length) { const e = energy(up); if (e > floor && e > back[0] * 20) break; back.shift(); back.push(e); up += n }
+    while (up > on + len && loud(up - 1) && energy(up - n) < energy(up)) up--;
     const seg = s => s < L.length ? metrics(L.subarray(s, Math.min(L.length, s + len)), R.subarray(s, Math.min(R.length, s + len)), sr) : null;
     const res = { press: seg(on), release: seg(up) };
     rig.m.set(name, res);

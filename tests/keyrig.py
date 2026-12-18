@@ -43,8 +43,21 @@ class Rig:
         """Carga un modelo (y switch o ajustes) y espera a que el 3D tenga esas teclas."""
         self.page.evaluate("s=>__rig.set(s)", {"board": board, "sw": sw, "set": fields})
         self.page.wait_for_function("ids=>__rig.ready(ids)", arg=list(keys), timeout=90000)
+        self.settle()
 
-    def press(self, key, name, hold=.3, tail=.32):
+    def settle(self, limit=15):
+        """Espera a que el reloj de audio avance al ritmo real. Tras reconstruir la escena, el 3D
+        por software (CI) puede dejar sin CPU al hilo de audio y pegar pulsación y retorno."""
+        end = time.time() + limit
+        while time.time() < end:
+            a = self.page.evaluate("[keyAudio.ctx.currentTime, performance.now()]")
+            self.page.wait_for_timeout(250)
+            b = self.page.evaluate("[keyAudio.ctx.currentTime, performance.now()]")
+            if b[0] - a[0] > .9 * (b[1] - a[1]) / 1000:
+                return
+        raise AssertionError("el reloj de audio no avanza al ritmo real")
+
+    def press(self, key, name, hold=.3, tail=.32, win=.215):
         """Pulsación con el teclado físico: baja la tecla, la mantiene y la suelta."""
         p, code = self.page, code_of(key)
         p.evaluate("__rig.arm()")
@@ -54,16 +67,21 @@ class Rig:
         p.wait_for_timeout(hold * 1000 - 60)
         p.keyboard.up(code)
         p.wait_for_timeout(tail * 1000)
-        return p.evaluate("n=>__rig.cut(n)", name)
+        return p.evaluate("([n,w])=>__rig.cut(n,w)", [name, win])
 
-    def click(self, key, name, tail=.5):
+    def click(self, key, name, tail=.5, win=.215):
         """Pulsación con el ratón sobre la keycap 3D (la aplicación la suelta a los 102 ms)."""
         p = self.page
         x, y = p.evaluate("id=>__rig.screenOf(id)", key)
         p.evaluate("__rig.arm()")
         p.mouse.click(x, y)
+        # La aplicación suelta la tecla con un temporizador; justo después de reconstruir la
+        # escena puede llegar tarde: se espera a que suba antes de dejar sonar la cola.
+        p.wait_for_function("k=>{const q=K3.press?.get(k);return q&&!q.down}", arg=key, timeout=10000)
         p.wait_for_timeout(tail * 1000)
-        return p.evaluate("n=>__rig.cut(n)", name)
+        hit = p.evaluate("keyAudio.lastId")
+        assert hit == key, f"el clic pulsó {hit}, no {key}"
+        return p.evaluate("([n,w])=>__rig.cut(n,w)", [name, win])
 
     def band(self, name, lo, hi, which="press"):
         return self.page.evaluate("([n,l,h,w])=>__rig.band(n,l,h,w)", [name, lo, hi, which])
