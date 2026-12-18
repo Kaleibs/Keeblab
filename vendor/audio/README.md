@@ -2,9 +2,22 @@
 
 A sample identifies the switch or family in the recording. It is not a measurement of every keyboard equipped with it. YouTube references open externally and are never sampled or downloaded by KeebLab.
 
-[Listening references by board and switch](REFERENCES.md) · [Test results and next steps](PROGRESS.md) · [Cherry / XDA / SA simulated comparison](Cherry-XDA-SA.wav)
+[Listening references by board and switch](REFERENCES.md) · [Test results and next steps](PROGRESS.md) · [Cherry / XDA / SA simulated comparison](Cherry-XDA-SA.wav) · [Rendered comparisons](comparativas/README.md)
 
 The cap model uses damped modes and decay at the original switch playback speed. Level matching is relative to each individual strike. The two Enter shapes share an underlying strike with different modeled bodies. Other stabilized keys use their own slots or a regular strike. Releases use separate clips where available and synthesis otherwise.
+
+### Acoustic engine v2 (2026-12-17)
+
+Every factor below changes the rendered buffer on its own and is covered by [tests/acoustics.py](../../tests/acoustics.py). It presses keys in the 3D view (keyboard and mouse), records what the app actually plays and checks the direction of each change (spectral centroid, band energy, decay time, level), not just that two sounds differ. All values are listening approximations derived from published build specs and comparison videos, not measurements.
+
+- **Switch.** Top housing, bottom housing and stem material (nylon, PA12, PC, POK, INK, POM, UHMW/PE; sourced for 27 switches) shape low mids at 520 Hz and the treble shelf from 3 kHz; box stems are tighter and brighter. Pitch is now limited to about ±6 % so switches sharing a recording differ in spectrum, not only in pitch. Silent, linear, tactile and clicky keep their natural level gaps (silent ≥ 8 dB quieter, clicky louder). Spring, lubrication (none, factory, hand-lubed) and tactile bump timing are modeled separately. A recording of the exact switch is never recolored by its housing.
+- **Build.** Plate (steel, aluminium, brass, carbon fibre, FR4, PC, POM, plateless), mount (tray, integrated, top, O-ring, gasket, leaf spring), foam (0–3 layers), case material and size. Each of the 78 prebuilt boards has a stock build in `BOARD_BUILD` (verified or estimated by product class); kits use their own spec sheet. Users can override plate, mount, foam, switch lube and stabilizer lube in *Build acoustics*; the choice is stored in share links.
+- **Key position.** Edge, middle and centre zones change cavity depth and decay (strongest on tray mounts), and live playback pans by column.
+- **Wide keys.** Space, Enter ANSI/ISO, Backspace, Shift and numpad keys get mass-dependent body, a low shelf scaled by keycap area relative to the recorded key, and stabilizer wire contacts; dry stabilizers add wire bounces, lubed ones attenuate the recorded rattle.
+- **Keycaps.** Profile modes plus material (PBT, ABS, pudding, jelly).
+- **Takes.** Each take varies level by about ±6 % and onset by ±0.15 ms. Synthetic contacts are aligned to the measured onset of the recording, so there is no double attack.
+
+[Comparisons](comparativas/README.md) are recorded by typing in the 3D view with `python tests/render_comparisons.py index.html --before before.html`. They are KeebLab's simulation, not recordings of the named keyboards.
 
 ## Sources and credits
 

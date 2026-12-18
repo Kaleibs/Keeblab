@@ -33,3 +33,89 @@ Revisión del 17 de diciembre de 2026. Se contrastaron títulos, descripciones y
 | Razer Green | V3 frente a [V3 Tenkeyless](https://www.youtube.com/watch?v=83C1GMDtJeA) y [BlackWidow Elite](https://www.youtube.com/watch?v=Lvx-TP26s0U) | Misma familia comercial, sin confirmar la generación exacta. En el segundo también suena un Huntsman Elite con Purple. |
 
 Para contrastar perfiles, Click and Thock prueba V3 Cream Yellow Pro con placa FR4 y teclas individuales [GMK](https://www.youtube.com/watch?v=teUx36lySu0&t=138s), [MT3](https://www.youtube.com/watch?v=teUx36lySu0&t=187s) y [SA](https://www.youtube.com/watch?v=teUx36lySu0&t=235s). Esa prueba no incluye XDA. La [comparativa Cherry, XDA y SA](PROGRESS.md) se generó en KeebLab.
+
+## Tanda 4 · Fabricantes prioritarios y construcción
+
+Revisión del 17 de diciembre de 2026 para el motor acústico v2. **Solo se consultaron títulos, descripciones y capítulos** de YouTube (sin escuchar, descargar ni medir el audio) y fichas técnicas de fabricantes, tiendas y análisis. Ningún vídeo entra en el banco. Cuando las fuentes discrepan se indica y el preset queda como *estimado*.
+
+### Mismo teclado y switch de serie
+
+| Preset | Referencia externa | Qué consta en la fuente |
+|---|---|---|
+| Akko 3068B Plus | [HN Keyboard Acoustics](https://www.youtube.com/watch?v=xyAZwd26WMA) | ISO alemán de serie con V3 Cream Yellow Pro, sin mods. Cubre la pareja pedida (Black & Gold sin confirmar en el título). |
+| Akko 3068B Plus (modificado) | [HN Keyboard Acoustics](https://www.youtube.com/watch?v=hZ3iQ2NAwDc) | Mismo autor con tape mod y estabilizadores lubricados: sirve de par antes/después de modificaciones. |
+| Yunzii AL71 | [KiKeys](https://www.youtube.com/watch?v=7y6LqOMGmkA) y [ClacKeyTech](https://www.youtube.com/watch?v=Vdeclh-O0ZU) | Crystal White de serie, sin mods declarados. |
+| Yunzii AL71 | [nainaigogo](https://www.youtube.com/watch?v=wEbwUf-P5U0) | Crystal White; la descripción cita placa de PC y espumas. |
+| AULA F75 | [Jur1cek](https://www.youtube.com/watch?v=efs36WEdby0) | Reaper de serie, Cherry PBT, sin mods. |
+| AULA F75 Max | [Jur1cek](https://www.youtube.com/watch?v=6BMfk0QjUKo) | De serie. [MechWhisper](https://www.youtube.com/watch?v=AHbpOXHaHoo) compara F75 Max y F75. |
+| Wooting 80HE | [SacredKeebs](https://www.youtube.com/watch?v=pCcPLR2GOio) | Lekker L60 V2 de serie. |
+| Keychron Q1 Pro | [Keychron](https://www.youtube.com/watch?v=E-kqnenvUYw) | Vídeo del fabricante con K Pro Red, Brown y Banana. |
+| Keychron K2 Pro, K8 Pro, V1, Q1 HE | [K2 Pro](https://www.youtube.com/watch?v=ywQ935J4qAo), [K8 Pro](https://www.youtube.com/watch?v=1U8AeV7oqCk) (Gateron G Pro), [V1](https://www.youtube.com/watch?v=liZp0GJk7jk), [Q1 HE](https://www.youtube.com/watch?v=azyf2E-9xCQ) | Vídeos del fabricante: material promocional, procesamiento desconocido. |
+| Keychron Q2 | [CapsuleCorpDude](https://www.youtube.com/watch?v=PemRhulQpDU) | Browns de serie. |
+| Glorious GMMK Pro | [Nát](https://www.youtube.com/watch?v=k8s2ntLdhW0) | Placa de aluminio, tape mod y Fox: **modificado**, no de serie. |
+| Glorious GMMK 2 65 % | [Nát](https://www.youtube.com/watch?v=03hdrP8G8E0) | El título dice Fox y la descripción Panda: switch sin confirmar. Placa integrada de aluminio. |
+
+### Mismo switch en otros montajes, mismos montajes con otros switches
+
+| Comparación | Referencia | Uso en el motor |
+|---|---|---|
+| V3 Cream Yellow Pro con GMK, MT3 y SA | [Click and Thock](https://www.youtube.com/watch?v=teUx36lySu0) | Dirección del cambio por perfil (ya enlazado arriba). |
+| Reaper en DZ60 (FR4), Tofu60 aluminio y tres perfiles | [Click and Thock](https://www.youtube.com/watch?v=nnRa7OGj72c) | Placa FR4 frente a carcasa de aluminio. |
+| Crescent, Ice Vein y Reaper en el F75 | [MechWhisper](https://www.youtube.com/watch?v=UIj5Wcjrapk) | Distintos switches, misma carcasa. |
+| 60HE: ABS de serie (tray) frente a Tofu60 de aluminio y nogal; lubricado frente a seco | [Wooting](https://www.youtube.com/watch?v=2GJEyTl2aNY) | Carcasa, montaje y lubricación por separado. |
+| 60HE: silicona frente a espuma | [Wooting](https://www.youtube.com/watch?v=n6k2mpfPSxs) | Efecto de las espumas. |
+| 60HE: placa de PC frente a acero | [Wooting](https://www.youtube.com/watch?v=EjIHyIxfUwA) | Orden de materiales de placa. |
+| 80HE: carcasa de ABS PCR frente a zinc | [Wooting](https://www.youtube.com/watch?v=ruiwKUdKLWc) | Material de carcasa. |
+| 80HE con varios switches, incluido Lekker V2 | [Wooting](https://www.youtube.com/watch?v=wYACSlhQg9E) | Distintos switches, misma carcasa. |
+| 60HE+ muy modificado con placa de aluminio | [VoldemarHardware](https://www.youtube.com/watch?v=MCbYPh5ii_k) | Solo como ejemplo de modificado. |
+| Switches K Pro | [Keychron](https://www.youtube.com/watch?v=yMyFXpRABF0) | Prueba de switches del fabricante. |
+
+### Fichas de construcción usadas en `BOARD_BUILD`
+
+Valores marcados como *contrastados* en la aplicación. Las fuentes son fichas del fabricante y análisis (rtings, akkogear.eu, keeb-finder, epomaker, ozokeyboards, wooting.io, notebookcheck, digitaltrends, techpowerup, mechanicalkeyboards.com, keychron.com, tomsguide, windowscentral, tomshardware, gloriousgaming.com).
+
+| Preset | Placa · montaje · espumas · estabs | Discrepancias |
+|---|---|---|
+| Akko 5075B Plus | PC · gasket · silicona + IXPE · lubricados | Algunas fichas citan placa de aluminio o Poron. Se usa la de la tienda de Akko. |
+| Akko 3068B Plus | acero · tray · espuma de panel y carcasa · sin lubricar | La placa no consta en ninguna ficha: acero estimado. |
+| AULA F75 / F75 Max | PC · gasket · 5 capas · lubricados | Carcasa de ABS. |
+| Wooting 60HE | acero SGCC · tray · Poron 4 mm + EPDM · lubricados | — |
+| Wooting 80HE | PC · gasket de silicona · EPDM · lubricados | El 80HE+ usa FR4. |
+| Yunzii AL71 | PC · gasket / leaf · Poron + PET · lubricados | TurboVS cita aluminio. |
+| Keychron Q1 Pro | PC · doble gasket · varias espumas · lubricados | — |
+| Keychron Q1 HE | aluminio · gasket de Poron · espuma acústica · lubricados | — |
+| Glorious GMMK Pro | aluminio · gasket · espuma · sin lubricar | — |
+| Glorious GMMK 2 65 % | aluminio · placa integrada · espuma · sin lubricar | — |
+| Glorious GMMK 3 Pro 75 % | aluminio · gasket · espumas · lubricados | — |
+| Keychron Q2 | sin decidir | rtings cita acero y el kit, aluminio: queda estimado. |
+
+### Avisos
+
+- **Colisión de nombres.** Yunzii llama Crystal White a un lineal de 45 gf y 3,3 mm en el AL71 ([Yunzii](https://www.youtube.com/watch?v=3jou34Q50Wc)) y a un táctil de 50 gf y 4,0 mm en el X75 ([Yunzii](https://www.youtube.com/watch?v=IpF0LgHOsZc)). El catálogo usa el lineal del AL71.
+- Ningún vídeo permite calibrar niveles absolutos: micrófono, escritorio y procesamiento desconocidos. Se han usado solo para el sentido de cada cambio (placa, espumas, montaje, lubricación).
+- Pendiente (tanda 7): resto de fabricantes del catálogo (Razer ya cubierto arriba, Corsair, Logitech, SteelSeries, Ducky, HyperX, Leopold, Varmilo, Epomaker, MonsGeek, ATK, NuPhy, marcas económicas).
+
+## Tanda 5 · Materiales de los switches
+
+Tabla `SW_MAT` del motor: tapa, base y tallo de 27 switches que antes sonaban "genéricos". Fichas y comparadores consultados el 17-12-2026; no se escuchó audio. Cuando las fuentes discrepan se toma la mayoría y se anota.
+
+| Switch | Tapa · base · tallo | Fuente y discrepancias |
+|---|---|---|
+| Gateron Oil King | nylon PA66 · INK · POM | [rtings](https://www.rtings.com/keyboard-switch/reviews/gateron/oil-king), [kbd.news](https://kbd.news/switch-comparison/gateron-oil-king-vs-gateron-ink-black-v2-13-72.html) |
+| Gateron Ink Black V2 / Ink Red V2 | INK · INK · POM | [kbd.news](https://kbd.news/switch/Gateron-Ink-Black-V2-72.html), [rtings](https://www.rtings.com/keyboard-switch/reviews/gateron/ink-black-v2). Ink Red por familia. |
+| JWK Alpaca V2, JWK Ultimate Black | PC · nylon · POM | [kbd.news](https://kbd.news/switch/Alpaca-V2-113.html), [comparación](https://kbd.news/switch-comparison/alpaca-v2-vs-JWK-Ultimate-Black-113-118.html). Alguna tienda da tapa de nylon al Alpaca. |
+| HMX Hyacinth V2 | PC · nylon · POM | [kbd.news](https://kbd.news/switch/HMX-Sillyworks-Hyacinth-V2-139.html) |
+| HMX Xinhai | PA12 · nylon · POM | [kbd.news](https://kbd.news/switch/HMX-Xinhai-light-switch-2.html) |
+| HMX Swift, HMX Cloud | PA12 · nylon · LY | [Swift](https://kbd.news/switch/HMX-Swift-V2-321.html), [Cloud](https://kbd.news/switch/hmx-cloud-42-switch-57.html), [Monaco Keys](https://monacokeys.de/en/products/hmx-cloud-v2-linear-switches). keeb-finder da tallo POM al Cloud V2. |
+| NovelKeys Cream, Kailh Box Cream | POM · POM · POM | [kbd.news](https://kbd.news/switch/Novelkeys-Cream-74.html), [Tom's Hardware](https://www.tomshardware.com/reviews/kailh-x-novelkeys-box-cream-mechanical-switches-review-soft-n-stable) |
+| KTT Kang White V3, KTT Rose | PC · nylon · POM | [kbd.news](https://kbd.news/switch-comparison/ktt-kang-white-v3-vs-ktt-rose-3-86.html). Thockking da base de PC al Kang White. |
+| Gazzew Boba U4 / U4T | plástico "boba" · "boba" · sin dato | [Milktooth](https://milktooth.com/comparisons/kang-white-vs-u4t) |
+| Durock Mocha Silk | POK · POK · POM | [kbd.news](https://kbd.news/switch/Durock-Mocha-Silk-268.html) |
+| Durock Koala | PC · nylon · POM | [kbd.news](https://kbd.news/switch/Durock-Koala-264.html) |
+| Durock Daybreak, HMX Sunset Gleam V2, TTC Gold Pink | PC · nylon · sin dato | [Milktooth](https://milktooth.com/comparisons/daybreak-vs-sunset-gleam), [Milktooth](https://milktooth.com/comparisons/gold-pink-vs-koala) (con incoherencias internas) |
+| Akko CS Lavender Purple, CS Rose Red | PC · nylon · POM | [gamerhardware](https://gamerhardware.org/compare/akko-cs-lavender-purple-vs-akko-cs-rose-red/): fuente secundaria única. |
+| Akko V3 Cream Yellow Pro / Cream Blue Pro | PC · nylon · POM en caja parcial | [kbd.news CYP](https://kbd.news/switch/Akko-Cream-Yellow-Pro-V3-5.html), [kbd.news CBP](https://kbd.news/switch/Akko-Cream-Blue-Pro-V3-6.html), [Milktooth](https://milktooth.com/comparisons/cream-blue-pro-vs-crystal-pro), [Canada Computers](https://www.canadacomputers.com/en/keyboard-switches/271200/akko-v3-linear-switches-creamy-yello-pro-45pieces-6925758625173.html). keeb-finder da base de PBT. |
+| Outemu Red, Brown, Blue | PC · nylon · sin dato | [kbd.news](https://kbd.news/switch/Outemu-Blue-352.html), [Milktooth](https://milktooth.com/comparisons/outemu-dustproof-blue-vs-outemu-red). Seguro en las Dustproof; las clásicas pueden variar. |
+| Cherry MX y MX2A | nylon · nylon | Carcasa PA66 de Cherry; las grabaciones reales de MX Red, Brown y Blue no se recolorean. |
+
+Sin dato y pendientes: Akko CS Ocean Blue, Everglide Oreo, Keygeek Y2X, HMX Sogurt V2, HMX Ash (orden de materiales sin etiquetar), Huano Sakura V2 (solo hay ficha de la V1), HMX Retro, JWK Lilac, Gateron Snowy, Akko Mirror, Botany y Penguin. Sin tabla, una tapa transparente se trata como PC sobre base de nylon, una lechosa como nylon y el resto queda neutro.
