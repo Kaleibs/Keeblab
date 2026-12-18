@@ -255,6 +255,15 @@ const SW_MAT=new Map([
 // densos y suaves; el plástico "boba" de Gazzew es el más blando y grave.
 const HOUSING_AC={nylon:[2,-2.2],pa12:[1.4,-1.2],pc:[-1,2.2],pok:[-.6,1.8],ink:[-.4,1.4],pom:[.6,.6],pe:[1.4,-.6],boba:[2.4,-2.6],mix:[0,0]};
 const STEM_AC={pom:[.3,-.2],ly:[-.3,.6],pok:[-.3,.6],pe:[.4,-.4]};
+// Materiales del switch grabado en cada toma del banco. El color de un switch que usa la
+// toma de otro es la diferencia entre sus materiales y los del grabado.
+const PACK_MAT={mxblack:["nylon","nylon"],mxbrown:["nylon","nylon"],mxblue:["nylon","nylon"],
+  redink:["ink","ink","pom"],blackink:["ink","ink","pom"],alpaca:["pc","nylon","pom"],cream:["pom","pom","pom"],
+  boxnavy:["pc","nylon"],turquoise:["pc","nylon"],lavender:["pc","nylon","pom"]};
+function materialAc(top,bottom,stem){
+  const [tb,tt]=HOUSING_AC[top]||HOUSING_AC.mix,[bb,bt]=HOUSING_AC[bottom]||HOUSING_AC.mix,[sb,sTilt]=STEM_AC[stem]||[0,0];
+  return {body:.4*tb+.6*bb+sb,tilt:.6*tt+.4*bt+sTilt}
+}
 function housingOf(sw){
   const n=(sw.note||"")+" "+sw.name,known=SW_MAT.get(sw.brand+" "+sw.name);
   let top,bottom,stem=known?.[2]||(/tallo (de )?POM|POM stem/i.test(n)?"pom":null);
@@ -270,8 +279,7 @@ function housingOf(sw){
   else if(sw.housing==="m")top=bottom="nylon";
   else top=bottom="mix";
   // La tapa radia sobre todo el chasquido (agudos); la base recibe el tope (graves).
-  const [tb,tt]=HOUSING_AC[top],[bb,bt]=HOUSING_AC[bottom],[sb,sTilt]=STEM_AC[stem]||[0,0];
-  return {label:top===bottom?top:top+"/"+bottom,body:.4*tb+.6*bb+sb,tilt:.6*tt+.4*bt+sTilt,top,bottom,stem}
+  return {label:top===bottom?top:top+"/"+bottom,...materialAc(top,bottom,stem),top,bottom,stem}
 }
 function voiceOf(sw){
   const name=sw.name,t=sw.type,silent=/^(SL|ST)$/.test(t)||/silent|silencioso|phoenix|fairy|zilents|roselios|boba u4$|deep sea|dolphin|frozen/i.test(name);
@@ -292,14 +300,20 @@ function voiceOf(sw){
   // Antes: hasta un 21 % de remuestreo. Ahora como mucho un 6 % y el resto en el espectro.
   const pitch=(dark?.95:creamy?.975:crisp?1.035:t==="EC"?.975:magnetic?1.015:1)*
     (1+(.5-(hash%97)/97)*.036+(4-travel)*.018-(force-50)*.0009);
-  const mat=housingOf(sw),housing=mat.label,hBody=mat.body,hTop=mat.tilt;
+  const mat=housingOf(sw),rec=PACK_MAT[pack]?materialAc(...PACK_MAT[pack]):{body:0,tilt:0};
+  // Material desconocido: suena como el switch grabado, sin corrección.
+  const known=mat.top!=="mix",housing=mat.label,hBody=known?mat.body-rec.body:0,hTop=known?mat.tilt-rec.tilt:0;
+  // "Cream" es a menudo solo el nombre de una serie (Akko V3 Cream: tapa de PC). El tono
+  // cremoso de POM solo se añade si el material no consta o si de verdad es POM; si no,
+  // ya lo da la toma y el material contrastado.
+  const soft=creamy&&(!SW_MAT.has(sw.brand+" "+name)||mat.top==="pom");
   // Tallo en caja (Kailh Box): apenas bailan, menos ruido grave de roce y un tope más definido.
   // Akko V3 Cream Yellow / Blue Pro: tallo de POM en caja parcial (kbd.news, Milktooth), a medio camino.
   const box=/\bbox\b/i.test(name)&&!bar?1:sw.brand==="Akko"&&/^V3 Cream (Yellow|Blue) Pro$/.test(name)?.5:0;
-  const body=(dark?2.6:creamy?1.5:crisp?-1:t==="EC"?1.8:0)+hBody-box*.8;
-  const tilt=(dark?-2.8:creamy?-1.4:crisp?2.4:t==="C"?1.2:magnetic?.6:0)+hTop+box*1.2;
-  const cutoff=silent?1250:dark?4200:creamy?6200:crisp?11000:t==="C"?11500:sw.housing==="c"?9800:8200;
-  return {pack,pitch,cutoff,silent,bar,clicky,magnetic,travel,tactile,force,hash,housing,body,tilt}
+  const body=(dark?2.6:soft?1.5:crisp?-1:t==="EC"?1.8:0)+hBody-box*.8;
+  const tilt=(dark?-2.8:soft?-1.4:crisp?2.4:t==="C"?1.2:magnetic?.6:0)+box*1.2;
+  const cutoff=silent?1250:dark?4200:soft?6200:crisp?11000:t==="C"?11500:sw.housing==="c"?9800:8200;
+  return {pack,pitch,cutoff,silent,bar,clicky,magnetic,travel,tactile,force,hash,housing,body,tilt,shell:hTop}
 }
 // En los bancos 5, 6 y 7 son Enter, Espacio y Retroceso. Solo Enter usa 5.
 // El Enter ISO comparte el golpe base con ANSI, con una cavidad y unos apoyos distintos.
@@ -712,10 +726,13 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     // Una toma del propio switch ya contiene su carcasa y su tallo: no se colorea otra vez.
     const genuine=direct||(cherry&&!up);
     eq(data,sr,"peak",520,.9,(genuine?0:p.body)+plateBody+(build.lube==="hand"?.8:0));
+    // La carcasa del switch (unos 15 mm de plástico) resuena entre 2 y 6 kHz: ahí se nota
+    // si la tapa es de PC, nylon o POM, por debajo del brillo general de la placa.
+    eq(data,sr,"high",2000,.7,genuine?0:p.shell);
     // El clic de un clicky se radia por encima de la placa: la construcción lo filtra menos.
     const reach=p.clicky&&!up?.45:1;
     eq(data,sr,"high",3000,.7,(genuine?0:p.tilt)+reach*(plateTop+caseTop*(1-isolation*.5)+foamTop-isolation*1.5+boardTilt)+
-      (state.capMat==="ABS"?1:state.capMat==="JEL"?1.6:state.capMat==="PUD"?.6:0)-(build.lube==="hand"?.9:0));
+      (state.capMat==="ABS"?1:state.capMat==="JEL"?1.6:state.capMat==="PUD"?.6:0)-(build.lube==="hand"?.9:build.lube==="factory"?.35:0));
     eq(data,sr,"peak",4200,1.4,foamPop+(build.plate==="steel"?.8:0));
     // El aislamiento del gasket suaviza los primeros milisegundos del impacto.
     if(isolation>0){
