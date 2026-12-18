@@ -58,11 +58,12 @@
   // el espectro usa L + R, cuya forma tampoco cambia con él.
   function metrics(L, R, sr) {
     const n = L.length, mono = new Float32Array(n);
-    let e = 0, late = 0, peak = 0, at = 0;
+    let e = 0, late = 0, peak = 0, at = 0, top = 0;
     for (let i = 0; i < n; i++) {
       const p = L[i] * L[i] + R[i] * R[i]; mono[i] = L[i] + R[i]; e += p;
       if (i > sr * .025) late += p;
       if (p > peak) { peak = p; at = i }
+      top = Math.max(top, Math.abs(L[i]), Math.abs(R[i]));
     }
     peak = Math.sqrt(peak);
     let first = 0, acc = 0, t95 = 0;
@@ -73,7 +74,7 @@
     for (let i = 1; i < P.length; i++) { const f = i * sr / 8192; total += P[i]; c += P[i] * f; wa += P[i] * aWeight(f) }
     return {
       P, sr, mono,
-      rms: 10 * Math.log10(e / n + 1e-20), rmsA: 10 * Math.log10(e / n * wa / total + 1e-20), peak, t95,
+      rms: 10 * Math.log10(e / n + 1e-20), rmsA: 10 * Math.log10(e / n * wa / total + 1e-20), peak: top, t95,
       attack: (at - first) * 1000 / sr, centroid: c / total, hf: bandOf(P, sr, 4000, sr / 2) / total,
       lowMid: bandOf(P, sr, 200, 700) / total, low: bandOf(P, sr, 150, 400) / total, late: late / e
     }

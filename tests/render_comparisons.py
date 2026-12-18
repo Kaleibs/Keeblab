@@ -73,7 +73,7 @@ def main():
           "panorama incluidos), mezclada a mono, 32 kHz y 16 bits. **Son la simulación de KeebLab, no grabaciones** de "
           "los teclados citados; las tomas de base son las del banco descrito en [README.md](../README.md).", "",
           "Las tablas miden una pulsación aislada de cada tecla (mantenida 300 ms): RMS, RMS con ponderación A (la RMS "
-          "plana infravalora el clic de un clicky, entre 2 y 5 kHz), pico, ataque del 10 % al pico, T95 hasta el 95 % "
+          "plana infravalora el clic de un clicky, entre 2 y 5 kHz), pico del canal más alto (1 = fondo de escala), ataque del 10 % al pico, T95 hasta el 95 % "
           "de la energía, centroide espectral y fracción de energía en 150–400 Hz y por encima de 4 kHz.", ""]
     errors = []
     with sync_playwright() as p:
@@ -101,7 +101,7 @@ def main():
             rows += measure(rig, board, ["a", "space", "enter"])
         write(out / "carcasas.wav", parts)
         md.append(table("Mismo switch en distintas carcasas", f"[carcasas.wav](carcasas.wav) · {CYP} en la construcción de serie "
-                        "de cada modelo (placa, montaje, espumas, estabilizadores): cuatro letras, Espacio y Enter.", rows))
+                        "de cada modelo (placa, montaje, espumas, estabilizadores) y su distribución de serie: cuatro letras, Espacio y Enter.", rows))
         # 3 · Distintos switches en la misma carcasa.
         parts, rows = [], []
         for sw in [CYP, "Oil King", "MX Red", "MX Brown", "Holy Panda X", "MX Blue", "Box Jade", "Fairy"]:
@@ -111,12 +111,12 @@ def main():
         write(out / "switches.wav", parts)
         md.append(table("Distintos switches en el mismo teclado", "[switches.wav](switches.wav) · Akko 5075B Plus de serie, cuatro "
                         "letras por switch. MX Red, MX Brown y MX Blue usan grabaciones reales de esos switches (banco "
-                        "Mechvibes); el resto parte de la toma más próxima del banco.", rows))
+                        "Mechvibes); el resto parte de la toma más próxima del banco. Fairy es un lineal silencioso.", rows))
         # 4 · Teclas grandes: ahora, con estabilizadores secos y (si se da) el motor anterior.
         wide = ["space", "enter", "bksp", "lshift", "a"]
         parts, rows = [], []
         for label, fields in [("ahora", {}), ("ahora, estabs secos", {"acStab": "no"})]:
-            rig.set("5075B Plus", sw=CYP, keys=keys, **fields)
+            rig.set("5075B Plus", sw=CYP, keys=keys, std="ansi", **fields)
             parts.append(block(rig, wide))
             rows += measure(rig, label, wide)
         write(out / "teclas-grandes.wav", parts)
@@ -124,12 +124,12 @@ def main():
             old_page = b.new_page(viewport={"width": 1400, "height": 900})
             old_page.on("pageerror", lambda e: errors.append(str(e)))
             old = Rig.open(old_page, pathlib.Path(a.before).resolve().as_uri())
-            old.set("5075B Plus", sw=CYP, keys=keys)
+            old.set("5075B Plus", sw=CYP, keys=keys, std="ansi")
             write(out / "teclas-grandes-antes.wav", [block(old, wide)])
             rows = measure(old, "antes", wide) + rows
         md.append(table("Teclas grandes antes y después", "[teclas-grandes.wav](teclas-grandes.wav) (motor nuevo, de serie y "
                         "con estabilizadores sin lubricar) y [teclas-grandes-antes.wav](teclas-grandes-antes.wav) (motor de "
-                        "main) · Akko 5075B Plus: Espacio, Enter, Retroceso, Shift y una letra.", rows))
+                        "main) · Akko 5075B Plus en ANSI (Shift izquierdo de 2,25u con estabilizador): Espacio, Enter, Retroceso, Shift y una letra.", rows))
         # 5 · Escritura continua: una frase tecleada a ritmo humano, con una corrección.
         rig.set("5075B Plus", sw=CYP, keys=keys)
         text = list("hola esto es keeblab y suena como un teclado de verda") + ["bksp", "bksp"] + list("ad") + ["enter"]
