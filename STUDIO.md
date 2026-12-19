@@ -48,3 +48,9 @@ La [referencia del 5075B Plus](https://www.youtube.com/watch?v=n8gcLIyMNUQ) es p
 ### Verificación de la distribución
 
 Artefactos regenerados en 2446fa3. Los seis gzip se descomprimieron y coincidieron byte por byte con sus archivos fuente. Pasó la navegación en 2D y 3D de tests/qa.py en los cuatro casos ES/EN y escritorio/móvil emulado. Entorno Windows, Chrome con SwiftShader. En esta sesión se usó una tubería local para el bucle de eventos de Python y se probó dist con rutas de Playwright a archivos locales. Sin despliegue.
+
+### Cierre de la tanda
+
+tests/qa.py index.html terminó con código 0, incluida la regresión acústica completa por pulsaciones 3D con 68 switches, 12 parejas, teclado y ratón. La validación de catálogo recorrió 162 entradas, 160 modelos de base (72 aproximados) y 197 switches. Durante la ejecución se terminó de ajustar el desplazamiento del comparador móvil y el intercambio de perfiles. Se repitió la prueba específica de A/B con los archivos finales en dist y en el HTML autónomo. La suite completa de Python no se ejecutó sobre dist.
+
+Para la siguiente tanda, priorizar las geometrías de base aún aproximadas y contrastar el Rainy con una unidad física. Mantener el audio de vídeo como enlace hasta tener una autorización verificable.
