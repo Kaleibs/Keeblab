@@ -67,3 +67,38 @@ Rama `feat/acoustic-engine-v2` desde `040cdd7` (main tras la PR #4). Sin desplie
 - Materiales sin fuente para unos 30 switches (lista en REFERENCES.md, Tanda 5); la construcción de 66 presets es estimada.
 - La ponderación A no es sonoridad percibida: el clic de un clicky se mide con la columna RMS A.
 - **Siguiente:** tanda 7 (fabricantes restantes), materiales pendientes y escucha de las comparativas contra las referencias documentadas.
+
+## 5 · Grabaciones reales con licencia, indicador y modelos nuevos (tanda 6, 2026-12-19)
+
+### Qué cambia
+
+- **Indicador de procedencia.** El panel del switch, la lista de switches (etiquetas «🎙 grabado» y «🎙 familia») y la acústica 3D dicen si suena la grabación de ese switch, la de una versión hermana o una aproximación, y de qué grabación parte. Recuento en el catálogo de 195 switches: 10 reales, 6 de familia y 179 aproximados (más el Reaper de serie del AULA, que suena con su grabación real).
+- **Grabaciones con licencia.** Tres paquetes nuevos de [button-sounds](https://github.com/joshwcomeau/button-sounds) de Josh Comeau (MIT): Reaper en un Leobog Hi75, Raspberry en un NuPhy Halo75 V2 y «Silent Pink» en un UHK 60 v2. Todos con pulsación y retorno; el Halo75 incluye además un Shift estabilizado, que se usa para Enter y Retroceso. Desde ahora suenan con su grabación real el AULA F75 / F75 Max (Reaper de serie), el nuevo switch Leobog Reaper y el NuPhy Raspberry. Kailh Box Silent Pink sale como familia, porque la fuente no dice el fabricante.
+- **Fuentes revisadas y descartadas.** Casi todos los paquetes comunitarios de Mechvibes marcados como CC0, MIT o CC BY están recortados de sound tests de YouTube cuyos autores no los licenciaron, así que no se usan. YouTube sigue siendo solo una referencia de escucha enlazada; se añaden el AL66 y el Wood68.
+- **Modelos nuevos.**
+  - 10 teclados montados: Yunzii AL66, MelGeek Viva63 HE, ATK RS6+, Qwertykeys QK60 HE, Womier SK75 TMR, PMO Wave 75 Pro, Luminkey80 MK II, Yunzii Wood68, IQUNIX EC75 y MelGeek Real81.
+  - 2 kits: Qwertykeys QK65 MK3 y Aiglatson Studio Vella 60 PE.
+  - Cada modelo tiene su construcción acústica, base 3D aproximada, fuentes en REFERENCES.md y textos en inglés.
+  - Los Tofu ya estaban: Tofu60 2.0, Tofu60 3.0, Redux V2 y Tofu65 2.0.
+  - El «Weikav EG76» no existe en ninguna fuente; Weikav solo tiene el EG75.
+
+### Pruebas
+
+- Banco: los 14 paquetes anteriores no cambian (comprobado byte a byte). Rehacer el banco desde el JSON da un archivo idéntico. La cabecera ocupa menos de 10000 bytes.
+- Pulsaciones reales en la vista 3D, ANSI (RMS de 70 ms al bajar / al soltar):
+
+| Montaje | Tecla A | Espacio | Retorno |
+|---|---:|---:|---:|
+| F75 con Reaper | −30,1 dB | — | −36,1 dB |
+| Halo75 V2 con Raspberry | −29,2 dB | −26,6 dB | −32,2 dB (Espacio) |
+| 5075B Plus con Box Silent Pink | −36,7 dB | — | −48,2 dB (Espacio) |
+
+  Pico máximo 0,76, sin recorte. El silencioso queda unos 7 dB por debajo de los lineales.
+- smoke en index.html y dist: OK. qa completa en las dos compilaciones: ver el commit de esta tanda.
+
+### Limitaciones y siguiente tarea
+
+- El Reaper y el Raspberry suenan con su propio montaje grabado y la carcasa simulada encima. En otro teclado, el carácter del Hi75 o del Halo75 se nota algo.
+- La placa o el montaje de Womier SK75 TMR, Luminkey80 MK II, Yunzii Wood68 e IQUNIX EC75 son estimados (marcados «e» en `BOARD_BUILD`). La columna de control del Viva63 se aproxima con la distribución 60%.
+- Con el reloj de audio de SwiftShader y la CPU cargada, el rig 3D puede no llegar al ritmo real. Las pruebas usan la GPU normal.
+- **Siguiente:** buscar más grabaciones con licencia (sobre todo de magnéticos y Akko), grabaciones propias con licencia del autor, y escuchar las comparativas contra las referencias.

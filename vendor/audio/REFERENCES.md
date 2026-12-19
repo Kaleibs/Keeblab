@@ -119,3 +119,40 @@ Tabla `SW_MAT` del motor: tapa, base y tallo de 27 switches que antes sonaban "g
 | Cherry MX y MX2A | nylon · nylon | Carcasa PA66 de Cherry; las grabaciones reales de MX Red, Brown y Blue no se recolorean. |
 
 Sin dato y pendientes: Akko CS Ocean Blue, Everglide Oreo, Keygeek Y2X, HMX Sogurt V2, HMX Ash (orden de materiales sin etiquetar), Huano Sakura V2 (solo hay ficha de la V1), HMX Retro, JWK Lilac, Gateron Snowy, Akko Mirror, Botany y Penguin. Sin tabla, una tapa transparente se trata como PC sobre base de nylon, una lechosa como nylon y el resto queda neutro.
+
+## Tanda 6 · Grabaciones con licencia y nuevos modelos
+
+### Grabaciones incorporadas al banco
+
+| Paquete | Teclado y switch | Origen | Licencia | Etiqueta en KeebLab |
+|---|---|---|---|---|
+| `reaper` | Leobog Hi75 con Leobog Reaper | [button-sounds, `hi75-*.wav`](https://github.com/joshwcomeau/button-sounds/tree/0bd72bd34e58ad6a7f2c1d4f2e42102b6bc62802/package/audio) | MIT (Josh Comeau) | real para AULA F75 / F75 Max (Reaper de serie) y Leobog Reaper |
+| `raspberry` | NuPhy Halo75 V2 con NuPhy Raspberry | ídem, `halo-*.wav` (incluye Shift estabilizado) | MIT | real para NuPhy Raspberry (Gateron) |
+| `silentpink` | UHK 60 v2 con "Silent Pink" | ídem, `uhk-*.wav` | MIT | familia para Kailh Box Silent Pink: la fuente no dice el fabricante |
+
+- Ficha del Reaper (lineal, 36 → 55 gf, preactuación 1,8 mm, recorrido 3,6 mm, tapa de PC, base de nylon, vástago de POM, lubricado de fábrica): [Epomaker](https://epomaker.com/es/products/leobog-reaper-switch-set), [WhatGeek](https://www.whatgeek.com/products/leobog-reaper-linear-switch), [keeb-finder](https://keeb-finder.com/switches/leobog-reaper-switch-set).
+- Medidas en la vista 3D, ANSI, 5075B Plus salvo indicación (RMS de 70 ms al bajar / retorno): F75 Reaper −30,1 / −36,1 dB; Halo75 V2 Raspberry −29,2 dB (Espacio −26,6 / −32,2); Box Silent Pink −36,7 dB (Espacio retorno −48,2), unos 7 dB por debajo de los lineales, como corresponde a un silencioso.
+
+### Fuentes descartadas
+
+- Paquetes comunitarios de Mechvibes marcados como CC0, MIT o CC BY: casi todos recortan sound tests de YouTube cuyos autores no los licenciaron. No se usan. Los sound tests de YouTube siguen siendo solo referencias de escucha enlazadas.
+
+### Fichas de los modelos nuevos
+
+| Modelo | Placa · montaje (`BOARD_BUILD`) | Fuentes |
+|---|---|---|
+| Yunzii AL66 | PC ranurada · gasket (v) | [Parka Blogs](https://www.parkablogs.com/content/review-yunzii-al66-cnc-aluminium-wireless-mechanical-keyboard), [Drop](https://drop.com/buy/yunzii-al66-knob-cnc-aluminum-wireless-mechanical-keyboard/details), [MechanicalKeyboards](https://mechanicalkeyboards.com/products/yunzii-al66-pink-aluminum) |
+| MelGeek Viva63 HE | FR4 · gasket de silicona (v) | [Digital Trends](https://digitaltrends.com/computing/melgeek-viva63-he-keyboard-review), [ProSettings](https://prosettings.net/reviews/melgeek-viva63/) |
+| ATK RS6+ | aluminio · tray (v) | [ATK](https://www.atk.store/nl/products/atk-rs6-plus-series-aluminum-magnetic-switch-keyboard), [XiaomiToday](https://xiaomitoday.com/?p=31944) |
+| Qwertykeys QK60 HE | aluminio · leaf-spring (v) | [TechXReviews](https://techxreviews.com/qwertykeys-qk60-he-review/), [keeb-finder](https://keeb-finder.com/keyboards/qk60-he-prebuilt-60-ansi-hall-effect-aluminium-keyboard) |
+| Womier SK75 TMR | aluminio · gasket (e: Womier no lo publica) | [Womier](https://womierkeyboard.com/products/womier-sk75-tmr-magnetic-keyboard), [Wccftech](https://wccftech.com/review/womier-sk75-tmr-review/) |
+| PMO Wave 75 Pro | FR4 · gasket (v) | [thephrasemaker](https://thephrasemaker.com/2026/06/22/pmo-wave-75-review/), [wiki de Wobkey](https://wiki.wobkey.com/en/Products/PMOKEY-Wave-75/Overview), [keeb-finder](https://keeb-finder.com/keyboards/pmokey-wave-75-pro-aluminum-wireless-keyboard) |
+| Luminkey80 MK II | POM · gasket (e: una sola ficha da POM) | [MechanicalKeyboards](https://mechanicalkeyboards.com/products/createkeebs-luminkey80-mk-ii-tri-mode-keyboard), [keeb-finder](https://keeb-finder.com/keyboards/createkeebs-luminkey80-mk-ii-tri-mode-keyboard) |
+| Yunzii Wood68 | PC · tray (e: la placa no consta) | [Yunzii](https://www.yunzii.com/blogs/news/yunzii-wood68-wireless-mechanical-keyboard-launch-a-new-chapter-of-the-wood-series), [KitGuru](https://www.kitguru.net/peripherals/keyboards/joao-silva/yunzii-wood-68-and-84-debut-with-tri-mode-connectivity-and-candy-linear-switches/) |
+| IQUNIX EC75 | aluminio · gasket (e: no constan) | [IQUNIX](https://iqunix.com/products/iqunix-ec75-hall-effect-keyboard), [TweakTown](https://www.tweaktown.com/reviews/11641/iqunix-ec75-hall-effect-gaming-keyboard-peak-gaming-performance/index.html) |
+| MelGeek Real81 | aluminio · gasket (v) | [PC Gamer](https://www.pcgamer.com/hardware/gaming-keyboards/melgeek-real81-review/), [HL Planet](https://www.hlplanet.com/melgeek-real81-review/), [MelGeek](https://melgeek.com/products/melgeek-real81-gaming-keyboard) |
+| Kits: Qwertykeys QK65 MK3 y Aiglatson Studio Vella 60 PE | según la ficha del kit | enlaces en el propio kit (`src`) |
+
+- Referencias de escucha nuevas (solo enlaces, comprobadas por oEmbed): Yunzii AL66 con Milk, [Side of Tech](https://www.youtube.com/watch?v=6PFf6i_b9wo); Yunzii Wood68 con Candy, [wabi sabi](https://www.youtube.com/watch?v=AXrd6T5kShk&t=170s), desde el minuto 2:50.
+- Tofu: el catálogo ya tenía Tofu60 2.0, Tofu60 3.0, Tofu60 Redux V2 y Tofu65 2.0, así que no se añade ninguno.
+- No se encontró ningún "Weikav EG76": la marca solo tiene el EG75 (HE). No se añade hasta confirmar el modelo.

@@ -60,6 +60,7 @@ const BOARD_VIDEOS=new Map([
   ["Yunzii AL80",["-cJyCWQmfnc","Cocoa Cream V2"]],
   ["Yunzii B75 Pro",["W2hgN7grVXE","Milk",106]],
   ["Yunzii AL71 (68%)",["BjPvItlwCmk","Crystal White"]],
+  ["Yunzii AL66",["6PFf6i_b9wo","Milk"]],["Yunzii Wood68",["AXrd6T5kShk","Candy",170]],
   ["Akko 5075B Plus",["n8gcLIyMNUQ","Black & Silver · V3 Cream Yellow Pro / Blue Pro"]],
   ["Akko 3068B Plus",["9SH6FB7TOsE","Jelly Black"]],
   ["Razer BlackWidow V4 75%",["txhcD_uL124","Orange"]],
@@ -496,7 +497,12 @@ const BOARD_BUILD=new Map([
   ["ATK RS6 Ultra",["fr4","gasket",2,1,"e"]],["ATK Edge 75 HE",["fr4","gasket",2,1,"e"]],
   ["8BitDo Retro Mechanical Keyboard",["steel","tray",1,0,"e"]],["8BitDo Retro 108",["steel","tray",1,0,"e"]],
   ["Qwertykeys Evo80",["pc","gasket",3,1,"e"]],["Evoworks Evo75",["pc","gasket",3,1,"e"]],
-  ["IQUNIX EZ80",["pc","gasket",3,1,"e"]],["IQUNIX ZX75",["pc","gasket",3,1,"e"]]
+  ["IQUNIX EZ80",["pc","gasket",3,1,"e"]],["IQUNIX ZX75",["pc","gasket",3,1,"e"]],
+  // Tanda 6. "v": placa y montaje documentados; "e": alguno de los dos estimado.
+  ["Yunzii AL66",["pc","gasket",3,1,"v"]],["MelGeek Viva63 HE",["fr4","gasket",2,1,"v"]],["ATK RS6+",["alu","tray",3,1,"v"]],
+  ["Qwertykeys QK60 HE",["alu","leaf",2,1,"v"]],["Womier SK75 TMR",["alu","gasket",2,1,"e"]],["PMO Wave 75 Pro",["fr4","gasket",3,1,"v"]],
+  ["Luminkey Luminkey80 MK II",["pom","gasket",2,1,"e"]],["Yunzii Wood68",["pc","tray",3,1,"e"]],["IQUNIX EC75",["alu","gasket",3,1,"e"]],
+  ["MelGeek Real81",["alu","gasket",3,1,"v"]]
 ]);
 // Las marcas de gama de entrada no suelen lubricar sus switches de serie.
 const DRY_SWITCHES=/^(Outemu|Mars Gaming|Krom|Tempest|Trust|Newskill|Royal Kludge|Redragon|HyperX)$/;
