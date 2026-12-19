@@ -1426,7 +1426,7 @@ function buildStaticUI(){
   $("#patOp").addEventListener("input",e=>{st.pat.op=+e.target.value;gUp()});
   document.querySelectorAll("[data-l]").forEach(e=>e.addEventListener(e.tagName==="SELECT"?"change":"input",()=>{const k=e.dataset.l;let v=e.value;
     if(k==="t")v=+v;if(k==="f"||k==="a")v=Number(v)||0;st.look[k]=v;if(k==="w"||k==="wf")st.customBase=true;render(k!=="scr")}));
-  {const brands=[...new Set(KITS.map(k=>k.b))];$("#kitSel").innerHTML=brands.map(b=>`<optgroup label="${b}">${KITS.map((k,i)=>k.b===b?`<option value="${i}">${k.b} ${k.m}${k.caseOnly?" · solo carcasa":""} · ${k.px?"":"~"}${fmtE(k.price)}</option>`:"").join("")}</optgroup>`).join("");}
+  {const brands=[...new Set(KITS.map(k=>k.b))];$("#kitSel").innerHTML=brands.map(b=>`<optgroup label="${b}">${KITS.map((k,i)=>k.b===b?`<option value="${i}">${k.b} ${k.m}${k.caseOnly&&!/solo carcasa/.test(k.m)?" · solo carcasa":""} · ${k.px?"":"~"}${fmtE(k.price)}</option>`:"").join("")}</optgroup>`).join("");}
   $("#kitSel").addEventListener("change",renderKitCard);renderKitCard();
   $("#kitB").addEventListener("click",()=>applyKit(+$("#kitSel").value));
   $("#scrFile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f||!f.type.startsWith("image/"))return;
@@ -2201,7 +2201,7 @@ function cmpOptions(){const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,
   const sv=store.get("keeblab-builds",[]);if(sv.length)h+=`<optgroup label="Tus builds guardados">${sv.map((b,i)=>`<option value="sv:${i}">${esc(b.name)}</option>`).join("")}</optgroup>`;
   const bys=(arr,f)=>{const m=new Map();arr.forEach((x,i)=>{const b=f(x);if(!m.has(b))m.set(b,[]);m.get(b).push(i)});return m};
   bys(PRESETS,p=>p[0]).forEach((ix,b)=>{h+=`<optgroup label="De serie · ${esc(b)}">${ix.map(i=>`<option value="p:${i}">${esc(PRESETS[i][0]+" "+PRESETS[i][1])}</option>`).join("")}</optgroup>`});
-  bys(KITS,k=>k.b).forEach((ix,b)=>{h+=`<optgroup label="Kits · ${esc(b)}">${ix.map(i=>`<option value="k:${i}">${esc(KITS[i].b+" "+KITS[i].m)}${KITS[i].caseOnly?" (solo carcasa)":""}</option>`).join("")}</optgroup>`});
+  bys(KITS,k=>k.b).forEach((ix,b)=>{h+=`<optgroup label="Kits · ${esc(b)}">${ix.map(i=>`<option value="k:${i}">${esc(KITS[i].b+" "+KITS[i].m)}${KITS[i].caseOnly&&!/solo carcasa/.test(KITS[i].m)?" (solo carcasa)":""}</option>`).join("")}</optgroup>`});
   return h}
 function cmpState(id){if(id==="cur")return cloneSt(st);const [t,n]=String(id).split(":"),i=+n;
   if(t==="sv"){const b=store.get("keeblab-builds",[])[i];return b?sanitize(b.state):null}
@@ -2278,7 +2278,7 @@ function cmpShapes(A,B){const L=[A,B],mmW=Math.max(...L.map(I=>I.real.w||I.geo.w
     front+=`<rect x="${x}" y="${-d.hf}" width="${d.w}" height="${d.hf}" rx="${r}" fill="${CMP_COL[i]}" fill-opacity=".14" stroke="${CMP_COL[i]}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
     front+=`<line x1="${x+d.w*.06}" y1="${-d.hb-cap}" x2="${x+d.w*.94}" y2="${-d.hb-cap}" stroke="${CMP_COL[i]}" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>`});
   front+=`</svg>`;
-  const est=L.map((I,i)=>I.real.w?`<span style="color:${CMP_COL[i]}">●</span> medidas de la ficha${I.real.h?` (alto total ${Math.round(I.real.h)} mm)`:""}`:`<span style="color:${CMP_COL[i]}">●</span> medidas estimadas con el modelo 3D`).join(" · ");
+  const est=L.map((I,i)=>`<span><span style="color:${CMP_COL[i]}">●</span> ${I.real.w?`medidas de la ficha${I.real.h?` (alto total ${Math.round(I.real.h)} mm)`:""}`:"medidas estimadas con el modelo 3D"}</span>`).join(" · ");
   const legend=`<div class="cmplegend" aria-label="Colores">${L.map((I,i)=>`<span><i style="background:${CMP_COL[i]};box-shadow:0 0 0 2px ${CMP_COL[i]}55"></i><b style="color:${CMP_COL[i]}">${i?"B":"A"}</b> ${escN(I.name)}</span>`).join("")}</div>`;
   return`${legend}<div class="cmpal"><span>Alinear:</span><button data-al="c" aria-pressed="${al==="c"}">Centrados</button><button data-al="l" aria-pressed="${al==="l"}">Por la esquina delantera</button></div>
     <h4>Vista superior</h4>${top}<div class="cmprow"><div><h4>Perfil lateral <small>(delante a la izquierda)</small></h4>${side}</div></div><h4>Vista frontal</h4>${front}
@@ -2289,20 +2289,20 @@ function cmpTable(A,B){const L=[A,B],esc=t=>String(t==null||t===""?"—":t).repl
   row("Tipo",I=>esc(I.kind)+(I.kit&&I.kit.caseOnly?' · <span class="nd">PCB y placa aparte</span>':""));
   row("Precio",I=>`<b>≈ ${fmtE(I.price.v)}</b><br><small>${esc(I.price.txt)}</small>`,I=>-I.price.v);
   row("Layout",I=>`${esc(SIZES[I.s.size].l)} · ${I.n} teclas · ${I.s.std.toUpperCase()}`);
-  row("Medidas (an × fo × al)",I=>I.real.w?`${Math.round(I.real.w)} × ${Math.round(I.real.d)}${I.real.h?" × "+Math.round(I.real.h):""} mm${I.spec.dimn?` <small>(${esc(I.spec.dimn)})</small>`:""}`:`≈ ${Math.round(I.geo.w)} × ${Math.round(I.geo.d)} mm <small>(estimadas)</small>`);
+  row("Medidas (an × fo × al)",I=>I.real.w?`${Math.round(I.real.w)} × ${Math.round(I.real.d)}${I.real.h?" × "+Math.round(I.real.h):""} mm${I.spec.dimn?` <small>(<span>${esc(I.spec.dimn)}</span>)</small>`:""}`:`≈ ${Math.round(I.geo.w)} × ${Math.round(I.geo.d)} mm <small>(estimadas)</small>`);
   row("Peso",I=>I.real.g?`${(I.real.g/1000).toFixed(2).replace(".",I18N.dec)} kg`:null);
   row("Altura delante · inclinación",I=>`${I.real.hf?String(I.real.hf).replace(".",I18N.dec)+" mm":"≈ "+I.geo.hf.toFixed(0)+" mm"} · ${I.real.ang?String(I.real.ang).replace(".",I18N.dec)+"°":'<span class="nd">inclinación sin datos</span>'}${I.spec.angs?` <small>(patas: ${esc(I.spec.angs)})</small>`:""}`);
-  row("Comodidad (estimación)",(I,i)=>`<div class="cbar"><i style="width:${C[i].v*10}%;background:${CMP_COL[i]}"></i></div><b>${String(C[i].v).replace(".",I18N.dec)}/10</b><ul class="why">${C[i].why.map(([v,t])=>`<li class="${v>0?"p":v<0?"m":"z"}">${v>0?"+":v<0?"−":"·"} ${esc(t)}</li>`).join("")}</ul>`,(I,i)=>C[i].v);
+  row("Comodidad (estimación)",(I,i)=>`<div class="cbar"><i style="width:${C[i].v*10}%;background:${CMP_COL[i]}"></i></div><b>${String(C[i].v).replace(".",I18N.dec)}/10</b><ul class="why">${C[i].why.map(([v,t])=>`<li class="${v>0?"p":v<0?"m":"z"}"><span aria-hidden="true">${v>0?"+":v<0?"−":"·"}</span> <span>${esc(t)}</span></li>`).join("")}</ul>`,(I,i)=>C[i].v);
   row("Carcasa",I=>`${esc(MATERIALS[I.s.material].n)}${I.s.look&&I.s.look.sh?" · "+esc(BODIES[I.s.look.sh].n.split(":")[0]):""}`);
   row("Montaje",I=>{const m=(I.kit&&I.kit.mount)||I.spec.mount;return m?esc(m):null});
   row("Switches",I=>`${esc(I.s.sw.brand+" "+I.s.sw.name)}<br><small>${esc(swLine(I.s.sw))}</small>`);
   row("Tecnología",I=>esc(platText(I.s)));
-  row("Hot-swap",I=>{const t=hsText(I);return t?esc(t)+(I.spec.hsn?` <small>(${esc(I.spec.hsn)})</small>`:""):null});
+  row("Hot-swap",I=>{const t=hsText(I);return t?esc(t)+(I.spec.hsn?` <small>(<span>${esc(I.spec.hsn)}</span>)</small>`:""):null});
   row("Firmware / software",I=>{const t=fwText(I);return t?esc(t):null});
   row("Configurar desde el navegador",I=>{const w=webCfg(I);return w?esc(w)+(w==="Sí"&&/via/i.test(fwText(I)||"")?' <small>(usevia.app)</small>':""):null});
   row("Conexión",I=>{const t=connText(I);return t?esc(t):null});
   row("Polling",I=>I.spec.poll?`${I.spec.poll.toLocaleString(I18N.loc)} Hz`:null,I=>I.spec.poll||null);
-  row("Batería",I=>{const b=I.spec.bat||(I.kit&&I.kit.bat);return b?`${b.toLocaleString(I18N.loc)} mAh${I.spec.batn?` <small>(${esc(I.spec.batn)})</small>`:""}`:null},I=>I.spec.bat||(I.kit&&I.kit.bat)||null);
+  row("Batería",I=>{const b=I.spec.bat||(I.kit&&I.kit.bat);return b?`${b.toLocaleString(I18N.loc)} mAh${I.spec.batn?` <small>(<span>${esc(I.spec.batn)}</span>)</small>`:""}`:null},I=>I.spec.bat||(I.kit&&I.kit.bat)||null);
   row("RGB",I=>I.kit?esc({"per-key":"Por tecla",none:"No","side light":"Laterales",underglow:"Inferior"}[I.kit.rgb]||I.kit.rgb):I.s.rgb?"Sí":"No");
   row("Funciones",I=>`<div class="feat">${cmpFeatures(I).map(([n,ok])=>`<span class="${ok?"on":"off"}">${ok?"✓":"✕"} ${n}</span>`).join("")}</div>`);
   const src=L.map(I=>{const u=(I.spec.src||[]).concat(I.kit?I.kit.src||[]:[]);return u.length?u.map(x=>`<a href="${x}" target="_blank" rel="noopener">${esc(new URL(x).hostname.replace(/^www\./,""))}</a>`).join(" · "):I.spec.kn?'<span class="nd">datos generales de la marca</span>':'<span class="nd">—</span>'});

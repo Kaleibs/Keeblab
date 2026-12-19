@@ -8,7 +8,7 @@
    Las leyendas de las teclas (#kb, #tsKb) no se tocan: su idioma es un ajuste aparte del build. */
 const I18N=(()=>{
   const KEY="keeblab-lang",SKIP=new Set(["SCRIPT","STYLE","TEXTAREA","CODE","NOSCRIPT"]),NOTXT="#kb,#tsKb,[data-noi18n]";
-  const ATTRS=["title","placeholder","aria-label","alt"];
+  const ATTRS=["title","placeholder","aria-label","alt","label"];
   let lang=document.documentElement.dataset.lang==="en"?"en":"es",dict=null,pats=null,words=null,pre=null,ready=false;
   const ES=/\b(de|del|con|sin|las|los|el|y|para|por|que|una|muy|todo|tus|se|al|es|su|sus|según|más)\b/i;   // restos de español: una traducción a trozos que los deja no vale
   const orig=new WeakMap();   // nodo de texto -> [original, traducido]
