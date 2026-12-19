@@ -2412,8 +2412,9 @@ function cmpTable(A,B){const L=[A,B],esc=t=>String(t==null||t===""?"—":t).repl
   return`<div class="cmptbl"><table><thead><tr><th></th>${L.map((I,i)=>`<th style="color:${CMP_COL[i]}">${esc(I.name)}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>
     <p class="hint">La comodidad es una estimación de KeebLab: parte de 6 y suma o resta por altura delantera, inclinación, montaje, fuerza del switch y reposamuñecas. En verde, lo mejor de cada fila cuando se puede comparar. «Sin datos» = no lo hemos podido confirmar.</p>`}
 function cmpOpen(){if(!CMP.b){const i=PRESETS.findIndex(p=>p[1]==="Q1 Pro");CMP.b="p:"+(i<0?0:i)}$("#cmp").hidden=false;cmpRender(true);setTimeout(()=>{const f=$("#cmpA");f&&f.focus()},30)}
-function cmpClose(){$("#cmp").hidden=true}
+function cmpClose(){stopListening();$("#cmp").hidden=true}
 function cmpRender(reopen=false){
+  stopListening();
   let A=cmpInfo(CMP.a),B=cmpInfo(CMP.b);
   if(!A)A=cmpInfo(CMP.a="cur");
   if(!B)B=cmpInfo(CMP.b="cur"); // un guardado borrado o un id viejo no deja el selector en blanco
@@ -2421,17 +2422,22 @@ function cmpRender(reopen=false){
   const opts=cmpOptions();
   const sel=(id,v,i)=>`<label class="cmpsel"><span class="dot" style="background:${CMP_COL[i]}"></span><b class="ab" style="color:${CMP_COL[i]}">${i?"B":"A"}</b><select id="${id}" aria-label="Teclado ${i?"B":"A"}">${opts}</select></label>`;
   $("#cmpBody").innerHTML=`<div class="cmphead"><h2 id="cmpT">Comparar teclados</h2><p class="cmphow">Elige aquí arriba los dos teclados que quieres comparar:</p><div class="cmpsels">${sel("cmpA",CMP.a,0)}<span class="vs">vs</span>${sel("cmpB",CMP.b,1)}</div>
-    <div class="seg cmptabs" role="tablist"><button data-t="shape" aria-pressed="${CMP.tab==="shape"}">Tamaño</button><button data-t="table" aria-pressed="${CMP.tab==="table"}">Ficha y funciones</button><button data-t="3d">Ver los dos en 3D</button></div></div>
+    <div class="seg cmptabs" role="tablist"><button data-t="shape" aria-pressed="${CMP.tab==="shape"}">Tamaño</button><button data-t="table" aria-pressed="${CMP.tab==="table"}">Ficha y funciones</button><button data-t="audio" data-noi18n>${I18N.lang==="en"?"Sound":"Sonido"}</button><button data-t="3d">Ver los dos en 3D</button></div></div>
     <div id="cmpView"></div>
     <div class="cmpfoot"><button class="btn" data-load="a">Cargar el A en el editor</button><button class="btn" data-load="b">Cargar el B en el editor</button><button class="btn" id="cmpSwap">⇄ Intercambiar</button></div>`;
   }
   const view=$("#cmpView");
   if(view.dataset.tab!==CMP.tab)view.scrollTop=0;
   view.dataset.tab=CMP.tab;
-  view.innerHTML=CMP.tab==="table"?cmpTable(A,B):cmpShapes(A,B);
+  if(CMP.tab==="audio"){view.replaceChildren();acousticPanel(view,A.s,B.s)}
+  else view.innerHTML=CMP.tab==="table"?cmpTable(A,B):cmpShapes(A,B);
   $("#cmpA").value=CMP.a;$("#cmpB").value=CMP.b;
   $("#cmpA").onchange=e=>{CMP.a=e.target.value;cmpRender()};$("#cmpB").onchange=e=>{CMP.b=e.target.value;cmpRender()};
-  $("#cmpSwap").onclick=()=>{[CMP.a,CMP.b]=[CMP.b,CMP.a];cmpRender()};
+  $("#cmpSwap").onclick=()=>{
+    const profiles=Array.from(view.querySelectorAll(".listen select"),el=>el.value).reverse();
+    [CMP.a,CMP.b]=[CMP.b,CMP.a];cmpRender();
+    view.querySelectorAll(".listen select").forEach((el,i)=>{el.value=profiles[i];el.onchange()})
+  };
   $("#cmpBody").querySelectorAll("[data-t]").forEach(b=>{
     if(b.dataset.t!=="3d")b.setAttribute("aria-pressed",String(CMP.tab===b.dataset.t));
     b.onclick=()=>{
@@ -2454,6 +2460,7 @@ function cmp3DStart(a,b,na,nb){
   K3.pair=null;st.mode="3d";cmpBanner();render()
 }
 function compareSpec(){
+  stopListening();
   const C=K3.cmp,box=$("#spec"),en=I18N.lang==="en";
   box.replaceChildren();
   const head=document.createElement("h3");
@@ -2472,7 +2479,7 @@ function compareSpec(){
     btn.append(name,model,info);grid.append(btn)
   }
   const link=document.createElement("button");link.className="btn";link.textContent=en?"Change keyboards":"Cambiar teclados";
-  link.onclick=cmpOpen;box.append(head,grid,link)
+  link.onclick=cmpOpen;box.append(head,grid,link);acousticPanel(box,C.a,C.b)
 }
 function cmpSelect(side){
   K3.cmp.side=side;soundUI();
@@ -2496,6 +2503,7 @@ function cmpBanner(){
 }
 function cmp3DExit(){
   if(!K3.cmp)return;
+  stopListening();
   K3.view=K3.cmp.previous||"iso";$("#camSel").value=K3.view;
   K3.pair=K3.cmp=null;K3.press?.clear();cmpBanner();soundUI();K3.refit=true;
   renderSpec(keyCount(buildLayout(st.size,st.std==="iso").keys));schedule3D()

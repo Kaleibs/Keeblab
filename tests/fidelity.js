@@ -19,5 +19,17 @@
   check(errors({...he,sw:rainy.sw}).includes("switch"),"HE");
   check(physicalFit(he).rows.some(r=>r.id==="polarity"),"HE polarity unknown");
   check(physicalFit({...rainy,std:"iso"}).rows.some(r=>r.id==="iso"),"ISO adaptation");
+  const ctx=new OfflineAudioContext(1,1,48000);
+  const energy=buf=>buf.getChannelData(0).reduce((sum,v)=>sum+v*v,0);
+  for(const other of ["xda","sa"]){
+    const inputs=[rainy,{...rainy,profile:other}];
+    const [a,b]=listeningPair(ctx,inputs,true);
+    const x=a.buffer.getChannelData(0),y=b.buffer.getChannelData(0);
+    check(x.some((v,i)=>Math.abs(v-y[i])>.001),"profile "+other);
+    check(x.every((v,i)=>Math.abs(v)<.841&&Math.abs(y[i])<.841),"headroom");
+    check(Math.abs(energy(a.buffer)/energy(b.buffer)-1)<.00001,"matched RMS");
+    const again=listeningPair(ctx,inputs,true)[0].buffer.getChannelData(0);
+    check(x.every((v,i)=>v===again[i]),"repeatable sequence");
+  }
   return true;
 })()

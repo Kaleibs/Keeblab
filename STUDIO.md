@@ -24,3 +24,9 @@ Se añadieron 36 recortes PBT de Cherry MX Black, Brown y Blue procedentes de Me
 ## 4. Compatibilidad física
 
 La ficha contrasta la familia del switch y de la PCB, formato, estabilizadores y tipo de conexión según PRESETS, KITS y SPECS. Permite cotejar tres anchos de keycap. Las dudas sobre ISO, polaridad, anclajes y variantes se muestran como advertencias. Verificación local con 162 entradas sin conflictos de serie y casos incompatibles inducidos. Probados móvil EN y escritorio ES con barras de 7u y 6,25u. Siguiente paso pendiente. Añadir matrices de PCB por revisión y dimensiones de sets documentadas.
+
+## 5. Comparador acústico
+
+Comparar teclados → Sonido. Elige dos configuraciones o la misma en ambos lados. Cambia el perfil de cada una sin modificar el editor. A, S, D, Espacio, Enter y Retroceso se reproducen con los mismos intervalos y un retorno a 102 ms. Se iguala la energía RMS de la secuencia completa atenuando el lado con más energía. La ganancia conserva la relación entre ataque y retorno. El resultado representa una simulación sin calibración en dB SPL.
+
+Pruebas con Chrome, dist ES y autónomo EN en móvil emulado. Verificados reproducción individual y secuencial, parada, cierre e intercambio. tests/fidelity.js comprueba igualdad RMS con Cherry frente a XDA y SA sobre Rainy Standard, diferencias de señal, determinismo y picos. Fuentes en vendor/audio/README.md. Próximo paso pendiente. Escucha ciega con grabaciones autorizadas de la misma unidad y micro a distancia fija.

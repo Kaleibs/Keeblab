@@ -749,3 +749,26 @@ html.forceAssembly #kb g.kin{animation-duration:.42s!important;animation-delay:v
 #fitPanel p{color:var(--mut);margin:8px 0}
 #fitPanel div{display:flex;gap:12px;flex-wrap:wrap}
 #fitPanel label{display:grid;gap:4px;flex:1 1 150px}
+
+.listen{margin:14px 0;font-size:14px;line-height:1.5}
+.listen h3{margin:0 0 4px;font-size:19px}
+.listen p{margin:0 0 14px;color:#c7bddb}
+.listenGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.listenGrid>div{padding:14px;border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:14px;display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}
+.listenGrid .playing{background:#ffffff09;box-shadow:inset 0 0 0 1px var(--accent)}
+.listenGrid select{width:100%;min-width:0}
+.listen small{display:block;color:#b9afcc;font-size:12px}
+.listenActions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.listenActions output{font-weight:bold;color:#d4cbff}
+.listen label{cursor:pointer}
+.listen input{vertical-align:middle;accent-color:#9877ff}
+@media(max-width:680px){
+  #cmpBody{display:block;overflow:auto;overscroll-behavior:contain}
+  #cmpBody #cmpView{margin:0;padding:0;overflow:visible}
+  .cmpsels .vs,.cmphow{display:none}
+  .cmpsels{gap:6px}
+  .cmptabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cmptabs button{white-space:normal}
+  .listenGrid>div{padding:9px;font-size:13px}
+  .listenGrid .btn{padding:6px 3px;white-space:normal}
+}

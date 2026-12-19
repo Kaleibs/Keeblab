@@ -273,17 +273,20 @@ function soundUnavailable(){
   keyAudio.on=false;soundUI();store.set("keeblab-sound",false);
   toast(I18N.lang==="en"?"Audio unavailable in this browser":"Audio no disponible en este navegador")
 }
+function soundContext(){
+  if(!keyAudio.ctx){
+    const ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});
+    const out=ctx.createDynamicsCompressor();
+    out.threshold.value=-10;out.knee.value=8;out.ratio.value=6;out.attack.value=.002;out.release.value=.11;
+    out.connect(ctx.destination);
+    Object.assign(keyAudio,{ctx,out})
+  }
+  return keyAudio.ctx
+}
 function unlockSound(){
   if(!keyAudio.on)return false;
   try{
-    if(!keyAudio.ctx){
-      const ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});
-      const out=ctx.createDynamicsCompressor();
-      out.threshold.value=-10;out.knee.value=8;out.ratio.value=6;out.attack.value=.002;out.release.value=.11;
-      out.connect(ctx.destination);
-      Object.assign(keyAudio,{ctx,out})
-    }
-    const ctx=keyAudio.ctx;
+    const ctx=soundContext();
     if(ctx.state!=="running")ctx.resume().catch(soundUnavailable);
     if(!keyAudio.loading)loadStrikes().then(soundUI);
     return true
