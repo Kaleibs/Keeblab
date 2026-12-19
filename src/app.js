@@ -467,10 +467,35 @@ function alpha4(k,x,y,iso,rs){
   }
 }
 const scrMode=()=>{try{return(st.look&&st.look.scr)||""}catch(e){return""}};
-function buildLayout(size,iso){
+// Medidas exteriores en mm. La distribución ISO conserva la tecla extra de la fila Z.
+function rainy75(s){
+  return s?.size==="75"&&["Wobkey Rainy 75 Standard","Wobkey Rainy 75 Pro"].includes(s.caseModel)
+}
+function boardMargins(s,W,H){
+  if(rainy75(s)&&!s.floating){
+    const edge=s.look?.e;
+    const bevel=edge==="sharp"?.025:edge==="round"?.09:edge==="chamfer"?.07:
+      ["alu","brass","ecoat"].includes(s.material)?.07:.09;
+    const pad=(317.5/19.05-W)/2-bevel,end=(139.7/19.05-H)/2-bevel;
+    return {pad,padT:end,padB:end}
+  }
+  const pad=s.floating?.22:.5;
+  return {pad,padB:s.floating?.26:.62,padT:Math.max(s.media?(s.floating?1.05:1.2):pad,bodyBand())}
+}
+function buildLayout(size,iso,board=st){
   const k=[];let W=15,H=5;
   const FROW=[1,2,3,4,5,6,7,8,9,10,11,12].map(F);
-  if(size==="60"||size==="60k"){alpha4(k,0,0,iso,2.75);R(k,4,0,BOT_FULL);W=15;H=5;
+  if(size==="75"&&rainy75(board)){
+    R(k,0,0,[["esc"],.5,...FROW.slice(0,4),.25,...FROW.slice(4,8),.25,...FROW.slice(8),1.125,["del"]]);
+    const y=1.25;
+    alpha4(k,0,y,iso,1.75);
+    ["home","pgup","pgdn"].forEach((id,i)=>R(k,y+i,15.125,[[id]]));
+    R(k,y+4,0,BOT_65);
+    R(k,y+3.125,14.125,[["up"]]);
+    R(k,y+4.125,13.125,[["left"],["down"],["right"]]);
+    W=16.125;H=6.375;
+  }
+  else if(size==="60"||size==="60k"){alpha4(k,0,0,iso,2.75);R(k,4,0,BOT_FULL);W=15;H=5;
     if(size==="60k"){k.push({id:"knob",x:15.25,y:0,w:1,h:1,dev:1});W=16.25}}
   else if(size==="98s"||size==="98k"){ // estilo 98% compacto con pantalla y rueda (o solo rueda) arriba a la derecha
     R(k,0,0,[["esc"],.25,...FROW.slice(0,4),.25,...FROW.slice(4,8),.25,...FROW.slice(8)]);
@@ -889,6 +914,7 @@ function presetState(i,vi,base){
   Object.assign(s,{profile:"cherry",rgb:false,keyOv:{},accEsc:false,accEnter:false,accArrows:false,spaceColor:"alpha",view:"caps",legendPos:"corner",
     legStyle:"print",capMat:"PBT",floating:false,media:false,wrist:false,sideLight:false,rgbMode:"wave",rgbColor:"#ffffff",screen:"clock",stab:"plate",stabModel:"",kana:"off",kanaCol:"",kit:"",acPlate:"",acMount:"",acFoam:"",acLube:"",acStab:""},JSON.parse(JSON.stringify(cfg)),{caseModel:`${brand} ${model}`,customBase:false,name:`${brand} ${model}`});
   s.look=Object.assign({},DEFAULT.look,{w:"none"},cfg.look||{});delete s.look.k;s.grad=Object.assign({},DEFAULT.grad);s.pat=Object.assign({},DEFAULT.pat);s.kcPrice=0;
+  if(rainy75(s))s.std="ansi";
   s.plat=platOfSw(s.sw);
   delete s.info;delete s.lookInfo;s.retail=cfg.price||0;delete s.price;delete s.priceX;s.retailKey=withSt(s,retailKey);return s}
 function applyPreset(i,vi){
@@ -942,7 +968,7 @@ function sanitize(o){
   if(!["screw","clip","plate"].includes(n.stab))n.stab="screw";
   n.stabModel=STAB_PROD.some(p=>p.id===n.stabModel&&p.t===n.stab)?n.stabModel:"";
   // Construcción acústica: vacío = de serie.
-  if(!["","steel","alu","brass","cf","fr4","pc","pom","none"].includes(n.acPlate))n.acPlate="";
+  if(!["","steel","alu","brass","cf","fr4","pc","pp","pom","none"].includes(n.acPlate))n.acPlate="";
   if(!["","tray","integrated","top","oring","gasket","leaf"].includes(n.acMount))n.acMount="";
   if(!["","0","1","2","3"].includes(n.acFoam))n.acFoam="";
   if(!["","none","factory","hand"].includes(n.acLube))n.acLube="";
@@ -1225,7 +1251,7 @@ function drawDevice(p,k,x,y,U){
 function renderKeyboard(){
   const svg=$("#kb");while(svg.firstChild)svg.removeChild(svg.firstChild);
   const U=54,{keys,W,H}=buildLayout(st.size,st.std==="iso");KB_WH=[W,H];
-  const fl=st.floating,pad=U*(fl?.22:.5),padB=U*(fl?.26:.62),padT=Math.max(st.media?U*(fl?1.05:1.2):pad,U*bodyBand()),cw=W*U+pad*2,ch=H*U+padT+padB,sh=26;
+  const fl=st.floating,margins=boardMargins(st,W,H),pad=U*margins.pad,padB=U*margins.padB,padT=U*margins.padT,cw=W*U+pad*2,ch=H*U+padT+padB,sh=26;
   const wrH=st.wrist?U*1.75:0,wrG=U*.3,chT=ch+(st.wrist?wrG+wrH:0),tvTop=st.size==="98s"&&scrMode()==="top"?U*1.5:0;
   svg.setAttribute("viewBox",`-10 ${-6-tvTop} ${cw+20} ${chT+sh+6+tvTop}`);
   const defs=el("defs",{},svg);
@@ -2283,7 +2309,7 @@ function cmpState(id){if(id==="cur")return cloneSt(st);const [t,n]=String(id).sp
   if(t==="p")return presetState(i,0,cmpBase());if(t==="k")return kitState(i,cmpBase());return null}
 // geometría de la carcasa tal y como la dibuja el 3D (misma fórmula que build3D), en milímetros
 function caseGeom(s){return withSt(s,()=>{const {keys,W,H}=buildLayout(s.size,s.std==="iso"),LK=s.look||DEFAULT.look,fl=s.floating;
-  const pad=fl?.22:.5,padB=fl?.26:.62,padT=Math.max(s.media?(fl?1.05:1.2):pad,bodyBand()),cw=W+2*pad,cd=H+padT+padB;
+  const {pad,padT,padB}=boardMargins(s,W,H),cw=W+2*pad,cd=H+padT+padB;
   const hF=LK.f?Math.max(.6,Math.min(1.6,LK.f/U_MM)):(fl?.7:.9),ang=LK.a||6,tanA=Math.tan(ang*Math.PI/180);
   const edge=LK.e==="auto"?(["alu","brass","ecoat"].includes(s.material)?"chamfer":"round"):LK.e,bvt=edge==="round"?.1:edge==="sharp"?.025:.07,bvs=edge==="round"?.09:edge==="sharp"?.025:.07;
   const B=bodyOf(),R=(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,well=fl?.03:.36,P=PROF3[s.profile]||PROF3.cherry,capTop=-well+.33+P.h[5]/U_MM,cap=capTop-bvt; // lo que asoma la keycap sobre la tapa

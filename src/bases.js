@@ -139,8 +139,8 @@ const BASE_PROFILES=new Map([
   ["Glorious GMMK 3 Pro HE 75%","glorious six hex approx"],
   ["Qwertykeys QK100 Mk2","plain round approx"],
   ["Qwertykeys Neo75","plain round approx"],
-  ["Wobkey Rainy 75 Standard","plain round approx"],
-  ["Wobkey Rainy 75 Pro","plain round approx"],
+  ["Wobkey Rainy 75 Standard","rainy round approx"],
+  ["Wobkey Rainy 75 Pro","rainy round approx"],
   ["Yunzii B75 Pro Max","label flip approx"],
   ["Yunzii QL75","plain round approx"],
   ["ATK RS8 Air","atk strip approx"],
@@ -322,6 +322,16 @@ function buildModelBase(model,{bottom,shell,cw,cd,slab,add,high,metal,rubber,bla
   }
   const branded=st.look.b==="back"&&st.look.bt;
   switch(d){
+    case "rainy":{
+      // Reconstrucción visual, acabado de referencia y herrajes aproximados.
+      const pro=name.endsWith("Pro"),w=cw*.72,h=cd*.49;
+      inset(darkSteel,0,0,w+.09,h+.09,.23);
+      const weight=metal(pro?0x989eb1:0xbfc4ce,pro?.105:.29,.93);
+      if(high&&!pro)finishSurface(weight,.34);
+      piece(weight,0,0,w,h,.195,.041,.006);
+      engraving("R A I N Y   7 5",3.1,.29,0,0,"#424557",.066);
+      break
+    }
     case "pcb":{
       // Kit de PCB sin carcasa de serie.
       piece(metal(0x282e37,.62,.09),0,0,cw-.26,cd-.22,.19);

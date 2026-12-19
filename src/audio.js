@@ -63,7 +63,11 @@ const BOARD_VIDEOS=new Map([
   ["Yunzii AL66",["6PFf6i_b9wo","Milk"]],["Yunzii AL68",["_tnnq0KjpKo","Milk"]],["Yunzii B75 Pro Max",["755J662xqL4","Candy"]],["Yunzii QL75",["NmewdnMh9jA","Cocoa Cream V2"]],
   ["Akko MOD68 HE",["RmyzpFH7Vyk","AstroAim"]],["Akko 5075 V5 TMR",["b-fs5XHzeI4","Prism HE"]],["Yunzii Wood68",["AXrd6T5kShk","Candy",170]],
   ["Akko 5075B Plus",["n8gcLIyMNUQ","Black & Silver · V3 Cream Yellow Pro / Blue Pro"]],
-  ["Akko 3068B Plus",["9SH6FB7TOsE","Jelly Black"]],
+  ["Akko 3068B Plus",["xyAZwd26WMA","V3 Cream Yellow Pro · ISO DE"]],
+  ["AULA F75",["efs36WEdby0","Reaper"]],
+  ["AULA F75 Max",["6BMfk0QjUKo",""]],
+  ["Wooting 60HE",["2GJEyTl2aNY","ABS / Tofu60"]],
+  ["Wooting 80HE",["pCcPLR2GOio","Lekker L60 V2"]],
   ["Razer BlackWidow V4 75%",["txhcD_uL124","Orange"]],
   ["Razer BlackWidow V3",["ge2e3I_Ety8","Green"]],
   ["Razer Huntsman Mini",["eJtlMc_Ig0w","Linear Optical Red"]],
@@ -437,7 +441,7 @@ function capResponse(data,sr,profile,wide,up,silent,material){
 const PLATE_AC={
   steel:[1,.15,2650,2.4,-1.2], alu:[.8,.27,2250,1.1,0], brass:[.95,.12,1750,1.4,1.6],
   cf:[.78,.35,2450,1,-.4], fr4:[.6,.45,1950,-.5,.9], pc:[.36,.62,1500,-2.8,2],
-  pom:[.3,.76,1300,-3.4,2.6], none:[.14,.86,1150,-4.4,3.1]
+  pp:[.26,.79,1230,-3.7,2.7], pom:[.3,.76,1300,-3.4,2.6], none:[.14,.86,1150,-4.4,3.1]
 };
 // Montaje: [aislamiento 0-1, sensibilidad a la posición 0-1, cavidad dB, caída relativa de la cavidad]
 const MOUNT_AC={
@@ -455,14 +459,14 @@ const CASE_AC={
 // [nivel de la cavidad, caída de la cavidad, nivel del modo de placa, agudos dB, presencia a 4,2 kHz dB]
 const FOAM_AC=[[1,1,1,0,0],[.58,.7,.85,-.4,0],[.38,.55,.6,-.9,.4],[.27,.5,.5,-1.2,2.2]];
 const FOAM_N=["Sin espuma","Espuma de carcasa","Carcasa y sándwich","Completa (IXPE / PET)"];
-const PLATE_N={steel:"acero",alu:"aluminio",brass:"latón",cf:"fibra de carbono",fr4:"FR4",pc:"PC",pom:"POM",none:"sin placa"};
+const PLATE_N={steel:"acero",alu:"aluminio",brass:"latón",cf:"fibra de carbono",fr4:"FR4",pc:"PC",pp:"PP",pom:"POM",none:"sin placa"};
 const MOUNT_N={tray:"tray mount",integrated:"placa integrada",top:"top mount",oring:"O-ring",gasket:"gasket",leaf:"leaf spring"};
 // Construcción de serie: [placa, montaje, espumas, lubricación de stabs, fuente].
 // v = ficha o análisis contrastado (REFERENCES.md), e = estimación por clase de producto.
 const BOARD_BUILD=new Map([
   ["Yunzii AL80",["pc","gasket",3,1,"e"]],["Yunzii B75 Pro",["pc","gasket",3,1,"e"]],
   ["Glorious GMMK Pro",["alu","gasket",1,0,"v"]],["Glorious GMMK 2 65%",["alu","integrated",1,0,"v"]],
-  ["Akko 5075B Plus",["pc","gasket",3,1,"v"]],["Akko 3068B Plus",["steel","tray",2,0,"v"]],
+  ["Akko 5075B Plus",["pc","gasket",3,1,"v"]],["Akko 3068B Plus",["steel","tray",2,0,"e"]],
   ["Corsair K70 RGB PRO",["alu","integrated",0,0,"e"]],["Corsair K65 RGB MINI",["steel","integrated",0,0,"e"]],
   ["Corsair K65 PLUS",["pc","gasket",2,1,"e"]],["Razer BlackWidow V4 75%",["fr4","gasket",2,1,"e"]],
   ["Razer BlackWidow V3",["alu","integrated",0,0,"e"]],["Razer Huntsman Mini",["alu","integrated",0,0,"e"]],
@@ -508,9 +512,9 @@ const BOARD_BUILD=new Map([
   ["Weikav EG75",["fr4","gasket",3,1,"e"]],["Yunzii AL68",["pc","gasket",3,1,"e"]],["Akko MOD68 HE",["alu","gasket",2,1,"e"]],
   ["Akko 5075 V5 TMR",["pc","gasket",3,1,"e"]],["ATK RS7 V3",["alu","gasket",3,1,"e"]],["ATK RS7 Turbo",["alu","gasket",3,1,"e"]],
   ["MonsGeek M1 V5 HE",["alu","gasket",3,1,"e"]],["MonsGeek M3 V5 HE",["alu","gasket",3,1,"e"]],["Glorious GMMK 3 HE 75%",["pc","gasket",2,1,"e"]],
-  ["Glorious GMMK 3 Pro HE 75%",["alu","gasket",2,1,"e"]],["Qwertykeys QK100 Mk2",["pc","gasket",2,1,"e"]],["Qwertykeys Neo75",["pom","gasket",2,1,"e"]],
+  ["Glorious GMMK 3 Pro HE 75%",["alu","gasket",2,1,"e"]],["Qwertykeys QK100 Mk2",["pc","gasket",2,1,"e"]],["Qwertykeys Neo75",["pp","gasket",2,1,"e"]],
   // Tanda 8
-  ["Wobkey Rainy 75 Standard",["pom","gasket",3,1,"v"]],["Wobkey Rainy 75 Pro",["fr4","gasket",3,1,"v"]],["Yunzii B75 Pro Max",["pc","gasket",3,1,"e"]],
+  ["Wobkey Rainy 75 Standard",["pp","gasket",3,1,"v"]],["Wobkey Rainy 75 Pro",["fr4","gasket",3,1,"v"]],["Yunzii B75 Pro Max",["pc","gasket",3,1,"e"]],
   ["Yunzii QL75",["pc","top",2,1,"e"]],["ATK RS8 Air",["alu","gasket",3,1,"v"]],["ATK RS8 Neo",["pc","gasket",3,1,"v"]],["ATK Hex 80 V2",["cf","gasket",2,1,"v"]],
   ["ATK RS6 V2",["alu","gasket",2,1,"e"]],["Attack Shark X85",["alu","gasket",3,1,"e"]],["Attack Shark X68 HE",["alu","tray",2,1,"e"]]
 ]);
@@ -555,12 +559,12 @@ function buildOf(state){
 // Posición normalizada de cada tecla dentro de su distribución.
 const keyPlaces=new Map();
 function keyPlace(state,id,iso){
-  const tag=state.size+(iso?"/iso":"/ansi");
+  const tag=[state.size,iso,rainy75(state),state.look?.scr].join("/");
   let map=keyPlaces.get(tag);
   if(!map){
     map=new Map();
     try{
-      const keys=buildLayout(state.size,iso).keys.filter(k=>k.id&&!k.dev);
+      const keys=withSt(state,()=>buildLayout(state.size,iso,state)).keys.filter(k=>k.id&&!k.dev);
       let W=0,H=0;
       for(const k of keys){W=Math.max(W,k.x+(k.w||1));H=Math.max(H,k.y+(k.h||1))}
       for(const k of keys)map.set(k.id,[(k.x+(k.w||1)/2)/W,(k.y+(k.h||1)/2)/H])
@@ -855,7 +859,7 @@ function acousticUI(){
   const box=$("#acHint");if(!box)return;
   const en=I18N.lang==="en",b=buildOf(st),s=b.stock;
   for(const [id] of AC_FIELDS){const el=$("#"+id);if(el&&el.value!==(st[id]||""))el.value=st[id]||""}
-  const plate=en?{steel:"steel plate",alu:"aluminum plate",brass:"brass plate",cf:"carbon fiber plate",fr4:"FR4 plate",pc:"PC plate",pom:"POM plate",none:"plateless"}[s.plate]:
+  const plate=en?{steel:"steel plate",alu:"aluminum plate",brass:"brass plate",cf:"carbon fiber plate",fr4:"FR4 plate",pc:"PC plate",pp:"PP plate",pom:"POM plate",none:"plateless"}[s.plate]:
     s.plate==="none"?"sin placa":"placa de "+PLATE_N[s.plate];
   const mount=en?{tray:"tray mount",integrated:"integrated plate",top:"top mount",oring:"O-ring",gasket:"gasket",leaf:"leaf spring"}[s.mount]:MOUNT_N[s.mount];
   const foam=en?["no foam","case foam","case and sandwich foam","full foam stack (IXPE / PET)"][s.foam]:FOAM_N[s.foam].toLowerCase();

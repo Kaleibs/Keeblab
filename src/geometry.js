@@ -489,7 +489,7 @@ function buildModel(){
   const G0=new THREE.Group();K3.group=G0;K3.scene.add(G0);K3.legUsed=new Set();K3.swInst=[];K3.stabG=[];K3.press&&K3.press.clear();
   const G=new THREE.Group();G.position.y=.07;G0.add(G);
   const {keys,W,H}=buildLayout(st.size,st.std==="iso");
-  KB_WH=[W,H];const LK=st.look||DEFAULT.look,fl=st.floating,pad=fl?.22:.5,padB=fl?.26:.62,padT=Math.max(st.media?(fl?1.05:1.2):pad,bodyBand()),cw=W+2*pad,cd=H+padT+padB,hF=LK.f?Math.max(.6,Math.min(1.6,LK.f/19.05)):(fl?.7:.9),tanA=Math.tan((LK.a||6)*Math.PI/180),zF=cd/2,well=fl?.03:.36;
+  KB_WH=[W,H];const LK=st.look||DEFAULT.look,fl=st.floating,{pad,padT,padB}=boardMargins(st,W,H),cw=W+2*pad,cd=H+padT+padB,hF=LK.f?Math.max(.6,Math.min(1.6,LK.f/19.05)):(fl?.7:.9),tanA=Math.tan((LK.a||6)*Math.PI/180),zF=cd/2,well=fl?.03:.36;
   const first=K3.size===undefined;K3.size=cw;
   {const sc=K3.sun.shadow.camera,m=Math.hypot(cw,cd)/2+1.1;Object.assign(sc,{left:-m,right:m,top:m,bottom:-m});sc.updateProjectionMatrix()}
   G0.add(contactShadow(cw+.12,cd+.12,.32,st.sideLight&&st.rgb));
@@ -525,7 +525,7 @@ function buildModel(){
   const deck=new THREE.Group();const a=Math.atan(tanA);
   deck.position.set(0,hF,zF);deck.rotation.x=a;G.add(deck);
   const ys=[...new Set(keys.map(k=>k.y))].sort((p,q)=>p-q);
-  const rowOf=y=>5-(ys.length-1-ys.indexOf(y));
+  const rowOf=y=>rainy75(st)?Math.round(y):5-(ys.length-1-ys.indexOf(y));
   const sideM=new Map();
   const T=st.theme;
   const zc=(-cd/2+padT+H/2-zF)/Math.cos(a);
@@ -542,6 +542,19 @@ function buildModel(){
       [[W+.16,.09,.035,0,(H+.16)/2],[W+.16,.09,.035,0,-(H+.16)/2],[.035,.09,H+.16,(W+.16)/2,0],[.035,.09,H+.16,-(W+.16)/2,0]].forEach(([w,h,d,x,z])=>{
         const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),lm);m.position.set(x,-well-.17,zc+z);deck.add(m)});
       const pl=new THREE.PointLight(0xb98cff,.6,cw);pl.position.set(0,.25,0);G.add(pl)}
+  }
+  if(rainy75(st)){
+    // Puentes de aluminio entre los bloques de función, navegación y cursores.
+    const rib=(x,y,w,d)=>{
+      const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(rrShape(w,d,Math.min(.045,w*.3)),{
+        depth:well+bvt-.03,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:2
+      }).rotateX(-Math.PI/2),cmat);
+      mesh.name="rainy-divider";
+      mesh.position.set(-cw/2+pad+x+w/2,-well,(-cd/2+padT+y+d/2-zF)/Math.cos(a));
+      mesh.castShadow=mesh.receiveShadow=true;deck.add(mesh)
+    };
+    rib(1.05,0,.4,1);rib(5.55,0,.15,1);rib(9.8,0,.15,1);rib(14.05,0,1.025,1);
+    rib(0,1.055,W,.14);rib(15.17,4.3,.93,1);rib(13.04,4.31,1.03,.88)
   }
   const parts={keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl};
   K3.parts=sw&&!K3.cmp?parts:null;

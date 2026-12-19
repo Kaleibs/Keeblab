@@ -70,7 +70,7 @@
   audioReference(link,BOARD_VIDEOS.get(board.caseModel),"Akko",false);
   check(link.href==="https://www.youtube.com/watch?v=n8gcLIyMNUQ","5075B Plus");
   audioReference(link,BOARD_VIDEOS.get("Akko 3068B Plus"),"Akko",true);
-  check(link.textContent.includes("Jelly Black"),"3068B variant");
+  check(link.textContent.includes("V3 Cream Yellow Pro")&&link.href.includes("xyAZwd26WMA"),"3068B variant");
   audioReference(link,undefined,"",false);
   check(link.hidden&&!link.hasAttribute("href"),"stale video");
   check(!sampleFor(board)&&SWITCH_VIDEOS.has(board.sw.brand+" "+board.sw.name),"Akko simulation");

@@ -199,6 +199,7 @@ with sync_playwright() as playwright:
                 page.wait_for_function("keyAudio.ctx?.state==='running'")
                 page.wait_for_function("keyAudio.bank?.length === 33 && keyAudio.packs?.size === 17")
                 assert page.evaluate(pathlib.Path(__file__).with_name("audio.js").read_text(encoding="utf-8"))
+                assert page.evaluate(pathlib.Path(__file__).with_name("fidelity.js").read_text(encoding="utf-8"))
                 assert page.evaluate("""() => {
                     const state = model => presetState(PRESETS.findIndex(p=>p[1]===model),0);
                     const a=state("5075B Plus"), b=state("3068B Plus");
