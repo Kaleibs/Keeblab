@@ -731,3 +731,10 @@ html.mob #ctl3d .btn{min-width:30px}
 #boardRecording,#switchRecording{display:block;color:#cebbff;text-decoration:underline;text-underline-offset:3px}
 #swAudioLabel{display:block;margin-top:5px;color:#cebbff}
 html.forceAssembly #kb g.kin{animation-duration:.42s!important;animation-delay:var(--d)!important}
+/* Indicador de origen del sonido */
+#swAudioLabel .src{font-weight:600}
+#swAudioLabel .src.real{color:#7fe0a3}
+#swAudioLabel .src.family{color:#b9e07f}
+#swAudioLabel .src.approx{color:#f0c27a}
+.swi .tag.rec.real{background:rgba(127,224,163,.16);color:#7fe0a3}
+.swi .tag.rec.family{background:rgba(185,224,127,.16);color:#b9e07f}

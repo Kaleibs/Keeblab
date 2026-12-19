@@ -1514,7 +1514,7 @@
 "⇄ Intercambiar": "⇄ Swap",
 "⚠ El switch actual no es compatible.": "⚠ The current switch isn't compatible.",
 "✓ Todas las teclas responden{}.": "✓ All keys respond{}.",
-  "El enlace no incluye imágenes propias. Exporta un archivo .keeblab para compartirlas. ¿Copiar el enlace igualmente?": "The link does not include custom images. Export a .keeblab file to share them. Copy the link anyway?",
+"El enlace no incluye imágenes propias. Exporta un archivo .keeblab para compartirlas. ¿Copiar el enlace igualmente?": "The link does not include custom images. Export a .keeblab file to share them. Copy the link anyway?",
 "Acústica del montaje (placa, montaje, espumas, lubricación)": "Build acoustics (plate, mount, foam, lubrication)",
 "Acero": "Steel",
 "Latón": "Brass",
@@ -1536,5 +1536,8 @@
 "De fábrica": "Factory",
 "A mano": "Hand-lubed",
 "Lubricación de stabs": "Stabilizer lubrication",
-"Lubricados": "Lubed"
+"Lubricados": "Lubed",
+"🎙 grabado": "🎙 recorded",
+"🎙 familia": "🎙 family",
+"lineal 36→55 gf, tapa de PC, base de nylon, tallo de POM, lubricado de fábrica; el de serie del AULA F75": "linear 36→55 gf, PC top, nylon bottom, POM stem, factory lubed; stock in the AULA F75"
 }

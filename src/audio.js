@@ -85,7 +85,11 @@ function audioReference(link,video,label,en){
 const STOCK_AUDIO=new Map([
   ["Cherry MX Black","mxblack"],["Kailh Box Navy","boxnavy"],
   ["NovelKeys Cream","cream"],["Drop Invyr Holy Panda","holypanda"],
-  ["Razer Green","green"],["Akko CS Lavender Purple","lavender"]
+  ["Razer Green","green"],["Akko CS Lavender Purple","lavender"],
+  // Josh Comeau, button-sounds (MIT): Leobog Hi75 con Reaper, NuPhy Halo75 V2 con Raspberry
+  // y UHK 60 v2 con "Silent Pink", con pulsación y retorno grabados.
+  ["AULA Reaper de serie","reaper"],["Leobog Reaper","reaper"],["NuPhy Raspberry (Gateron)","raspberry"],
+  ["Kailh Box Silent Pink","silentpink"]
 ]);
 function sampleFor(state){
   const sw=state.sw;
@@ -95,6 +99,38 @@ function sampleFor(state){
 function recordedSwitch(sw){
   return sw.brand==="Cherry"&&["MX Red","MX Brown","MX Blue"].includes(sw.name)
 }
+// De qué grabación sale el sonido: real (ese mismo switch), familia (una versión hermana)
+// o aproximado (la toma de otro switch del banco, con material, tipo, recorrido y fuerza encima).
+const PACK_SOURCE={mxblack:"Cherry MX Black",mxbrown:"Cherry MX Brown",mxblue:"Cherry MX Blue",redink:"Gateron Red Ink",
+  blackink:"Gateron Black Ink",alpaca:"Primekb Alpaca",cream:"NovelKeys Cream",holypanda:"Drop Invyr Holy Panda",
+  boxnavy:"Kailh Box Navy",turquoise:"ZealPC Turquoise Tealios",topre:"Topre",green:"Razer Green",
+  apex:"SteelSeries OmniPoint 2.0",lavender:"Akko CS Lavender Purple",reaper:"Leobog Reaper",
+  raspberry:"NuPhy Raspberry",silentpink:"Silent Pink"};
+// Grabaciones directas con matiz: [nivel, texto es, texto en].
+const SOURCE_NOTE={
+  reaper:["real","Grabación real del Reaper (Leobog Hi75, Josh Comeau)","Real Reaper recording (Leobog Hi75, Josh Comeau)"],
+  raspberry:["real","Grabación real del Raspberry (NuPhy Halo75 V2, Josh Comeau)","Real Raspberry recording (NuPhy Halo75 V2, Josh Comeau)"],
+  silentpink:["family","Grabación de un «Silent Pink» en un UHK 60 v2 (Josh Comeau); el fabricante no consta","Recording of a “Silent Pink” on a UHK 60 v2 (Josh Comeau); maker not stated"]
+};
+// Versiones hermanas grabadas: [toma, texto es, texto en].
+const FAMILY_AUDIO=new Map([
+  ["Gateron Ink Red V2",["redink","Grabación de la primera versión (Red Ink)","Recording of the first version (Red Ink)"]],
+  ["Gateron Ink Black V2",["blackink","Grabación de la primera versión (Black Ink)","Recording of the first version (Black Ink)"]],
+  ["JWK Alpaca V2",["alpaca","Grabación del Alpaca original","Recording of the original Alpaca"]],
+  ["Drop Holy Panda X",["holypanda","Grabación del Holy Panda original (Invyr)","Recording of the original Holy Panda (Invyr)"]],
+  ["Topre Realforce 45g",["topre","Grabación de otro Topre","Recording of another Topre board"]]
+]);
+function audioSource(state,own=true){
+  const sw=state.sw,en=I18N.lang==="en";
+  if(own&&localRecording(state))return {level:"real",text:en?"Your recording":"Tu grabación"};
+  const direct=sampleFor(state),note=SOURCE_NOTE[direct];
+  if(note)return {level:note[0],text:en?note[2]:note[1]};
+  if(recordedSwitch(sw)||direct)return {level:"real",text:en?"Real recording of this switch":"Grabación real de este switch"};
+  const pack=voiceOf(sw).pack,family=FAMILY_AUDIO.get(sw.brand+" "+sw.name);
+  if(family&&family[0]===pack)return {level:"family",text:en?family[2]:family[1]};
+  const from=PACK_SOURCE[pack]||"";
+  return {level:"approx",text:en?`Approximation from a ${from} recording`:`Aproximado a partir de una grabación de ${from}`}
+}
 function soundCaption(state){
   const en=I18N.lang==="en",name=sampleFor(state),sw=state.sw;
   if(localRecording(state))return en?"Your recording · modeled release":"Tu grabación · retorno simulado";
@@ -102,6 +138,7 @@ function soundCaption(state){
   if(name==="apex")return en?"Apex Pro TKL V2 sample · modeled release":"Muestra del Apex Pro TKL V2 · retorno simulado";
   if(name==="green")return en?"Green sample from BlackWidow Elite · modeled release":"Muestra Green de BlackWidow Elite · retorno simulado";
   if(name==="lavender")return en?"Akko Lavender sample · modeled release":"Muestra Akko Lavender · retorno simulado";
+  if(SOURCE_NOTE[name])return en?"Recorded press and release · modeled case":"Pulsación y retorno grabados · carcasa simulada";
   if(name)return en?"Switch samples · modeled case":"Muestras del switch · carcasa simulada";
   if(recordedSwitch(sw))return en?"Recorded press · modeled release":"Pulsación grabada · retorno simulado";
   return (en?"Simulation":"Simulación")+(state.caseModel?" · "+state.caseModel:"")
@@ -163,7 +200,12 @@ function initRecording(){
 function soundUI(){
   const en=I18N.lang==="en",label=en?"Sound":"Sonido";
   const hint=$("#swAudioLabel");
-  if(hint)hint.textContent=soundCaption(st);
+  if(hint){
+    // Indicador: si suena la grabación real de este switch o una aproximación (y de cuál).
+    const src=audioSource(st),mark=document.createElement("b");
+    mark.className="src "+src.level;mark.textContent=src.text;
+    hint.replaceChildren(mark,document.createTextNode(" · "+soundCaption(st)))
+  }
   $("#strikeClear").hidden=!localRecording(st);
   const swName=st.sw.brand+" "+st.sw.name;
   audioReference($("#boardRecording"),BOARD_VIDEOS.get(st.caseModel),
@@ -248,7 +290,7 @@ const SW_MAT=new Map([
   ["HMX Sunset Gleam V2",["pc","nylon",null]],["TTC Gold Pink",["pc","nylon",null]],
   ["Akko CS Lavender Purple",["pc","nylon","pom"]],["Akko CS Rose Red",["pc","nylon","pom"]],
   ["Akko V3 Cream Yellow Pro",["pc","nylon","pom"]],["Akko V3 Cream Blue Pro",["pc","nylon","pom"]],
-  ["Outemu Red",["pc","nylon",null]],["Outemu Brown",["pc","nylon",null]],["Outemu Blue",["pc","nylon",null]]
+  ["Outemu Red",["pc","nylon",null]],["Outemu Brown",["pc","nylon",null]],["Outemu Blue",["pc","nylon",null]],["Leobog Reaper",["pc","nylon","pom"]],["NuPhy Raspberry (Gateron)",["pc","nylon",null]]
 ]);
 // [graves medios en dB a 520 Hz, agudos en dB desde 3 kHz] de cada plástico. El nylon
 // (PA66) amortigua y oscurece; PC, POK e INK suenan duros y brillantes; POM y UHMW,
@@ -806,7 +848,7 @@ function acousticUI(){
   const stabs=en?(s.stabLube?"lubed stabilizers":"dry stabilizers"):(s.stabLube?"stabs lubricados":"stabs en seco");
   const origin={v:en?"spec sheet checked":"ficha contrastada",e:en?"estimated for this class of keyboard":"estimado por tipo de teclado",
     kit:en?"from the kit spec sheet":"según la ficha del kit",custom:en?"typical for this case material":"habitual en este material"}[b.source];
-  box.textContent=(en?"Stock: ":"De serie: ")+[plate,mount,foam,lube,stabs].join(", ")+" · "+origin+
+  box.textContent=audioSource(st).text+". "+(en?"Stock: ":"De serie: ")+[plate,mount,foam,lube,stabs].join(", ")+" · "+origin+
     (b.edited?(en?" · your changes only affect the preview":" · tus cambios solo afectan a la preescucha"):"")
 }
 function initAcoustic(){

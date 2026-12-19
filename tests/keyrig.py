@@ -35,7 +35,7 @@ class Rig:
         page.locator('#mode button[data-v="3d"]').click()
         page.wait_for_function("K3.ok && K3.group && K3.r.domElement.width > 0", timeout=90000)
         page.locator("#keySound").click()
-        page.wait_for_function("keyAudio.ctx?.state==='running' && keyAudio.bank?.length===33 && keyAudio.packs?.size===14", timeout=60000)
+        page.wait_for_function("keyAudio.ctx?.state==='running' && keyAudio.bank?.length===33 && keyAudio.packs?.size===17", timeout=60000)
         assert page.evaluate(RIG_JS) and page.evaluate("__rig.install()")
         return cls(page)
 
