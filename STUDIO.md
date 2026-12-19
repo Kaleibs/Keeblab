@@ -20,3 +20,7 @@ Chrome local, WebGL por software. Verificados Rainy Pro con 81 teclas en Estudio
 ## 3. Grabaciones
 
 Se añadieron 36 recortes PBT de Cherry MX Black, Brown y Blue procedentes de Mechvibes. [Procedencia, licencia y conversión](vendor/audio/README.md). Cada switch tiene ocho ataques y cuatro retornos. En Chrome con dist se comprobó el banco, el aislamiento de Enter, la diferencia entre ataque y retorno y los niveles por tecla. Pasan audio.js, fidelity.js y models.js. Las referencias de YouTube son externas. Próximo paso pendiente. Conseguir grabaciones autorizadas de montajes concretos de Yunzii, Akko y Razer.
+
+## 4. Compatibilidad física
+
+La ficha contrasta la familia del switch y de la PCB, formato, estabilizadores y tipo de conexión según PRESETS, KITS y SPECS. Permite cotejar tres anchos de keycap. Las dudas sobre ISO, polaridad, anclajes y variantes se muestran como advertencias. Verificación local con 162 entradas sin conflictos de serie y casos incompatibles inducidos. Probados móvil EN y escritorio ES con barras de 7u y 6,25u. Siguiente paso pendiente. Añadir matrices de PCB por revisión y dimensiones de sets documentadas.

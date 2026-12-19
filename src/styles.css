@@ -739,3 +739,13 @@ html.forceAssembly #kb g.kin{animation-duration:.42s!important;animation-delay:v
 #swAudioLabel .src.approx{color:#f0c27a}
 .swi .tag.rec.real{background:rgba(127,224,163,.16);color:#7fe0a3}
 .swi .tag.rec.family{background:rgba(185,224,127,.16);color:#b9e07f}
+
+#fitPanel{border-top:1px solid var(--hair);padding:14px 0;font-size:13px;line-height:1.55}
+#fitPanel summary{cursor:pointer;font-weight:600;color:#ccbcff}
+#fitPanel.conflict summary,#fitPanel .error{color:#ff979f}
+#fitPanel ul{list-style:none;padding:0;margin:10px 0}
+#fitPanel .warn{color:#f3cf95}
+#fitPanel .info{color:#97dec9}
+#fitPanel p{color:var(--mut);margin:8px 0}
+#fitPanel div{display:flex;gap:12px;flex-wrap:wrap}
+#fitPanel label{display:grid;gap:4px;flex:1 1 150px}

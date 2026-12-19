@@ -1380,6 +1380,7 @@ function renderSpec(n){
     if(c){const d=document.createElement("i");d.className="dot";d.style.background=c;sp.appendChild(d)}
     sp.appendChild(document.createTextNode(v));it.appendChild(sp);g.appendChild(it);
   }
+  renderFit(box);
   renderBuy(box);
 }
 /* ============ dónde comprar (búsquedas en Amazon.es y AliExpress, sin afiliados) ============ */
