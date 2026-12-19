@@ -1,5 +1,5 @@
 // Preferencias del visor: independientes de la configuración que se comparte.
-const lightDefaults={az:-48,height:52,power:106,fill:92,tone:0,color:"#fffaf5",ev:0};
+const lightDefaults={az:-48,height:52,power:106,fill:92,rim:100,tone:0,color:"#fffaf5",ev:0};
 let rig={...lightDefaults};
 function initLighting(){
   const en=I18N.lang==="en",text=(es,eng)=>en?eng:es;
@@ -9,11 +9,13 @@ function initLighting(){
     ["height",text("Altura","Elevation"),8,88,"°"],
     ["power",text("Intensidad","Intensity"),0,250,"%"],
     ["fill",text("Relleno","Fill"),0,170,"%"],
+    ["rim",text("Contraluz","Rim light"),0,250,"%"],
     ["tone",text("Frío / cálido","Cool / warm"),-100,100,""],
     ["ev",text("Exposición","Exposure"),-15,15," EV"]
   ];
   const looks=[
     [text("Estudio","Studio"),{}],
+    [text("Catálogo","Product"),{az:-64,height:33,power:128,fill:74,rim:196,color:"#fffefe",ev:1}],
     [text("Atardecer","Sunset"),{az:80,height:22,tone:74,power:164,fill:62,ev:1}],
     [text("Neón","Neon"),{az:-110,height:31,color:"#ad79ff",tone:-38,power:248,fill:38,ev:2}]
   ];
@@ -76,7 +78,7 @@ function applyLighting(){
   sun.intensity=rig.power*.009;
   fill.position.set(-x*13,10,-z*13);fill.intensity=rig.fill*.003;
   strip.intensity=rig.fill*.0022;hemi.intensity=rig.fill*.0018;
-  rim.position.set(-z*16,6,x*16);rim.intensity=rig.fill*.0038;
+  rim.position.set(-z*16,6,x*16);rim.intensity=rig.rim*.0035;
   K3.under.color.copy(sun.color);K3.under.position.set(x*16*c,-19*Math.sin(h),z*16*c);
   K3.under.intensity=rig.power*.01;
   r.toneMappingExposure=.81*2**(rig.ev/10);

@@ -249,7 +249,7 @@ body.present .stage{padding:60px 40px 30px}
 .mhead,.mnav{display:none}
 html.mob body{display:block;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 html.mob main{min-height:0}
-html.mob aside{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));top:auto;height:auto;max-height:56vh;max-height:56dvh;z-index:40;border:0;border-top:1px solid var(--line);
+html.mob aside{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));top:auto;height:auto;max-height:56vh;max-height:var(--sheet-height,56dvh);height:var(--sheet-height,auto);z-index:40;border:0;border-top:1px solid var(--line);
   border-radius:18px 18px 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.5);transform:translateY(calc(100% + 90px));transition:transform .28s cubic-bezier(.2,.8,.2,1);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;visibility:hidden}
 html.mob aside.open{transform:none;visibility:visible}
 html.mob aside .brand{display:none}
@@ -670,7 +670,8 @@ html.mob .stage{padding:18px 8px}
 #lightPanel strong{font:600 16px var(--font-d)}
 #lightPanel .btn{font-size:12px;padding:5px 8px;min-height:31px}
 #lightPanel header .btn{font-size:19px;width:31px;padding:0}
-#lightPanel .looks .btn{flex:1}
+#lightPanel .looks{flex-wrap:wrap}
+#lightPanel .looks .btn{flex:1 1 43%;padding:5px}
 #lightPanel output{float:right;color:#c5abff;font-variant-numeric:tabular-nums}
 #lightPanel input[type=range]{display:block;width:100%;margin:5px 0 0;height:22px;accent-color:#b196ff;cursor:pointer}
 #lightPanel footer{border-top:1px solid var(--hair);padding-top:10px}

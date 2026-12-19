@@ -2818,11 +2818,32 @@ function mobInit(){
   MSECS.forEach(([id,ic,n])=>{if(!document.getElementById(id))return;const b=document.createElement("button");b.dataset.s=id;b.setAttribute("aria-pressed","false");
     b.innerHTML=`<span class="i" aria-hidden="true">${ico(ic)}</span>`;b.append(n);b.addEventListener("click",()=>mobSheet(id));nav.appendChild(b)});
   $("#mClose").addEventListener("click",()=>mobSheet(null));
-  { // deslizar el panel hacia abajo para cerrarlo
-    let y0=null;const h=$("#mhead");
-    h.addEventListener("touchstart",e=>{y0=e.touches[0].clientY},{passive:true});
-    h.addEventListener("touchmove",e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0;if(dy>0)$("#side").style.transform=`translateY(${dy}px)`},{passive:true});
-    h.addEventListener("touchend",e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;$("#side").style.transform="";y0=null;if(dy>70)mobSheet(null)})}
+  {
+    const h=$("#mhead"),side=$("#side"),toggle=$("#mResize");
+    let drag=null;
+    const setHeight=px=>{
+      const pct=Math.max(26,Math.min(76,100*px/innerHeight));
+      side.style.setProperty("--sheet-height",pct+"dvh")
+    };
+    toggle.setAttribute("aria-label",I18N.lang==="en"?"Resize panel":"Cambiar altura del panel");
+    toggle.onclick=()=>setHeight(innerHeight*(side.offsetHeight>innerHeight*.47?.32:.68));
+    h.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0||e.target.closest("button"))return;
+      h.setPointerCapture(e.pointerId);
+      drag={id:e.pointerId,y:e.clientY,height:side.offsetHeight}
+    };
+    h.onpointermove=e=>{
+      if(drag?.id===e.pointerId&&Math.abs(drag.y-e.clientY)>3)setHeight(drag.height+drag.y-e.clientY)
+    };
+    h.onpointerup=e=>{
+      if(drag?.id!==e.pointerId)return;
+      if(e.clientY-drag.y>70&&drag.height+drag.y-e.clientY<innerHeight*.22){
+        side.style.removeProperty("--sheet-height");mobSheet(null)
+      }
+      drag=null
+    };
+    h.onlostpointercapture=()=>{drag=null}
+  }
   $("#hint3d").textContent=COARSE.matches?(I18N.lang==="en"?"Pinch to zoom · Double tap for detail":"Pellizca para acercar · Doble toque para ver el detalle"):(I18N.lang==="en"?"Drag to orbit · Scroll over a part or double-click to zoom":"Arrastra para girar · Rueda o doble clic sobre una pieza para acercar");
   [MOBQ,COARSE].forEach(q=>q.addEventListener?q.addEventListener("change",applyMob):q.addListener(applyMob));
   window.addEventListener("orientationchange",()=>setTimeout(applyMob,200));

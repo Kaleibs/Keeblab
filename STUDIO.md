@@ -10,3 +10,9 @@ Rainy 75 Standard y Pro tienen distribución ANSI propia, flechas separadas, pue
 - [Referencias de audio](vendor/audio/REFERENCES.md) para AULA, Wooting y Akko. La referencia de 3068B Plus corresponde a otra variante. No atribuirle el switch Jelly Black sin verificarlo.
 - Chrome local, HTML autónomo. Pasan tests/fidelity.js, tests/models.js y tests/audio.js. Comprobadas las vistas superior e inferior del Rainy y los enlaces del panel.
 - Siguiente paso de geometría pendiente. Contrastar la trasera y los recortes de puertos con fotografías acotadas y ampliar plantillas a otras familias.
+
+## 2. Estudio
+
+Contraluz independiente, preset Catálogo, acabado direccional en superficies metálicas y oclusión aproximada en la falda de las teclas. Técnicas procedimentales sobre el shader existente, sin postprocesado adicional en Ligero. En móvil se puede arrastrar la cabecera o pulsar ↕.
+
+Chrome local, WebGL por software. Verificados Rainy Pro con 81 teclas en Estudio y contraluz 196 %, dist en español, panel móvil en inglés con dos alturas y cierre. Próximo paso pendiente. Comparar iluminación con una foto controlada de la misma unidad y medir rendimiento en GPU física.

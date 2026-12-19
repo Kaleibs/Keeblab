@@ -100,10 +100,11 @@ function studioGrain(){
 
 // Coordenadas locales en unidades de tecla. El muestreo oblicuo evita costuras
 // en las paredes verticales y no altera los UV reservados a las leyendas.
-function finishSurface(mat,amount,led=null){
+function finishSurface(mat,amount,led=null,cap=false){
   if(!studioDetail())return mat;
-  mat.customProgramCacheKey=()=>"keeblab-finish-v1";
+  mat.customProgramCacheKey=()=>"keeblab-finish-v2";
   mat.onBeforeCompile=shader=>{
+    shader.uniforms.uFinish={value:new THREE.Vector2(cap?1:0,mat.metalness>.55?1:0)};
     shader.uniforms.uGrain={value:studioGrain()};
     shader.uniforms.uStrength={value:amount};
     shader.uniforms.uSpill={value:led||new THREE.Color(0)};
@@ -113,6 +114,7 @@ function finishSurface(mat,amount,led=null){
       varying vec3 vPiece;
       uniform sampler2D uGrain;
       uniform float uStrength;
+      uniform vec2 uFinish;
       uniform vec3 uSpill;
     `+shader.fragmentShader
       .replace("#include <roughnessmap_fragment>",`
@@ -124,6 +126,13 @@ function finishSurface(mat,amount,led=null){
         roughnessFactor=clamp(roughnessFactor+(grain.b*0.18+fleck*0.038)*uStrength,0.055,1.);
         diffuseColor.rgb*=1.0+(grain.b*0.10+fleck*0.028)*uStrength;
         float bounce=1.0-smoothstep(0.0,0.36,vPiece.y);
+        // The cap skirt receives less skylight in the gap between switches.
+        diffuseColor.rgb*=1.0-0.24*uFinish.x*bounce*bounce;
+        if(uFinish.y>0.5){
+          float brush=texture2D(uGrain,vec2(vPiece.x*0.042,(vPiece.z+vPiece.y)*1.6)).r-0.5;
+          roughnessFactor=clamp(roughnessFactor+brush*0.135,0.055,1.);
+          grain.g+=brush*0.48;
+        }
         totalEmissiveRadiance+=uSpill*bounce*bounce*(0.075+0.36*diffuseColor.rgb);
       `)
       .replace("#include <normal_fragment_maps>",`
@@ -179,7 +188,7 @@ function capFinish(abs,params,led){
     envMapIntensity:abs?.53:.43};
   if(!studioDetail())return new THREE.MeshStandardMaterial(opts);
   if(abs)Object.assign(opts,{clearcoat:.22,clearcoatRoughness:.29});
-  return finishSurface(new THREE.MeshPhysicalMaterial(opts),abs?.34:1,led);
+  return finishSurface(new THREE.MeshPhysicalMaterial(opts),abs?.34:1,led,true);
 }
 
 function addHomingBar(mesh,cg,cap){
