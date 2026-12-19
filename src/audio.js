@@ -60,7 +60,7 @@ const BOARD_VIDEOS=new Map([
   ["Yunzii AL80",["-cJyCWQmfnc","Cocoa Cream V2"]],
   ["Yunzii B75 Pro",["W2hgN7grVXE","Milk",106]],
   ["Yunzii AL71 (68%)",["BjPvItlwCmk","Crystal White"]],
-  ["Yunzii AL66",["6PFf6i_b9wo","Milk"]],["Yunzii AL68",["_tnnq0KjpKo","Milk"]],
+  ["Yunzii AL66",["6PFf6i_b9wo","Milk"]],["Yunzii AL68",["_tnnq0KjpKo","Milk"]],["Yunzii B75 Pro Max",["755J662xqL4","Candy"]],["Yunzii QL75",["NmewdnMh9jA","Cocoa Cream V2"]],
   ["Akko MOD68 HE",["RmyzpFH7Vyk","AstroAim"]],["Akko 5075 V5 TMR",["b-fs5XHzeI4","Prism HE"]],["Yunzii Wood68",["AXrd6T5kShk","Candy",170]],
   ["Akko 5075B Plus",["n8gcLIyMNUQ","Black & Silver · V3 Cream Yellow Pro / Blue Pro"]],
   ["Akko 3068B Plus",["9SH6FB7TOsE","Jelly Black"]],
@@ -508,7 +508,11 @@ const BOARD_BUILD=new Map([
   ["Weikav EG75",["fr4","gasket",3,1,"e"]],["Yunzii AL68",["pc","gasket",3,1,"e"]],["Akko MOD68 HE",["alu","gasket",2,1,"e"]],
   ["Akko 5075 V5 TMR",["pc","gasket",3,1,"e"]],["ATK RS7 V3",["alu","gasket",3,1,"e"]],["ATK RS7 Turbo",["alu","gasket",3,1,"e"]],
   ["MonsGeek M1 V5 HE",["alu","gasket",3,1,"e"]],["MonsGeek M3 V5 HE",["alu","gasket",3,1,"e"]],["Glorious GMMK 3 HE 75%",["pc","gasket",2,1,"e"]],
-  ["Glorious GMMK 3 Pro HE 75%",["alu","gasket",2,1,"e"]],["Qwertykeys QK100 Mk2",["pc","gasket",2,1,"e"]],["Qwertykeys Neo75",["pom","gasket",2,1,"e"]]
+  ["Glorious GMMK 3 Pro HE 75%",["alu","gasket",2,1,"e"]],["Qwertykeys QK100 Mk2",["pc","gasket",2,1,"e"]],["Qwertykeys Neo75",["pom","gasket",2,1,"e"]],
+  // Tanda 8
+  ["Wobkey Rainy 75 Standard",["pom","gasket",3,1,"v"]],["Wobkey Rainy 75 Pro",["fr4","gasket",3,1,"v"]],["Yunzii B75 Pro Max",["pc","gasket",3,1,"e"]],
+  ["Yunzii QL75",["pc","top",2,1,"e"]],["ATK RS8 Air",["alu","gasket",3,1,"v"]],["ATK RS8 Neo",["pc","gasket",3,1,"v"]],["ATK Hex 80 V2",["cf","gasket",2,1,"v"]],
+  ["ATK RS6 V2",["alu","gasket",2,1,"e"]],["Attack Shark X85",["alu","gasket",3,1,"e"]],["Attack Shark X68 HE",["alu","tray",2,1,"e"]]
 ]);
 // Las marcas de gama de entrada no suelen lubricar sus switches de serie.
 const DRY_SWITCHES=/^(Outemu|Mars Gaming|Krom|Tempest|Trust|Newskill|Royal Kludge|Redragon|HyperX)$/;

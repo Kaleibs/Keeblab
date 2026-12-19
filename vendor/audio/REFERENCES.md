@@ -185,3 +185,22 @@ Sin dato y pendientes: Akko CS Ocean Blue, Everglide Oreo, Keygeek Y2X, HMX Sogu
 - Estabilizadores (precios de Newegg en dólares pasados a euros): Durock V3 Screw-in (54,99 $), Arctic-Fox TYPEPLUS × YIKB (57,99 $) y Gateron Silver Screw-in (36,19 $).
 - GMK 2026 (group buys CYL): Ramune, Orange Alert y Chocolatier 2, con colores aproximados según las fichas de preventa de Divinikey (divinikey.com) y [KBDfans](https://kbdfans.com/products/gmk-cyl-chocolatier-2). Todavía no hay precio de tienda ni clon conocido en AliExpress: el asistente de presupuesto no los propone y la ficha lo indica.
 - Descartados: GMK Gonzales, TA Neo y Masterpiece R2 (no se encontraron sus colores) y Arcade (solo hay códigos Pantone sueltos en [Divinikey](https://divinikey.com/products/gmk-cyl-arcade-keycaps), sin muestra fiable). Barebones de GMMK 3 Pro HE y MonsGeek M1 V5 HE, porque no hay precio de kit sin switches.
+
+## Tanda 8 · Más teclados de aluminio tipo Evo, Yunzii, ATK y Attack Shark
+
+| Modelo | Placa · montaje (`BOARD_BUILD`) | Fuentes |
+|---|---|---|
+| Wobkey Rainy 75 Standard | PP (como POM) · gasket (v) | [wiki de Wobkey](https://wiki.wobkey.com/en/Products/Rainy-75/Specs), [Tom's Hardware](https://www.tomshardware.com/peripherals/keyboards/wobkey-rainy-75-pro-review), [MechanicalKeyboards](https://mechanicalkeyboards.com/products/wobkey-rainy-75-standard-rgb) |
+| Wobkey Rainy 75 Pro | FR4 · gasket (v) | [wiki de Wobkey](https://wiki.wobkey.com/en/Products/Rainy-75/Specs), [MechanicalKeyboards](https://mechanicalkeyboards.com/products/wobkey-rainy-75-pro-rgb) |
+| Yunzii B75 Pro Max | PC · gasket (e: la placa no consta) | [TechPowerUp](https://www.techpowerup.com/343666/yunzii-launches-b75-pro-max-knob-tft-screen-wireless-mechanical-keyboard), [KeenGamer](https://www.keengamer.com/articles/reviews/hardware-reviews/yunzii-b75-pro-max-keyboard-review-budget-price-pro-max-energy) |
+| Yunzii QL75 | PC · top (e: la placa no consta; el montaje sí) | [TweakTown](https://www.tweaktown.com/news/105184/yunziis-new-ql75-mechanical-keyboard-is-designed-to-look-like-retro-typewriter/index.html), [Root-Nation](https://root-nation.com/en/pc-en/pc-accessories-en/en-yunzii-ql75-retro-typewriter-review/) |
+| ATK RS8 Air | aluminio · gasket (v) | [TechPowerUp](https://www.techpowerup.com/354303/atk-reveals-affordable-rs8-air-he-and-neo-mechanical-aluminium-gaming-keyboards) |
+| ATK RS8 Neo | PC · gasket blando (v) | [TechPowerUp](https://www.techpowerup.com/354303/atk-reveals-affordable-rs8-air-he-and-neo-mechanical-aluminium-gaming-keyboards) |
+| ATK Hex 80 V2 | fibra de carbono · gasket (v) | [TechPowerUp](https://www.techpowerup.com/355229/atk-reveals-hex-80-v2-hall-effect-gaming-keyboard-in-collaboration-with-qwertykeys) |
+| ATK RS6 V2 | aluminio · gasket (e: la placa no consta) | [TechPowerUp](https://www.techpowerup.com/354541/atk-launches-rs6-v2-aluminium-65-hall-effect-gaming-keyboard-with-dual-led-positions-and-8-khz-polling), [ATK](https://www.atk.store/products/atk-rs6-v2-aluminum-hall-effect-gaming-keyboard/) |
+| Attack Shark X85 | aluminio · gasket (e: una sola ficha da la placa) | [Attack Shark](https://attackshark.com/products/attack-shark-x85), [TurboVS](https://www.turbovs.com/review/attack-shark-x85-50751) |
+| Attack Shark X68 HE | aluminio · tray (e: el montaje no consta) | [Attack Shark](https://attackshark.com/products/attack-shark-x68-he-rapid-trigger-keyboard-magnetic-switch) |
+
+- Referencias de escucha nuevas (solo enlaces, comprobadas por oEmbed): Yunzii B75 Pro Max, [kyuutonatsu](https://www.youtube.com/watch?v=755J662xqL4); Yunzii QL75 con Cocoa Cream V2, [EZPC](https://www.youtube.com/watch?v=NmewdnMh9jA).
+- Avisos: el fondo del QL75 (214,5 mm) incluye el soporte de tableta. El RS8 Neo lleva switches Ice Steed de tipo no publicado y se tratan como lineales. Del Attack Shark X68 HE la tienda dice 65% y una imagen 60%; se dibuja como 65%.
+- Descartados por falta de datos: Attack Shark X65 HE, Yunzii IF68 y B68, Mchose Ace68 V2 HE y Qwertykeys Neo98. No se encontró ningún Evo65, Evo68 ni Evo98 de Evoworks.

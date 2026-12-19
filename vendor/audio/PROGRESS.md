@@ -132,3 +132,21 @@ Rama `feat/acoustic-engine-v2` desde `040cdd7` (main tras la PR #4). Sin desplie
 - No se añaden barebones de GMMK 3 Pro HE ni de MonsGeek M1 V5 HE, porque no hay precio de kit sin switches. Tampoco los GMK Gonzales, TA Neo, Masterpiece R2 y Arcade, porque no hay colores fiables.
 - Los switches nuevos no tienen grabación propia y suenan aproximados.
 - **Siguiente:** precios de los GMK 2026 cuando salgan a la venta y sus clones, barebones con precio publicado, y más grabaciones con licencia.
+
+## 7 · Más teclados de aluminio tipo Evo, Yunzii, ATK y Attack Shark (tanda 8, 2026-12-19)
+
+### Qué cambia
+
+- 10 teclados de serie nuevos, con construcción acústica, base 3D aproximada, ficha del comparador y traducción: Wobkey Rainy 75 Standard y Pro (la alternativa económica de aluminio al Evo75), Yunzii B75 Pro Max y QL75, ATK RS8 Air, RS8 Neo, Hex 80 V2 (el TKL hecho con Qwertykeys) y RS6 V2, y Attack Shark X85 y X68 HE. Catálogo: 110 de serie, 52 kits.
+
+### Pruebas
+
+- `npm ci` y `npm run build`: lo generado coincide byte a byte con lo que se sube.
+- smoke en index.html y dist: OK.
+- qa completa en las dos compilaciones, con SwiftShader: index.html pasa entera con la acústica completa por pulsaciones 3D (68 switches, 12 parejas, ratón y teclado); dist pasa entera con la acústica rápida (30 switches, 4 parejas). El catálogo 3D tiene 162 entradas, 160 modelos y 197 switches.
+- Repaso en el navegador de los 10 nuevos: en el editor y en el comparador (fichas y vista de tamaño), en inglés, sin errores ni restos sin traducir. El fondo real del QL75 no coincide con el dibujo porque incluye el soporte de tableta.
+
+### Limitaciones y siguiente tarea
+
+- Los switches de serie nuevos (HMX Violet, Kailh Cocoa, Yunzii Candy y Cocoa Cream V2, ATK Lucid Blade, Ice Steed y Halo, OwLab Ti, White Jade) no tienen ficha propia en el catálogo de switches ni grabación: suenan aproximados por su tipo.
+- **Siguiente:** fichas completas de esos switches cuando haya datos fiables (fuerza, recorrido y materiales), y los modelos descartados cuando las marcas publiquen sus especificaciones.
