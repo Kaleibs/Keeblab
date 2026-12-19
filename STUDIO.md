@@ -2,12 +2,14 @@
 
 Rama feat/board-fidelity-studio sobre b3141af. Para retomar, ejecutar node build.mjs desde la raíz y servir dist. Los artefactos se actualizan al cierre.
 
+[Captura del Rainy 75 Pro en Estudio](docs/rainy-studio.jpg) · [Comparador acústico](docs/listening.jpg)
+
 ## 1. Geometría y catálogo
 
 Rainy 75 Standard y Pro tienen distribución ANSI propia, flechas separadas, puentes de aluminio, inclinación de 7° y huella de 317,5 × 139,7 mm. La cara inferior es una aproximación visual. El cambio manual a ISO es una adaptación. PP tiene identidad propia en el selector y en el modelo acústico del Standard y Neo75. Los coeficientes son estimaciones.
 
 - [Ficha de Wobkey](https://wiki.wobkey.com/en/Products/Rainy-75/Specs) y fichas de catálogo SPECS.
-- [Referencias de audio](vendor/audio/REFERENCES.md) para AULA, Wooting y Akko. La referencia de 3068B Plus corresponde a otra variante. No atribuirle el switch Jelly Black sin verificarlo.
+- [Referencias de audio](vendor/audio/REFERENCES.md) para AULA, Wooting y Akko. El 3068B Plus enlaza a la toma ISO DE de HN Keyboard Acoustics con V3 Cream Yellow Pro. El color Black & Gold queda sin confirmar. La anterior referencia con Jelly Black se conserva únicamente para contrastar variantes.
 - Chrome local, HTML autónomo. Pasan tests/fidelity.js, tests/models.js y tests/audio.js. Comprobadas las vistas superior e inferior del Rainy y los enlaces del panel.
 - Siguiente paso de geometría pendiente. Contrastar la trasera y los recortes de puertos con fotografías acotadas y ampliar plantillas a otras familias.
 
@@ -30,3 +32,19 @@ La ficha contrasta la familia del switch y de la PCB, formato, estabilizadores y
 Comparar teclados → Sonido. Elige dos configuraciones o la misma en ambos lados. Cambia el perfil de cada una sin modificar el editor. A, S, D, Espacio, Enter y Retroceso se reproducen con los mismos intervalos y un retorno a 102 ms. Se iguala la energía RMS de la secuencia completa atenuando el lado con más energía. La ganancia conserva la relación entre ataque y retorno. El resultado representa una simulación sin calibración en dB SPL.
 
 Pruebas con Chrome, dist ES y autónomo EN en móvil emulado. Verificados reproducción individual y secuencial, parada, cierre e intercambio. tests/fidelity.js comprueba igualdad RMS con Cherry frente a XDA y SA sobre Rainy Standard, diferencias de señal, determinismo y picos. Fuentes en vendor/audio/README.md. Próximo paso pendiente. Escucha ciega con grabaciones autorizadas de la misma unidad y micro a distancia fija.
+
+### Control de nivel y duración
+
+Señal simulada de una letra en Akko 5075B Plus con V3 Cream Yellow Pro, con el perfil como única variable. Se midió keyBuffer en OfflineAudioContext a 48 kHz, toma 0, zona 1, antes de panorama, compresión y ajuste A/B. El T95 es el tiempo hasta acumular el 95 % de la energía del evento, no la longitud del archivo.
+
+| Perfil | RMS de pulsación | T95 de pulsación | RMS de retorno | T95 de retorno |
+| --- | ---: | ---: | ---: | ---: |
+| Cherry | −32,30 dBFS | 7,94 ms | −41,31 dBFS | 7,65 ms |
+| XDA | −32,30 dBFS | 9,44 ms | −41,31 dBFS | 10,75 ms |
+| SA | −32,30 dBFS | 17,17 ms | −41,31 dBFS | 15,56 ms |
+
+La [referencia del 5075B Plus](https://www.youtube.com/watch?v=n8gcLIyMNUQ) es para escucha externa. Los números de la tabla proceden exclusivamente del motor local.
+
+### Verificación de la distribución
+
+Artefactos regenerados en 2446fa3. Los seis gzip se descomprimieron y coincidieron byte por byte con sus archivos fuente. Pasó la navegación en 2D y 3D de tests/qa.py en los cuatro casos ES/EN y escritorio/móvil emulado. Entorno Windows, Chrome con SwiftShader. En esta sesión se usó una tubería local para el bucle de eventos de Python y se probó dist con rutas de Playwright a archivos locales. Sin despliegue.
