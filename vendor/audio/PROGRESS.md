@@ -80,7 +80,7 @@ Rama `feat/acoustic-engine-v2` desde `040cdd7` (main tras la PR #4). Sin desplie
   - 2 kits: Qwertykeys QK65 MK3 y Aiglatson Studio Vella 60 PE.
   - Cada modelo tiene su construcción acústica, base 3D aproximada, fuentes en REFERENCES.md y textos en inglés.
   - Los Tofu ya estaban: Tofu60 2.0, Tofu60 3.0, Redux V2 y Tofu65 2.0.
-  - El «Weikav EG76» no existe en ninguna fuente; Weikav solo tiene el EG75.
+  - El «Weikav EG76» no existe en ninguna fuente: era el EG75, añadido en la tanda 7.
 
 ### Pruebas
 
@@ -94,11 +94,41 @@ Rama `feat/acoustic-engine-v2` desde `040cdd7` (main tras la PR #4). Sin desplie
 | 5075B Plus con Box Silent Pink | −36,7 dB | — | −48,2 dB (Espacio) |
 
   Pico máximo 0,76, sin recorte. El silencioso queda unos 7 dB por debajo de los lineales.
-- smoke en index.html y dist: OK. qa completa en las dos compilaciones: ver el commit de esta tanda.
+- smoke en index.html y dist: OK. qa completa sobre dd7592a: index.html pasa entera, con la acústica completa por pulsaciones 3D (67 switches, 12 parejas, ratón y teclado) y SwiftShader con la CPU descargada. dist pasa entera con la acústica rápida (31 switches, 4 parejas).
 
 ### Limitaciones y siguiente tarea
 
 - El Reaper y el Raspberry suenan con su propio montaje grabado y la carcasa simulada encima. En otro teclado, el carácter del Hi75 o del Halo75 se nota algo.
 - La placa o el montaje de Womier SK75 TMR, Luminkey80 MK II, Yunzii Wood68 e IQUNIX EC75 son estimados (marcados «e» en `BOARD_BUILD`). La columna de control del Viva63 se aproxima con la distribución 60%.
-- Con el reloj de audio de SwiftShader y la CPU cargada, el rig 3D puede no llegar al ritmo real. Las pruebas usan la GPU normal.
+- Con SwiftShader y la CPU cargada por otros programas, el reloj de audio baja a unas 0,64 veces el tiempo real y el rig 3D se para con «el reloj de audio no avanza al ritmo real». Pasa igual en f6666ad, así que no es una regresión. Con la CPU libre llega a 1,0× y la batería pasa sin tocar las pruebas.
 - **Siguiente:** buscar más grabaciones con licencia (sobre todo de magnéticos y Akko), grabaciones propias con licencia del autor, y escuchar las comparativas contra las referencias.
+
+## 6 · Más teclados de serie, switches, estabilizadores, GMK 2026 y fallos de la web (tanda 7, 2026-12-19)
+
+### Qué cambia
+
+- 12 teclados de serie nuevos, cada uno con su construcción acústica (`BOARD_BUILD`), base 3D aproximada, ficha para el comparador y traducción: Weikav EG75 (el «EG76» de la tanda anterior), Yunzii AL68, Akko MOD68 HE, Akko 5075 V5 TMR, ATK RS7 V3, ATK RS7 Turbo, MonsGeek M1 V5 HE, MonsGeek M3 V5 HE, Glorious GMMK 3 HE 75%, Glorious GMMK 3 Pro HE 75%, Qwertykeys QK100 Mk2 y Qwertykeys Neo75. Catálogo: 100 de serie, 52 kits.
+- Comparador: los 10 teclados de la tanda 6 y los 12 nuevos ya tienen ficha (`SPECS`: medidas, peso, conexión, hot-swap, polling, batería, montaje), solo con datos publicados. Antes salían casi vacíos.
+- Switches: Yunzii Milk y Hejin Xue Ren magnético (197 en total). Estabilizadores: Durock V3, TYPEPLUS × YIKB y Gateron Silver (17 en total).
+- GMK: CYL Ramune, CYL Orange Alert y CYL Chocolatier 2 (28 sets). Aún no tienen precio de tienda ni clon: la ficha dice «sin clon conocido» y el asistente de presupuesto no los propone, en vez de inventarse un precio.
+
+### Fallos corregidos
+
+- En inglés, el comparador mostraba en español los grupos «De serie · Marca» y «Ahora»: el traductor no miraba el atributo `label` de `<optgroup>`. Ahora sí (también en los otros desplegables con grupos).
+- «KBDfans Tofu60 Redux V2 (solo carcasa) (solo carcasa)»: la etiqueta se repetía en el comparador y en el selector de kits.
+- En inglés quedaban sin traducir los motivos negativos de «Comodidad» (el signo «−» tapaba la frase), las notas entre paréntesis del comparador (p. ej. «5 pines salvo las teclas 1 y 2»), la leyenda «(alto total N mm)» de la vista de tamaño y «reventa / nuevo en tienda» en las fichas de los GMK.
+- Repaso automático: los 152 teclados y kits pasan por el comparador (fichas y vista de tamaño) en inglés sin restos de español, sin NaN ni valores vacíos, y sin medidas reales que choquen con el dibujo 3D. La única excepción es el GravaStar K1 Pro (415 mm), que es correcta porque la ficha cuenta las patas traseras.
+
+### Pruebas
+
+- `npm ci` y `npm run build`: lo generado coincide byte a byte con lo que se sube.
+- smoke en index.html y dist: OK.
+- qa completa en las dos compilaciones, con SwiftShader: index.html pasa entera, con la acústica completa por pulsaciones 3D (68 switches, 12 parejas, ratón y teclado); dist pasa entera con la acústica rápida (30 switches, 4 parejas). El catálogo 3D tiene 152 entradas, 150 modelos y 197 switches.
+- Repaso del comparador en inglés y español con los 152 teclados y kits: sin errores de JavaScript ni restos sin traducir.
+
+### Limitaciones y siguiente tarea
+
+- La placa o el montaje de casi todos los modelos nuevos son estimados (marcados «e» en `BOARD_BUILD`): las marcas no los publican.
+- No se añaden barebones de GMMK 3 Pro HE ni de MonsGeek M1 V5 HE, porque no hay precio de kit sin switches. Tampoco los GMK Gonzales, TA Neo, Masterpiece R2 y Arcade, porque no hay colores fiables.
+- Los switches nuevos no tienen grabación propia y suenan aproximados.
+- **Siguiente:** precios de los GMK 2026 cuando salgan a la venta y sus clones, barebones con precio publicado, y más grabaciones con licencia.

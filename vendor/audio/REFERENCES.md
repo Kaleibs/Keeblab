@@ -155,4 +155,33 @@ Sin dato y pendientes: Akko CS Ocean Blue, Everglide Oreo, Keygeek Y2X, HMX Sogu
 
 - Referencias de escucha nuevas (solo enlaces, comprobadas por oEmbed): Yunzii AL66 con Milk, [Side of Tech](https://www.youtube.com/watch?v=6PFf6i_b9wo); Yunzii Wood68 con Candy, [wabi sabi](https://www.youtube.com/watch?v=AXrd6T5kShk&t=170s), desde el minuto 2:50.
 - Tofu: el catálogo ya tenía Tofu60 2.0, Tofu60 3.0, Tofu60 Redux V2 y Tofu65 2.0, así que no se añade ninguno.
-- No se encontró ningún "Weikav EG76": la marca solo tiene el EG75 (HE). No se añade hasta confirmar el modelo.
+- No se encontró ningún "Weikav EG76": era el EG75 (HE), añadido en la tanda 7.
+
+## Tanda 7 · Más teclados de serie, switches, estabilizadores y GMK 2026
+
+### Fichas de los modelos nuevos
+
+| Modelo | Placa · montaje (`BOARD_BUILD`) | Fuentes |
+|---|---|---|
+| Weikav EG75 | FR4 · gasket (e: el manual da FR4, KeyLab DB da PC) | [manual](https://manuals.plus/ae/3256811862926472), [KeyLab DB](https://www.keylabdb.com/en/keyboard/c2bd8c21-6201-4584-8095-3febd007dd41), [Ozo Keyboards](https://www.ozokeyboards.com/products/weikav-eg75-magnetic-switch-mechanical-keyboard) |
+| Yunzii AL68 | PC · gasket (e: Yunzii no lo publica) | [Root-Nation](https://root-nation.com/en/pc-en/pc-accessories-en/en-yunzii-al68-review/), [NikKTech](https://nikktech.com/main/articles/peripherals/keyboards/15452-yunzii-al68-wireless-aluminum-mechanical-keyboard-review) |
+| Akko MOD68 HE | aluminio · gasket (e) | [akkogear.de](https://akkogear.de/en/products/mod68-he-iso-de), [akkogear.eu](https://akkogear.eu/products/mod68-he-magnetic-keyboard-white-transparent) |
+| Akko 5075 V5 TMR | PC · gasket (e) | [akkogear.eu](https://akkogear.eu/products/5075-v5-tmr-magnetic-keyboard) |
+| ATK RS7 V3 | aluminio · gasket (e: el montaje no consta; 6 capas de relleno sí) | [ATK](https://www.atk.store/products/atk-rs7-v3-aluminum-hall-effect-keyboard) |
+| ATK RS7 Turbo | aluminio · gasket (e) | [ATK](https://www.atk.store/products/atk-rs7-turbo-semi-aluminum-esports-hall-effect-keyboard) |
+| MonsGeek M1 V5 HE | aluminio · gasket (e: la placa no consta) | [Newegg](https://www.newegg.com/MonsGeek/BrandStore/ID-225602), [akkogear.eu](https://akkogear.eu/products/monsgeek-m1-v5-he-diy-kit) |
+| MonsGeek M3 V5 HE | aluminio · gasket (e: la placa no consta) | [ThockKing](https://www.thockking.com/products/monsgeek-m3-v5-he-80-mechanical-keyboard), [MonsGeek EU](https://monsgeek.eu/products/monsgeek-m3-v5-he-magnetic-keyboard), [Gamerunlocked](https://gamerunlocked.pt/en/?p=26240) |
+| Glorious GMMK 3 HE 75% | PC · gasket modular (e) | [Tom's Guide](https://www.tomsguide.com/computing/peripherals/glorious-gmmk-3-he-review), [PC Gamer](https://pcgamer.com/hardware/gaming-keyboards/glorious-gmmk-3-he-keyboard-review), [Glorious](https://www.gloriousgaming.com/en-fr/products/gmmk-3-he-prebuilt-keyboard) |
+| Glorious GMMK 3 Pro HE 75% | aluminio · gasket modular (e) | [Best Buy](https://www.bestbuy.com/site/6586718.p), [TechPowerUp](https://techpowerup.com/review/glorious-gmmk-3-pro-he-wireless-keyboard/7.html), [Glorious](https://www.gloriousgaming.com/products/gmmk-3-pro-he-barebones-keyboard) |
+| Qwertykeys QK100 Mk2 | PC · gasket (e: la placa no consta) | [TechPowerUp](https://www.techpowerup.com/350344/qwertykeys-debuts-qk100-mk2-mechanical-keyboard-with-functional-retro-touches), [Divinikey](https://divinikey.com/collections/qwertykey-keyboards/products/qwertykeys-qk100-mk2-keyboard) |
+| Qwertykeys Neo75 | PP (como POM) · gasket de Poron (v la placa; el montaje es configurable) | [Divinikey](https://divinikey.com/collections/frontpage/products/qwertykeys-neo75-prebuilt-keyboard), [Qwertykeys](https://www.qwertykeys.com/en-be/products/neo75-custom-mechanical-keyboard) |
+
+- Los datos del comparador (`SPECS`) de estos 12 y de los 10 de la tanda 6 salen de las mismas fuentes. Lo que no consta queda vacío y el comparador lo muestra como «sin dato».
+- Referencias de escucha nuevas (solo enlaces, comprobadas por oEmbed): Yunzii AL68 con Milk, [Hardware Netzwerk](https://www.youtube.com/watch?v=_tnnq0KjpKo); Akko MOD68 HE con AstroAim, [HN Keyboard Acoustics](https://www.youtube.com/watch?v=RmyzpFH7Vyk); Akko 5075 V5 TMR con Prism HE, [Migss](https://www.youtube.com/watch?v=b-fs5XHzeI4) (es una reseña con sonido, no un soundtest limpio).
+
+### Switches, estabilizadores y keycaps
+
+- Switches: Yunzii Milk (lineal 45 gf, 4 mm, el de serie del AL66 y el AL68) y Hejin Xue Ren magnético (35 ± 5 gf, 3,3 mm; [Ozo Keyboards](https://www.ozokeyboards.com/products/weikav-eg75-magnetic-switch-mechanical-keyboard)). Sin grabación propia: suenan aproximados.
+- Estabilizadores (precios de Newegg en dólares pasados a euros): Durock V3 Screw-in (54,99 $), Arctic-Fox TYPEPLUS × YIKB (57,99 $) y Gateron Silver Screw-in (36,19 $).
+- GMK 2026 (group buys CYL): Ramune, Orange Alert y Chocolatier 2, con colores aproximados según las fichas de preventa de Divinikey (divinikey.com) y [KBDfans](https://kbdfans.com/products/gmk-cyl-chocolatier-2). Todavía no hay precio de tienda ni clon conocido en AliExpress: el asistente de presupuesto no los propone y la ficha lo indica.
+- Descartados: GMK Gonzales, TA Neo y Masterpiece R2 (no se encontraron sus colores) y Arcade (solo hay códigos Pantone sueltos en [Divinikey](https://divinikey.com/products/gmk-cyl-arcade-keycaps), sin muestra fiable). Barebones de GMMK 3 Pro HE y MonsGeek M1 V5 HE, porque no hay precio de kit sin switches.

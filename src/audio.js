@@ -60,7 +60,8 @@ const BOARD_VIDEOS=new Map([
   ["Yunzii AL80",["-cJyCWQmfnc","Cocoa Cream V2"]],
   ["Yunzii B75 Pro",["W2hgN7grVXE","Milk",106]],
   ["Yunzii AL71 (68%)",["BjPvItlwCmk","Crystal White"]],
-  ["Yunzii AL66",["6PFf6i_b9wo","Milk"]],["Yunzii Wood68",["AXrd6T5kShk","Candy",170]],
+  ["Yunzii AL66",["6PFf6i_b9wo","Milk"]],["Yunzii AL68",["_tnnq0KjpKo","Milk"]],
+  ["Akko MOD68 HE",["RmyzpFH7Vyk","AstroAim"]],["Akko 5075 V5 TMR",["b-fs5XHzeI4","Prism HE"]],["Yunzii Wood68",["AXrd6T5kShk","Candy",170]],
   ["Akko 5075B Plus",["n8gcLIyMNUQ","Black & Silver · V3 Cream Yellow Pro / Blue Pro"]],
   ["Akko 3068B Plus",["9SH6FB7TOsE","Jelly Black"]],
   ["Razer BlackWidow V4 75%",["txhcD_uL124","Orange"]],
@@ -502,7 +503,12 @@ const BOARD_BUILD=new Map([
   ["Yunzii AL66",["pc","gasket",3,1,"v"]],["MelGeek Viva63 HE",["fr4","gasket",2,1,"v"]],["ATK RS6+",["alu","tray",3,1,"v"]],
   ["Qwertykeys QK60 HE",["alu","leaf",2,1,"v"]],["Womier SK75 TMR",["alu","gasket",2,1,"e"]],["PMO Wave 75 Pro",["fr4","gasket",3,1,"v"]],
   ["Luminkey Luminkey80 MK II",["pom","gasket",2,1,"e"]],["Yunzii Wood68",["pc","tray",3,1,"e"]],["IQUNIX EC75",["alu","gasket",3,1,"e"]],
-  ["MelGeek Real81",["alu","gasket",3,1,"v"]]
+  ["MelGeek Real81",["alu","gasket",3,1,"v"]],
+  // Tanda 7
+  ["Weikav EG75",["fr4","gasket",3,1,"e"]],["Yunzii AL68",["pc","gasket",3,1,"e"]],["Akko MOD68 HE",["alu","gasket",2,1,"e"]],
+  ["Akko 5075 V5 TMR",["pc","gasket",3,1,"e"]],["ATK RS7 V3",["alu","gasket",3,1,"e"]],["ATK RS7 Turbo",["alu","gasket",3,1,"e"]],
+  ["MonsGeek M1 V5 HE",["alu","gasket",3,1,"e"]],["MonsGeek M3 V5 HE",["alu","gasket",3,1,"e"]],["Glorious GMMK 3 HE 75%",["pc","gasket",2,1,"e"]],
+  ["Glorious GMMK 3 Pro HE 75%",["alu","gasket",2,1,"e"]],["Qwertykeys QK100 Mk2",["pc","gasket",2,1,"e"]],["Qwertykeys Neo75",["pom","gasket",2,1,"e"]]
 ]);
 // Las marcas de gama de entrada no suelen lubricar sus switches de serie.
 const DRY_SWITCHES=/^(Outemu|Mars Gaming|Krom|Tempest|Trust|Newskill|Royal Kludge|Redragon|HyperX)$/;
