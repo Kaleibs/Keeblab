@@ -14,7 +14,20 @@
     check(keyVoice(id,true,iso)===expected,id);
   }
   check(!keyVoice("lshift",false,true),"Short ISO Shift");
-  for(const s of [board,preset("BlackWidow V3"),preset("Apex Pro TKL"),{...board,sw:BASE_SW[0]}]){
+  const pbt=["MX Black","MX Brown","MX Blue"].map(name=>{
+    const s={...board,sw:BASE_SW.find(w=>w.brand==="Cherry"&&w.name===name)};
+    const pack=pbtSource(s);
+    check(pack&&Object.keys(pack).length===12&&!pbtSource({...s,capMat:"ABS"}),name+" PBT");
+    for(const slot of ["p5","r5"]){
+      const original=pack[slot],up=slot==="r5",before=kinds.map(k=>render(s,k,up));
+      try{
+        pack[slot]=new Float32Array(original.length);keyAudio.cache.clear();
+        kinds.forEach((k,i)=>check(diff(before[i],render(s,k,up))===k.startsWith("enter"),name+k+slot))
+      }finally{pack[slot]=original;keyAudio.cache.clear()}
+    }
+    return s
+  });
+  for(const s of [...pbt,board,preset("BlackWidow V3"),preset("Apex Pro TKL"),{...board,sw:BASE_SW[0]}]){
     const groups=[[],[]];
     for(const kind of kinds){
       const down=render(s,kind,false),up=render(s,kind,true);

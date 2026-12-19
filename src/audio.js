@@ -18,20 +18,27 @@ function loadStrikes(){
       for(let i=0;i<n;i++,pos+=2)clip[i]=view.getInt16(pos,true)/32768;
       bank.push(clip)
     }
-    const data=new Uint8Array(bytes,pos),end=data.indexOf(10);
-    if(end<0||end>10000)throw Error("Invalid sample header");
-    const directory=JSON.parse(new TextDecoder().decode(data.subarray(0,end)));
-    const pcm=data.subarray(end+1),expand=Float32Array.from({length:256},(_,i)=>
-      Math.sign(i-128)*Math.expm1(Math.abs(i-128)*Math.log(256)/127)/255);
-    const packs=new Map();
-    for(const [name,slots] of Object.entries(directory)){
-      const pack={};
-      for(const [slot,[offset,n]] of Object.entries(slots)){
-        if(offset<0||n<1||n>2880||offset+n>pcm.length)throw Error("Invalid sample range");
-        pack[slot]=Float32Array.from(pcm.subarray(offset,offset+n),v=>expand[v])
+    const split=bytes.byteLength-4-view.getUint32(bytes.byteLength-4,true);
+    if(split<=pos||split>=bytes.byteLength-4)throw Error("Invalid bank size");
+    function unpack(data){
+      const end=data.indexOf(10);
+      if(end<0||end>10000)throw Error("Invalid sample header");
+      const directory=JSON.parse(new TextDecoder().decode(data.subarray(0,end)));
+      const pcm=data.subarray(end+1),expand=Float32Array.from({length:256},(_,i)=>
+        Math.sign(i-128)*Math.expm1(Math.abs(i-128)*Math.log(256)/127)/255);
+      const packs=new Map();
+      for(const [name,slots] of Object.entries(directory)){
+        const pack={};
+        for(const [slot,[offset,n]] of Object.entries(slots)){
+          if(offset<0||n<1||n>2880||offset+n>pcm.length)throw Error("Invalid sample range");
+          pack[slot]=Float32Array.from(pcm.subarray(offset,offset+n),v=>expand[v])
+        }
+        packs.set(name,pack)
       }
-      packs.set(name,pack)
+      return packs
     }
+    const packs=unpack(new Uint8Array(bytes,pos,split-pos));
+    keyAudio.pbt=unpack(new Uint8Array(bytes,split,bytes.byteLength-4-split));
     keyAudio.packs=packs;
     keyAudio.bank=bank;keyAudio.cache.clear()
   })().catch(()=>{keyAudio.loading=null});
@@ -137,10 +144,14 @@ function audioSource(state,own=true){
   const from=PACK_SOURCE[pack]||"";
   return {level:"approx",text:en?`Approximation from a ${from} recording`:`Aproximado a partir de una grabación de ${from}`}
 }
+function pbtSource(s){
+  return s.capMat==="PBT"&&s.sw.brand==="Cherry"&&keyAudio.pbt?.get(s.sw.name)
+}
 function soundCaption(state){
   const en=I18N.lang==="en",name=sampleFor(state),sw=state.sw;
   if(localRecording(state))return en?"Your recording · modeled release":"Tu grabación · retorno simulado";
   if(!keyAudio.bank&&keyAudio.on)return en?"Synthesized":"Sintetizado";
+  if(pbtSource(state))return en?"PBT press and release · modeled case and layout":"Pulsación y retorno PBT grabados · carcasa y distribución simuladas";
   if(name==="apex")return en?"Apex Pro TKL V2 sample · modeled release":"Muestra del Apex Pro TKL V2 · retorno simulado";
   if(name==="green")return en?"Green sample from BlackWidow Elite · modeled release":"Muestra Green de BlackWidow Elite · retorno simulado";
   if(name==="lavender")return en?"Akko Lavender sample · modeled release":"Muestra Akko Lavender · retorno simulado";
@@ -655,19 +666,19 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
   const compact=/^(40|60|65)/.test(state.size),small=compact?1.09:state.size==="100"?.9:1;
   const [tune,filter,resonance,tail]=BOARD_AUDIO.get(model)||[small,metal?9000:6300,(metal?515:399)*small,metal?1.08:.87];
   const own=localRecording(state),direct=sampleFor(state),cherry=recordedSwitch(sw);
-  const pack=direct||p.pack,source=keyAudio.packs?.get(pack);
+  const pack=direct||p.pack,pbt=pbtSource(state),source=pbt||keyAudio.packs?.get(pack);
   const slot=wide?.[0];
   // Nunca usar p* para un retorno ni pedir Enter para Shift, +, 0 o Intro numérico.
   let clip=up ? source?.["r"+(slot??0)]||source?.r0 :
     source?.["p"+(slot??take%5)]||source?.["p"+take%5]||source?.p0;
   let rate=24000;
-  if(cherry&&!up){
+  if(!pbt&&cherry&&!up){
     const base=({"MX Red":0,"MX Brown":1,"MX Blue":2})[sw.name]*11;
     clip=keyAudio.bank?.[base+(slot==null?take%8:slot+3)];
     rate=44100
   }
   if(own&&!up){clip=own;rate=24000}
-  const fixed=direct||cherry,raw=own&&!up;
+  const fixed=pbt||direct||cherry,raw=own&&!up;
   // Los dos bancos se normalizaron de forma distinta. Igualar cada toma por su energía
   // de los primeros 40 ms para que el volumen dependa del tipo de switch y no del banco.
   // En un táctil con muestra ajena el bulto suena antes del tope: dejar 4 ms delante.
@@ -786,7 +797,7 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
       hit(impact,resonance*pitch,.008*tail*foamDecay*(1-isolation*.35),.037*Math.sqrt(foamCavity),1.15);
     // Tono del switch, la placa, la carcasa y las espumas.
     // Una toma del propio switch ya contiene su carcasa y su tallo: no se colorea otra vez.
-    const genuine=direct||(cherry&&!up);
+    const genuine=pbt||direct||(cherry&&!up);
     eq(data,sr,"peak",520,.9,(genuine?0:p.body)+plateBody+(build.lube==="hand"?.8:0));
     // La carcasa del switch (unos 15 mm de plástico) resuena entre 2 y 6 kHz: ahí se nota
     // si la tapa es de PC, nylon o POM, por debajo del brillo general de la placa.

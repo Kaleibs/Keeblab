@@ -33,7 +33,11 @@ const three=[rd("./vendor/three.min.js"),          // ya viene minificado: no se
   await min(rd("./vendor/SVGLoader.js"),"js"),
   await min(["chassis","mechanics","geometry"].map(f=>rd("./src/"+f+".js")).join("\n"),"js")].join("\n;");
 const tpl=rd("./src/index.html").replace("/*@CREDITS*/",()=>rd("./vendor/audio/LICENSE.txt"));
-const strikes=Buffer.concat(["cherry.pcm","switches.bin"].map(f=>readFileSync(out("./vendor/audio/"+f))));
+const pbt=readFileSync(out("./vendor/audio/cherry-pbt.bin"));
+const lengthPBT=Buffer.alloc(4);
+lengthPBT.writeUInt32LE(pbt.length);
+const strikes=Buffer.concat([readFileSync(out("./vendor/audio/cherry.pcm")),
+  readFileSync(out("./vendor/audio/switches.bin")),pbt,lengthPBT]);
 const card=name=>readFileSync(out("./src/"+name+".webp"));
 const withCards=url=>tpl.replace("/*@PRE*/",()=>url("sakura")).replace("/*@PARTS*/",()=>url("parts"));
 // tipografías incluidas (OFL): en el archivo único van en base64; en dist/ como woff2 con hash y precarga

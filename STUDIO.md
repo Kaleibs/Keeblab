@@ -16,3 +16,7 @@ Rainy 75 Standard y Pro tienen distribución ANSI propia, flechas separadas, pue
 Contraluz independiente, preset Catálogo, acabado direccional en superficies metálicas y oclusión aproximada en la falda de las teclas. Técnicas procedimentales sobre el shader existente, sin postprocesado adicional en Ligero. En móvil se puede arrastrar la cabecera o pulsar ↕.
 
 Chrome local, WebGL por software. Verificados Rainy Pro con 81 teclas en Estudio y contraluz 196 %, dist en español, panel móvil en inglés con dos alturas y cierre. Próximo paso pendiente. Comparar iluminación con una foto controlada de la misma unidad y medir rendimiento en GPU física.
+
+## 3. Grabaciones
+
+Se añadieron 36 recortes PBT de Cherry MX Black, Brown y Blue procedentes de Mechvibes. [Procedencia, licencia y conversión](vendor/audio/README.md). Cada switch tiene ocho ataques y cuatro retornos. En Chrome con dist se comprobó el banco, el aislamiento de Enter, la diferencia entre ataque y retorno y los niveles por tecla. Pasan audio.js, fidelity.js y models.js. Las referencias de YouTube son externas. Próximo paso pendiente. Conseguir grabaciones autorizadas de montajes concretos de Yunzii, Akko y Razer.
