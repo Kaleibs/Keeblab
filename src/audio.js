@@ -147,10 +147,17 @@ function audioSource(state,own=true){
 function pbtSource(s){
   return s.capMat==="PBT"&&s.sw.brand==="Cherry"&&keyAudio.pbt?.get(s.sw.name)
 }
+function materialPack(s){
+  if(s.sw.brand==="Cherry"&&s.capMat==="ABS")return keyAudio.pbt?.get("ABS "+s.sw.name);
+  if(s.sw.type==="EC"&&s.capMat==="PBT")return keyAudio.pbt?.get("Topre Purple Hybrid");
+  return pbtSource(s)
+}
 function soundCaption(state){
   const en=I18N.lang==="en",name=sampleFor(state),sw=state.sw;
   if(localRecording(state))return en?"Your recording · modeled release":"Tu grabación · retorno simulado";
   if(!keyAudio.bank&&keyAudio.on)return en?"Synthesized":"Sintetizado";
+  if(materialPack(state)&&state.sw.type==="EC")return en?"Topre Purple Hybrid PBT sample · modeled Realforce":"Muestra Topre Purple Hybrid PBT · Realforce simulado";
+  if(materialPack(state)&&state.capMat==="ABS")return en?"Recorded ABS press and return · modeled case":"Pulsación y retorno ABS grabados · carcasa simulada";
   if(pbtSource(state))return en?"PBT press and release · modeled case and layout":"Pulsación y retorno PBT grabados · carcasa y distribución simuladas";
   if(name==="apex")return en?"Apex Pro TKL V2 sample · modeled release":"Muestra del Apex Pro TKL V2 · retorno simulado";
   if(name==="green")return en?"Green sample from BlackWidow Elite · modeled release":"Muestra Green de BlackWidow Elite · retorno simulado";
@@ -227,8 +234,14 @@ function soundUI(){
   const swName=st.sw.brand+" "+st.sw.name;
   audioReference($("#boardRecording"),BOARD_VIDEOS.get(st.caseModel),
     (en?"YouTube reference · ":"Referencia de YouTube · ")+st.caseModel,en);
-  audioReference($("#switchRecording"),SWITCH_VIDEOS.get(swName),
-    (en?"YouTube · Same switch · ":"YouTube · Mismo switch · ")+swName,en);
+  const ref=SWITCH_GUIDE.get(swName),link=$("#switchRecording"),custom=SWITCH_VIDEOS.get(swName);
+  if(!custom&&ref?.[2].startsWith("https://")){
+    link.href=ref[2];link.hidden=false;link.textContent=(en?"Specifications · ":"Ficha · ")+swName;link.title=link.textContent
+  }else{
+    const video=custom||(ref&&[ref[2],"",ref[3]]);
+    const prefix=!custom&&ref?.[4]?(en?"Related version":"Variante relacionada"):(en?"Reference":"Referencia");
+    audioReference(link,video,"YouTube · "+prefix+" · "+swName,en)
+  }
   acousticUI();
   for(const id of ["keySound","tsSound"]){
     const button=$("#"+id),board=id==="keySound"&&K3.cmp?[K3.cmp.a,K3.cmp.b][K3.cmp.side||0]:st,sw=board.sw;
@@ -343,6 +356,13 @@ function housingOf(sw){
   // La tapa radia sobre todo el chasquido (agudos); la base recibe el tope (graves).
   return {label:top===bottom?top:top+"/"+bottom,...materialAc(top,bottom,stem),top,bottom,stem}
 }
+// [low-mid gain, treble gain, decay ms, return gain]. Relative voicing,
+// not SPL. Avoid inferring housing or actuation from a marketing colour.
+const RESPONSE={
+  deep:[1.35,-1.45,12,.94],bright:[-.65,1.3,5.8,1.04],soft:[.35,-1.15,5.2,.88],
+  silent:[.15,-1.8,3.8,.78],magnetic:[.6,-.5,6.8,.93],click:[-.2,.65,5,1.03],
+  tactile:[.45,.25,7.2,.96],linear:[.2,-.25,8.4,.98],dome:[1,-1.2,10,.89]
+};
 function voiceOf(sw){
   const name=sw.name,t=sw.type,silent=/^(SL|ST)$/.test(t)||/silent|silencioso|phoenix|fairy|zilents|roselios|boba u4$|deep sea|dolphin|frozen/i.test(name);
   const tactile=["T","ST"].includes(t),force=Number(sw.force)||50,travel=Number(sw.travel)||4;
@@ -375,7 +395,9 @@ function voiceOf(sw){
   const body=(dark?2.6:soft?1.5:crisp?-1:t==="EC"?1.8:0)+hBody-box*.8;
   const tilt=(dark?-2.8:soft?-1.4:crisp?2.4:t==="C"?1.2:magnetic?.6:0)+box*1.2;
   const cutoff=silent?1250:dark?4200:soft?6200:crisp?11000:t==="C"?11500:sw.housing==="c"?9800:8200;
-  return {pack,pitch,cutoff,silent,bar,clicky,magnetic,travel,tactile,force,hash,housing,body,tilt,shell:hTop}
+  const guide=SWITCH_GUIDE.get(sw.brand+" "+name);
+  const response=RESPONSE[guide?.[0]]||RESPONSE[silent?"silent":clicky?"click":tactile?"tactile":magnetic?"magnetic":"linear"];
+  return {pack,pitch,cutoff,silent,bar,clicky,magnetic,travel,tactile,force,hash,housing,body,tilt,shell:hTop,response,band:guide?.[1]||0}
 }
 // En los bancos 5, 6 y 7 son Enter, Espacio y Retroceso. Solo Enter usa 5.
 // El Enter ISO comparte el golpe base con ANSI, con una cavidad y unos apoyos distintos.
@@ -669,13 +691,13 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
   const compact=/^(40|60|65)/.test(state.size),small=compact?1.09:state.size==="100"?.9:1;
   const [tune,filter,resonance,tail]=BOARD_AUDIO.get(model)||[small,metal?9000:6300,(metal?515:399)*small,metal?1.08:.87];
   const own=localRecording(state),direct=sampleFor(state),cherry=recordedSwitch(sw);
-  const pack=direct||p.pack,pbt=pbtSource(state),source=pbt||keyAudio.packs?.get(pack);
+  const pack=direct||p.pack,pbt=materialPack(state),source=pbt||keyAudio.packs?.get(pack);
   const slot=wide?.[0];
   // Nunca usar p* para un retorno ni pedir Enter para Shift, +, 0 o Intro numérico.
   let clip=up ? source?.["r"+(slot??0)]||source?.r0 :
     source?.["p"+(slot??take%5)]||source?.["p"+take%5]||source?.p0;
   let rate=24000;
-  if(!pbt&&cherry&&!up){
+  if(!pbt?.p0&&cherry&&!up){
     const base=({"MX Red":0,"MX Brown":1,"MX Blue":2})[sw.name]*11;
     clip=keyAudio.bank?.[base+(slot==null?take%8:slot+3)];
     rate=44100
@@ -767,6 +789,25 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     }
     if(!fixed&&!up&&p.tactile)hit(clip?Math.max(0,impact-.0012-(+sw.pre||1.7)*.0006):Math.min(.009,(+sw.pre||1.7)*.003),1090*pitch,.0027,.041,1.3);
     if(p.bar&&up)hit(.003,2940*pitch,.002,.048,1.45);
+    if(!fixed){
+      // A tiny mid-travel component, deliberately separate from bottom-out.
+      const [bodyDB,edgeDB,tailMs,returnGain]=p.response;
+      const travel=Math.max(.65,Math.min(1.12,p.travel/4));
+      const mass=Math.max(.75,Math.min(1.3,(Number(sw.bottom)||p.force+10)/62));
+      const time=tailMs*travel*(up?.66:1)*(.85+.15*mass);
+      if(!up&&p.band&&!p.silent){
+        hit(Math.max(0,impact-.0018),[0,1110,1740,3220,4930][p.band],.0011,.018,.35)
+      }
+      eq(data,sr,"peak",710*mass,.8,bodyDB*(wide?.55:1));
+      eq(data,sr,"high",up?2950:3500,.72,edgeDB+(1-travel)*2);
+      const start=Math.round((impact+.002)*sr);
+      const decay=Math.exp(-1/(sr*.001*time));
+      let env=1;
+      for(let j=0;j<data.length;j++){
+        if(j>=start)env*=decay;
+        data[j]*=(up?returnGain:1)*(.68+.32*env)
+      }
+    }
     if(wide){
       const [,body,ms,gap,,units]=wide;
       // El retorno golpea el tope superior. Menos cuerpo y apoyos más próximos.

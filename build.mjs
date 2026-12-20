@@ -25,7 +25,7 @@ const kb=n=>(n/1024).toFixed(0)+" KB";
 // piezas (una sola vez: se usan en las dos versiones)
 const css=await min(rd("./src/styles.css"),"css");
 // la capa de idioma va delante de la app (la app ya usa T() e I18N al arrancar)
-const appSource=["i18n","viewer","bases","studio","audio","fit","listen","app"].map(f=>rd("./src/"+f+".js")).join("\n");
+const appSource=["i18n","viewer","bases","studio","switch-guide","audio","fit","listen","app"].map(f=>rd("./src/"+f+".js")).join("\n");
 const enJson=JSON.stringify(JSON.parse(rd("./src/i18n-en.json")));   // traducción inglesa, compacta
 const three=[rd("./vendor/three.min.js"),          // ya viene minificado: no se toca
   await min(rd("./vendor/OrbitControls.js"),"js"),
@@ -33,7 +33,24 @@ const three=[rd("./vendor/three.min.js"),          // ya viene minificado: no se
   await min(rd("./vendor/SVGLoader.js"),"js"),
   await min(["chassis","mechanics","geometry"].map(f=>rd("./src/"+f+".js")).join("\n"),"js")].join("\n;");
 const tpl=rd("./src/index.html").replace("/*@CREDITS*/",()=>rd("./vendor/audio/LICENSE.txt"));
-const pbt=readFileSync(out("./vendor/audio/cherry-pbt.bin"));
+// Combine the per-material recordings without changing the PCM prefix or the generic bank.
+const slots={},chunks=[];
+let offset=0;
+for(const file of ["cherry-pbt.bin","returns.bin"]){
+  const packed=readFileSync(out("./vendor/audio/"+file)),start=packed.indexOf(10)+1;
+  const pcm=packed.subarray(start),index=JSON.parse(packed.subarray(0,start-1));
+  for(const [name,map] of Object.entries(index)){
+    if(slots[name])throw Error("Duplicate pack "+name);
+    for(const entry of Object.values(map)){
+      const [at,n]=entry;
+      if(at<0||!n||at+n>pcm.length)throw Error("Invalid sample "+name);
+      entry[0]+=offset
+    }
+    slots[name]=map
+  }
+  chunks.push(pcm);offset+=pcm.length
+}
+const pbt=Buffer.concat([Buffer.from(JSON.stringify(slots)+"\n"),...chunks]);
 const lengthPBT=Buffer.alloc(4);
 lengthPBT.writeUInt32LE(pbt.length);
 const strikes=Buffer.concat([readFileSync(out("./vendor/audio/cherry.pcm")),

@@ -7,6 +7,23 @@
   const check=(ok,msg)=>{if(!ok)throw Error(msg)};
   const rms=x=>Math.sqrt(x.reduce((s,v)=>s+v*v,0)/x.length);
   const diff=(a,b)=>a.some((v,i)=>Math.abs(v-b[i])>.001);
+  let referenced=0;
+  for(const sw of BASE_SW){
+    const s={...board,sw},key=sw.brand+" "+sw.name,g=SWITCH_GUIDE.get(key);
+    if(audioSource(s,false).level!=="real"){
+      check(g&&RESPONSE[g[0]]&&(/^[a-zA-Z0-9_-]{11}$/.test(g[2])||g[2].startsWith("https://")),key+" guide");
+      referenced++
+    }
+    const a=render(s,0,false),b=render(s,0,true);
+    check(diff(a,b)&&rms(a)>.0001&&rms(b)>.00001&&[a,b].every(x=>x.every(v=>Number.isFinite(v)&&Math.abs(v)<.921)),key+" dynamics")
+  }
+  check(referenced===SWITCH_GUIDE.size,"Guide coverage");
+  for(const sw of BASE_SW.filter(w=>w.brand==="Cherry"&&["MX Red","MX Black","MX Brown","MX Blue"].includes(w.name)||w.type==="EC")){
+    const s={...board,sw,capMat:sw.type==="EC"?"PBT":"ABS"};
+    const bank=materialPack(s);
+    check(["r0","r5","r6","r7"].every(k=>bank?.[k]?.length&&rms(bank[k])>.001),sw.name+" returns");
+    check(diff(render(s,"bksp",true),render(s,"enterAnsi",true)),sw.name+" stabilized returns")
+  }
   const kinds=["space","enterAnsi","enterIso","bksp","shift","numpad","other"];
   for(const [id,iso,expected] of [["space",false,"space"],["bksp",false,"bksp"],
     ["enter",false,"enterAnsi"],["enter",true,"enterIso"],["rshift",false,"shift"],

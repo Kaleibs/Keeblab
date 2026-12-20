@@ -54,3 +54,7 @@ Artefactos regenerados en 2446fa3. Los seis gzip se descomprimieron y coincidier
 tests/qa.py index.html terminó con código 0, incluida la regresión acústica completa por pulsaciones 3D con 68 switches, 12 parejas, teclado y ratón. La validación de catálogo recorrió 162 entradas, 160 modelos de base (72 aproximados) y 197 switches. Durante la ejecución se terminó de ajustar el desplazamiento del comparador móvil y el intercambio de perfiles. Se repitió la prueba específica de A/B con los archivos finales en dist y en el HTML autónomo. La suite completa de Python no se ejecutó sobre dist.
 
 Para la siguiente tanda, priorizar las geometrías de base aún aproximadas y contrastar el Rainy con una unidad física. Mantener el audio de vídeo como enlace hasta tener una autorización verificable.
+
+## 20 de diciembre · referencias y retornos
+
+Rama feat/switch-evidence-and-studio desde 23b99e5. [Índice de fuentes por switch](vendor/audio/SWITCHES.md). Nuevos recortes y atribución en [audio](vendor/audio/README.md). En Chrome pasaron las pruebas del catálogo, fidelidad y audio, incluida la comprobación de ataque y retorno de los 197 switches. El siguiente paso acústico es cotejar las simulaciones con nuevas grabaciones cedidas para redistribución, empezando por los siete modelos sin vídeo seleccionado. Ejecutar node build.mjs para reconstruir ambos paquetes.
