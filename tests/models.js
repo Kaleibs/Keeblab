@@ -21,6 +21,19 @@
      dispose3D(g)
    })
  }
+ for(const [name,info] of NEW_BOARDS){
+   const state=states.find(s=>s.caseModel===name);
+   for(const iso of [false,true])withSt({...state,std:iso?"iso":"ansi"},()=>{
+     const keys=buildLayout(st.size,iso).keys.filter(k=>!k.dev);
+     const ys=[...new Set(keys.map(k=>k.y))].sort((a,b)=>a-b);
+     for(const k of keys){
+       const row=sculptedRow(k.y,ys,info.layout);
+       if(row<0||row>5)throw Error(name+" row "+row);
+       const {geo}=cachedCap(k,row);
+       if(!geo.attributes.position.array.every(Number.isFinite))throw Error(name+" key "+k.id)
+     }
+   })
+ }
  const save={swIdx:K3.swIdx,swInst:K3.swInst,stabG:K3.stabG};
  try{
    for(const sw of BASE_SW){

@@ -42,7 +42,7 @@ function setShadowSize(){
   studioShadowFilter();
   const s=K3.sun.shadow;
   K3.r.shadowMap.type=studioDetail()?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
-  s.radius=studioDetail()?4.65:1;
+  s.radius=studioDetail()?4.65*rig.softness*.01:1;
   const n=Math.min(K3.r.capabilities.maxTextureSize,studioDetail()?4096:1024);
   if(s.mapSize.x!==n){
     if(s.map){s.map.dispose();s.map=null}
@@ -150,7 +150,7 @@ function contactShadow(w,d,r=.32,light=false){
   const mat=new THREE.ShaderMaterial({
     transparent:true,depthWrite:false,
     uniforms:{halfSize:{value:new THREE.Vector2(w/2,d/2)},radius:{value:r},
-      uCast:{value:K3.penumbra},leftLED:{value:strip(0)},rightLED:{value:strip(1)}},
+      uCast:{value:K3.penumbra},uLight:{value:K3.contactLight},leftLED:{value:strip(0)},rightLED:{value:strip(1)}},
     vertexShader:`
       varying vec2 ground;
       void main(){
@@ -159,7 +159,7 @@ function contactShadow(w,d,r=.32,light=false){
       }`,
     fragmentShader:`
       varying vec2 ground;
-      uniform vec2 halfSize,uCast;
+      uniform vec2 halfSize,uCast,uLight;
       uniform float radius;
       uniform vec3 leftLED,rightLED;
       float distanceToBody(vec2 p){
@@ -169,7 +169,7 @@ function contactShadow(w,d,r=.32,light=false){
       void main(){
         float gap=max(distanceToBody(ground),0.0);
         float penumbra=max(distanceToBody(ground-uCast),0.0);
-        float a=0.46*exp(-gap*10.0)+0.24*exp(-gap*3.1)+0.26*exp(-penumbra*1.68);
+        float a=0.46*exp(-gap*10.0)+0.24*exp(-gap*3.1)+0.26*uLight.y*exp(-penumbra*1.68/uLight.x)/uLight.x;
         float spill=exp(-abs(abs(ground.x)-halfSize.x)*2.6)*
           (1.0-smoothstep(halfSize.y*0.45,halfSize.y*0.87,abs(ground.y)));
         vec3 tint=ground.x<0.0?leftLED:rightLED;
@@ -241,4 +241,36 @@ function cachedCap(k,row){
     }
   }
   capLibrary.set(key,cap);return cap
+}
+
+// Feather the edges of the reflection cards once, when generating the PMREM.
+function softboxMaterial(col,power){
+  return new THREE.ShaderMaterial({
+    side:THREE.DoubleSide,uniforms:{radiance:{value:new THREE.Color(col).multiplyScalar(power)}},
+    vertexShader:"varying vec2 vPanel;void main(){vPanel=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader:"varying vec2 vPanel;uniform vec3 radiance;void main(){vec2 q=abs(vPanel*2.-1.);float d=max(q.x,q.y);float falloff=(1.-smoothstep(.72,1.,d))*(1.12-.18*dot(q,q));gl_FragColor=vec4(radiance*falloff,1.);}"
+  })
+}
+// Three r147 has no environmentRotation. Rotate the filtered reflection vector
+// in world space with the key light. Reuse the PMREM and the material program.
+const reflectionMaterials=new WeakSet();
+function lightSurfaces(group){
+  const chunk=THREE.ShaderChunk.envmap_physical_pars_fragment;
+  if(!chunk?.includes("textureCubeUV( envMap, reflectVec,"))return;
+  const source="uniform vec3 klWindow;\n"+chunk
+    .replace("textureCubeUV( envMap, reflectVec, roughness )",
+      "textureCubeUV( envMap, vec3(klWindow.x*reflectVec.x-klWindow.y*reflectVec.z,reflectVec.y,klWindow.y*reflectVec.x+klWindow.x*reflectVec.z), roughness )")
+    .replace("return envMapColor.rgb * envMapIntensity","return envMapColor.rgb * envMapIntensity * klWindow.z");
+  function attach(mat){
+    if(!mat?.isMeshStandardMaterial||reflectionMaterials.has(mat))return;
+    reflectionMaterials.add(mat);
+    const previous=mat.onBeforeCompile,key=mat.customProgramCacheKey();
+    mat.customProgramCacheKey=()=>key+"|window";
+    mat.onBeforeCompile=function(shader,renderer){
+      previous.call(this,shader,renderer);
+      shader.uniforms.klWindow={value:K3.studioLight};
+      shader.fragmentShader=shader.fragmentShader.replace("#include <envmap_physical_pars_fragment>",source)
+    }
+  }
+  group.traverse(o=>Array.isArray(o.material)?o.material.forEach(attach):attach(o.material))
 }

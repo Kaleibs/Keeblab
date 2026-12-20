@@ -51,7 +51,7 @@ En el [foro Geekhack](https://geekhack.org/index.php?topic=81434.0) se comentan 
 | Kailh Box Brown | [YouTube](https://www.youtube.com/watch?v=Vu8Tiy3q-vM) | tactile | — | — |
 | Kailh Box Royal | [YouTube](https://www.youtube.com/watch?v=tr8UqekYJ8w) | bright | — | [milktooth.com](https://milktooth.com/products/box-royal) · [clickandthock.com](https://www.clickandthock.com/tactile-switches-1/kailh-box-royal) |
 | Kailh Box Cream | [YouTube](https://www.youtube.com/watch?v=z_ST80ISgYk) | linear | — | — |
-| Kailh Box Silent Pink | [YouTube](https://www.youtube.com/watch?v=6YruKmlgMgY) | silent | — | — |
+| Kailh Box Silent Pink | [YouTube](https://www.youtube.com/watch?v=6YruKmlgMgY) | silent | — | [Click and Thock](https://www.clickandthock.com/silent-switches-1/kailh-box-silent-pink) |
 | Kailh Speed Silver | [YouTube](https://www.youtube.com/watch?v=5WzQZtHONNM&t=57s) | linear | 1 | [rtings.com](https://www.rtings.com/keyboard-switch/reviews/kailh/speed-silver) |
 | Kailh Speed Copper | [YouTube](https://www.youtube.com/watch?v=5Hkwzg09Woo) | tactile | 2 | [clickandthock.com](https://www.clickandthock.com/tactile-switches-1/kailh-speed-copper) · [rtings.com](https://www.rtings.com/keyboard-switch/reviews/kailh/speed-copper) |
 | Kailh Speed Gold | [YouTube](https://www.youtube.com/watch?v=4_l_TmzBPZE) | click | — | [clickandthock.com](https://www.clickandthock.com/clicky-switches/kailh-speed-gold) |

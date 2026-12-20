@@ -1,5 +1,5 @@
 // Preferencias del visor: independientes de la configuración que se comparte.
-const lightDefaults={az:-48,height:52,power:106,fill:92,rim:100,tone:0,color:"#fffaf5",ev:0};
+const lightDefaults={az:-48,height:52,power:106,fill:92,rim:100,edge:115,gloss:100,softness:100,rimColor:"#d2e4ff",tone:0,color:"#fffaf5",ev:0};
 let rig={...lightDefaults};
 function initLighting(){
   const en=I18N.lang==="en",text=(es,eng)=>en?eng:es;
@@ -10,46 +10,52 @@ function initLighting(){
     ["power",text("Intensidad","Intensity"),0,250,"%"],
     ["fill",text("Relleno","Fill"),0,170,"%"],
     ["rim",text("Contraluz","Rim light"),0,250,"%"],
+    ["edge",text("Ángulo del borde","Rim angle"),-180,180,"°"],
+    ["gloss",text("Reflejos","Reflections"),0,185,"%"],
+    ["softness",text("Difusión","Softness"),15,200,"%"],
     ["tone",text("Frío / cálido","Cool / warm"),-100,100,""],
     ["ev",text("Exposición","Exposure"),-15,15," EV"]
   ];
   const looks=[
     [text("Estudio","Studio"),{}],
     [text("Catálogo","Product"),{az:-64,height:33,power:128,fill:74,rim:196,color:"#fffefe",ev:1}],
+    [text("Luz lateral","Side light"),{az:95,height:19,rim:154,edge:-35,fill:58,gloss:122,softness:58,ev:1}],
+    [text("Retrato","Portrait"),{az:-35,height:58,rim:132,edge:143,fill:118,gloss:85,softness:182,rimColor:"#ffcbaf"}],
     [text("Atardecer","Sunset"),{az:80,height:22,tone:74,power:164,fill:62,ev:1}],
-    [text("Neón","Neon"),{az:-110,height:31,color:"#ad79ff",tone:-38,power:248,fill:38,ev:2}]
+    [text("Neón","Neon"),{az:-110,height:31,color:"#ad79ff",rimColor:"#42f8ff",rim:235,edge:65,tone:-38,power:248,fill:38,ev:2}]
   ];
-  const title=text("Iluminación","Lighting");
+  const title=text("Luz y cámara","Light & camera");
   button.title=title;button.setAttribute("aria-label",title);
   button.querySelector("span").textContent=text("Luz","Light");
   panel.setAttribute("aria-label",title);
   panel.innerHTML='<header><strong>'+title+'</strong><button class="btn" type="button" aria-label="'+text("Cerrar","Close")+'">×</button></header>'+
     '<div class="looks">'+looks.map(([n])=>'<button class="btn">'+n+'</button>').join("")+'</div>'+
     fields.map(([k,n,min,max])=>'<label>'+n+'<output for="light-'+k+'"></output><input type="range" min="'+min+'" max="'+max+'" id="light-'+k+'"></label>').join("")+
-    '<footer><label>'+text("Color","Colour")+'<input type="color" id="light-color"></label><button class="btn">'+text("Restablecer","Reset")+'</button></footer>';
+    '<label>'+text("Contraluz","Rim colour")+'<input id="light-rimColor" type="color"></label><footer><label>'+text("Color","Colour")+'<input type="color" id="light-color"></label><button class="btn">'+text("Restablecer","Reset")+'</button></footer>';
   const swatch=$("#light-color");
   if(/^#[0-9a-f]{6}$/i.test(saved?.color))rig.color=saved.color;
+  if(/^#[0-9a-f]{6}$/i.test(saved?.rimColor))rig.rimColor=saved.rimColor;
   for(const [k,,lo,hi] of fields)if(Number.isInteger(saved?.[k])&&saved[k]>=lo&&saved[k]<=hi)rig[k]=saved[k];
   function sync(){
     for(const [k,,,,unit] of fields){
       const el=$("#light-"+k);el.value=rig[k];
       el.previousElementSibling.value=(k==="ev"?(rig[k]/10).toFixed(1):rig[k])+unit;
     }
-    swatch.value=rig.color;
+    swatch.value=rig.color;$("#light-rimColor").value=rig.rimColor;
   }
   function change(){
     sync();applyLighting();store.set("keeblab-light",rig);
   }
   panel.oninput=e=>{
     const el=e.target;if(el.tagName!=="INPUT")return;
-    rig[el.id.slice(6)]=el===swatch?el.value:el.valueAsNumber;change()
+    rig[el.id.slice(6)]=el.type==="color"?el.value:el.valueAsNumber;change()
   };
   panel.querySelectorAll(".looks button").forEach((b,i)=>b.onclick=()=>{
     rig={...lightDefaults,...looks[i][1]};change()
   });
   panel.querySelector("footer button").onclick=()=>{rig={...lightDefaults};change()};
   const toggle=open=>{
-    panel.hidden=!open;button.setAttribute("aria-expanded",String(open))
+    panel.hidden=!open;if(open)panel.scrollTop=0;button.setAttribute("aria-expanded",String(open))
   };
   button.onclick=()=>toggle(panel.hidden);
   panel.querySelector("header button").onclick=()=>{toggle(false);button.focus()};
@@ -64,6 +70,10 @@ function initLighting(){
   select.add(new Option(text("Base","Underside"),"bottom"));
   select.lastElementChild.setAttribute("data-noi18n","");
   select.add(new Option("USB-C","port"));
+  for(const [id,title] of [["desk",text("Al escribir","Typing")],["reverse",text("3/4 derecha","Right 3/4")],["skim",text("A ras de tecla","Key level")]]){
+    const o=new Option(title,id);o.dataset.noi18n="";select.add(o)
+  }
+  initOptics(panel,toggle,text);
   sync();
 }
 function applyLighting(){
@@ -78,7 +88,15 @@ function applyLighting(){
   sun.intensity=rig.power*.009;
   fill.position.set(-x*13,10,-z*13);fill.intensity=rig.fill*.003;
   strip.intensity=rig.fill*.0022;hemi.intensity=rig.fill*.0018;
-  rim.position.set(-z*16,6,x*16);rim.intensity=rig.rim*.0035;
+  const edge=rig.edge*Math.PI/180;
+  rim.position.set(16*Math.sin(edge),6,16*Math.cos(edge));rim.color.set(rig.rimColor);
+  rim.intensity=rig.rim*.0035;
+  sun.shadow.radius=studioDetail()?4.65*rig.softness*.01:1;
+  K3.studioLight??=new THREE.Vector3();
+  const turn=az-lightDefaults.az*Math.PI/180;
+  K3.studioLight.set(Math.cos(turn),Math.sin(turn),rig.gloss*.01);
+  K3.contactLight??=new THREE.Vector2();
+  K3.contactLight.set(.66+rig.softness*.0034,Math.min(1.25,rig.power/106));
   K3.under.color.copy(sun.color);K3.under.position.set(x*16*c,-19*Math.sin(h),z*16*c);
   K3.under.intensity=rig.power*.01;
   r.toneMappingExposure=.81*2**(rig.ev/10);

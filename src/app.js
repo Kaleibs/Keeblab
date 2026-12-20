@@ -2021,7 +2021,7 @@ function ensureTHREE(){ // three.js y sus extras: en la versión de un solo arch
 /* estudio de fotografía para los reflejos: sala oscura con una ventana grande encima, tiras laterales y un contraluz.
    Es lo que dibuja los brillos alargados en los chaflanes, la rueda y las keycaps, como en las fotos de producto */
 function studioEnv(){const sc=new THREE.Scene(),room=new THREE.Mesh(new THREE.BoxGeometry(30,16,30),new THREE.MeshBasicMaterial({color:0x2b2b31,side:THREE.BackSide}));room.position.y=6;sc.add(room);
-  const panel=(w,h,col,k,pos,look)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(col).multiplyScalar(k),side:THREE.DoubleSide}));m.position.set(...pos);m.lookAt(...look);sc.add(m)};
+  const panel=(w,h,col,k,pos,look)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),softboxMaterial(col,k));m.position.set(...pos);m.lookAt(...look);sc.add(m)};
   // Bordes del difusor y tiras verticales en los flancos para iluminar los plásticos oscuros.
   panel(17,11,0xfff8ee,1.65,[-6.3,11.55,-5.25],[0,0,0]);
   panel(.6,9,0xffefd7,5.4,[11,2,6],[0,1,0]);
@@ -2054,10 +2054,10 @@ function init3D(){
     const scene=new THREE.Scene();
     const pm=new THREE.PMREMGenerator(r),studio=studioEnv();
     scene.environment=pm.fromScene(studio,.024).texture;pm.dispose();dispose3D(studio);
-    const cam=new THREE.PerspectiveCamera(26,1,.1,400);
+    const cam=new THREE.PerspectiveCamera(optics.fov,1,.04,600);
     const ctl=new THREE.OrbitControls(cam,r.domElement);
     ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI-.001;initPointZoom(r.domElement,ctl,cam);
-    ctl.dampingFactor=.08;ctl.autoRotateSpeed=1.4;ctl.minDistance=.72;ctl.maxDistance=120;
+    ctl.dampingFactor=.08;ctl.autoRotateSpeed=optics.speed/10;ctl.minDistance=.72;ctl.maxDistance=255;
     const hemi=new THREE.HemisphereLight(0xe4edff,0xd7c3ae,.17);
     const under=new THREE.DirectionalLight(0xffffff,.82);
     scene.add(hemi,under);
@@ -2137,7 +2137,7 @@ function schedule3D(){
   K3.pending=setTimeout(()=>{K3.pending=0;resize3D();K3.cmp?buildCompare():build3D()},K3.group?(render.inRaf?50:12):0);
 }
 // encuadre por esfera envolvente: cabe entero en cualquier proporción de pantalla y desde cualquier ángulo
-const VIEWS={front:[0,.36,1],side:[1,.32,0],top:[0,1,.002],iso:[-.49,.68,1],back:[0,.19,-1],bottom:[.045,-1,.34]};
+const VIEWS={desk:[0,.67,1],reverse:[.58,.51,1],skim:[.82,.17,.58],front:[0,.36,1],side:[1,.32,0],top:[0,1,.002],iso:[-.49,.68,1],back:[0,.19,-1],bottom:[.045,-1,.34]};
 function camTarget(){return K3.box?K3.box.getCenter(new THREE.Vector3()):new THREE.Vector3(0,.7,0)}
 function camPos(view){return camTarget().addScaledVector(new THREE.Vector3(...(VIEWS[view]||VIEWS.iso)).normalize(),fitDist(new THREE.Vector3(...(VIEWS[view]||VIEWS.iso)).normalize(),camTarget()))}
 function fitDist(dir,t){ // ajuste exacto con perspectiva: todas las esquinas de la caja del modelo dentro del 93% de la imagen (la caja sobresale de la silueta real)

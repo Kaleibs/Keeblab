@@ -367,7 +367,7 @@ function voiceOf(sw){
   const name=sw.name,t=sw.type,silent=/^(SL|ST)$/.test(t)||/silent|silencioso|phoenix|fairy|zilents|roselios|boba u4$|deep sea|dolphin|frozen/i.test(name);
   const tactile=["T","ST"].includes(t),force=Number(sw.force)||50,travel=Number(sw.travel)||4;
   const bar=t==="C"&&/box/i.test(name),clicky=t==="C";
-  const dark=/oil king|ink black|milky|rosewood|morandi|u4|black lotus|nixie|matcha|black pro|reaper|wisteria|gateron yellow/i.test(name);
+  const dark=/oil king|ink black|milky|rosewood|morandi|u4|black lotus|nixie|matcha|black pro|reaper|wisteria/i.test(name)||(sw.brand==="Gateron"&&/^Yellow( Pro)?$/.test(name));
   // "Clear" solo indica un sonido agudo si la carcasa es transparente: el MX Clear de Cherry
   // es un táctil de nylon con el tallo transparente.
   const crisp=/speed|silver|xinhai|hyacinth|jade|mirror|baby kangaroo|ice|white|piano/i.test(name)||/clear/i.test(name)&&sw.housing==="c";
@@ -790,9 +790,12 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     }
     if(!fixed&&!up&&p.tactile)hit(clip?Math.max(0,impact-.0012-(+sw.pre||1.7)*.0006):Math.min(.009,(+sw.pre||1.7)*.003),1090*pitch,.0027,.041,1.3);
     if(p.bar&&up)hit(.003,2940*pitch,.002,.048,1.45);
-    if(!fixed){
+    // Silent Pink comes from a UHK; the source does not establish a Kailh BOX.
+    // Keep its transient and damp the tail like a related recording.
+    if(!fixed||direct==="silentpink"){
       // A tiny mid-travel component, deliberately separate from bottom-out.
-      const [bodyDB,edgeDB,tailMs,returnGain]=p.response;
+      const [bodyDB,edgeDB,tailMs,returnGain]=direct==="silentpink"?
+        [.1,-.45,5.6,.93]:p.response;
       const travel=Math.max(.65,Math.min(1.12,p.travel/4));
       const mass=Math.max(.75,Math.min(1.3,(Number(sw.bottom)||p.force+10)/62));
       const time=tailMs*travel*(up?.66:1)*(.85+.15*mass);

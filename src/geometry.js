@@ -304,19 +304,35 @@ function deskTexture(kind){const random=studioRandom(731),N=1024,cv=document.cre
       c.restore();c.fillStyle="rgba(0,0,0,.35)";c.fillRect(p*pw,0,2,N)}
     noise(14)}
   else if(kind==="mat"){c.fillStyle="#1c1d20";c.fillRect(0,0,N,N);noise(18);for(let i=0;i<N;i+=3){c.fillStyle=`rgba(255,255,255,${R(0,.025)})`;c.fillRect(0,i,N,1)}}
-  else if(kind==="felt"){c.fillStyle="#2f5a42";c.fillRect(0,0,N,N);noise(26)}
+  else if(kind==="felt"){
+    c.fillStyle="#2f5a42";c.fillRect(0,0,N,N);noise(26);
+    if(studioDetail()){
+      c.lineWidth=.85;
+      for(let j=0;j<32000;j++){
+        const x=R(0,N),y=R(0,N),a=R(0,Math.PI),length=R(2,8);
+        c.strokeStyle=j%2?"rgba(150,185,132,.12)":"rgba(17,44,36,.19)";
+        c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*length,y+Math.sin(a)*length);c.stroke()
+      }
+    }
+  }
   else if(kind==="marble"){c.fillStyle="#efedea";c.fillRect(0,0,N,N);c.filter="blur(1.5px)";
     for(let i=0;i<14;i++){c.strokeStyle=`rgba(120,118,115,${R(.08,.3)})`;c.lineWidth=R(.8,3.5);c.beginPath();let x=R(0,N),y=0;c.moveTo(x,y);while(y<N){x+=R(-40,40);y+=R(20,60);c.lineTo(x,y)}c.stroke()}
     c.filter="none";noise(8)}
   else{c.fillStyle="#e9e8e4";c.fillRect(0,0,N,N);noise(6)}
   const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
-function updateDesk(){if(!K3.ok)return;const kind=(BGS[st.bg]||[])[3]||"";if(updateDesk.kind===kind)return;updateDesk.kind=kind;
+function updateDesk(){if(!K3.ok)return;const kind=(BGS[st.bg]||[])[3]||"",key=kind+":"+studioDetail();if(updateDesk.kind===key)return;updateDesk.kind=key;
   if(K3.desk){K3.scene.remove(K3.desk);K3.desk.geometry.dispose();K3.desk.material.map&&K3.desk.material.map.dispose();K3.desk.material.dispose();K3.desk=null}
   if(K3.floor)K3.floor.visible=!kind;if(!kind){K3.dirty=true;return}
   const map=deskTexture(kind),rep={wood:2.2,walnut:2.2,mat:6,felt:5,marble:1.6,studio:3}[kind]||2;map.repeat.set(rep,rep);
   const m=new THREE.Mesh(new THREE.PlaneGeometry(64,64),new THREE.MeshStandardMaterial({map,transparent:true,depthWrite:false,roughness:{wood:.62,walnut:.5,mat:.95,felt:.98,marble:.25,studio:.85}[kind],metalness:0,envMapIntensity:kind==="marble"?.8:.35}));
   m.material.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec2 vDeskP;").replace("#include <begin_vertex>","#include <begin_vertex>\nvDeskP=position.xy;");
     sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nvarying vec2 vDeskP;").replace("#include <output_fragment>","diffuseColor.a*=1.0-smoothstep(11.0,27.0,length(vDeskP*vec2(1.0,1.25)));\n#include <output_fragment>")};
+  if(studioDetail()){
+    // The same grain drives colour and microrelief. Keep polished surfaces flat.
+    const relief={wood:.036,walnut:.028,mat:.016,felt:.027}[kind];
+    if(relief){m.material.bumpMap=map;m.material.bumpScale=relief}
+  }
+  lightSurfaces(m);
   m.rotation.x=-Math.PI/2;m.position.y=-.004;m.renderOrder=-3;K3.scene.add(m);K3.desk=m;K3.r.shadowMap.needsUpdate=true;K3.dirty=true}
 function loadArtImg(a){ // imagen de un artisan propio como elemento <img> (cacheado)
   if(!a||!a.img)return a;if(!loadArtImg.c)loadArtImg.c=new Map();
@@ -525,7 +541,10 @@ function buildModel(){
   const deck=new THREE.Group();const a=Math.atan(tanA);
   deck.position.set(0,hF,zF);deck.rotation.x=a;G.add(deck);
   const ys=[...new Set(keys.map(k=>k.y))].sort((p,q)=>p-q);
-  const rowOf=y=>rainy75(st)?Math.round(y):5-(ys.length-1-ys.indexOf(y));
+  // An offset arrow cluster is not an extra sculpted keycap row.
+  const layout=NEW_BOARDS.get(st.caseModel);
+  const splitRows=layout?.size===st.size&&layout.layout;
+  const rowOf=y=>sculptedRow(y,ys,splitRows);
   const sideM=new Map();
   const T=st.theme;
   const zc=(-cd/2+padT+H/2-zF)/Math.cos(a);
@@ -543,17 +562,24 @@ function buildModel(){
         const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),lm);m.position.set(x,-well-.17,zc+z);deck.add(m)});
       const pl=new THREE.PointLight(0xb98cff,.6,cw);pl.position.set(0,.25,0);G.add(pl)}
   }
-  if(rainy75(st)){
+  if(rainy75(st)||splitRows){
     // Puentes de aluminio entre los bloques de función, navegación y cursores.
     const rib=(x,y,w,d)=>{
       const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(rrShape(w,d,Math.min(.045,w*.3)),{
         depth:well+bvt-.03,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:2
       }).rotateX(-Math.PI/2),cmat);
-      mesh.name="rainy-divider";
+      mesh.name=splitRows?"case-divider":"rainy-divider";
       mesh.position.set(-cw/2+pad+x+w/2,-well,(-cd/2+padT+y+d/2-zF)/Math.cos(a));
       mesh.castShadow=mesh.receiveShadow=true;deck.add(mesh)
     };
-    rib(1.05,0,.4,1);rib(5.55,0,.15,1);rib(9.8,0,.15,1);rib(14.05,0,1.025,1);
+    if(splitRows){
+      rib(1.045,0,.16,1);rib(5.295,0,.16,1);rib(9.545,0,.16,1);
+      if(splitRows==="split80")rib(13.79,0,W-13.79,1);
+      if(splitRows==="knob81")rib(13.79,0,.91,1);
+      if(W>16.2)rib(16.16,1.19,W-16.16,H-1.19)
+    }else{
+      rib(1.05,0,.4,1);rib(5.55,0,.15,1);rib(9.8,0,.15,1);rib(14.05,0,1.025,1)
+    }
     rib(0,1.055,W,.14);rib(15.17,4.3,.93,1);rib(13.04,4.31,1.03,.88)
   }
   const parts={keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl};
@@ -658,6 +684,7 @@ function buildModel(){
   const changed=!ob||nb.min.distanceTo(ob.min)+nb.max.distanceTo(ob.max)>.05;
   const kp=!first&&changed&&!K3.autoFrame&&!K3.refit&&K3.lastSize===sizeKey?camKeep():null;
   K3.box=nb;
+  lightSurfaces(G0);
   if(K3.cmp)return;
   if(first){K3.cam.position.copy(camPos("iso"));K3.ctl.target.copy(camTarget());K3.ctl.update()}
   else if(K3.refit||K3.lastSize!==sizeKey)camTo(K3.autoFrame||K3.refit?K3.view:"iso"); // preset nuevo o tamaño nuevo: reencuadra
@@ -665,4 +692,9 @@ function buildModel(){
   else if(changed){if(K3.autoFrame)camTo(K3.view);else if(kp)camRestore(kp,true)} // reposamuñecas, multimedia…: que siga cabiendo
   K3.refit=false;K3.lastSize=sizeKey;
   K3.r.shadowMap.needsUpdate=true;K3.dirty=true;
+}
+
+
+function sculptedRow(y,ys,splitRows){
+  return rainy75(st)||splitRows?Math.min(5,Math.round(y)):Math.max(0,5-(ys.length-1-ys.indexOf(y)))
 }
