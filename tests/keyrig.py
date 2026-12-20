@@ -65,9 +65,15 @@ class Rig:
         p.wait_for_timeout(60)
         assert p.evaluate("id=>__rig.down(id)", key), "la tecla 3D no bajó: " + key
         p.wait_for_timeout(hold * 1000 - 60)
+        # Bajo carga, el reloj del dispositivo puede atrasarse respecto al del navegador.
+        # Espera también los bloques de audio antes de soltar y de cerrar la toma.
+        p.wait_for_function("seconds=>__rig.chunks.length * 128 >= __rig.sr * seconds", arg=hold, polling=20)
         p.keyboard.up(code)
-        p.wait_for_timeout(tail * 1000)
-        return p.evaluate("([n,w])=>__rig.cut(n,w)", [name, win])
+        until = p.evaluate("seconds=>keyAudio.ctx.currentTime + seconds", tail)
+        p.wait_for_function("t=>keyAudio.ctx.currentTime >= t", arg=until, polling=20)
+        hit = p.evaluate("([n,w])=>__rig.cut(n,w)", [name, win])
+        assert hit["release"] is not None, "toma sin retorno separado: " + name
+        return hit
 
     def click(self, key, name, tail=.5, win=.215):
         """Pulsación con el ratón sobre la keycap 3D (la aplicación la suelta a los 102 ms)."""

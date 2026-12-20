@@ -64,3 +64,25 @@ Rama feat/switch-evidence-and-studio desde 23b99e5. [Índice de fuentes por swit
 Ocho modelos nuevos con bases aproximadas. [Datos y enlaces de fabricante](src/boards-2026.js). Redragon PENUMBRA K687 HE y NOVA K709 HE, Razer BlackWidow V4 Tenkeyless HyperSpeed y Huntsman V3 Pro Low-profile TKL 8KHz, Logitech PRO X2 RAPID y G515 RAPID TKL, Yunzii AL75 Pro y Akko Bun Wonderland 5075 V5. Los precios y los parámetros de audio son orientativos. En el K709 se representa el POM de la tabla de especificaciones y se avisa de la contradicción con el texto comercial. La referencia de Akko es sólo del V3 Piano Pro. Usamos perfiles geométricos aproximados para MOG y perfil bajo.
 
 Pasaron audio.js, fidelity.js y models.js en Chrome con dist. Verificados recuentos documentados, ausencia de solapamientos ANSI, compatibilidad de serie y recuperación por enlace. Próximo paso pendiente. Verificar los controles multimedia y pesos inferiores con medidas de unidades físicas y contrastar el material de la variante del K709.
+
+## 20 de diciembre — Estudio y comparación de señales
+
+[Vista de producto](docs/studio-yunzii.jpg) · [Cámara](docs/studio-camera.jpg) · [Iluminación](docs/studio-redragon.jpg) · [Demo de seis switches](vendor/audio/Switches-2026.wav) · [Orden y créditos de la demo](vendor/audio/README.md#six-switch-demo)
+
+En 3D, abre Luz y selecciona Cámara. Puedes enfocar WASD, las flechas, Espacio, Enter, Retroceso y Esc, cambiar el campo de visión, ajustar la velocidad de giro y guardar y recuperar una vista durante la sesión. En iluminación, prueba Luz lateral y Retrato. El contraluz tiene ángulo, intensidad y color independientes. Los reflejos y la difusión se ajustan por separado. El escritorio incorpora relieve, sombra de contacto y reflejos de estudio. La fila esculpida ahora admite filas desplazadas como las del AL75 Pro.
+
+### Audio
+
+[Medidas por switch](vendor/audio/switch-deltas.csv). Se comparó el motor de 23b99e5 con el nuevo usando los mismos bancos, la configuración de serie del Akko 5075B Plus, una tecla normal, la misma zona, la toma 0 y 48 kHz. Las columnas delta expresan en dB la variación de energía con respecto al motor anterior. El error relativo es la raíz del cociente entre la energía de la diferencia de las dos señales y la energía original. En los 187 switches investigados superó 0,0001 tanto al pulsar como al soltar. El nivel de pulsación varió entre −1,94 y +0,82 dB. Esto comprueba que la señal ha cambiado. La fidelidad al teclado físico requiere una grabación de control.
+
+[Fuentes](vendor/audio/SWITCHES.md). 180 entradas enlazan a 169 vídeos distintos. De ellas, 27 se identifican como referencias de familia. Siete quedan con ficha de producto. Las 36 muestras reutilizadas con licencia están descritas en los créditos. La demo conserva las diferencias de nivel naturales del motor y alterna de switch cada dos segundos.
+
+### Validación y siguiente paso
+
+Se regeneraron index.html y dist/ con node build.mjs y se descomprimieron y compararon los seis archivos gzip. En Chrome con WebGL por software pasaron audio.js, fidelity.js y models.js. Catálogo de 170 entradas, 168 bases diferentes y 197 switches seleccionables. Las ocho novedades se probaron en escritorio en español con dist y en móvil emulado en inglés con el HTML autónomo. Se verificaron posiciones finitas de los vértices, ausencia de solapamientos, controles de enfoque, guardado de cámara y cambios de reflejos.
+
+Con el renderizado por software bajo carga falló una medición de graves en Enter ISO. Al repetir capturas se observó una toma sin retorno separado. El banco de prueba espera ahora 30 ms de muestras antes de enviar el evento, controla el avance del reloj de audio y exige un retorno identificable. En la nueva opción --quick, sólo la parte acústica usa calidad ligera. Se mantiene el umbral original para distinguir Enter ISO y ANSI. La señal directa se comprobó también a 44,1 y 48 kHz en 5075B Plus, BlackWidow V3, Q1 Pro y 60HE. En las ocho comparaciones, la proporción de energía entre 150 y 400 Hz respecto a la banda de 150 Hz a 16 kHz fue mayor en ISO, por encima del margen del 10 %.
+
+tests/qa.py index.html --quick terminó con código 0 en Chrome. Escritorio y móvil emulado en español e inglés, 2D, 3D, navegación, recuperación sin WebGL y acústica de 30 switches y cuatro parejas por teclado y ratón. En este equipo se utilizó un adaptador local para ejecutar Playwright con tuberías de Windows. La prueba acústica larga y las pruebas con teléfonos físicos quedan pendientes.
+
+Siguiente tanda. Conseguir tomas de pulsación y liberación con permiso para los montajes exactos, empezando por el Akko 5075B Plus Black & Silver con V3 Cream Yellow Pro. Completar las siete referencias sin vídeo, confirmar la variante del K709 y comprobar dimensiones de las ocho bases nuevas con fotografías acotadas o medidas. Repetir la regresión acústica larga.

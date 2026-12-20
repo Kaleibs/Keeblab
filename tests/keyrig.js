@@ -20,11 +20,26 @@
     const tap = new AudioWorkletNode(ctx, "keeblab-tap", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: "explicit" });
     const mute = ctx.createGain(); mute.gain.value = 0;
     keyAudio.out.connect(tap); tap.connect(mute); mute.connect(ctx.destination);
-    tap.port.onmessage = e => { if (e.data === "flushed") rig.flushed?.(); else if (rig.rec) rig.chunks.push(e.data) };
+    tap.port.onmessage = e => { if (e.data === "flushed") rig.flushed?.(); else if (rig.rec) {
+      rig.chunks.push(e.data);
+      if (rig.primed && rig.chunks.length * 128 >= rig.sr * .03) rig.primed()
+    } };
     rig.tap = tap; rig.sr = ctx.sampleRate;
     return true
   };
-  rig.arm = () => { rig.chunks = []; rig.rec = true; rig.tap.port.postMessage(true); return true };
+  // Espera 30 ms de audio real antes de enviar el evento. Si el primer bloque
+  // ya contiene el golpe, cut lo puede confundir con la cola de la tecla anterior.
+  rig.arm = async () => {
+    rig.chunks = []; rig.rec = true;
+    try {
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(Error("AudioWorklet sin muestras")), 10000);
+        rig.primed = () => { clearTimeout(timer); resolve(); rig.primed = null };
+        rig.tap.port.postMessage(true)
+      });
+      return true
+    } finally { rig.primed = null }
+  };
   rig.stop = async () => {
     rig.tap.port.postMessage(false);
     await new Promise(r => { rig.flushed = r; rig.tap.port.postMessage("flush") });

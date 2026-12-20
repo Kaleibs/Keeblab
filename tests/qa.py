@@ -409,9 +409,16 @@ with sync_playwright() as playwright:
     # dist/ compila el mismo motor: allí basta la versión rápida.
     sys.path.insert(0, str(pathlib.Path(__file__).parent))
     import acoustics
-    page = browser.new_page(viewport={"width": 1400, "height": 900})
+    quick_audio = "--quick" in sys.argv
+    page = browser.new_page(viewport={"width": 1400, "height": 900},
+                            device_scale_factor=.75 if quick_audio else 1,
+                            reduced_motion="reduce" if quick_audio else "no-preference")
+    if quick_audio:
+        # Limita el coste de rasterizar por software durante la grabación. La matriz
+        # visual anterior ya ha recorrido los niveles de calidad del visor.
+        page.add_init_script('localStorage.setItem("keeblab-quality",JSON.stringify("lite"))')
     page.on("pageerror", lambda exc: errors.append(str(exc)))
-    acoustics.run(page, url, quick=path.parent.name == "dist" or "--quick" in sys.argv, log=lambda m: print(f"{path}: {m}", flush=True))
+    acoustics.run(page, url, quick=path.parent.name == "dist" or quick_audio, log=lambda m: print(f"{path}: {m}", flush=True))
     page.close()
     assert not errors, errors
     browser.close()
