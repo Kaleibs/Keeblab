@@ -95,7 +95,10 @@
   const targets=PRESETS.filter(([brand])=>["Akko","Razer","Yunzii"].includes(brand));
   for(const [brand,model] of targets){
     const ref=BOARD_VIDEOS.get(brand+" "+model);
-    check(ref&&/^[a-zA-Z0-9_-]{11}$/.test(ref[0]),model+" reference")
+    if(model==="Bun Wonderland 5075 V5"){
+      const sw=preset(model).sw;
+      check(!ref&&SWITCH_GUIDE.has(sw.brand+" "+sw.name),"Piano Pro switch-only reference")
+    }else check(ref&&/^[a-zA-Z0-9_-]{11}$/.test(ref[0]),model+" reference")
   }
   audioReference(link,BOARD_VIDEOS.get(board.caseModel),"Akko",false);
   check(link.href==="https://www.youtube.com/watch?v=n8gcLIyMNUQ","5075B Plus");

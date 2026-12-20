@@ -15,6 +15,13 @@ function physicalFit(s,available={}){
   else if(!family)
     add("warn","pcb",t("Confirma el modelo de PCB y sus anclajes en la carcasa.","Check the PCB model and case mounting points."));
   else add("info","family",t("Familia de switch y PCB de serie coinciden","Stock PCB matches the switch family")+" · "+family.toUpperCase());
+  if(s.caseModel==="Redragon PENUMBRA K687 HE"&&platform==="he"&&
+      (s.sw.brand!=="Redragon"||s.sw.name!=="K687 HE"))
+    add("error","exclusive",t("Redragon indica que la PCB K687 HE requiere su switch exclusivo.","Redragon specifies its proprietary switch for the K687 HE PCB."));
+  if(preset?.profile==="low"){
+    if(s.profile!=="low")add("warn","low",t("Verifica altura, recorrido y vástago antes de usar teclas de perfil normal.","Check clearance, travel and stem before fitting full-height keycaps."));
+    if(s.sw.name!==preset.sw.name)add("warn","low-switch",t("Comprueba la altura del switch y el zócalo de perfil bajo.","Check switch height and the low-profile socket."))
+  }
   if(platform==="he")add("warn","polarity",t("Comprueba polaridad, recorrido y soporte del firmware HE.","Check polarity, travel and HE firmware support."));
   if(platform==="optical"||platform==="ec")add("warn","sensor",t("Verifica el sensor y el vástago específicos de esta serie.","Check the sensor and stem for this series."));
   if(hs==="no")add("warn","solder",t("Sin hot-swap. Comprueba el montaje antes de cambiar switches.","No hot-swap. Check the mounting method before replacing switches."));

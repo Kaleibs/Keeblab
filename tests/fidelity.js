@@ -10,6 +10,17 @@
       check(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,"overlap "+a.id+"/"+b.id);
   }
   check(buildOf(model("Neo75")).plate==="pp","Neo75");
+  for(const [name,info] of NEW_BOARDS){
+    const i=PRESETS.findIndex(p=>p[0]+" "+p[1]===name);
+    const s=presetState(i,0,DEFAULT),g=caseGeom(s),keys=g.keys.filter(k=>!k.dev);
+    check(s.caseModel===name&&decodeState(encodeState(s)).caseModel===name,"roundtrip "+name);
+    check(!physicalFit(s).rows.some(r=>r.level==="error"),"fit "+name);
+    check(!info.keys||keys.length===info.keys,"keys "+name);
+    check(SPECS[name].src.length&&BOARD_BUILD.has(name)&&modelBase(s).approx,"sources "+name);
+    check(new Set(keys.map(k=>k.id)).size===keys.length,"duplicate "+name);
+    for(const a of g.keys)for(const b of g.keys)if(a!==b)
+      check(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,"overlap "+name+" "+a.id+"/"+b.id);
+  }
   const rainy=model("Rainy 75 Standard"),he=model("60HE");
   const errors=(s,v)=>physicalFit(s,v).rows.filter(r=>r.level==="error").map(r=>r.id);
   check(!errors(rainy,{space:6.25,rshift:1.75}).length,"stock Rainy");

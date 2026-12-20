@@ -772,3 +772,5 @@ html.forceAssembly #kb g.kin{animation-duration:.42s!important;animation-delay:v
   .listenGrid>div{padding:9px;font-size:13px}
   .listenGrid .btn{padding:6px 3px;white-space:normal}
 }
+
+#capMat{flex-wrap:wrap}

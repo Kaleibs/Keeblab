@@ -424,6 +424,7 @@ function keyVoice(id,stab,iso){
 // El perfil no modifica la velocidad de la muestra del switch. Las keycaps altas y gruesas
 // (SA, MT3, XDA) radian más energía modal que las bajas, además de durar más.
 const CAP_SOUND={
+  low:[1760,3.8,.24,.89], mog:[985,9.3,.55,1],
   cherry:[1190, 6.0,.38,1.00], oem:[1070, 8.3,.48,.96],
   xda:   [ 960,12.0,.70, .85], dsa:[1360, 4.7,.33,1.09],
   sa:    [ 680,20.0,.95, .76], mt3:[ 745,15.8,.82,.80],
@@ -595,7 +596,7 @@ function buildOf(state){
 // Posición normalizada de cada tecla dentro de su distribución.
 const keyPlaces=new Map();
 function keyPlace(state,id,iso){
-  const tag=[state.size,iso,rainy75(state),state.look?.scr].join("/");
+  const tag=[state.size,iso,rainy75(state),NEW_BOARDS.get(state.caseModel)?.layout,state.look?.scr].join("/");
   let map=keyPlaces.get(tag);
   if(!map){
     map=new Map();
@@ -849,7 +850,7 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     // El clic de un clicky se radia por encima de la placa: la construcción lo filtra menos.
     const reach=p.clicky&&!up?.45:1;
     eq(data,sr,"high",3000,.7,(genuine?0:p.tilt)+reach*(plateTop+caseTop*(1-isolation*.5)+foamTop-isolation*1.5+boardTilt)+
-      (state.capMat==="ABS"?1:state.capMat==="JEL"?1.6:state.capMat==="PUD"?.6:0)-(build.lube==="hand"?.9:build.lube==="factory"?.35:0));
+      (state.capMat==="POM"?-.8:state.capMat==="ABS"?1:state.capMat==="JEL"?1.6:state.capMat==="PUD"?.6:0)-(build.lube==="hand"?.9:build.lube==="factory"?.35:0));
     eq(data,sr,"peak",4200,1.4,foamPop+(build.plate==="steel"?.8:0));
     // El aislamiento del gasket suaviza los primeros milisegundos del impacto.
     if(isolation>0){

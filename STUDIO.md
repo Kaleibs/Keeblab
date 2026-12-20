@@ -58,3 +58,9 @@ Para la siguiente tanda, priorizar las geometrías de base aún aproximadas y co
 ## 20 de diciembre · referencias y retornos
 
 Rama feat/switch-evidence-and-studio desde 23b99e5. [Índice de fuentes por switch](vendor/audio/SWITCHES.md). Nuevos recortes y atribución en [audio](vendor/audio/README.md). En Chrome pasaron las pruebas del catálogo, fidelidad y audio, incluida la comprobación de ataque y retorno de los 197 switches. El siguiente paso acústico es cotejar las simulaciones con nuevas grabaciones cedidas para redistribución, empezando por los siete modelos sin vídeo seleccionado. Ejecutar node build.mjs para reconstruir ambos paquetes.
+
+## 20 de diciembre · catálogo
+
+Ocho modelos nuevos con bases aproximadas. [Datos y enlaces de fabricante](src/boards-2026.js). Redragon PENUMBRA K687 HE y NOVA K709 HE, Razer BlackWidow V4 Tenkeyless HyperSpeed y Huntsman V3 Pro Low-profile TKL 8KHz, Logitech PRO X2 RAPID y G515 RAPID TKL, Yunzii AL75 Pro y Akko Bun Wonderland 5075 V5. Los precios y los parámetros de audio son orientativos. En el K709 se representa el POM de la tabla de especificaciones y se avisa de la contradicción con el texto comercial. La referencia de Akko es sólo del V3 Piano Pro. Usamos perfiles geométricos aproximados para MOG y perfil bajo.
+
+Pasaron audio.js, fidelity.js y models.js en Chrome con dist. Verificados recuentos documentados, ausencia de solapamientos ANSI, compatibilidad de serie y recuperación por enlace. Próximo paso pendiente. Verificar los controles multimedia y pesos inferiores con medidas de unidades físicas y contrastar el material de la variante del K709.
