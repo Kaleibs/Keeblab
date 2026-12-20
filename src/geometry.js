@@ -168,7 +168,7 @@ function addArt3D(mesh,a,cg,inside){
 const LEGC=new Map();
 function legendTextureC(k,top,leg,cg,art){
   const sig=[studioDetail(),k.id,k.x,k.y,k.w,k.h,k.iso?1:0,top,leg,cg.topW,cg.topD,cg.isoTopD,art?[art.id,art.el?1:0,art.print?1:0].join(","):"",art?"":JSON.stringify(keyLegend(k)),
-    st.legendPos,st.kanaCol,st.pat.id!=="none"?[st.pat.id,st.pat.col,st.pat.op,KB_WH].join(","):"",document.fonts?document.fonts.status:""].join("|");
+    st.legendPos,st.ks,st.kanaCol,st.pat.id!=="none"?[st.pat.id,st.pat.col,st.pat.op,KB_WH].join(","):"",document.fonts?document.fonts.status:""].join("|");
   let t=LEGC.get(sig);(K3.legUsed||(K3.legUsed=new Set())).add(sig);if(t){LEGC.delete(sig);LEGC.set(sig,t);return t}
   t=legendTexture(k,top,leg,cg,art);t.userData.keep=1;LEGC.set(sig,t);
   if(LEGC.size>(K3.cmp?232:LOWMEM?112:180)){const [k0,t0]=LEGC.entries().next().value;LEGC.delete(k0);t0.dispose()}
@@ -189,13 +189,15 @@ function legendTexture(k,top,leg,cg,art){
   const L=art?null:keyLegend(k);
   if(L){
     const ctr=st.legendPos==="center",ah=k.iso?Math.round(cg.isoTopD*PX):ch,pad=PX*.09,cx=cw/2,cy=ah/2;
-    const font=(s,w)=>`${w||500} ${Math.round(s)}px ${FONT}`;
+    const LF=legFont(),font=(s,w)=>`${w||500} ${Math.round(s)}px ${LF}`;
     const put=(s,x,y,size,al,w,op)=>{c.font=font(size,w);c.textAlign=al||"left";c.globalAlpha=op||1;c.fillStyle=leg;c.fillText(s,x,y);c.globalAlpha=1};
     const alt=s=>{if(!s)return;if(L.k)put(s,cw-pad,pad+PX*.15,PX*.14,"right",500,.72);else put(s,cw-pad,ah-pad,PX*.17,"right",500,.72)};
     const kput=(s,x,y,size,al,op)=>{c.font=`500 ${Math.round(size)}px ${KFONT}`;c.textAlign=al;c.globalAlpha=op||1;c.fillStyle=st.kanaCol||leg;c.fillText(s,x,y);c.globalAlpha=1};
     if(L.k&&st.legendPos!=="front"){if(st.legendPos==="top")kput(L.k,pad,ah-pad,PX*.2,"left",.92);else kput(L.k,cw-pad,ah-pad,PX*.21,"right",.92)}
     const top=st.legendPos==="top",front=st.legendPos==="front";
     if(front){} // la leyenda va en la cara frontal (frontLegend), la parte de arriba queda lisa
+    else if(L.t==="icon"){const p2=LEG_ICONS[L.m];if(p2){const sz=Math.min(ah*.42,PX*.34),x0=top||L.m==="dash"?cx-sz/2:pad,y0=top?pad*.6:L.m==="dash"?cy-sz/2:pad*.6;
+      c.save();c.translate(x0,y0);c.scale(sz/100,sz/100);c.fillStyle=leg;c.fill(new Path2D(p2),"evenodd");c.restore()}}
     else if(L.t==="kana")kput(L.m,cx,cy+PX*.12,PX*.34,"center");
     else if(top&&L.t==="letter"){put(L.b,cx,pad+PX*.26,PX*.27,"center",600);alt(L.a)}
     else if(top&&L.t==="sym"){if(L.s){put(L.s,cx,pad+PX*.2,PX*.2,"center");put(L.b,cx,pad+PX*.43,PX*.2,"center")}else put(L.b,cx,pad+PX*.26,PX*.26,"center");alt(L.a)}
@@ -228,9 +230,9 @@ function knobTextures(){ // relieve del moleteado y cepillado circular de la tap
   knurl.userData.keep=brushed.userData.keep=1;return(K3.knobTex={knurl,brushed})}
 function frontLegend(k,cg,col,glow){ // plano pegado a la cara frontal de la keycap con la leyenda
   const L=keyLegend(k);if(!L||!cg.front)return null;const F=cg.front;
-  let s2=L.t==="mod"?L.m:L.t==="sym"?(L.s?L.s+" "+L.b:L.b):L.t==="letter"?L.b:L.m;if(!s2)return null;if(L.k)s2+=" "+L.k;
+  if(L.t==="icon")return null;let s2=L.t==="mod"?L.m:L.t==="sym"?(L.s?L.s+" "+L.b:L.b):L.t==="letter"?L.b:L.m;if(!s2)return null;if(L.k)s2+=" "+L.k;
   const len=Math.hypot(F.yt,F.zb-F.zt),PX=320,cv=document.createElement("canvas");cv.width=Math.max(32,Math.round(F.w*PX));cv.height=Math.max(16,Math.round(len*PX));
-  const c=cv.getContext("2d"),FF=(L.k||L.t==="kana")?KFONT:FONT;let fs=cv.height*.36;c.font=`700 ${fs}px ${FF}`;const tw=c.measureText(s2).width;if(tw>cv.width*.8){fs*=cv.width*.8/tw;c.font=`700 ${fs}px ${FF}`}
+  const c=cv.getContext("2d"),FF=(L.k||L.t==="kana")?KFONT:legFont();let fs=cv.height*.36;c.font=`700 ${fs}px ${FF}`;const tw=c.measureText(s2).width;if(tw>cv.width*.8){fs*=cv.width*.8/tw;c.font=`700 ${fs}px ${FF}`}
   c.textAlign="center";c.textBaseline="middle";c.fillStyle=col;c.fillText(s2,cv.width/2,cv.height*.5);
   const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=8;
   const mat=new THREE.MeshStandardMaterial({map:tx,transparent:true,depthWrite:false,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2});
@@ -341,19 +343,19 @@ function loadArtImg(a){ // imagen de un artisan propio como elemento <img> (cach
 }
 function badgeTexture(text,style,w,h){ // textura de la placa: lisa con bisel o con el texto del usuario (nunca logos de marca)
   const PX=256,cv=document.createElement("canvas");cv.width=Math.round(w*PX);cv.height=Math.round(h*PX);const c=cv.getContext("2d");
-  const base={silver:"#d7d9de",gold:"#d6b25a",black:"#1b1c1f",printed:"rgba(0,0,0,0)",light:"#f4f4f6"}[style]||"#d7d9de";
+  const base={silver:"#d7d9de",gold:"#d6b25a",black:"#1b1c1f",printed:"rgba(0,0,0,0)",light:"#f4f4f6",lightg:"#121315"}[style]||"#d7d9de";
   if(style!=="printed"){const g=c.createLinearGradient(0,0,cv.width,cv.height);g.addColorStop(0,shade(base,.18));g.addColorStop(.5,base);g.addColorStop(1,shade(base,-.18));c.fillStyle=g;c.fillRect(0,0,cv.width,cv.height)}
   if(text){let fs=cv.height*.55;c.font=`700 ${fs}px ${FONT}`;const tw=c.measureText(text).width;if(tw>cv.width*.86){fs*=cv.width*.86/tw;c.font=`700 ${fs}px ${FONT}`}
     c.textAlign="center";c.textBaseline="middle";
-    const ink=style==="black"?"#c9ccd2":style==="printed"?(lum(st.caseColor)>.55?"#2a2b2f":"#d9dce2"):style==="light"?"#7a5cff":shade(base,-.55);
-    if(style!=="printed"&&style!=="light"){c.fillStyle="rgba(255,255,255,.35)";c.fillText(text,cv.width/2+1,cv.height/2+1)}
+    const ink=style==="black"?"#c9ccd2":style==="printed"?(lum(st.caseColor)>.55?"#2a2b2f":"#d9dce2"):style==="light"?"#7a5cff":style==="lightg"?"#44d62c":shade(base,-.55);
+    if(style!=="printed"&&style!=="light"&&style!=="lightg"){c.fillStyle="rgba(255,255,255,.35)";c.fillText(text,cv.width/2+1,cv.height/2+1)}
     c.fillStyle=ink;c.fillText(text,cv.width/2,cv.height/2)}
   else if(style!=="printed"){c.strokeStyle="rgba(0,0,0,.18)";c.lineWidth=2;c.strokeRect(5,5,cv.width-10,cv.height-10)}
   const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
 function badgeMesh(w,h){const L=st.look,tx=badgeTexture(L.bt,L.bs,w,h);
   if(L.bs==="printed")return L.bt?new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false})):null;
   const g=new THREE.BoxGeometry(w,h,.035);
-  const mat=L.bs==="light"?new THREE.MeshStandardMaterial({map:tx,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.55,roughness:.4})
+  const mat=L.bs==="light"||L.bs==="lightg"?new THREE.MeshStandardMaterial({map:tx,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:L.bs==="lightg"?.9:.55,roughness:.4})
     :new THREE.MeshStandardMaterial({map:tx,metalness:L.bs==="black"?.4:1,roughness:L.bs==="black"?.45:.22,envMapIntensity:1});
   const side=new THREE.MeshStandardMaterial({color:new THREE.Color(L.bs==="gold"?"#b8933e":L.bs==="black"?"#121214":"#b9bcc2"),metalness:1,roughness:.3});
   const m=new THREE.Mesh(g,[side,side,side,side,mat,side]);m.castShadow=true;return m}
@@ -496,7 +498,12 @@ function buildBodyFx(G,deck,d){const B=bodyOf(),fx=B.fx||[];if(!fx.length)return
   if(has("fcover")){const f=keys.filter(k=>!k.dev&&k.y<.01),nx=keys.filter(k=>!k.dev&&k.y>.5).reduce((m,k)=>Math.min(m,k.y),9); // la tapa de la fila F es otra pieza: junta que cruza la carcasa
     if(f.length&&nx<9){const zl=Z((1+nx)/2),gm=new THREE.MeshStandardMaterial({color:0x08080a,roughness:.8}),th=pad+bvs-.08;
       for(const sg of[-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(th,.006,.022),gm);m.position.set(sg*(cw/2+bvs-th/2),bvt+.002,DZ(zl));deck.add(m);
-        const hh=topY(zl)-(split||hF*.4),v=new THREE.Mesh(new THREE.BoxGeometry(.006,hh,.022),gm);v.position.set(sg*(cw/2+bvs+.002),(split||hF*.4)+hh/2,zl);G.add(v)}}}
+        const hh=topY(zl)-(split||hF*.4),v=new THREE.Mesh(new THREE.BoxGeometry(.006,hh,.022),gm);v.position.set(sg*(cw/2+bvs+.002),(split||hF*.4)+hh/2,zl);G.add(v)}
+      if(st.look.fc){const mm=new THREE.MeshPhysicalMaterial({color:new THREE.Color(st.look.fc),metalness:.72,roughness:.34,clearcoat:.3,clearcoatRoughness:.4,envMapIntensity:.9}),z0=-cd/2-bvs+.01,zw=-cd/2+padT;
+        const box=(w,h,dz,x,y,zc,par)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,dz),mm);m.position.set(x,y,par===G?zc:DZ(zc));m.receiveShadow=true;(par||deck).add(m);return m};
+        box(cw+2*bvs-.02,.01,zw-z0,0,bvt+.004,(z0+zw)/2);                                   // franja trasera
+        for(const sg of[-1,1])box(th,.01,zl-zw,sg*(cw/2+bvs-th/2-.01),bvt+.004,(zw+zl)/2);   // laterales hasta la junta
+        box(cw-2*pad+.04,.012,zl-zw,0,-well+.008,(zw+zl)/2)}}}                                 // fondo plateado entre las teclas de la fila F
 }
 function buildModel(){
   if(!K3.ok)return;
@@ -591,7 +598,7 @@ function buildModel(){
       const cg=cachedCap(k,rowOf(k.y)),{cap,leg}=capColors(k),ov=st.keyOv[k.id],art=ov&&loadArtImg(artById(ov.art));
       const lc=art?leg:legColor(k,leg),tx=legendTextureC(k,cap,lc,cg,art),abs=st.capMat==="ABS";
       const resinKey=art&&!art.print,clearResin=resinKey&&!art.img; // los artisans de diseño: resina transparente con el dibujo dentro
-      const top=clearResin?new THREE.MeshPhysicalMaterial({color:new THREE.Color(mixHex(cap,"#ffffff",.45)),transparent:true,opacity:.19,roughness:.02,clearcoat:1,clearcoatRoughness:.01,ior:1.52,specularIntensity:1,envMapIntensity:1.7,depthWrite:false}) // resina transparente: deja ver el interior y brilla en los cantos
+      let top=clearResin?new THREE.MeshPhysicalMaterial({color:new THREE.Color(mixHex(cap,"#ffffff",.45)),transparent:true,opacity:.19,roughness:.02,clearcoat:1,clearcoatRoughness:.01,ior:1.52,specularIntensity:1,envMapIntensity:1.7,depthWrite:false}) // resina transparente: deja ver el interior y brilla en los cantos
         :resinKey?new THREE.MeshPhysicalMaterial({map:tx,roughness:.1,clearcoat:1,clearcoatRoughness:.03,ior:1.5,specularIntensity:1,envMapIntensity:.95,vertexColors:true}) // artisan: keycap entera de resina pulida
         :capFinish(abs,{map:tx});
       let sideOverride=clearResin?top:resinKey?new THREE.MeshPhysicalMaterial({color:new THREE.Color(shade(cap,-.1)),roughness:.1,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:.95,vertexColors:true}):null;
@@ -599,7 +606,10 @@ function buildModel(){
         if(st.capMat==="JEL"){Object.assign(top,{transparent:true,opacity:.72,roughness:.18,envMapIntensity:.6});if(glowC){top.emissive=glowC;top.emissiveIntensity=.35}}
         sideOverride=new THREE.MeshStandardMaterial({color:new THREE.Color(st.capMat==="PUD"?"#f1f3f5":shade(cap,-.04)),transparent:true,opacity:st.capMat==="PUD"?.78:.62,roughness:.22,metalness:0,envMapIntensity:.5,vertexColors:true});
         if(glowC){sideOverride.emissive=glowC;sideOverride.emissiveIntensity=st.capMat==="PUD"?.55:.4}}
-      if(!art&&lc!==leg&&lum(cap)<=.6){top.emissive=new THREE.Color(0xffffff);top.emissiveMap=legendTextureC(k,"#000000",lc,cg,null);top.emissiveIntensity=.9}
+      const metal=ov&&ov.metal;
+      if(metal){top=new THREE.MeshPhysicalMaterial({map:tx,metalness:.9,roughness:.26,clearcoat:.4,clearcoatRoughness:.3,envMapIntensity:1.35});
+        sideOverride=new THREE.MeshStandardMaterial({color:new THREE.Color(shade(cap,-.08)),metalness:.92,roughness:.3,envMapIntensity:1.25})}
+      if(!metal&&!art&&lc!==leg&&lum(cap)<=.6){top.emissive=new THREE.Color(0xffffff);top.emissiveMap=legendTextureC(k,"#000000",lc,cg,null);top.emissiveIntensity=.9}
       const led=st.rgb&&studioDetail()?rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H):null;
       const sk=cap+"|"+abs+"|"+led;
       if(!sideOverride&&!sideM.has(sk))sideM.set(sk,capFinish(abs,{color:new THREE.Color(shade(cap,-.045))},led?new THREE.Color(led):null));

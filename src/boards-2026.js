@@ -31,23 +31,24 @@ function addBoards(){
   },"label flip",["alu","gasket",3,1],{w:336,d:119.1,h:39.9,g:820,hs:"he",poll:8000,
     src:["https://redragonshop.com/products/nova-k709-he-rapid-trigger-gaming-keyboard"]},["IqZVc_L7UeM","UltraMag"]);
   add("Razer","BlackWidow V4 Tenkeyless HyperSpeed",{
-    keys:87,size:"tkl",price:190,capMat:"ABS",sw:swOf("Razer","Orange"),look:{e:"sharp",t:2},
+    keys:87,size:"tkl",price:190,capMat:"ABS",sw:swOf("Razer","Orange"),look:{e:"sharp",t:2},ks:"razer",
     info:t("Orange táctil de 3.ª generación. Placa superior de acero y dos capas de espuma.","Gen-3 Orange tactile. Top-mounted steel plate and two foam layers.")
   },"razer double radio",["steel","top",2,1],{conn:"tri",hs:"3/5",poll:1000,mount:"top",soft:"Razer Synapse",
     src:["https://www.razer.com/es-es/gaming-keyboards/razer-blackwidow-v4-tenkeyless-hyperspeed"]},["wgwHcRolQkk",t("Reseña","Review")]);
   add("Razer","Huntsman V3 Pro Low-profile TKL 8KHz",{
-    size:"tklk",price:260,profile:"low",floating:true,look:{f:12,a:3,e:"sharp",t:2},
+    size:"tklk",price:260,profile:"low",floating:true,look:{f:12,a:3,e:"sharp",t:2},ks:"razer",
     sw:stock("Razer","Analog Optical Low-profile","AO",2.8,null,"#ad86cb"),
     info:t("Switch óptico de perfil bajo. Ajuste de 0,1 a 2,8 mm.","Low-profile optical switch. Adjustable from 0.1 to 2.8 mm.")
   },"razer double",["alu","integrated",2,1],{hs:"no",poll:8000,soft:"Razer Synapse",
     src:["https://www.razer.com/newsroom/product-news/huntsman-v3-pro-low-profile-tenkeyless-8khz"]},["0bMOTvhHx-4","Low-profile",383]);
   add("Logitech","PRO X2 RAPID",{
-    size:"tklk",keys:84,price:230,look:{scr:"fr",e:"chamfer",t:2},sw:stock("Gateron","KS20 · PRO X2 RAPID","HE",4,30),
-    info:t("Pantalla OLED y rodillo representado con el control giratorio del editor.","OLED display. The editor approximates the roller with a dial.")
+    size:"tklk",keys:84,price:230,look:{scr:"col",e:"chamfer",t:2},sw:stock("Gateron","KS20 · PRO X2 RAPID","HE",4,30),ks:"logi",
+    keyOv:{esc:{cap:"#c4c7cc",leg:"#202226",txt:"G",metal:1,stock:1}},
+    info:t("Esc de aluminio con la G; pantalla OLED y rodillo en la columna derecha (el rodillo se representa con el control giratorio del editor).","Aluminium Esc with the G; OLED display and roller in the right-hand column (the editor approximates the roller with a dial).")
   },"label flip",["alu","top",3,1],{w:363.2,d:143.01,h:38.29,g:1075,hs:"he",poll:8000,soft:"G HUB",
     src:["https://support.logi.com/hc/es/articles/42543842856855-Specification-PRO-X2-RAPID","https://www.logitechg.com/en-eu/shop/p/pro-x2-rapid.920-014083"]},["E0m7X0uPVgo",t("Reseña","Review")]);
   add("Logitech","G515 RAPID TKL",{
-    size:"tkl",keys:87,price:150,profile:"low",floating:true,look:{f:12,a:3,e:"sharp",t:2},
+    size:"tkl",keys:87,price:150,profile:"low",floating:true,look:{f:12,a:3,e:"sharp",t:2},ks:"logi",
     sw:stock("Logitech","G515 RAPID Low-profile","HE",2.5,27),
     info:t("Analógico de perfil bajo con recorrido de 2,5 mm.","Low-profile analog design with 2.5 mm travel.")
   },"label flip",["steel","integrated",2,1],{w:354.75,d:146,h:22,g:800,hs:"he",poll:1000,soft:"G HUB",

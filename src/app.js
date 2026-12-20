@@ -444,6 +444,28 @@ function legendFor(id,lang,iso){
   if(id==="ralt"&&iso&&lang==="en")m="Alt Gr";
   return m?{t:"mod",m}:null;
 }
+/* keycaps de fábrica de los teclados de marca: tipografía, mayúsculas, iconos y rótulos propios de cada fabricante.
+   Las fuentes de marca no se distribuyen: se aproximan con Geist Mono (rótulos cuadrados de teclado gaming) o Geist. */
+const MONO="'Geist Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace";
+const LEG_ICONS={ // trazos en una caja de 100×100 (rellenos con la regla evenodd)
+  win:"M22 22h26v26H22ZM52 22h26v26H52ZM22 52h26v26H22ZM52 52h26v26H52Z",
+  menu:"M26 18h48v64H26ZM33 25v50h34V25ZM38 33h24v5H38ZM38 45h24v5H38ZM38 57h24v5H38Z",
+  bksp:"M10 50 30 34v12h60v8H30v12Z",
+  enter:"M82 22h8v36H32v12L12 54 32 38v12h50Z",
+  dash:"M30 47h40v6H30Z"};
+const KEYSETS={
+  logi:{n:"Logitech G",font:"mono",upper:1,icons:{lwin:"win",rwin:"win",menu:"menu",bksp:"bksp",enter:"enter",space:"dash"},
+    en:{caps:"Caps",prtsc:"Prnt",scrlk:"Lock",pause:"P/B",pgup:"Pg▲",pgdn:"Pg▼"}},
+  razer:{n:"Razer",font:"mono",upper:1,icons:{lwin:"win",rwin:"win",menu:"menu"},en:{caps:"Caps Lock",prtsc:"PrtSc",scrlk:"ScrLk",pgup:"PgUp",pgdn:"PgDn"}},
+  gaming:{n:"Gaming",font:"mono",upper:1,icons:{lwin:"win",rwin:"win",menu:"menu"}},
+  iqunix:{n:"IQUNIX EZ",font:"sans",upper:1,en:{caps:"Capslock",bksp:"Backspace",scrlk:"Scr Lk",pause:"Pau se",prtsc:"Prt Sc",rwin:"Super",lwin:"Win",pgup:"PgUp",pgdn:"PgDn"}}};
+const legFont=()=>KEYSETS[st.ks]?.font==="mono"?MONO:FONT;
+function stockLegend(k,L){ // aplica los rótulos del set de serie (null: sin cambios)
+  const K=KEYSETS[st.ks];if(!K)return L;
+  const ic=K.icons&&K.icons[k.id];if(ic)return{t:"icon",m:ic};
+  const own=st.lang!=="es"&&K.en&&K.en[k.id];if(own)return{t:"mod",m:K.upper?own.toUpperCase():own};
+  if(L&&L.t==="mod"&&K.upper)return Object.assign({},L,{m:L.m.toUpperCase()});
+  return L}
 function keyClass(id){if(/^[a-z0-9]$/.test(id)||ALPHA_IDS.has(id)||/^kp\d$/.test(id))return"alpha";return"mod"}
 
 /* ============ layouts (unidades de 1u) ============ */
@@ -556,12 +578,15 @@ function buildLayout(size,iso,board=st){
     W=16;H=y+5;
   }
   else if(size==="tkl"||size==="100"||size==="tklk"){
-    const scrT=size!=="100"&&scrMode()==="fr"; // TKL con pantalla arriba a la derecha (QK80, Apex Pro TKL, GMK87…)
-    R(k,0,0,[["esc"],1,...FROW.slice(0,4),.5,...FROW.slice(4,8),.5,...FROW.slice(8),.25,...(scrT?[]:[["prtsc"],["scrlk"],...(size==="tklk"?[]:[["pause"]])])]);
+    const sm=size!=="100"?scrMode():"",scrT=sm==="fr",col=sm==="col"; // fr: pantalla arriba a la derecha (QK80, Apex Pro TKL, GMK87…); col: columna con OLED y rodillo (PRO X2 RAPID)
+    R(k,0,0,[["esc"],1,...FROW.slice(0,4),.5,...FROW.slice(4,8),.5,...FROW.slice(8),.25,...(scrT?[]:[["prtsc"],["scrlk"],...(size==="tklk"||col?[]:[["pause"]])])]);
     if(scrT)k.push({id:"screen",x:15.25,y:0,w:size==="tklk"?1.85:3,h:1,dev:1});
-    if(size==="tklk")k.push({id:"knob",x:17.25,y:0,w:1,h:1,dev:1});
+    if(col)k.push({id:"screen",x:17.35,y:0,w:.9,h:1.3,dev:1},{id:"knob",x:17.3,y:1.75,w:1,h:1,dev:1});
+    else if(size==="tklk")k.push({id:"knob",x:17.25,y:0,w:1,h:1,dev:1});
     const y=1.5;alpha4(k,0,y,iso,2.75);R(k,y+4,0,BOT_FULL);
-    R(k,y,15.25,[["ins"],["home"],["pgup"]]);R(k,y+1,15.25,[["del"],["end"],["pgdn"]]);
+    if(col){R(k,y,15.25,[["ins"],["home"]]);R(k,y+1,15.25,[["del"],["end"]])}
+    else{R(k,y,15.25,[["ins"],["home"],["pgup"]]);R(k,y+1,15.25,[["del"],["end"],["pgdn"]])}
+    if(sm==="arrows")k.push({id:"screen",x:15.45,y:y+2.18,w:2.6,h:.64,dev:1}); // pantallita empotrada sobre las flechas (IQUNIX EZ80)
     k.push({id:"up",x:16.25,y:y+3,w:1,h:1});R(k,y+4,15.25,[["left"],["down"],["right"]]);
     W=18.25;H=6.5;
     if(size==="100"){const x=18.5;
@@ -609,11 +634,11 @@ const PRESETS=[
   ["Corsair","K70 RGB PRO",Object.assign({},GAME,{look:{"b":"tc","bs":"light","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"tr","e":"auto","f":0,"a":0,"k":"biw"},lookInfo:"Marco de aluminio con teclas flotantes; teclas multimedia y rueda de volumen de aluminio arriba a la derecha; cable USB-C extraíble; reposamuñecas magnético de tacto suave; interruptor de modo torneo",price:140,priceX:0,size:"100",material:"alu",caseColor:"#1f2023",sw:swOf("Cherry","MX Red"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT",floating:true,media:true,wrist:true,info:"Placa de aluminio cepillado, rueda de volumen metálica."})],
   ["Corsair","K65 RGB MINI",Object.assign({},GAME,{look:{"b":"back","bs":"printed","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"sharp","f":0,"a":0,"k":"betuw"},lookInfo:"Logo de las velas de Corsair en negro brillo en el canto trasero, a la izquierda; 'K65' impreso en los laterales; marcos finos de plástico con cantos algo afilados; inclinación fija bastante pronunciada sin patas; versio",price:55,priceX:1,size:"60",material:"abs",caseColor:"#1f2023",sw:swOf("Cherry","MX Speed Silver"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT",floating:true,info:"Placa blanca que refleja el RGB; en España se vende mucho con MX Red."})],
   ["Corsair","K65 PLUS",{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":2,"ind":"none","e":"round","f":0,"a":10,"k":"aetw"},lookInfo:"En el canto trasero: USB-C, hueco para el dongle, selector Win/Mac y selector off/USB/2.4G/BT; rueda metálica moleteada sin luz junto a Supr; LED de batería en el borde izquierdo junto al botón de retroiluminación; tapa ",price:145,priceX:0,size:"75k",material:"abs",caseColor:"#3a3f4b",sw:swOf("Corsair","MLX Red"),theme:TH("#8a8f99","#f1f1f1","#262b3a","#f1f1f1","#c0c3c8","#2a2d33"),themeName:"Midnight Grey de serie",capMat:"PBT",accEsc:true,spaceColor:"accent",rgb:true,info:"Esc plateada con logo y barra espaciadora decorada."}],
-  ["Razer","BlackWidow V4 75%",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"tw"},lookInfo:"Rueda de volumen y botones multifunción y mute arriba a la derecha; iluminación RGB inferior (underglow); reposamuñecas magnético de polipiel; USB-C",price:157,priceX:1,size:"75k",material:"alu",caseColor:"#1f2023",sw:swOf("Razer","Orange"),theme:TH_GAME,themeName:"Negro de serie",capMat:"ABS",sideLight:true,wrist:true,info:"Rueda y botones multimedia arriba a la derecha, luz inferior en los laterales."})],
-  ["Razer","BlackWidow V3",Object.assign({},GAME,{look:{"b":"front","bs":"light","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"tr","e":"auto","f":0,"a":6,"k":"abitw"},lookInfo:"Tapa de aluminio negro mate y resto de plástico; logo Razer centrado en el frontal (retroiluminado); rueda multifunción y tecla multimedia arriba a la derecha; cable USB-A fijo con canales de salida inferiores; reposamuñ",price:105,priceX:0,size:"100",material:"alu",caseColor:"#1f2023",sw:swOf("Razer","Green"),theme:TH_GAME,themeName:"Negro de serie",capMat:"ABS",floating:true,media:true,wrist:true})],
-  ["Razer","Huntsman Mini",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"itw"},lookInfo:"60% con cable USB-C extraíble; acabados negro o blanco",price:94,priceX:1,size:"60",material:"alu",caseColor:"#1f2023",sw:swOf("Razer","Linear Optical (Red)"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT",floating:true,info:"Funciones de la capa Fn impresas en el frontal de las teclas."})],
-  ["Logitech","G PRO X TKL",Object.assign({},GAME,{look:{"b":"tl","bs":"printed","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"sharp","f":0,"a":0,"k":"betuw"},lookInfo:"Logo G sin luz arriba a la izquierda (plata en blanco/rosa, blanco en negro); bisel superior con teclas multimedia, mute y rueda de volumen con goma arriba a la derecha; interruptor de encendido detrás junto a la rueda; ",price:178,priceX:1,size:"tkl",material:"abs",caseColor:"#1f2023",sw:swOf("Logitech","GX Brown"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT",media:true})],
-  ["Logitech","G512",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"tr","e":"auto","f":0,"a":0,"k":"itw"},lookInfo:"Tapa de aleación de aluminio cepillado; logo G de metal pulido sin luz; cable fijo con passthrough USB; canales para cables en la base",price:90,priceX:1,size:"100",material:"alu",caseColor:"#2b2d30",sw:swOf("Logitech","GX Brown"),theme:TH_GAME,themeName:"Carbon de serie",capMat:"ABS",floating:true})],
+  ["Razer","BlackWidow V4 75%",Object.assign({},GAME,{ks:"razer",look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"tw"},lookInfo:"Rueda de volumen y botones multifunción y mute arriba a la derecha; iluminación RGB inferior (underglow); reposamuñecas magnético de polipiel; USB-C",price:157,priceX:1,size:"75k",material:"alu",caseColor:"#1f2023",sw:swOf("Razer","Orange"),theme:TH_GAME,themeName:"Negro de serie",capMat:"ABS",sideLight:true,wrist:true,info:"Rueda y botones multimedia arriba a la derecha, luz inferior en los laterales."})],
+  ["Razer","BlackWidow V3",Object.assign({},GAME,{ks:"razer",look:{"b":"front","bs":"lightg","bt":"RAZER","u":"center","w":"none","wf":"mirror","t":0,"ind":"tr","e":"auto","f":0,"a":6,"k":"abitw"},lookInfo:"Tapa de aluminio negro mate y resto de plástico; logo Razer centrado en el frontal (retroiluminado); rueda multifunción y tecla multimedia arriba a la derecha; cable USB-A fijo con canales de salida inferiores; reposamuñ",price:105,priceX:0,size:"100",material:"alu",caseColor:"#1f2023",sw:swOf("Razer","Green"),theme:TH_GAME,themeName:"Negro de serie",capMat:"ABS",floating:true,media:true,wrist:true})],
+  ["Razer","Huntsman Mini",Object.assign({},GAME,{ks:"razer",look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"itw"},lookInfo:"60% con cable USB-C extraíble; acabados negro o blanco",price:94,priceX:1,size:"60",material:"alu",caseColor:"#1f2023",sw:swOf("Razer","Linear Optical (Red)"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT",floating:true,info:"Funciones de la capa Fn impresas en el frontal de las teclas."})],
+  ["Logitech","G PRO X TKL",Object.assign({},GAME,{ks:"logi",look:{"b":"tl","bs":"printed","bt":"G","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"sharp","f":0,"a":0,"k":"betuw"},lookInfo:"Logo G sin luz arriba a la izquierda (plata en blanco/rosa, blanco en negro); bisel superior con teclas multimedia, mute y rueda de volumen con goma arriba a la derecha; interruptor de encendido detrás junto a la rueda; ",price:178,priceX:1,size:"tkl",material:"abs",caseColor:"#1f2023",sw:swOf("Logitech","GX Brown"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT",media:true})],
+  ["Logitech","G512",Object.assign({},GAME,{ks:"logi",look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"tr","e":"auto","f":0,"a":0,"k":"itw"},lookInfo:"Tapa de aleación de aluminio cepillado; logo G de metal pulido sin luz; cable fijo con passthrough USB; canales para cables en la base",price:90,priceX:1,size:"100",material:"alu",caseColor:"#2b2d30",sw:swOf("Logitech","GX Brown"),theme:TH_GAME,themeName:"Carbon de serie",capMat:"ABS",floating:true})],
   ["Mars Gaming","MK80",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"tw"},lookInfo:"TKL de ABS negro, cable fijo de goma de 1,5 m; RGB arcoíris (FRGB); 348x119x35 mm",price:25,priceX:1,size:"tkl",material:"abs",caseColor:"#1d1e21",sw:SWX("Mars Gaming","Switch rojo de serie"),theme:TH_GAME,themeName:"Negro de serie",capMat:"ABS",floating:true,info:"Luz arcoíris de colores fijos (FRGB), no RGB por tecla."})],
   ["Mars Gaming","MK80 Blanco",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"tw"},lookInfo:"Versión blanca del MK80: TKL de ABS blanco, cable fijo; 348x119x35 mm",price:30,priceX:0,size:"tkl",material:"abs",caseColor:"#f1f1f1",sw:SWX("Mars Gaming","Switch rojo de serie"),theme:TH_GAME_W,themeName:"Blanco de serie",capMat:"ABS",floating:true,info:"Luz arcoíris de colores fijos (FRGB), no RGB por tecla."})],
   ["Newskill","Serike V2 TKL",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"round","f":0,"a":0,"k":"etuw"},lookInfo:"Placa superior de aluminio con cantos redondeados (el modelo completo los tiene biselados); rueda de volumen arriba a la derecha; USB-C extraíble en la esquina trasera izquierda; patas que abren hacia los lados con una i",price:87,priceX:1,size:"tklk",material:"alu",caseColor:"#1d1e21",sw:swOf("Newskill","NewSwitch Red"),theme:TH_GAME,themeName:"Negro de serie",capMat:"ABS",profile:"cherry",info:"Trae 8 keycaps azules de recambio y switches Violet y Green de prueba."})],
@@ -665,9 +690,9 @@ const PRESETS=[
       {n:"Blanco y azul",c:"#3d6fcf",caseColor:"#ecebe8",theme:TH("#f3f3f1","#2a3550","#3d6fcf","#ffffff","#3d6fcf","#ffffff"),themeName:"Blanco y azul de serie",legendPos:"corner"}]}],
   ["Royal Kludge","RK61",{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"u"},lookInfo:"Colores negro y blanco con cable a juego; sin patas plegables, ángulo fijo ligero.",price:45,priceX:0,size:"60",material:"abs",caseColor:"#eeeeee",sw:SWX("Royal Kludge","Brown de serie","T"),theme:TH_GAME_W,themeName:"Blanco de serie",profile:"oem",capMat:"ABS",legStyle:"shine",floating:true,rgb:true,rgbMode:"solid",rgbColor:"#3d7bff",info:"La versión blanca trae luz azul de un color; la RGB es otra referencia."}],
   ["Royal Kludge","RK84",{look:{"b":"none","bs":"black","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"Carcasa de plástico blanco con logo Royal Kludge negro; en la trasera USB-C + 2 USB-A; interruptor de encendido, selector BT/2.4 GHz y hueco del dongle en la base; patas magnéticas añadibles (+9.5 mm); ~44 mm de grosor; ",price:65,priceX:0,size:"75",material:"abs",caseColor:"#eeeeee",sw:SWX("Royal Kludge","Brown de serie","T"),theme:TH_GAME_W,themeName:"Blanco de serie",profile:"oem",capMat:"ABS",legStyle:"shine",rgb:true,info:"Marco superior desmontable."}],
-  ["Logitech","G PRO X 60",Object.assign({},GAME,{look:{"b":"front","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":2,"ind":"none","e":"auto","f":0,"a":0,"k":"bit"},lookInfo:"Logo 'PRO' moldeado en el borde frontal; sin bisel alrededor; ESC blanca con logo G plateado; rueda de volumen en el lateral izquierdo; interruptor de modo juego en el lateral derecho; en el borde superior botones con LE",price:145,priceX:1,size:"60",material:"abs",caseColor:"#1f2023",sw:SWX("Logitech","GX Optical Tactile","T"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT",floating:true,keyOv:{esc:{cap:"#f1f1f1",leg:"#a8acb2",txt:"G"}},info:"Esc blanca con logo G; rueda de volumen en el lateral izquierdo."})],
+  ["Logitech","G PRO X 60",Object.assign({},GAME,{ks:"logi",look:{"b":"front","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":2,"ind":"none","e":"auto","f":0,"a":0,"k":"bit"},lookInfo:"Logo 'PRO' moldeado en el borde frontal; sin bisel alrededor; ESC blanca con logo G plateado; rueda de volumen en el lateral izquierdo; interruptor de modo juego en el lateral derecho; en el borde superior botones con LE",price:145,priceX:1,size:"60",material:"abs",caseColor:"#1f2023",sw:SWX("Logitech","GX Optical Tactile","T"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT",floating:true,keyOv:{esc:{cap:"#f1f1f1",leg:"#a8acb2",txt:"G"}},info:"Esc blanca con logo G; rueda de volumen en el lateral izquierdo."})],
   ["Corsair","K100 RGB",Object.assign({},GAME,{look:{"b":"none","bs":"light","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"LightEdge de 44 zonas (barra de luz), logo de 'velas' iluminado, rueda de control iCUE de 8 zonas, 6 teclas G a la izquierda, teclas multimedia dedicadas, reposamuñecas y passthrough USB 2.0.",price:230,priceX:0,size:"100",material:"alu",caseColor:"#1f2023",sw:SWX("Corsair","OPX óptico de serie"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT",floating:true,media:true,wrist:true,sideLight:true,info:"Rueda iCUE y 6 teclas G de macros a la izquierda (no representadas)."})],
-  ["Razer","Huntsman V3 Pro TKL",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":0,"k":"e"},lookInfo:"Placa superior de aluminio cepillado con bordes biselados; dial multifunción y dos botones negros arriba a la derecha; carcasa de plástico; reposamuñecas magnético de polipiel; 2 juegos de patas (3 ángulos).",price:211,priceX:1,size:"tklk",material:"alu",caseColor:"#1f2023",sw:swOf("Razer","Analog Optical"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT",floating:true,wrist:true})],
+  ["Razer","Huntsman V3 Pro TKL",Object.assign({},GAME,{ks:"razer",look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":0,"k":"e"},lookInfo:"Placa superior de aluminio cepillado con bordes biselados; dial multifunción y dos botones negros arriba a la derecha; carcasa de plástico; reposamuñecas magnético de polipiel; 2 juegos de patas (3 ángulos).",price:211,priceX:1,size:"tklk",material:"alu",caseColor:"#1f2023",sw:swOf("Razer","Analog Optical"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT",floating:true,wrist:true})],
   ["Glorious","GMMK 3 Pro 75%",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":2,"ind":"none","e":"auto","f":0,"a":0,"k":"t"},lookInfo:"Datos de la versión HE (mismo chasis): knob de volumen arriba a la derecha con un acento brillante muy reflectante al lado; en la trasera USB-C, selector macOS/Windows de 2 posiciones y selector de perfil de 3 posiciones",price:250,priceX:0,size:"75k",material:"alu",caseColor:"#1e1f22",sw:swOf("Glorious","Fox"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT",sideLight:true})],
   ["Leopold","FC900R",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"Carcasa negra de plástico grueso mate; canales de cable a ambos lados; 6 pies de goma (4 en la base y 2 en las patas); DIP switches hundidos en la base; la versión probada lleva keycaps amarillo/azul.",price:140,priceX:0,size:"100",material:"abs",caseColor:"#1f1f21",sw:swOf("Cherry","MX Brown"),theme:TH("#1d1e21","#e6e6e6","#1d1e21","#e6e6e6","#1d1e21","#e6e6e6"),themeName:"Negro de serie",profile:"oem",capMat:"PBT",info:"Sin retroiluminación. Switch Cherry a elegir al comprar."}],
   ["Leopold","FC750R",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"No he encontrado reseñas que describan su exterior.",price:130,priceX:0,size:"tkl",material:"abs",caseColor:"#1f1f21",sw:swOf("Cherry","MX Brown"),theme:TH("#1d1e21","#e6e6e6","#1d1e21","#e6e6e6","#1d1e21","#e6e6e6"),themeName:"Negro de serie",profile:"oem",capMat:"PBT",info:"Sin retroiluminación. Switch Cherry a elegir al comprar."}],
@@ -680,7 +705,7 @@ const PRESETS=[
   ["Corsair","K70 MAX",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"Chasis de aluminio gris espacial chorreado con tapa superior grabada; rodillo multifunción con botón de silencio; teclas multimedia y botones dedicados de perfil, brillo y bloqueo de Windows; 442x166x39.2 mm.",price:200,priceX:0,size:"100",material:"alu",caseColor:"#55595f",sw:swOf("Corsair","MGX (magnético)"),theme:TH("#3a3d42","#d9d9d9","#3a3d42","#d9d9d9","#3a3d42","#d9d9d9"),themeName:"Steel Grey de serie",capMat:"PBT",floating:true,media:true,wrist:true})],
   ["Ajazz","AK680 MAX",{look:{"b":"br","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"esc","e":"round","f":20,"a":0,"k":"befiu"},lookInfo:"Placa con acabado cepillado brillante; marco de tres capas; USB-C empotrado; patas de dos etapas; 6 colores; 324x115x42.5 mm.",price:60,priceX:0,size:"65",material:"abs",caseColor:"#1f2023",sw:swOf("Ajazz","Magnético AK680 MAX"),theme:TH("#1d1e21","#cfd1d4","#1d1e21","#cfd1d4","#1d1e21","#cfd1d4"),themeName:"Negro de serie",profile:"oem",capMat:"PBT",legStyle:"shine",legendPos:"front",rgb:true,info:"Leyendas en el frontal que se iluminan con el RGB."}],
   ["NuPhy","Halo75 V2",{look:{"sh":"halo","b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":21.1,"a":5,"k":""},lookInfo:"Barra de luz lateral por todo el borde; placa superior de aluminio con base ABS translúcida; insignia magnética intercambiable; selectores y hueco del dongle (con tapón de goma) en el borde superior; patas de 2 ángulos.",price:140,priceX:0,size:"75",material:"abs",caseColor:"#2a2b2e",sw:swOf("NuPhy","Raspberry (Gateron)"),theme:TH("#1d1e21","#e8e8e8","#3a3b3f","#e8e8e8","#3fb6b0","#1d1e21"),themeName:"Obsidian Black de serie",profile:"ksa",capMat:"PBT",accEsc:true,rgb:true,sideLight:true,keyOv:{enter:{cap:"#d9412f",leg:"#f1f1f1"},space:{cap:"#f0c43a",leg:"#1d1e21"}},info:"Esc turquesa, Enter rojo y espacio amarillo; halo de luz por el borde. Perfil real mSA (aquí KSA, el más parecido)."}],
-  ["Razer","Huntsman V3 Pro Mini",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":0,"k":"e"},lookInfo:"Cubierta superior de aluminio 5052 cepillado negro (hace de plate) con bordes biselados; base de plástico con bordes metidos hacia dentro; USB-C en el borde trasero, muy hundido en un túnel; logo serigrafiado solo en la ",price:165,priceX:0,size:"60",material:"alu",caseColor:"#1f2023",sw:swOf("Razer","Analog Optical"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT"})],
+  ["Razer","Huntsman V3 Pro Mini",Object.assign({},GAME,{ks:"razer",look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":0,"k":"e"},lookInfo:"Cubierta superior de aluminio 5052 cepillado negro (hace de plate) con bordes biselados; base de plástico con bordes metidos hacia dentro; USB-C en el borde trasero, muy hundido en un túnel; logo serigrafiado solo en la ",price:165,priceX:0,size:"60",material:"alu",caseColor:"#1f2023",sw:swOf("Razer","Analog Optical"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT"})],
   ["Yunzii","AL71 (68%)",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":2,"ind":"none","e":"auto","f":0,"a":0,"k":"t"},lookInfo:"Carcasa CNC de aluminio pesada; dos ventanas laterales por las que sale la luz RGB; hueco del dongle junto a 2 selectores (conexión y Mac/PC) y el USB-C; colores plata, negro, rojo, rosa, morado, verde y azul; 310x100x38",price:90,priceX:0,size:"65",material:"alu",caseColor:"#2a2b2d",sw:SWX("Yunzii","Crystal White de serie"),theme:TH("#1d1e21","#f1f1f1","#1d1e21","#f1f1f1","#1d1e21","#f1f1f1"),themeName:"Negro de serie",profile:"cherry",capMat:"PBT",rgb:true,sideLight:true,info:"Barras de luz translúcidas en los laterales."}],
   ["Newskill","Gungnyr TKL Pro",Object.assign({},GAME,{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"arrows","e":"sharp","f":0,"a":0,"k":"ei"},lookInfo:"Chasis de ABS con bordes finos; iluminación RGB perimetral en todo el contorno salvo el frente; LEDs de Bloq Mayús, Bloq Despl y bloqueo de Windows bajo el bloque de navegación; reposamuñecas magnético acolchado de polip",price:112,priceX:1,size:"tkl",material:"abs",caseColor:"#1d1e21",sw:SWX("Newskill","Gateron Red óptico"),theme:TH_GAME,themeName:"Negro de serie",capMat:"ABS",sideLight:true,wrist:true,info:"Tira RGB por el contorno y reposamuñecas con luz."})],
   ["GravaStar","Mercury K1 Pro",{look:{"sh":"skel","b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":6,"k":""},lookInfo:"Exoesqueleto de aleación de aluminio con el marco 'esqueleto' y las patas 'alien' traseras que lo distinguen; 75% de 79 teclas + rueda; doble sistema RGB independiente; pieza decorativa con el logo GravaStar encima de la flecha derecha (también iluminada); tri-modo (cable, BT y 2,4 GHz). 415 × 178,6 × 57,6 mm, 1,18 kg.",price:150,priceX:0,size:"75k",material:"alu",caseColor:"#232326",
@@ -717,8 +742,8 @@ const PRESETS=[
   ["Evoworks","Evo75",{look:{"sh":"evo75","b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":8,"k":"w"},lookInfo:"75% de 80 teclas, montaje 'butterfly' leaf-spring sin tornillos (ball-catch y conectores magnéticos), carcasa CNC de aluminio 6063 con peso de acero inoxidable, 8° de inclinación, ~2 kg, dos baterías de 4000 mAh.",price:179.99,priceX:1,size:"75",material:"alu",caseColor:"#3a3c47",
     sw:SWX("Qwertykeys","Neo Amber de serie","L"),theme:TH("#e9e6ef","#3a3c47","#3a3c47","#e9e6ef","#8c7bd9","#ffffff"),themeName:"Nebula de serie",profile:"cherry",capMat:"PBT",rgb:true,stab:"screw",
     info:"Keycaps PBT sublimadas por 5 caras de 1,7 mm. 179,99 € (precio europeo del análisis de Igor's Lab)."}],
-  ["IQUNIX","EZ80",{look:{"sh":"rails","b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":6,"k":""},lookInfo:"TKL magnético (Hall effect) con carcasa CNC de aluminio, gasket y placa de aluminio; 8 kHz de polling y rapid trigger desde 0,005 mm; solo por cable. Versión Dark Side RS con otro acabado.",price:250,priceX:0,size:"tkl",material:"alu",caseColor:"#1f2024",
-    sw:Object.assign({},swOf("Gateron","Magnetic Jade Pro"),{name:"Magnetic Jade Pro de serie",stock:1}),theme:TH("#f1f2f4","#2a4a8a","#1f2024","#e8e8e8","#3a6fd8","#ffffff"),themeName:"Negro y azul de serie",profile:"cherry",capMat:"PBT",rgb:true,stab:"plate",
+  ["IQUNIX","EZ80",{ks:"iqunix",look:{"sh":"rails","scr":"arrows","fc":"#c8cbd0","b":"tr","bs":"printed","bt":"EZ80","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":6,"k":""},lookInfo:"TKL magnético (Hall effect) con carcasa CNC de aluminio, gasket y placa de aluminio; tapa de la fila F plateada con el nombre del modelo y una pantallita empotrada sobre las flechas; 8 kHz de polling y rapid trigger desde 0,005 mm; solo por cable. Versión Dark Side RS con otro acabado.",price:250,priceX:0,size:"tkl",material:"alu",caseColor:"#1f2024",
+    sw:Object.assign({},swOf("Gateron","Magnetic Jade Pro"),{name:"Magnetic Jade Pro de serie",stock:1}),theme:TH("#202125","#e6e7e9","#56595f","#eceef0","#1f6fd6","#eef4ff"),themeName:"Negro, gris y azul de serie",profile:"cherry",capMat:"PBT",accEsc:true,accEnter:true,spaceColor:"accent",rgb:true,stab:"plate",
     info:"269 $ con Gateron Jade Pro, 289 $ con los X Magnetic (≈ 250–270 €).",
     vars:[{n:"Negro y azul",c:"#1f2024"},{n:"Dark Side RS",c:"#2b2b30",caseColor:"#2b2b30",theme:TH("#2b2b30","#e05a3a","#2b2b30","#e8e8e8","#e05a3a","#1b1b1e"),themeName:"Dark Side RS de serie"}]}],
   ["IQUNIX","ZX75",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"round","f":0,"a":6,"k":""},lookInfo:"75% de 81 teclas con rueda de volumen, carcasa de aluminio, hot-swap, tri-modo (BT 5.1, 2,4 GHz y cable) y RGB; diseños como Gravity Wave o Dark Side RS.",price:235,priceX:0,size:"75k",material:"alu",caseColor:"#2b3a4f",
@@ -936,7 +961,7 @@ function presetState(i,vi,base){
   const pr=PRESETS[i];if(!pr)return null;const [brand,model,cfg0]=pr;
   const vv=cfg0.vars&&cfg0.vars[vi|0],cfg=Object.assign({},cfg0,vv?Object.fromEntries(Object.entries(vv).filter(([k])=>k!=="n"&&k!=="c")):{});delete cfg.vars;
   const s=cloneSt(base||DEFAULT);
-  Object.assign(s,{profile:"cherry",rgb:false,keyOv:{},accEsc:false,accEnter:false,accArrows:false,spaceColor:"alpha",view:"caps",legendPos:"corner",
+  Object.assign(s,{profile:"cherry",ks:"",rgb:false,keyOv:{},accEsc:false,accEnter:false,accArrows:false,spaceColor:"alpha",view:"caps",legendPos:"corner",
     legStyle:"print",capMat:"PBT",floating:false,media:false,wrist:false,sideLight:false,rgbMode:"wave",rgbColor:"#ffffff",screen:"clock",stab:"plate",stabModel:"",kana:"off",kanaCol:"",kit:"",acPlate:"",acMount:"",acFoam:"",acLube:"",acStab:""},JSON.parse(JSON.stringify(cfg)),{caseModel:`${brand} ${model}`,customBase:false,name:`${brand} ${model}`});
   s.look=Object.assign({},DEFAULT.look,{w:"none"},cfg.look||{});delete s.look.k;s.grad=Object.assign({},DEFAULT.grad);s.pat=Object.assign({},DEFAULT.pat);s.kcPrice=0;
   if(rainy75(s))s.std="ansi";
@@ -959,12 +984,12 @@ function retailKey(){return [st.size,st.std,st.material,st.caseColor,st.sw.brand
 /* ============ estado ============ */
 const DEFAULT={caseModel:"",customBase:false,name:I18N.T("Mi teclado"),size:"65",std:I18N.lang==="en"?"ansi":"iso",lang:I18N.lang,material:"alu",caseColor:"#4a4d52",
   sw:Object.assign({},BASE_SW.find(x=>x.name==="Oil King")),themeName:"Carbón",theme:Object.assign({},THEMES[0][1]),
-  profile:"cherry",legendPos:"corner",spaceColor:"alpha",accEsc:true,accEnter:true,accArrows:false,view:"caps",mode:"2d",bg:0,keyOv:{},screen:"clock",rgb:false,
+  profile:"cherry",legendPos:"corner",ks:"",spaceColor:"alpha",accEsc:true,accEnter:true,accArrows:false,view:"caps",mode:"2d",bg:0,keyOv:{},screen:"clock",rgb:false,
   legStyle:"print",capMat:"PBT",floating:false,media:false,wrist:false,sideLight:false,rgbMode:"wave",rgbColor:"#ffffff",stab:"screw",stabModel:"",kit:"",retail:0,retailKey:"",plat:"mx",kana:"off",kanaCol:"",
   acPlate:"",acMount:"",acFoam:"",acLube:"",acStab:"",
   grad:{on:false,c1:"#ff7a59",c2:"#8a5cff",c3:"",dir:"h",leg:"auto"},pat:{id:"none",col:"#ffffff",op:.7},kcPrice:0,
   look:{b:"none",bs:"silver",bt:"",u:"left",w:"plate",wf:"mirror",t:0,ind:"none",e:"auto",f:0,a:0,scr:"",sh:"",c2:""}};
-const LOOK_OPT={b:["none","tr","tc","tl","br","arrows","front","back","space"],bs:["silver","gold","black","printed","light"],u:["left","center","right","sl","sr","front"],w:["none","bar","plate","large","glass"],wf:["mirror","brushed","pvd","colored"],ind:["none","tr","arrows","esc"],e:["auto","chamfer","diamond","round","sharp"],sh:["","split","evo","evo75","halo","skel","skel2","retro","rails"],scr:["","fr","frk","under","key","top","end"]};
+const LOOK_OPT={b:["none","tr","tc","tl","br","arrows","front","back","space"],bs:["silver","gold","black","printed","light","lightg"],u:["left","center","right","sl","sr","front"],w:["none","bar","plate","large","glass"],wf:["mirror","brushed","pvd","colored"],ind:["none","tr","arrows","esc"],e:["auto","chamfer","diamond","round","sharp"],sh:["","split","evo","evo75","halo","skel","skel2","retro","rails"],scr:["","fr","frk","under","key","top","end","arrows","col"]};
 let st=JSON.parse(JSON.stringify(DEFAULT));
 const swF={q:"",type:"all",brand:""};
 
@@ -1004,7 +1029,8 @@ function sanitize(o){
   {const l=o.look&&typeof o.look==="object"?o.look:{},d=DEFAULT.look;n.look={};
    for(const k in LOOK_OPT)n.look[k]=LOOK_OPT[k].includes(l[k])?l[k]:d[k];
    n.look.bt=String(l.bt||"").slice(0,16);n.look.t=Math.max(0,Math.min(3,Math.round(Number(l.t)||0)));
-   n.look.f=Number(l.f)>=12&&Number(l.f)<=40?Number(l.f):0;n.look.c2=/^#[0-9a-f]{6}$/i.test(l.c2||"")?l.c2:"";n.look.a=Number(l.a)>0&&Number(l.a)<=15?Number(l.a):0}
+   n.look.f=Number(l.f)>=12&&Number(l.f)<=40?Number(l.f):0;n.look.c2=/^#[0-9a-f]{6}$/i.test(l.c2||"")?l.c2:"";n.look.fc=/^#[0-9a-f]{6}$/i.test(l.fc||"")?l.fc:"";n.look.a=Number(l.a)>0&&Number(l.a)<=15?Number(l.a):0}
+  if(!Object.prototype.hasOwnProperty.call(KEYSETS,n.ks))n.ks="";
   if(!["caps","switches"].includes(n.view))n.view="caps";
   if(!["2d","3d"].includes(n.mode))n.mode="2d";
   if(!["clock","name","img","off"].includes(n.screen))n.screen="clock";
@@ -1031,7 +1057,7 @@ function sanitize(o){
 function cleanOv(src){
   const out={};if(!src||typeof src!=="object")return out;let c=0;
   for(const id in src){if(c>=250)break;const v=src[id];if(!v||typeof v!=="object"||!/^[a-z0-9_]{1,16}$/.test(id))continue;
-    out[id]={cap:"#"+hex6(v.cap),leg:"#"+hex6(v.leg)};if(v.txt)out[id].txt=String(v.txt).slice(0,12);if(typeof v.art==="string"&&(ART_IDS.has(v.art)||/^img:[a-z0-9]{1,14}$/.test(v.art)))out[id].art=v.art;c++}
+    out[id]={cap:"#"+hex6(v.cap),leg:"#"+hex6(v.leg)};if(v.txt)out[id].txt=String(v.txt).slice(0,12);if(typeof v.art==="string"&&(ART_IDS.has(v.art)||/^img:[a-z0-9]{1,14}$/.test(v.art)))out[id].art=v.art;if(v.metal)out[id].metal=1;if(v.stock)out[id].stock=1;c++}
   return out;
 }
 
@@ -1086,7 +1112,7 @@ function patCanvas(W,H,ppu){const P=st.pat;if(!P||P.id==="none")return null;cons
   else if(P.id==="stripes"){c.lineWidth=ppu*.18;for(let x=-ch;x<cw+ch;x+=ppu*.55){c.beginPath();c.moveTo(x,ch);c.lineTo(x+ch,0);c.stroke()}}
   patCanvas.k=key;patCanvas.cv=cv;return cv}
 function legColor(k,leg){ // leyendas retroiluminadas: con la luz encendida toman el color del LED
-  if(st.legStyle!=="shine"||!st.rgb||st.view==="switches")return leg;
+  if(st.legStyle!=="shine"||!st.rgb||st.view==="switches"||st.keyOv[k.id]?.metal)return leg; // la tecla metálica lleva la leyenda grabada, sin luz
   const fx=(k.x+(k.w||1)/2)/KB_WH[0],fy=(k.y+(k.h||1)/2)/KB_WH[1],c=rgbAt(fx,fy);
   return lum(capColors(k).cap)>.6?shade(c,-.32):mixHex(c,"#ffffff",.3); // sobre keycaps claras la luz se ve como color saturado, no blanco
 }
@@ -1162,38 +1188,41 @@ function drawArt2D(p,a,ix,iy,iw,ih){
 function keyLegend(k){
   const ov=st.keyOv&&st.keyOv[k.id];
   if(ov&&ov.txt){const t=ov.txt;return [...t].length<=3?{t:"art",m:t}:{t:"mod",m:t}}
-  const L=legendFor(k.id,st.lang,st.std==="iso"),kn=st.kana!=="off"&&KANA[k.id];
-  if(!L||!kn)return L;
+  const L=stockLegend(k,legendFor(k.id,st.lang,st.std==="iso")),kn=st.kana!=="off"&&KANA[k.id];
+  if(!L||!kn||L.t==="icon")return L;
   if(st.kana==="mono")return{t:"kana",m:kn};       // kit Hiragana: solo el kana, grande
   return Object.assign({},L,{k:kn});                 // kit Gaijin: letra latina + kana pequeño
 }
 function drawLegend(p,k,ix,iy,iw,ih,c){
   const L=keyLegend(k);if(!L)return;
+  const ltxt=(...a)=>{const t=txt(...a);if(legFont()!==FONT)t.setAttribute("font-family",legFont());return t};
   const ctr=st.legendPos==="center",top=st.legendPos==="top",pad=4,cx=ix+iw/2,cy=iy+ih/2;
-  const alt=s=>{if(!s)return;if(L.k)txt(p,ix+iw-pad,iy+11,s,7.5,c,"end").setAttribute("opacity",".72");else txt(p,ix+iw-pad,iy+ih-pad,s,8.5,c,"end").setAttribute("opacity",".72")};
+  const alt=s=>{if(!s)return;if(L.k)ltxt(p,ix+iw-pad,iy+11,s,7.5,c,"end").setAttribute("opacity",".72");else ltxt(p,ix+iw-pad,iy+ih-pad,s,8.5,c,"end").setAttribute("opacity",".72")};
   const kc=st.kanaCol||c;
-  if(L.t==="kana"){txt(p,cx,cy+6.5,L.m,17,kc,"middle",500).setAttribute("font-family",KFONT);return}
-  if(L.k){const t=top?txt(p,ix+pad,iy+ih-pad,L.k,10,kc,"start",500):txt(p,ix+iw-pad,iy+ih-pad+.5,L.k,10.5,kc,"end",500);t.setAttribute("font-family",KFONT);t.setAttribute("opacity",".92")}
+  if(L.t==="kana"){ltxt(p,cx,cy+6.5,L.m,17,kc,"middle",500).setAttribute("font-family",KFONT);return}
+  if(L.k){const t=top?ltxt(p,ix+pad,iy+ih-pad,L.k,10,kc,"start",500):ltxt(p,ix+iw-pad,iy+ih-pad+.5,L.k,10.5,kc,"end",500);t.setAttribute("font-family",KFONT);t.setAttribute("opacity",".92")}
+  if(L.t==="icon"){const d=LEG_ICONS[L.m];if(!d)return;const sz=Math.min(ih*.42,13),x0=top||L.m==="dash"?cx-sz/2:ix+pad,y0=top?iy+3:L.m==="dash"?cy-sz/2:iy+3;
+    el("path",{d,fill:c,"fill-rule":"evenodd",transform:`translate(${x0},${y0}) scale(${sz/100})`},p);return}
   if(top&&(L.t==="letter"||L.t==="sym"||L.t==="mod")){ // arriba y centradas (típico de teclados gaming con LED norte)
-    if(L.t==="letter")txt(p,cx,iy+14,L.b,13,c,"middle",600);
-    else if(L.t==="sym"){if(L.s){txt(p,cx,iy+11,L.s,10,c,"middle");txt(p,cx,iy+22,L.b,10,c,"middle")}else txt(p,cx,iy+14,L.b,12,c,"middle")}
-    else{let fs=8.5;const maxW=iw-pad*2,wd=L.m.length*fs*.58;if(wd>maxW)fs=Math.max(6,fs*maxW/wd);txt(p,cx,iy+11,L.m,fs,c,"middle")}
+    if(L.t==="letter")ltxt(p,cx,iy+14,L.b,13,c,"middle",600);
+    else if(L.t==="sym"){if(L.s){ltxt(p,cx,iy+11,L.s,10,c,"middle");ltxt(p,cx,iy+22,L.b,10,c,"middle")}else ltxt(p,cx,iy+14,L.b,12,c,"middle")}
+    else{let fs=8.5;const maxW=iw-pad*2,wd=L.m.length*fs*.58;if(wd>maxW)fs=Math.max(6,fs*maxW/wd);ltxt(p,cx,iy+11,L.m,fs,c,"middle")}
     alt(L.a);return}
-  if(L.t==="arrow"){txt(p,cx,cy+5,L.m,14,c,"middle",600);return}
-  if(L.t==="art"){txt(p,cx,cy+7,L.m,Math.min(20,ih*.62),c,"middle",700);return}
+  if(L.t==="arrow"){ltxt(p,cx,cy+5,L.m,14,c,"middle",600);return}
+  if(L.t==="art"){ltxt(p,cx,cy+7,L.m,Math.min(20,ih*.62),c,"middle",700);return}
   if(L.t==="letter"){
-    if(ctr)txt(p,cx,cy+5,L.b,14,c,"middle",600);else txt(p,ix+pad,iy+14,L.b,13,c,"start",600);
+    if(ctr)ltxt(p,cx,cy+5,L.b,14,c,"middle",600);else ltxt(p,ix+pad,iy+14,L.b,13,c,"start",600);
     alt(L.a);return}
   if(L.t==="sym"){
-    if(ctr){if(L.s){txt(p,cx,cy-1,L.s,11,c,"middle");txt(p,cx,cy+12,L.b,11,c,"middle")}else txt(p,cx,cy+5,L.b,13,c,"middle")}
-    else{if(L.s)txt(p,ix+pad,iy+12,L.s,11,c);txt(p,ix+pad,L.s?iy+ih-pad:iy+14,L.b,L.s?11:13,c)}
+    if(ctr){if(L.s){ltxt(p,cx,cy-1,L.s,11,c,"middle");ltxt(p,cx,cy+12,L.b,11,c,"middle")}else ltxt(p,cx,cy+5,L.b,13,c,"middle")}
+    else{if(L.s)ltxt(p,ix+pad,iy+12,L.s,11,c);ltxt(p,ix+pad,L.s?iy+ih-pad:iy+14,L.b,L.s?11:13,c)}
     alt(L.a);return}
   // modificador
   let fs=9;const maxW=iw-pad*2,words=L.m.split(" ");let lines=[L.m];
   const wid=(s,f)=>s.length*f*.58;
   if(wid(L.m,fs)>maxW&&words.length>1)lines=[words[0],words.slice(1).join(" ")];
   const longest=Math.max(...lines.map(s=>wid(s,fs)));if(longest>maxW)fs=Math.max(6.5,fs*maxW/longest);
-  lines.forEach((s,i)=>{if(ctr)txt(p,cx,cy+fs*.35+(i-(lines.length-1)/2)*(fs+2),s,fs,c,"middle");else txt(p,ix+pad,iy+11+i*(fs+2),s,fs,c)});
+  lines.forEach((s,i)=>{if(ctr)ltxt(p,cx,cy+fs*.35+(i-(lines.length-1)/2)*(fs+2),s,fs,c,"middle");else ltxt(p,ix+pad,iy+11+i*(fs+2),s,fs,c)});
 }
 function drawSwitch(p,k,x,y,U){
   p=el("g",{"data-id":k.id},p);
@@ -1235,7 +1264,7 @@ function drawSwitch(p,k,x,y,U){
 }
 /* pantallita y rueda */
 const SCREEN={img:store.get("keeblab-screenimg",null),el:null};
-function hasScreen(){const m=scrMode();return st.size==="75s"||st.size==="98s"||((st.size==="tkl"||st.size==="tklk")&&m==="fr")}
+function hasScreen(){const m=scrMode();return st.size==="75s"||st.size==="98s"||((st.size==="tkl"||st.size==="tklk")&&["fr","col","arrows"].includes(m))}
 function hasKnob(){return /k$/.test(st.size)}
 function screenImgEl(){if(!SCREEN.img)return null;if(!SCREEN.el){SCREEN.el=new Image();SCREEN.el.onload=()=>{render(true);if(K3.screenTex){drawScreen(K3.screenTex.cv);K3.screenTex.tx.needsUpdate=true;K3.dirty=true}};SCREEN.el.src=SCREEN.img}return SCREEN.el.complete&&SCREEN.el.naturalWidth?SCREEN.el:null}
 function drawScreen(cv){
@@ -1738,7 +1767,7 @@ function renderThemes(){
       th.appendChild(b)})};
   add("Mis packs","m",packList("m"));add("Estilo AliExpress","a",ALI);add("Estilo GMK","g",GMK);add("Básicos","b",THEMES);
 }
-function applyPack(pk){if(!pk)return;const [n,t,full]=pk;st.theme={};for(const c in DEFAULT.theme)st.theme[c]="#"+hex6(t[c]||DEFAULT.theme[c]);st.themeName=String(n).slice(0,50);
+function applyPack(pk){if(!pk)return;const [n,t,full]=pk;st.ks="";for(const id in st.keyOv)if(st.keyOv[id].stock)delete st.keyOv[id];st.theme={};for(const c in DEFAULT.theme)st.theme[c]="#"+hex6(t[c]||DEFAULT.theme[c]);st.themeName=String(n).slice(0,50);
   { // degradado, estampado, material y perfil del pack (o se quitan si el pack no los trae)
     const ex=full||{};st.grad=Object.assign({},DEFAULT.grad,ex.grad||{on:false});st.pat=Object.assign({},DEFAULT.pat,ex.pat||{});st.kcPrice=ex.price||(gmkInfo(n)&&gmkInfo(n).r)||0;
     if(ex.capMat)st.capMat=ex.capMat;else if(st.capMat==="PUD"||st.capMat==="JEL")st.capMat="PBT";

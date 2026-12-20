@@ -150,3 +150,36 @@ Rama `feat/acoustic-engine-v2` desde `040cdd7` (main tras la PR #4). Sin desplie
 
 - Los switches de serie nuevos (HMX Violet, Kailh Cocoa, Yunzii Candy y Cocoa Cream V2, ATK Lucid Blade, Ice Steed y Halo, OwLab Ti, White Jade) no tienen ficha propia en el catálogo de switches ni grabación: suenan aproximados por su tipo.
 - **Siguiente:** fichas completas de esos switches cuando haya datos fiables (fuerza, recorrido y materiales), y los modelos descartados cuando las marcas publiquen sus especificaciones.
+
+## 8 · Keycaps de serie de marca y teclados corregidos (tanda 9, 2026-12-20)
+
+### Qué cambia
+
+- Nuevo campo `ks` (set de keycaps de serie) en los teclados de marca, con su tipografía, mayúsculas, rótulos propios e iconos vectoriales: Windows, menú, retroceso, Enter y la raya de la barra espaciadora. Se aplica igual en 2D y en 3D. Al elegir otro pack de keycaps se quitan la tipografía y las teclas especiales de serie (marcadas con `stock`). Las fuentes de marca no se distribuyen: los rótulos cuadrados de los teclados gaming se aproximan con Geist Mono, que ya venía incluida.
+- Teclas metálicas (`metal` en `keyOv`): material de aluminio en 3D y leyenda grabada sin luz.
+- Placa del logotipo iluminada en verde (`bs: "lightg"`).
+- Tapa de la fila F de otro color (`look.fc`).
+- Dos posiciones nuevas de pantalla en los TKL: `arrows` (empotrada sobre las flechas) y `col` (columna derecha con OLED y rodillo).
+- Logitech: G PRO X TKL, G512, G PRO X 60, PRO X2 RAPID y G515 RAPID TKL llevan sus rótulos de serie: mayúsculas cuadradas centradas arriba, iconos de Windows y menú, flechas en retroceso y Enter, y la raya en el espacio.
+  - El PRO X2 RAPID lleva el Esc de aluminio con la G. Su distribución ahora es la real de 84 teclas: Impr Pant y Bloq Despl sin Pausa, bloque de navegación de dos columnas y la columna derecha con la pantalla OLED y el rodillo.
+  - La G de la tecla y la del canto del G PRO X TKL es una letra dibujada con la tipografía de la web, no el logotipo oficial.
+- Razer: los siete modelos llevan rótulos en mayúsculas cuadradas. El BlackWidow V3 lleva en el frontal una placa iluminada en verde con el texto «RAZER». No se reproduce el logotipo de las tres serpientes, que es una obra registrada.
+- IQUNIX EZ80: estaba mal. Ahora tiene alfas negras, modificadores grises, y Esc, Enter y espacio azules, con rótulos en mayúsculas arriba a la izquierda. También lleva la tapa plateada de la fila F con «EZ80» y la pantallita empotrada sobre las flechas, según las fotos oficiales de IQUNIX.
+
+### Pruebas
+
+- `npm ci` y `npm run build`: lo generado coincide byte a byte con lo que se sube.
+- smoke en index.html y dist: OK.
+- qa en dist: pasa entera con la acústica rápida (30 switches, 4 parejas).
+- qa en index.html: pasan todas las fases (catálogo 3D con 170 entradas, 168 modelos y 197 switches; escritorio y móvil en los dos idiomas) salvo una comprobación de la acústica completa: «pitch only: MX Clear / Koala 1,35» (el umbral es 1,5). La misma comprobación falla igual en la versión de main (c412f37), ejecutada sola y sin carga en el equipo, y esta tanda no toca el audio ni las pruebas. Es un fallo previo de las voces simuladas; no se ha rebajado el umbral.
+- Repaso visual en 3D de los 118 teclados de serie (miniaturas en una cuadrícula) y comprobación de cerca del EZ80, el PRO X2 RAPID, el G PRO X TKL y el BlackWidow V3, sin errores en la consola.
+
+### Limitaciones y siguiente tarea
+
+- Falta comprobar contra las fotos oficiales los keycaps de serie del resto de marcas, sobre todo de los modelos con el negro genérico (`TH_GAME`): ATK, MonsGeek, Attack Shark, Wooting, Akko 5075 V5 TMR, Glorious GMMK 3 HE, Qwertykeys Neo75 y Redragon.
+- No consta dónde va el logotipo en los Razer BlackWidow V4 75%, Huntsman Mini, Huntsman V3 Pro TKL y Mini, BlackWidow V4 TKL HyperSpeed y Huntsman V3 Pro Low-profile; por eso no llevan placa.
+- El rodillo del PRO X2 RAPID se representa con la rueda del editor.
+- Datos ya encontrados que quedan para la próxima tanda: las keycaps del Qwertykeys Neo75 son de ABS de doble inyección, no de PBT ([Divinikey](https://divinikey.com/collections/frontpage/products/qwertykeys-neo75-prebuilt-keyboard)). Las de los MonsGeek M1 V5 HE y M3 V5 HE son de PC con leyendas tampografiadas, de perfil Cherry ([MonsGeek](https://monsgeek.eu/products/monsgeek-m3-v5-he-magnetic-keyboard)).
+- Fallo previo de la acústica completa: las voces simuladas de MX Clear y Koala solo se diferencian en el tono.
+- **Siguiente:** keycaps de serie marca por marca, con su foto oficial como referencia, y corregir la voz de MX Clear o de Koala.
+

@@ -204,3 +204,10 @@ Sin dato y pendientes: Akko CS Ocean Blue, Everglide Oreo, Keygeek Y2X, HMX Sogu
 - Referencias de escucha nuevas (solo enlaces, comprobadas por oEmbed): Yunzii B75 Pro Max, [kyuutonatsu](https://www.youtube.com/watch?v=755J662xqL4); Yunzii QL75 con Cocoa Cream V2, [EZPC](https://www.youtube.com/watch?v=NmewdnMh9jA).
 - Avisos: el fondo del QL75 (214,5 mm) incluye el soporte de tableta. El RS8 Neo lleva switches Ice Steed de tipo no publicado y se tratan como lineales. Del Attack Shark X68 HE la tienda dice 65% y una imagen 60%; se dibuja como 65%.
 - Descartados por falta de datos: Attack Shark X65 HE, Yunzii IF68 y B68, Mchose Ace68 V2 HE y Qwertykeys Neo98. No se encontró ningún Evo65, Evo68 ni Evo98 de Evoworks.
+
+## Tanda 9 · Keycaps de serie de marca y teclados corregidos
+
+- IQUNIX EZ80: [página del producto](https://iqunix.com/products/iqunix-ez80-he) con sus fotos oficiales. De ahí salen los colores de las keycaps, la tapa plateada de la fila F con «EZ80», la pantalla sobre las flechas y la ficha técnica (87 teclas, PBT de doble inyección, 369 × 150 mm, 1625 g, 6°).
+- Logitech: fotos oficiales del [PRO X TKL](https://www.logitechg.com/en-us/shop/p/pro-x-tkl-wireless-keyboard), del [PRO X2 RAPID](https://www.logitechg.com/en-us/shop/p/pro-x2-rapid.920-014077) y del [G515 RAPID TKL](https://www.logitechg.com/en-us/shop/p/g515-rapid-tkl.920-013855). En el PRO X2 RAPID se ven el Esc de aluminio con la G, la columna con la pantalla OLED y el rodillo, y el bloque de navegación de dos columnas. El G515 RAPID no lleva tecla metálica.
+- Las fotos solo se han consultado como referencia visual: no se ha descargado ni incorporado ninguna imagen, tipografía ni logotipo de las marcas.
+
