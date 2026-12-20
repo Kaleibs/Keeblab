@@ -31,3 +31,16 @@ With Playwright and Chromium installed, run `node vendor/audio/pack-pbt.cjs <dir
 ## Switch guide and returns (2026-12-20)
 
 [External links and simulation limits](SWITCHES.md). Keyboard sounds from Mechvibes (https://mechvibes.com) by Hai Nguyen, [CC BY 4.0](https://github.com/hainguyents13/mechvibes/blob/main/soundpacks/LICENSE). The source packs are the built-in cherrymx-{red,black,brown,blue}-abs and topre-purple-hybrid-pbt in Clacketier JSON format. Run the existing pack-pbt.cjs command with --extra after the directory to produce returns.bin using Chrome. Edited, trimmed, level-matched and converted to mono 24 kHz μ-law. The 36 clips include four returns per pack and eight strikes each for Black ABS and Purple Hybrid PBT. Topre Purple Hybrid is a family reference for Realforce, not a recording of that exact board. The combined material bank is assembled during the web build.
+
+## [Six-switch demo](Switches-2026.wav)
+
+KeebLab render, 12 seconds at 24 kHz mono. Each segment plays A, S, D, Space, Enter and Backspace on the simulated Akko 5075B Plus with Cherry-profile PBT caps. Relative levels are preserved. The first five simulate the switch using Thomas Lai's kbsim samples (MIT, see credits above). The last uses the MX Black PBT samples from Mechvibes by Hai Nguyen (https://mechvibes.com), CC BY 4.0, processed with the same virtual keyboard acoustics. No part is a microphone recording of this Akko build.
+
+| Start (s) | Selected switch | Sample basis |
+| --- | --- | --- |
+| 0 | Gateron Oil King | Black Ink |
+| 2 | HMX Xinhai | Turquoise Tealios |
+| 4 | Gazzew Boba U4 | Holy Panda |
+| 6 | Gazzew Boba U4T | Holy Panda |
+| 8 | Kailh Box Jade | Box Navy |
+| 10 | Cherry MX Black | MX Black PBT |

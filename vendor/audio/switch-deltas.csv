@@ -1,0 +1,188 @@
+switch,press_delta_dB,press_relative_error,release_delta_dB,release_relative_error
+Cherry MX Clear,-0.12,0.06349,-1.4,0.18575
+Cherry MX Grey (táctil),-0.05,0.06111,-1.37,0.18376
+Cherry MX Green,-0.48,0.1732,-0.89,0.15709
+Cherry MX Silent Red,-0.49,0.12744,-2.63,0.28277
+Cherry MX Silent Black,-0.41,0.12919,-1.95,0.2251
+Cherry MX Speed Silver,-0.05,0.14212,-0.29,0.06042
+Cherry MX2A Red,-0.18,0.05535,-0.41,0.07834
+Cherry MX2A Brown,0.08,0.02846,-0.29,0.05703
+Cherry MX2A Blue,-0.14,0.0732,-0.54,0.13202
+Cherry MX2A Black,-0.06,0.02998,-0.25,0.04294
+Cherry MX2A Silent Red,-0.5,0.12652,-2.67,0.28567
+Gateron Red,-0.16,0.05,-0.39,0.07379
+Gateron Black,-0.06,0.02988,-0.27,0.04417
+Gateron Yellow,0.81,1.45343,0.88,1.61189
+Gateron Clear,-0.08,0.03369,-0.36,0.06058
+Gateron Brown,0.11,0.02696,-0.26,0.05135
+Gateron Blue,-0.31,0.07987,-0.48,0.12808
+Gateron Green,-0.4,0.11,-0.69,0.14003
+Gateron Silver (speed),-0.01,0.02597,-0.25,0.05258
+Gateron Red Pro,-0.16,0.05017,-0.41,0.07533
+Gateron Yellow Pro,0.82,1.44152,0.62,1.57831
+Gateron Black Pro,-0.14,0.04904,-0.32,0.06764
+Gateron Brown Pro,0.13,0.11887,-0.26,0.05242
+Gateron Milky Yellow,-0.18,0.05372,-0.34,0.07112
+Gateron Milky Yellow Pro,0.35,0.14244,-0.17,0.14704
+Gateron Oil King,-0.09,0.1495,-0.3,0.06694
+Gateron Ink Black V2,0.31,0.19302,-0.27,0.15581
+Gateron Ink Red V2,-0.14,0.04863,-0.4,0.07359
+Gateron G Pro 3.0 Red,-0.18,0.15831,-0.41,0.07501
+Gateron G Pro 3.0 Yellow,-0.13,0.06671,-0.97,0.15067
+Gateron G Pro 3.0 Brown,0.11,0.03505,-0.26,0.05225
+Gateron G Pro 3.0 White,-0.32,0.09937,-1.66,0.19891
+Gateron Silent Red,-0.57,0.13839,-2.66,0.28748
+Gateron Silent Black,-0.47,0.141,-2.12,0.24287
+Gateron Magnetic Jade,0.31,0.13981,0.77,0.18291
+Kailh Box White,-1.21,0.22904,0.12,0.17451
+Kailh Box Jade,-1.24,0.23107,0.06,0.17628
+Kailh Box Pink,-1.54,0.22241,-0.38,0.13746
+Kailh Box Red,-0.09,0.04443,-0.34,0.06943
+Kailh Box Black,-0.01,0.09067,-0.19,0.0319
+Kailh Box Brown,0.14,0.03396,-0.24,0.05525
+Kailh Box Royal,-0.26,0.14439,-1.15,0.19919
+Kailh Box Cream,-0.11,0.04156,-0.41,0.07489
+Kailh Box Silent Pink,-1.94,0.21849,-1.07,0.14088
+Kailh Speed Silver,-0.04,0.13122,-0.27,0.05391
+Kailh Speed Copper,0.14,0.10064,-0.22,0.05842
+Kailh Speed Gold,-0.27,0.09621,-0.31,0.1364
+Kailh Pro Purple,0.13,0.11088,-0.84,0.13782
+Kailh Pro Burgundy,-0.08,0.04482,-0.96,0.1549
+Kailh Pro Green,-0.34,0.11781,-0.69,0.14691
+Akko CS Jelly Black,-0.13,0.04909,-0.99,0.15197
+Akko CS Jelly Pink,-0.15,0.04983,-0.39,0.07363
+Akko CS Jelly Purple,0.04,0.03803,-0.76,0.12381
+Akko CS Ocean Blue,0.05,0.04273,-0.8,0.12921
+Akko CS Rose Red,-0.14,0.06829,-0.32,0.07054
+Akko CS Silver,0.07,0.08682,-0.18,0.05436
+Akko V3 Cream Yellow Pro,-0.01,0.06768,-0.23,0.06389
+Akko V3 Cream Blue Pro,-0.1,0.0717,-1.5,0.19808
+Outemu Red,-0.13,0.16233,-0.39,0.07304
+Outemu Brown,0.1,0.08267,-0.26,0.05239
+Outemu Blue,-0.27,0.07883,-0.44,0.1255
+JWK Alpaca V2,-0.13,0.04918,-1.02,0.15668
+JWK Lilac,-0.13,0.0497,-1.01,0.15507
+JWK Ultimate Black,-0.13,0.0488,-1.01,0.15434
+JWK C³ Tangerine,-0.13,0.04758,-0.97,0.14965
+JWK C³ Kiwi,-0.08,0.05844,-1.35,0.18212
+Durock T1,0.09,0.1476,-0.96,0.18593
+Durock Koala,0.09,0.14737,-0.95,0.18417
+Durock Dolphin,-0.52,0.13655,-3.38,0.34697
+Durock Shrimp Silent,-0.4,0.12,-3.3,0.3421
+ZealPC Zealios V2,-0.07,0.05859,-1.36,0.18324
+ZealPC Tealios V2,-0.13,0.04971,-0.99,0.15242
+ZealPC Zilents V2,-0.41,0.11527,-3.35,0.34649
+ZealPC Roselios,-0.55,0.13969,-2.74,0.2938
+Drop Holy Panda X,-0.07,0.05851,-1.37,0.18392
+Drop Halo True,-0.03,0.05625,-1.31,0.17859
+Drop Halo Clear,-0.02,0.05105,-1.27,0.17898
+Glorious Panda,-0.05,0.10392,-1.32,0.17989
+TTC Gold Pink,-0.17,0.06253,-0.42,0.07537
+TTC Bluish White,-0.11,0.12993,-1.2,0.19418
+HMX Cloud,0.27,0.12945,-0.26,0.19357
+HMX Xinhai,0.33,0.17826,0.7,0.18089
+HMX Hyacinth V2,0.28,0.13582,0.74,0.1805
+HMX Swift,0.28,0.13076,-0.27,0.19734
+KTT Rose,-0.27,0.14734,-0.72,0.17566
+KTT Strawberry,-0.38,0.16021,-1.5,0.21745
+KTT Kang White V3,-0.12,0.04081,-0.4,0.07272
+Everglide Aqua King V3,-0.39,0.11082,-2.22,0.25725
+Everglide Oreo,-0.11,0.06069,-1.42,0.18765
+Gazzew Boba U4,-0.41,0.11899,-3.39,0.34707
+Gazzew Boba U4T,0.12,0.1786,-0.86,0.16996
+Wooting Lekker L60,-0.64,0.13982,-1.05,0.15047
+Wooting Lekker L45,-0.71,0.14079,-0.82,0.12577
+Keychron K Pro Red,-0.14,0.04949,-0.4,0.07409
+Keychron K Pro Brown,0.09,0.02657,-0.28,0.05282
+Keychron K Pro Banana,-0.08,0.07128,-1.49,0.19692
+Keychron K Pro Mint,-0.06,0.06922,-1.44,0.19335
+Topre Realforce 45g,-0.73,1.31897,-2.75,1.1805
+Geon Raptor MX,0.01,0.04885,-0.93,0.16387
+Geon Raptor HE,-0.68,0.13889,-0.96,0.14862
+Glorious Raptor (clicky),-0.15,0.07623,-0.55,0.13521
+Glorious Fox,-0.13,0.04754,-0.97,0.15018
+Glorious Fox Ultralight,-0.15,0.05086,-1.03,0.15656
+Glorious Fox Heavy,-0.13,0.04949,-1.01,0.15423
+Glorious Lynx,-0.16,0.15608,-1.03,0.15637
+Glorious Mako,-0.12,0.05988,-1.38,0.1851
+HMX Retro C,0.35,0.1447,-0.06,0.20127
+HMX Retro R,0.39,0.14918,-0.07,0.20863
+HMX Retro T,0.39,0.14873,-0.07,0.2081
+HMX Retro J,-0.2,0.15196,-1.19,0.21986
+HMX Retro Sakura,-0.38,0.11475,-3.01,0.31919
+Gateron North Pole 2.0 Yellow,-0.09,0.11945,-0.96,0.1496
+Leobog Graywood V4,-0.08,0.04586,-0.98,0.15697
+Akko V3 Piano Pro,0.27,0.13708,0.74,0.17986
+Akko Fairy,-0.46,0.11987,-3.15,0.32967
+Kailh Deep Sea Silent Pro Islet,-0.52,0.1305,-3.31,0.34103
+Kailh Deep Sea Silent Pro Whale,-0.43,0.11655,-3.53,0.35834
+HMX Sunset Gleam V2,-0.07,0.04297,-0.95,0.15482
+Gateron Double-Rail Magnetic Nebula,-0.67,0.13775,-0.94,0.14503
+NuPhy Mint (Gateron),-0.08,0.03846,-0.35,0.07624
+NuPhy Lemon (Gateron),-0.12,0.06554,-1.44,0.19325
+MMD Vivian V2,-0.37,0.13511,-1.66,0.22075
+Wuque Studio WS Morandi,-0.28,0.0896,-1.4,0.17457
+Keygeek Y2,-0.39,0.13425,-1.64,0.21857
+Gateron Baby Kangaroo 2.0,-0.02,0.06481,-1.36,0.19317
+Gateron x Sillyworks Type R,-0.1,0.07767,-1.52,0.20218
+TTC Silent Frozen V2 (Silent Glacier),-0.49,0.12588,-3.15,0.33036
+Akko Penguin Silent,-0.41,0.1108,-3.53,0.35791
+Gateron Magnetic Jade Pro,-0.06,0.04485,-0.8,0.10435
+TTC KOM POM,-0.72,0.13865,-0.99,0.14904
+Akko V3 Creamy Purple Pro,0.11,0.06372,-0.98,0.14914
+Akko V3 Lavender Purple Pro,0.07,0.05415,-0.8,0.1286
+Akko V3 Matcha Green Pro,-0.36,0.1294,0.02,0.1407
+Akko V3 Cream Black Pro,-0.13,0.05136,-0.3,0.06886
+Akko V3 Silver Pro,0.35,0.14518,0.82,0.19026
+Akko Cream Yellow Pro V5,-0.07,0.04093,-0.36,0.07795
+Akko Cream Blue Pro V5,-0.18,0.07813,-1.58,0.20387
+Akko Rosewood,0.16,0.13372,-0.35,0.14673
+Akko Mirror,-0.02,0.02689,-0.27,0.05393
+Akko Botany,0.24,0.1283,0.89,0.19399
+HMX YG Macchiato,-0.12,0.0442,-0.46,0.08411
+HMX Macchiato V2,-0.1,0.04175,-0.41,0.0797
+HMX Ash,-0.09,0.04598,-1.01,0.16054
+HMX Blossom,-0.41,0.13952,-1.59,0.21474
+HMX Toast,-0.08,0.04577,-0.97,0.15633
+HMX Dirty Pink,-0.27,0.13287,-0.83,0.1681
+HMX Sogurt V2,-0.12,0.04832,-1.04,0.16041
+HMX Blue Star,-0.48,0.12115,-3.53,0.35879
+HMX Butter Silent Tactile,-0.48,0.11597,-3.34,0.34661
+HMX Lulu Silent,-0.54,0.13679,-3.4,0.34845
+Durock Ice King Linear,-0.22,0.08403,-1.54,0.18442
+Durock Ice King Tactile,-0.07,0.06028,-1.39,0.19489
+Durock Mocha Silk,-0.24,0.1362,-1.18,0.18878
+Durock Mocha Chocolate,0.09,0.14055,-0.99,0.1815
+Durock POM Piano,-0.1,0.04171,-0.41,0.07598
+Durock Sea Glass,-0.13,0.05085,-1.18,0.17424
+Durock Daybreak,-0.49,0.14267,-2.2,0.24971
+Durock Sunflower (POM T1),-0.36,0.13138,-1.23,0.19716
+Keygeek Y2X,-0.09,0.04434,-0.99,0.1573
+Keygeek Blue Cheese V2,-0.11,0.1514,-0.97,0.15217
+Huano Sakura V2,-0.26,0.12563,-1.2,0.18252
+Cherry Nixie,-0.12,0.04973,-0.3,0.06548
+Gateron Smoothie,-0.07,0.03783,-0.33,0.0709
+Gateron Mint Smoothie,-0.37,0.11982,-3.01,0.32147
+Gateron Grape Smoothie,-0.42,0.11934,-3.34,0.34373
+Outemu Cream Yellow Pro,-0.46,0.11673,-3.58,0.36066
+Gateron Optical Red (KS-15),-0.67,0.11901,-0.77,0.12381
+Gateron Optical Yellow (KS-15),-0.73,0.13426,-0.83,0.13413
+Gateron Optical Silver (KS-15),0.02,0.02705,-0.21,0.05187
+Gateron Optical White (KS-15),-0.08,0.0338,-0.36,0.06053
+Gateron Optical Black (KS-15),-0.62,0.116,-0.76,0.12413
+Gateron Optical Brown (KS-15),0.1,0.02691,-0.26,0.05157
+Gateron Optical Blue (KS-15),-0.27,0.07823,-0.51,0.1292
+Akko Creamy Yellow U1,-0.07,0.03787,-0.33,0.07181
+Akko Creamy Purple U1,0.06,0.04612,-0.74,0.11965
+Akko Piano U1,-0.02,0.02687,-0.27,0.05357
+Akko Crystal Silver U1,-0.04,0.03099,-0.33,0.06268
+Gateron Baby Raccoon 2.0,-0.07,0.0446,-0.97,0.15521
+Gateron Plus,-0.16,0.05302,-1.21,0.17427
+Gateron Snowy Yellow,-0.06,0.0665,-1.44,0.19356
+Gateron Snowy Pink,-0.1,0.0471,-0.36,0.07228
+Gateron Snowy Silver,-0.01,0.02745,-0.26,0.0533
+Gateron Magnetic Jade Silent,-0.35,0.10866,-2.6,0.27914
+Gateron Black Lotus HE,-0.74,0.1371,-1.07,0.15647
+Gateron Magnetic Jade Attraction,-0.03,0.03851,-0.75,0.09823
+Yunzii Milk,-0.11,0.04117,-0.41,0.07467
+Hejin Xue Ren (magnético),-0.75,0.14767,-1.12,0.16274
