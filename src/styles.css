@@ -727,7 +727,10 @@ html.mob #ctl3d .btn{min-width:30px}
 #motionHelp{margin:.5rem 0}
 #motionHelp[hidden],#strikeFile[hidden],#strikeClear[hidden],#boardRecording[hidden],#switchRecording[hidden]{display:none}
 #ownStrike,#boardRecording,#switchRecording{font-size:13px;margin:10px 0 14px}
-#ownStrike .btn{font-size:12px;padding:5px 10px}
+#ownStrike .btn{font-size:12px;padding:6px 10px}
+#ownStrike .record-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#ownStrike [hidden]{display:none}
+#strikeKind{width:100%}
 #ownStrike summary{cursor:pointer;color:var(--mut)}
 #boardRecording,#switchRecording{display:block;color:#cebbff;text-decoration:underline;text-underline-offset:3px}
 #swAudioLabel{display:block;margin-top:5px;color:#cebbff}

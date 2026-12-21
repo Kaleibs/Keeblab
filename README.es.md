@@ -32,7 +32,7 @@ El motor usa 33 pulsaciones Cherry y 17 bancos de switches y 8 específicos de m
 
 [Escucha Cherry, XDA y SA](vendor/audio/Cherry-XDA-SA.wav) en el mismo Akko 5075B Plus simulado. Los bloques empiezan en los segundos 0, 3 y 6. Cada uno incluye dos golpes normales, Espacio, Enter ANSI, Enter ISO y Retroceso. [Vídeos de referencia y variantes](vendor/audio/REFERENCES.md) · [Pruebas de audio](vendor/audio/PROGRESS.md).
 
-En **Switches → Usar mi grabación** puedes añadir una pulsación de tu teclado. KeebLab guarda el golpe en este dispositivo para esa combinación de teclado y switch. **Restablecer** recupera el sonido incluido. Algunos modelos también tienen un enlace a un vídeo del teclado real.
+En **Switches → Usar mi grabación**, elige teclas normales, Espacio, Enter ANSI, Enter ISO o Retroceso. Importa por separado la pulsación y la liberación y escucha la pareja. Cada muestra queda en el dispositivo para ese teclado y switch. Quita cualquiera de las dos para recuperar el sonido del motor.
 
 [Escuchar seis switches seguidos · MP3](docs/keeblab-switches.mp3) incluye MX Red, MX Brown, MX Blue, Oil King, Box Jade y MX Silent Red, en ese orden.
 

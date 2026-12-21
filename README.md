@@ -32,7 +32,7 @@ The engine combines 33 Cherry key presses with 17 switch banks and 8 material-sp
 
 [Compare Cherry, XDA and SA](vendor/audio/Cherry-XDA-SA.wav) on the same simulated Akko 5075B Plus. The three sections start at 0, 3 and 6 seconds. Each plays two regular strikes, Space, ANSI Enter, ISO Enter and Backspace. [Reference videos and variants](vendor/audio/REFERENCES.md) · [Audio checks](vendor/audio/PROGRESS.md).
 
-Open **Switches → Use my own recording** to add an isolated keystroke. KeebLab remembers the clip on this device for that keyboard and switch. **Reset** restores the bundled sound. Selected models also link to a video of the actual keyboard.
+Open **Switches → Use my own recording**. Choose regular keys, Space, ANSI Enter, ISO Enter or Backspace. Load the press and release separately, then listen to the pair. Each clip stays on this device for that keyboard and switch. Remove either event to restore its built-in sound.
 
 [Listen to six switches in sequence · MP3](docs/keeblab-switches.mp3) plays MX Red, MX Brown, MX Blue, Oil King, Box Jade and MX Silent Red in that order.
 

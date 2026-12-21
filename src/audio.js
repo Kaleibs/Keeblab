@@ -135,7 +135,7 @@ const FAMILY_AUDIO=new Map([
 ]);
 function audioSource(state,own=true){
   const sw=state.sw,en=I18N.lang==="en";
-  if(own&&localRecording(state))return {level:"real",text:en?"Your recording":"Tu grabación"};
+  if(own&&(localRecording(state)||localRecording(state,true)))return {level:"real",text:en?"Your recording":"Tu grabación"};
   const direct=sampleFor(state),note=SOURCE_NOTE[direct];
   if(note)return {level:note[0],text:en?note[2]:note[1]};
   if(recordedSwitch(sw)||direct)return {level:"real",text:en?"Real recording of this switch":"Grabación real de este switch"};
@@ -152,9 +152,12 @@ function materialPack(s){
   if(s.sw.type==="EC"&&s.capMat==="PBT")return keyAudio.pbt?.get("Topre Purple Hybrid");
   return pbtSource(s)
 }
-function soundCaption(state){
+function soundCaption(state,kind=0){
   const en=I18N.lang==="en",name=sampleFor(state),sw=state.sw;
-  if(localRecording(state))return en?"Your recording · modeled release":"Tu grabación · retorno simulado";
+  const down=localRecording(state,false,kind),up=localRecording(state,true,kind);
+  if(down&&up)return en?"Your press and release":"Pulsación y liberación propias";
+  if(down)return en?"Your press · built-in release":"Pulsación propia · retorno del motor";
+  if(up)return en?"Built-in press · your release":"Pulsación del motor · retorno propio";
   if(!keyAudio.bank&&keyAudio.on)return en?"Synthesized":"Sintetizado";
   if(materialPack(state)&&state.sw.type==="EC")return en?"Topre Purple Hybrid PBT sample · modeled Realforce":"Muestra Topre Purple Hybrid PBT · Realforce simulado";
   if(materialPack(state)&&state.capMat==="ABS")return en?"Recorded ABS press and return · modeled case":"Pulsación y retorno ABS grabados · carcasa simulada";
@@ -169,11 +172,13 @@ function soundCaption(state){
 }
 // Las muestras personales nunca se incluyen en un enlace o un archivo .keeblab.
 const ownAudio=new Map();
-function recordingId(s){
-  return "keeblab-clip-"+JSON.stringify([s.caseModel||s.kit||s.size,s.material,s.sw.brand,s.sw.name])
+function recordingId(s,up=false,kind=0){
+  // Keep the legacy key for regular presses. Never copy a letter onto a stabiliser.
+  const key="keeblab-clip-"+JSON.stringify([s.caseModel||s.kit||s.size,s.material,s.sw.brand,s.sw.name]);
+  return key+(kind?"/"+kind:"")+(up?"/up":"")
 }
-function localRecording(s){
-  const id=recordingId(s);
+function localRecording(s,up=false,kind=0){
+  const id=recordingId(s,up,kind);
   if(!ownAudio.has(id)){
     let clip=null;
     try{
@@ -187,39 +192,69 @@ function localRecording(s){
   }
   return ownAudio.get(id)
 }
-async function importStrike(file){
+async function importStrike(file,up=false,kind=0,id=recordingId(st,up,kind)){
   if(!file)return;
-  const en=I18N.lang==="en",id=recordingId(st);
+  const en=I18N.lang==="en";
   try{
     if(file.size>3000000)throw Error();
     const buffer=await new OfflineAudioContext(1,1,24000).decodeAudioData(await file.arrayBuffer());
     if(buffer.duration>10)throw Error();
-    const samples=buffer.getChannelData(0),abs=samples.map(Math.abs),peak=abs.reduce((m,x)=>Math.max(m,x),0);
+    // A dual-mono interface can carry the mic on either channel. Select
+    // the strongest signal instead of summing out-of-phase stereo.
+    let samples,peak=0;
+    for(let n=0;n<buffer.numberOfChannels;n++){
+      const channel=buffer.getChannelData(n);
+      let max=0;
+      for(const x of channel)max=Math.max(max,Math.abs(x));
+      if(Number.isFinite(max)&&max>peak){peak=max;samples=channel}
+    }
     if(!(peak>.002))throw Error();
-    const start=Math.max(0,abs.findIndex(x=>x>peak*.09)-44);
+    const start=Math.max(0,samples.findIndex(x=>Math.abs(x)>peak*.09)-44);
     const clip=samples.slice(start,start+4800);
     if(clip.length<240)throw Error();
     for(let i=0;i<clip.length;i++)clip[i]*=.74/peak*Math.min(1,i/20,(clip.length-i-1)/240);
     const pcm=Int16Array.from(clip,x=>Math.round(x*32767));
     const saved=store.set(id,btoa(String.fromCharCode(...new Uint8Array(pcm.buffer))));
     ownAudio.set(id,clip);keyAudio.cache.clear();
-    if(recordingId(st)===id){soundUI();if(keyAudio.on)previewSwitch(st)}
+    if(recordingId(st,up,kind)===id){soundUI();if(keyAudio.on)previewSwitch(st,kind)}
     if(!saved)toast(en?"Recording kept for this session only":"Grabación disponible solo en esta sesión")
-  }catch{toast(en?"Choose a clear, isolated key press (up to 10 seconds, 3 MB).":"Elige una pulsación aislada y clara (máximo 10 s y 3 MB).")}
+  }catch{toast(en?"Choose an isolated press or release (up to 10 seconds, 3 MB).":"Elige una pulsación o liberación aislada (máximo 10 s y 3 MB).")}
+}
+function recordingKind(){return $("#strikeKind").value||0}
+function recordingStatus(){
+  const kind=recordingKind(),en=I18N.lang==="en";
+  for(const up of [false,true]){
+    const has=!!localRecording(st,up,kind),label=up?(en?"Release":"Liberación"):(en?"Press":"Pulsación");
+    const button=$(up?"#releaseChoose":"#strikeChoose");
+    button.textContent=label+(has?" ✓":"");
+    $(up?"#releaseClear":"#strikeClear").hidden=!has
+  }
 }
 function initRecording(){
-  const file=$("#strikeFile"),reset=$("#strikeClear");
-  if(I18N.lang==="en"){
+  const file=$("#strikeFile"),select=$("#strikeKind"),en=I18N.lang==="en";
+  if(en){
     $("#ownStrike summary").textContent="Use my own recording";
-    $("#ownStrike p").textContent="Choose one clean press without music (max 10 s, 3 MB). The first 200 ms of the strike stay on this device for this keyboard and switch.";
-    $("#strikeChoose").textContent="Choose audio";reset.textContent="Reset"
+    $("#ownStrike p").textContent="Choose a separate audio file for each event (max 10 s, 3 MB). The first 200 ms stay on this device for this keyboard, switch and key group. Missing events use the built-in sound.";
+    select.setAttribute("aria-label","Key group");
+    ["Regular keys","Space","ANSI Enter","ISO Enter","Backspace"].forEach((t,i)=>select.options[i].text=t);
+    $("#strikeClear").textContent="Remove press";$("#releaseClear").textContent="Remove release";
+    $("#strikeListen").textContent="Listen to both"
   }
-  $("#strikeChoose").onclick=()=>file.click();
-  file.onchange=()=>{importStrike(file.files[0]);file.value=""};
-  reset.onclick=()=>{
-    try{localStorage.removeItem(recordingId(st))}catch{}
-    ownAudio.delete(recordingId(st));keyAudio.cache.clear();soundUI()
+  let target;
+  select.onchange=recordingStatus;
+  for(const up of [false,true]){
+    $(up?"#releaseChoose":"#strikeChoose").onclick=()=>{
+      const kind=recordingKind();target=[up,kind,recordingId(st,up,kind)];file.click()
+    };
+    $(up?"#releaseClear":"#strikeClear").onclick=()=>{
+      const id=recordingId(st,up,recordingKind());
+      try{localStorage.removeItem(id)}catch{}
+      ownAudio.delete(id);keyAudio.cache.clear();soundUI()
+    }
   }
+  file.onchange=()=>{importStrike(file.files[0],...(target||[]));file.value="";target=null};
+  $("#strikeListen").onclick=()=>previewSwitch(st,recordingKind());
+  recordingStatus()
 }
 function soundUI(){
   const en=I18N.lang==="en",label=en?"Sound":"Sonido";
@@ -230,7 +265,7 @@ function soundUI(){
     mark.className="src "+src.level;mark.textContent=src.text;
     hint.replaceChildren(mark,document.createTextNode(" · "+soundCaption(st)))
   }
-  $("#strikeClear").hidden=!localRecording(st);
+  recordingStatus();
   const swName=st.sw.brand+" "+st.sw.name;
   audioReference($("#boardRecording"),BOARD_VIDEOS.get(st.caseModel),
     (en?"YouTube reference · ":"Referencia de YouTube · ")+st.caseModel,en);
@@ -251,14 +286,17 @@ function soundUI(){
     button.setAttribute("aria-label",button.title)
   }
 }
-async function previewSwitch(state){
+async function previewSwitch(state,kind=0){
   const token=++keyAudio.serial;
   if(!unlockSound())return;
   await loadStrikes();
   if(!keyAudio.on||token!==keyAudio.serial)return;
   soundUI();
-  toast(state.sw.brand+" "+state.sw.name+" · "+soundCaption(state));
-  playKey(state,"a",false,false);playKey(state,"a",false,true,.116)
+  toast(state.sw.brand+" "+state.sw.name+" · "+soundCaption(state,kind));
+  const id=kind==="enterIso"||kind==="enterAnsi"?"enter":kind||"a";
+  const gap=localRecording(state,false,kind)?.length/24000||0;
+  playKey(state,id,!!kind,false,0,kind==="enterIso");
+  playKey(state,id,!!kind,true,Math.max(.116,gap+.015),kind==="enterIso")
 }
 function setSound(on){
   keyAudio.on=on;store.set("keeblab-sound",on);soundUI();
@@ -727,7 +765,7 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
   const data=buf.getChannelData(0),metal=["brass","alu","ecoat"].includes(state.material);
   const compact=/^(40|60|65)/.test(state.size),small=compact?1.09:state.size==="100"?.9:1;
   const [tune,filter,resonance,tail]=BOARD_AUDIO.get(model)||[small,metal?9000:6300,(metal?515:399)*small,metal?1.08:.87];
-  const own=localRecording(state),direct=sampleFor(state),cherry=recordedSwitch(sw);
+  const own=localRecording(state,up,kind),direct=sampleFor(state),cherry=recordedSwitch(sw);
   const pack=direct||p.pack,pbt=materialPack(state),source=pbt||keyAudio.packs?.get(pack);
   const slot=wide?.[0];
   // Nunca usar p* para un retorno ni pedir Enter para Shift, +, 0 o Intro numérico.
@@ -739,9 +777,9 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     clip=keyAudio.bank?.[base+(slot==null?take%8:slot+3)];
     rate=44100
   }
-  if(own&&!up){clip=own;rate=24000}
+  if(own){clip=own;rate=24000}
   else clip=alignedClip(clip,rate,up);
-  const fixed=pbt||direct||cherry,raw=own&&!up;
+  const fixed=pbt||direct||cherry,raw=!!own;
   // Los dos bancos se normalizaron de forma distinta. Igualar cada toma por su energía
   // de los primeros 40 ms para que el volumen dependa del tipo de switch y no del banco.
   // En un táctil con muestra ajena el bulto suena antes del tope: dejar 4 ms delante.
@@ -987,7 +1025,7 @@ function playKey(state,id,stab,up,delay=0,iso=state.std==="iso"){
     if(!up) takes.set(id,slot);
     else {slot=takes.get(id)??slot;takes.delete(id)}
     v.buffer=keyBuffer(ctx,state,kind,up,kind?0:slot,keyZone(place));
-    v.playbackRate.value=localRecording(state)?1:.996+Math.random()*.008;
+    v.playbackRate.value=localRecording(state,up,kind)?1:.996+Math.random()*.008;
     if(voices.size>=16){const old=voices.values().next().value;old.stop();voices.delete(old)}
     // Imagen estéreo discreta según la columna, como al escuchar el teclado de frente.
     let tail=v;

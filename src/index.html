@@ -158,10 +158,21 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
     <a id="switchRecording" data-noi18n hidden target="_blank" rel="noopener noreferrer"></a>
     <details id="ownStrike" data-noi18n>
       <summary>Usar mi grabación</summary>
-      <p class="hint">Elige una pulsación aislada, sin música (hasta 10 s y 3 MB). Se guardan los primeros 200 ms del golpe en este dispositivo para este teclado y switch.</p>
+      <p class="hint">Elige un archivo por evento (máximo 10 s y 3 MB). Se guardan los primeros 200 ms en este dispositivo para este teclado, switch y grupo de teclas. Si falta un evento se usa el sonido del motor.</p>
+      <select id="strikeKind" aria-label="Grupo de teclas">
+        <option value="">Teclas normales</option><option value="space">Espacio</option>
+        <option value="enterAnsi">Enter ANSI</option><option value="enterIso">Enter ISO</option><option value="bksp">Retroceso</option>
+      </select>
       <input type="file" id="strikeFile" hidden accept="audio/*">
-      <button type="button" class="btn" id="strikeChoose">Elegir audio</button>
-      <button type="button" class="btn" id="strikeClear" hidden>Restablecer</button>
+      <div class="record-row">
+        <button type="button" class="btn" id="strikeChoose">Pulsación</button>
+        <button type="button" class="btn" id="strikeClear" hidden>Quitar pulsación</button>
+      </div>
+      <div class="record-row">
+        <button type="button" class="btn" id="releaseChoose">Liberación</button>
+        <button type="button" class="btn" id="releaseClear" hidden>Quitar liberación</button>
+      </div>
+      <button type="button" class="btn" id="strikeListen">Escuchar ambas</button>
     </details>
     <label class="lbl">Stabs</label>
     <div class="seg" id="stab"><button data-v="screw">Atornillados</button><button data-v="clip">Clip-in</button><button data-v="plate">De placa</button></div>
