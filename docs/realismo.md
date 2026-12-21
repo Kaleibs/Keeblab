@@ -42,7 +42,7 @@ En conjunto se ajustaron nueve pares de cotas exteriores y nueve distribuciones 
 - Comparación con 24 eventos de MX Black, Brown y Blue en PBT. Cuatro teclas por switch, pulsación y retorno por separado. El material y la tecla de la muestra deben coincidir para mezclar una parte de la señal original con la respuesta procesada, conservando la energía. Frente a la versión intermedia sin esta mezcla, la mediana de la desviación absoluta del centroide espectral respecto al banco pasó de 1232 a 890 Hz al pulsar y de 2578 a 1594 Hz al soltar. [Antes](../vendor/audio/before-mix.csv) y [después](../vendor/audio/stock-comparison.csv). La distancia al banco mide cuánto modifica la señal el motor. Falta comparar con grabaciones autorizadas del montaje exacto.
 - En la ronda de pulsaciones en 3D pasaron 30 switches y cuatro parejas en modo rápido, incluidos ratón y teclado. Se midió en la salida de la aplicación antes de añadir la mezcla paralela. En el diagnóstico de los búferes finales pasaron las comprobaciones acústicas de materiales, espumas, posición, teclas y timbre. Siguiente paso: repetir en un dispositivo físico, validar con tomas independientes de cada montaje y comprobar la latencia.
 
-## 6. Compilación y pruebas de la rama
+## 6. Compilación intermedia bdd9c7c y pruebas de la rama
 
 Se regeneraron index.html y dist/ con `node build.mjs`. Las seis copias gzip coinciden con sus originales al descomprimirlas. No se ha desplegado. En Chromium con WebGL por software, `python tests/stock-render.py` abrió cada configuración en 2D y después en 3D, verificó teclado, lienzo, número de teclas, dibujo, estado de WebGL y carga de muestras. El modo móvil usa la emulación de iPhone 13 en Chromium.
 
@@ -56,3 +56,26 @@ Se regeneraron index.html y dist/ con `node build.mjs`. Las seis copias gzip coi
 Pasaron también tests/models.js, tests/audio.js y tests/fidelity.js sobre la versión distribuida. Se recorre la geometría de 137 variantes en ambas distribuciones y 28 artesanas de relieve. Se comprueba que las 197 opciones de switch producen pulsación y liberación finitas, audibles y distintas entre sí para cada switch. No se han certificado los 197 timbres individualmente. Quedan por validar el rendimiento en GPU antiguas, Safari y teléfonos físicos.
 
 De 118 premontados, nueve aplican las nuevas medidas, diez tienen tratamiento previo de carcasa y 99 conservan dimensiones de plantilla. En la tanda siguiente conviene resolver primero las discrepancias entre medidas y distribución en los compactos, como HyperX Alloy Origins 60 y Corsair K65 RGB Mini, y separar las variantes con reposamuñecas. Mantener la rama independiente.
+
+## 7. Segunda tanda de carcasas y teclas de serie
+
+Se incorporan doce juegos de medidas. El total pasa a 21 modelos con nuevas cotas, diez con tratamiento anterior y 87 con dimensiones de plantilla. Se conserva el margen de seguridad del hueco de las teclas al editar medidas y formato. Las cotas son de la envolvente del teclado, excluyendo reposamuñecas. Se representan biseles, ruedas y relieves de forma aproximada.
+
+| Modelo y fuente | Ancho × fondo en mm | Aplicación al visor |
+|---|---|---|
+| [Glorious GMMK Pro](https://www.gloriousgaming.com/pages/guide-gmmkpro) | 332 × 134.8 | 82 teclas y rueda ANSI, 83 y rueda ISO. Colores del prebuilt aproximados. |
+| [Corsair K65 RGB MINI](https://boulanger.scene7.com/is/content/Boulanger/0840006639787_f_0#page=3) | 294 × 105 | 61 teclas ANSI con marco estrecho. Se conserva el perfil OEM estimado. |
+| [Razer BlackWidow V4 75%](https://dl.razerzone.com/master-guides/RazerSynapse3/BLACKWIDOWV475-00000677-en.pdf#page=7) | 321 × 155.5 | Rodillo horizontal y dos botones multimedia en 2D y 3D. 81 teclas ANSI estimadas y ABS de doble inyección. Detalles gráficos de los botones simplificados. |
+| [HyperX Alloy Origins 60](https://hyperx.com/collections/ngenuity/products/hyperx-alloy-origins-60-mechanical-gaming-keyboard) | 296 × 105.5 | Se corrige el fondo a 105,5. PBT y marco estrecho. No se incluyen las leyendas secundarias frontales. |
+| [Epomaker TH80 Pro](https://www.thephonograph.net/epomaker-th80-pro-review/) | 328 × 142 | 80 teclas con rueda y perfil MDA en la versión PRO de la reseña. |
+| [MonsGeek M1W V3](https://file.akkogear.com/2025_Akko_Catalog.pdf#page=15) | 333 × 146 | 82 teclas y rueda. Se priorizan las medidas del catálogo Akko frente a otras tiradas de 335 mm. |
+| [Ajazz AK680 MAX](https://device.report/m/d8b27a2b324ca702fa1d0bd3eac7a048324d85de9bf964d56fae20983775b919.pdf#page=1) | 324.19 × 115.44 | 68 teclas en el modelo magnético. Se conserva el acabado aproximado. |
+| [NuPhy Halo75 V2](https://pay.nuphy.com/products/halo75-v2-qmk-via-wireless-custom-mechanical-keyboard) | 320 × 135 | 83 teclas. Perfil mSA con cuenco redondeado y leyendas centradas. Alturas, ángulos y respuesta acústica estimados para Obsidian Black. |
+| [Qwertykeys Evo80](https://www.ozokeyboards.com/es/products/evoworks-evo80-80-tkl-mechanical-keyboard-uk-de-iso) | 357 × 136.4 | Dimensiones de referencia de la versión ISO, compartidas con ANSI por aproximación. |
+| [Evoworks Evo75](https://www.qwertykeys.com/en-gb/products/evo75) | 323.35 × 143.42 | Solo envolvente. Pendiente cotejar la fila F y los cursores. |
+| [Womier SK75 TMR](https://womierkeyboard.com/collections/womier-keyboard/products/womier-sk75-tmr-magnetic-keyboard) | 321 × 140 | 81 teclas y perfil Cherry. El material PBT y la doble inyección son de la variante del fabricante. |
+| [Weikav EG75](https://weikav.com/product/weikav-eg75-he/) | 316.4 × 136.3 | Solo envolvente. Pendiente confirmar el número de teclas y la versión exacta. |
+
+[BlackWidow V4 75 %](razer-v4.jpg) · [Halo75 V2](halo75.jpg). Las imágenes son capturas de la aplicación. La documentación sirve para determinar proporciones, recuentos y controles. No se ha hecho una comparación fotográfica píxel a píxel.
+
+Pasaron las pruebas de modelos, audio y fidelidad con 137 combinaciones, 28 artesanas y 197 switches. El siguiente paso es cotejar las filas de navegación en Evo75 y EG75, los rodillos de los modelos de tamaño completo y las leyendas secundarias de los compactos.

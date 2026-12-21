@@ -51,7 +51,7 @@
      const keys=buildLayout(st.size,iso).keys.filter(k=>!k.dev);
      if(!iso&&FACTORY_BLOCKS.has(name)&&keys.length!==info.keys)throw Error(name+" key count "+keys.length);
      if(!iso&&name==="Yunzii AL66"&&keys.length!==66)throw Error("AL66");
-     if(!iso&&(FACTORY_BLOCKS.has(name)||name==="Yunzii AL66")){
+     if(!iso&&(FACTORY_BLOCKS.has(name)||STOCK_SHELLS[name])){
        const all=buildLayout(st.size,iso).keys;
        if(new Set(all.map(k=>k.id)).size!==all.length)throw Error(name+" duplicate key");
        for(const a of all)for(const b of all)if(a!==b&&a.x+a.w>b.x&&b.x+b.w>a.x&&a.y+a.h>b.y&&b.y+b.h>a.y)

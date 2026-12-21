@@ -704,6 +704,24 @@ function buildModel(){
       const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;K3.screenTex={tx,cv};
       const scr=new THREE.Mesh(new THREE.PlaneGeometry(bw-.12,bd-.12).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:tx,toneMapped:false}));scr.position.y=bh+.002;g.add(scr);
       const glass=new THREE.Mesh(new THREE.PlaneGeometry(bw-.04,bd-.04).rotateX(-Math.PI/2),new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.08,roughness:.05,clearcoat:1,envMapIntensity:1}));glass.position.y=bh+.006;g.add(glass);
+    }else if(k.roller){
+      // BlackWidow V4 75%. Horizontal media roller and two separate low buttons.
+      g.name="media-roller";
+      const dark=new THREE.MeshStandardMaterial({color:0x242528,metalness:.18,roughness:.48});
+      const ink=new THREE.MeshStandardMaterial({color:0xbfc4c8,roughness:.65});
+      for(const x of [-.7,-.22]){
+        const geo=new THREE.ExtrudeGeometry(rrShape(.34,.48,.055),{depth:.075,bevelSize:.02,bevelThickness:.018,bevelSegments:2,curveSegments:4});
+        const key=new THREE.Mesh(geo.rotateX(-Math.PI/2),dark);
+        key.position.set(x,.023,0);key.castShadow=true;g.add(key);
+        const symbol=x<-.4?new THREE.CircleGeometry(.098,3):new THREE.PlaneGeometry(.105,.09);
+        const icon=new THREE.Mesh(symbol.rotateX(-Math.PI/2),ink);
+        icon.position.set(x,.118,0);g.add(icon)
+      }
+      const recess=new THREE.Mesh(new THREE.BoxGeometry(.91,.03,.59),dark);
+      recess.position.set(.5,.015,0);g.add(recess);
+      const drum=new THREE.Mesh(new THREE.CylinderGeometry(.254,.254,.79,32).rotateZ(Math.PI/2),
+        new THREE.MeshStandardMaterial({color:0x48494d,metalness:.68,roughness:.32,bumpMap:knobTextures().knurl,bumpScale:.018}));
+      drum.position.set(.5,.036,0);drum.castShadow=true;g.add(drum)
     }else{
       // rueda mecanizada: cuerpo liso con moleteado fino (solo relieve, sin dientes), chaflán pulido y tapa cepillada en círculos
       const mc=new THREE.Color(lum(st.caseColor)<.18?"#9fa3aa":shade(st.caseColor,.1)),r=.36,hK=.5;

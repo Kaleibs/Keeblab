@@ -424,7 +424,7 @@ function keyVoice(id,stab,iso){
 // El perfil no modifica la velocidad de la muestra del switch. Las keycaps altas y gruesas
 // (SA, MT3, XDA) radian más energía modal que las bajas, además de durar más.
 const CAP_SOUND={
-  asa:[943,10.6,.59,.9], low:[1760,3.8,.24,.89], mog:[985,9.3,.55,1],
+  msa:[974,10.1,.56,.94], asa:[943,10.6,.59,.9], low:[1760,3.8,.24,.89], mog:[985,9.3,.55,1],
   cherry:[1190, 6.0,.38,1.00], oem:[1070, 8.3,.48,.96],
   xda:   [ 960,12.0,.70, .85], dsa:[1360, 4.7,.33,1.09],
   sa:    [ 680,20.0,.95, .76], mt3:[ 745,15.8,.82,.80],

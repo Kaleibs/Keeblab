@@ -14,7 +14,8 @@ errors = []
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_EXECUTABLE') or None,
         args=['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader'])
-    for mobile, lang, name, split in [(True,'es','RS7 V3',True), (False,'en','5075B Plus',True),
+    for mobile, lang, name, split in [(False,'es','BlackWidow V4 75%',False), (True,'en','Halo75 V2',True),
+                                      (True,'es','RS7 V3',True), (False,'en','5075B Plus',True),
                                       (True,'en','AL80',False), (False,'es','3068B Plus',False)]:
         options = dict(pw.devices['iPhone 13']) if mobile else dict(viewport=dict(width=1152,height=760))
         page = browser.new_page(**{**options, 'device_scale_factor':1, 'reduced_motion':'reduce'})
@@ -39,6 +40,10 @@ with sync_playwright() as pw:
           K3.group.traverse(o=>{if(o.userData.kid)ids.add(o.userData.kid)});
           return ids.size===n&&K3.r.info.render.calls>0&&K3.r.getContext().getError()===0
         }""",count),name
+        if name == 'BlackWidow V4 75%':
+            assert count == (82 if page.evaluate('st.std') == 'iso' else 81) and page.evaluate('!!K3.group.getObjectByName("media-roller")')
+        if name == 'Halo75 V2':
+            assert count == 83 and page.evaluate('st.profile==="msa"&&st.legendPos==="center"')
         page.evaluate('loadStrikes()')
         assert page.evaluate('keyAudio.packs.size===17')
         if split and not mobile:
