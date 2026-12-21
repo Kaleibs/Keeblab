@@ -581,7 +581,9 @@ function buildModel(){
         const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),lm);m.position.set(x,-well-.17,zc+z);deck.add(m)});
       const pl=new THREE.PointLight(0xb98cff,.6,cw);pl.position.set(0,.25,0);G.add(pl)}
   }
-  if(st.caseModel==="Yunzii AL66"&&st.size==="65k"||rainy75(st)||splitRows){
+  const twin=st.size==="65k"&&(st.caseModel==="Yunzii AL66"||st.caseModel==="Yunzii AL68");
+  const al71=st.size==="65"&&st.caseModel==="Yunzii AL71 (68%)";
+  if(twin||al71||rainy75(st)||splitRows){
     // Puentes de aluminio entre los bloques de función, navegación y cursores.
     const rib=(x,y,w,d)=>{
       const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(rrShape(w,d,Math.min(.045,w*.3)),{
@@ -591,12 +593,17 @@ function buildModel(){
       mesh.position.set(-cw/2+pad+x+w/2,-well,(-cd/2+padT+y+d/2-zF)/Math.cos(a));
       mesh.castShadow=mesh.receiveShadow=true;deck.add(mesh)
     };
-    if(st.caseModel==="Yunzii AL66"&&st.size==="65k")rib(15.04,3.04,.94,.92);
+    if(twin)rib(12.54,4.02,.42,.96);
+    else if(al71){
+      rib(15.04,0,.17,3.13);rib(14.04,4.04,.17,1.12);
+      rib(16.29,3.05,.92,1.1);rib(15.24,3.04,1,.12)
+    }
     else {
     if(splitRows){
       rib(1.045,0,.16,1);rib(5.295,0,.16,1);rib(9.545,0,.16,1);
       if(splitRows==="split80")rib(13.79,0,W-13.79,1);
-      if(splitRows==="plain81")rib(13.79,0,1.29,1);
+      if(splitRows==="short80")rib(12.54,5.29,.53,.9);
+      if(splitRows==="short80"||splitRows==="plain81")rib(13.79,0,1.29,1);
       if(splitRows==="dial80")rib(13.79,0,1.29,1);
       if(splitRows==="dial81"||splitRows==="lcd80")rib(13.79,0,.17,1);
       if(splitRows==="knob81")rib(13.79,0,.91,1);
@@ -709,19 +716,21 @@ function buildModel(){
       g.name="media-roller";
       const dark=new THREE.MeshStandardMaterial({color:0x242528,metalness:.18,roughness:.48});
       const ink=new THREE.MeshStandardMaterial({color:0xbfc4c8,roughness:.65});
-      for(const x of [-.7,-.22]){
-        const geo=new THREE.ExtrudeGeometry(rrShape(.34,.48,.055),{depth:.075,bevelSize:.02,bevelThickness:.018,bevelSegments:2,curveSegments:4});
+      g.scale.x=k.w/2;
+      const rollerZ=-.5-Math.min(.265,padT*.47);
+      for(const x of [-.45,.45]){
+        const geo=new THREE.ExtrudeGeometry(rrShape(.61,.61,.304),{depth:.075,bevelSize:.02,bevelThickness:.018,bevelSegments:2,curveSegments:4});
         const key=new THREE.Mesh(geo.rotateX(-Math.PI/2),dark);
-        key.position.set(x,.023,0);key.castShadow=true;g.add(key);
+        key.position.set(x,.023,.07);key.castShadow=true;g.add(key);
         const symbol=x<-.4?new THREE.CircleGeometry(.098,3):new THREE.PlaneGeometry(.105,.09);
         const icon=new THREE.Mesh(symbol.rotateX(-Math.PI/2),ink);
-        icon.position.set(x,.118,0);g.add(icon)
+        icon.position.set(x,.118,.07);g.add(icon)
       }
-      const recess=new THREE.Mesh(new THREE.BoxGeometry(.91,.03,.59),dark);
-      recess.position.set(.5,.015,0);g.add(recess);
-      const drum=new THREE.Mesh(new THREE.CylinderGeometry(.254,.254,.79,32).rotateZ(Math.PI/2),
+      const recess=new THREE.Mesh(new THREE.BoxGeometry(1.54,.03,.54),dark);
+      recess.position.set(0,.015,rollerZ);g.add(recess);
+      const drum=new THREE.Mesh(new THREE.CylinderGeometry(.216,.216,1.37,32).rotateZ(Math.PI/2),
         new THREE.MeshStandardMaterial({color:0x48494d,metalness:.68,roughness:.32,bumpMap:knobTextures().knurl,bumpScale:.018}));
-      drum.position.set(.5,.036,0);drum.castShadow=true;g.add(drum)
+      drum.position.set(0,.036,rollerZ);drum.castShadow=true;g.add(drum)
     }else{
       // rueda mecanizada: cuerpo liso con moleteado fino (solo relieve, sin dientes), chaflán pulido y tapa cepillada en círculos
       const mc=new THREE.Color(lum(st.caseColor)<.18?"#9fa3aa":shade(st.caseColor,.1)),r=.36,hK=.5;
@@ -757,5 +766,6 @@ function capRows(keys){
   return [...new Set(keys.filter(k=>!k.dev).map(k=>k.y))].sort((a,b)=>a-b)
 }
 function sculptedRow(y,ys,splitRows){
+  if(st.size==="65"&&st.caseModel==="Yunzii AL71 (68%)")return Math.min(5,1+Math.floor(y));
   return rainy75(st)||splitRows?Math.min(5,Math.round(y)):Math.max(0,5-(ys.length-1-ys.indexOf(y)))
 }

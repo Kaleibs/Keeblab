@@ -94,6 +94,12 @@
  withSt(presetState(PRESETS.findIndex(p=>p[1]==="RS7 V3"),0,DEFAULT),()=>{
    if(capShell({id:"a"})!=="PUD"||capShell({id:"lshift"})!=="JEL")throw Error("mixed modifiers")
  });
+ for(const [name,n] of [["AL71 (68%)",71],["AL68",66],["Evo75",80],["EG75",80],
+     ["B75 Pro Max",81],["AK820 Pro",81],["80HE",84],["Mercury K1",79],["GMMK 2 65%",67]]){
+   const state=presetState(PRESETS.findIndex(p=>p[1]===name),0,DEFAULT);
+   const layout=withSt(state,()=>buildLayout(state.size,false));
+   if(keyCount(layout.keys)!==n)throw Error(name+" factory count");
+ }
  const save={swIdx:K3.swIdx,swInst:K3.swInst,stabG:K3.stabG};
  try{
    for(const sw of BASE_SW){

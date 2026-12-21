@@ -9,3 +9,11 @@ En la combinación de fuentes inicial se reprodujeron tres problemas. Las pantal
 Se excluyen los dispositivos al calcular la fila de una tecla, se centra la rueda dentro del borde y se indexa la caché por modelo y distribución. Repetición sin incidencias. Pasaron tests/models.js, tests/audio.js y tests/fidelity.js en Chromium 160 sobre Windows. Las pruebas incluyen las 137 configuraciones en ANSI e ISO. No hacen falta fuentes externas para reproducir estas regresiones.
 
 Siguiente paso a partir de este punto. Revisar cotas, filas y grupos de navegación contra las fichas de cada versión, luego recompilar y validar las dos salidas.
+
+## Tanda 2 · Distribuciones y acabados de serie
+
+[Inventario](stock.md) y [referencias por modelo](referencias2.md). Se amplían las cotas de 21 a 75 modelos. Otros 10 conservan ajustes previos y 33 usan la plantilla. Se incorporan Silver para AL71, White/Orange para EG75 y Purple/Blue para Ajazz. La geometría de fila usa los perfiles del motor. Por ejemplo, Cherry aproxima SS2 de Leopold. Los radios, alturas y leyendas secundarias siguen pendientes de medición por variante.
+
+Se ajustan navegación y modificadores en AL66, AL68, AL71, B75 Pro Max, Keychron V1, Q2, K2, K8, Evo75, EG75, 80HE y K1/Pro, entre otros. Se revisan los controles de BlackWidow V4 75 % y el recuento en GMMK 2 y 3. La prueba detectó un Supr duplicado en EG75, corregido antes de guardar. Pasan models, audio y fidelity en Chromium con 140 variantes, 28 artisan y 197 switches.
+
+El siguiente paso es comprobar en cámara cercana las paredes pudding y el relieve de las artisan.
