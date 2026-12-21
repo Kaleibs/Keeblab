@@ -85,19 +85,26 @@ function puddingWall(cap,led){
   const mat=new THREE.MeshStandardMaterial({color:cap,roughness:.44,transparent:true,
     emissive:led||0,envMapIntensity:.52,vertexColors:true});
   mat.name="pudding-diffuser";
-  mat.customProgramCacheKey=()=>"pudding-wall-v1";
+  mat.customProgramCacheKey=()=>"pudding-wall-v2";
   mat.onBeforeCompile=shader=>{
-    shader.vertexShader="varying float vSkirt;\n"+shader.vertexShader.replace(
-      "#include <begin_vertex>","#include <begin_vertex>\n vSkirt=uv.y;");
-    shader.fragmentShader="varying float vSkirt;\n"+shader.fragmentShader.replace(
+    shader.vertexShader="varying vec3 vSkirt;\n"+shader.vertexShader.replace(
+      "#include <begin_vertex>","#include <begin_vertex>\n vSkirt=vec3(position.x,uv.y,position.z);");
+    shader.fragmentShader="varying vec3 vSkirt;\n"+shader.fragmentShader.replace(
       "#include <color_fragment>",`
         #include <color_fragment>
-        float lower=1.0-smoothstep(.637,.663,vSkirt);
-        float scatter=smoothstep(.0,.32,vSkirt)*(1.0-smoothstep(.36,.72,vSkirt));
-        vec3 milk=vec3(.76,.815,.87)*(.22+.55*vSkirt);
+        // Local space, in key pitches. A single LED spreads into the skirt.
+        // Corners and the ends of the stabilised keys receive less direct light.
+        float y=vSkirt.y;
+        float lower=1.0-smoothstep(.631,.669,y);
+        float radius2=dot(vSkirt.xz,vSkirt.xz);
+        float spread=1.0/(1.0+2.9*max(0.,radius2-.15));
+        float scatter=smoothstep(.0,.26,y)*(1.0-smoothstep(.29,.718,y));
+        float lip=1.0-smoothstep(.025,.11,y);
+        float frost=.34+.17*y+.075*lip;
+        vec3 milk=vec3(.89,.94,1.)*frost;
         diffuseColor.rgb=mix(diffuseColor.rgb,milk,lower);
-        diffuseColor.a=mix(1.,.79+.1*scatter,lower);
-        totalEmissiveRadiance*=lower*(.22+.66*scatter);
+        diffuseColor.a=mix(1.,.715+.12*lip+.13*(1.-spread)+.09*y,lower);
+        totalEmissiveRadiance*=lower*(.115+.19*scatter+spread*(.24+.61*scatter));
       `)
   };
   return mat
@@ -152,13 +159,19 @@ function addArt3D(mesh,a,cg,inside){
     // puntos de apoyo: encima de la capa que tenga debajo o, si no hay ninguna, sobre la propia tecla
     const sup=(x,y)=>{const h=hAt(x,y,i);return h==null?capAt(x,y):h};
     if(ly.kind==="stroke"){
-      const r=.93*sc;
-      ly.pts.forEach(pp=>{if(pp.length<2)return;const hs=pp.map(q=>sup(q.x,q.y)),hm=Math.max(...hs);
-        const v=pp.map(q=>new THREE.Vector3((q.x-vw/2)*sc,hm+r*.35,(q.y-vh/2)*sc));
+      const r=.71*sc;
+      ly.pts.forEach(pp=>{if(pp.length<2)return;// Include intermediate supports even on straight SVG segments.
+        const points=[pp[0]];
+        for(let j=1;j<pp.length;j++){
+          const count=Math.ceil(pp[j].distanceTo(pp[j-1])/(detailed?3:6));
+          for(let t=1;t<=count;t++)points.push(pp[j-1].clone().lerp(pp[j],t/count))
+        }
+        if(points.length<2)return;
+        const v=points.map(q=>new THREE.Vector3((q.x-vw/2)*sc,sup(q.x,q.y)+r*.26,(q.y-vh/2)*sc));
         const curve=new THREE.CatmullRomCurve3(v,false,"centripetal",.2);
-        const tg=new THREE.TubeGeometry(curve,Math.max(8,pp.length*2),r,detailed?8:5,false);
+        const tg=new THREE.TubeGeometry(curve,Math.max(8,v.length*2),r,detailed?8:5,false);
         const m=new THREE.Mesh(tg,resin(ly.c));m.castShadow=true;G.add(m);
-        for(const e of[v[0],v[v.length-1]]){const cap=new THREE.Mesh(new THREE.SphereGeometry(r,12,8),m.material);cap.position.copy(e);G.add(cap)}});
+        for(const e of[v[0],v[v.length-1]]){const cap=new THREE.Mesh(new THREE.SphereGeometry(r,detailed?10:6,detailed?6:4),m.material);cap.position.copy(e);G.add(cap)}});
       return}
     // brillo / barniz semitransparente encima
     const geo=new THREE.ShapeGeometry(ly.shapes,24);geo.rotateX(Math.PI/2);geo.scale(sc,sc,sc);
@@ -168,6 +181,21 @@ function addArt3D(mesh,a,cg,inside){
     const m=new THREE.Mesh(geo,ly.kind==="inlay"?new THREE.MeshStandardMaterial({color:new THREE.Color(ly.c),roughness:.55,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2})
       :new THREE.MeshPhysicalMaterial({color:new THREE.Color(ly.c),transparent:true,opacity:ly.o*.85,roughness:.12,clearcoat:1,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));
     G.add(m)});
+  // Low relief stone set into the centre of the enamel. Flat normals keep
+  // each facet visible without refraction, a cube camera or a texture.
+  const stone={sakura:[50,50,5.6,0xffcb71],star:[50,52,7,0xfff2bb],moon:[78,26,3.8,0xbce9ff]}[a.id];
+  if(stone){
+    const [x,y,r,c]=stone,h=hAt(x,y,L.length)??0;
+    const gem=new THREE.CylinderGeometry(.49*r*sc,r*sc,.55*r*sc,8,1);
+    const jewel=new THREE.Mesh(gem,new THREE.MeshStandardMaterial({color:c,
+      flatShading:true,metalness:.37,roughness:.14,envMapIntensity:1.55}));
+    jewel.name="artisan-jewel";jewel.position.set((x-vw/2)*sc,h+.24*r*sc,(y-vh/2)*sc);
+    G.add(jewel);
+    if(detailed){
+      const rim=new THREE.Mesh(new THREE.TorusGeometry(r*sc,r*sc*.11,5,16),edge);
+      rim.rotation.x=Math.PI/2;rim.position.set(jewel.position.x,h,jewel.position.z);G.add(rim)
+    }
+  }
 }
 /* las texturas de las leyendas se guardan entre reconstrucciones: cambiar el color de la carcasa, el peso o el fondo no las vuelve a dibujar
    (es lo más caro de cada reconstrucción). Se reconocen por todo lo que cambia su dibujo; las menos usadas se liberan. */
@@ -655,10 +683,10 @@ function buildModel(){
       if(clearResin){m.renderOrder=3;m.castShadow=false;
         let sd=0;for(const ch of k.id)sd=(sd*31+ch.charCodeAt(0))%9973;
         const H0=cg.topY,bw=k.iso?1.2:k.w-.07,bd=k.iso?.9:k.h-.07,tw=cg.topW,td=k.iso?cg.isoTopD:cg.topD,cz0=k.iso?-.45:0,cx0=k.iso?.12:0;
-        const cms=[0,1,2].map(j=>{const t=new THREE.CanvasTexture(resinCloud(cap,sd+1+j*97,k.iso?1.25:k.w,k.iso?1:k.h));t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
+        const cms=(studioDetail()?[0,1,2]:[0,1]).map(j=>{const t=new THREE.CanvasTexture(resinCloud(cap,sd+1+j*97,k.iso?1.25:k.w,k.iso?1:k.h));t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
           return new THREE.MeshStandardMaterial({map:t,transparent:true,opacity:j?.55:.9,depthWrite:false,side:THREE.DoubleSide,roughness:.3,envMapIntensity:.5})});
         // humo en muchas capas finas a distintas alturas: volumen continuo (como la resina vertida en varias tandas)
-        (studioDetail()?[.06,.19,.32,.41]:[.12,.34]).forEach((t,i)=>{const w=bw+(tw-bw)*t,d=bd+(td-bd)*t,pl=new THREE.Mesh(new THREE.PlaneGeometry(w*.95,d*.95).rotateX(-Math.PI/2),cms[i%3]);
+        (studioDetail()?[.06,.19,.32,.41]:[.12,.34]).forEach((t,i)=>{const w=bw+(tw-bw)*t,d=bd+(td-bd)*t,pl=new THREE.Mesh(new THREE.PlaneGeometry(w*.95,d*.95).rotateX(-Math.PI/2),cms[i%cms.length]);
           pl.position.set(cx0,H0*t,cz0+(cg.c[1]-cz0)*t);pl.rotation.y=i%2?Math.PI:0;pl.renderOrder=1;m.add(pl)});
         addArt3D(m,art,cg,true)}
       else if(art&&!art.img&&!art.print)addArt3D(m,art,cg);

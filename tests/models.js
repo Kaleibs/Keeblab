@@ -89,6 +89,7 @@
        throw Error("artisan "+art.id+" "+attr)
    });
    if(!count)throw Error("empty "+art.id);
+   if(["moon","star","sakura"].includes(art.id)&&!group.getObjectByName("artisan-jewel"))throw Error("inlay "+art.id);
    dispose3D(group);counts.artisans++
  }
  withSt(presetState(PRESETS.findIndex(p=>p[1]==="RS7 V3"),0,DEFAULT),()=>{

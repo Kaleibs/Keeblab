@@ -17,3 +17,19 @@ Siguiente paso a partir de este punto. Revisar cotas, filas y grupos de navegaci
 Se ajustan navegación y modificadores en AL66, AL68, AL71, B75 Pro Max, Keychron V1, Q2, K2, K8, Evo75, EG75, 80HE y K1/Pro, entre otros. Se revisan los controles de BlackWidow V4 75 % y el recuento en GMMK 2 y 3. La prueba detectó un Supr duplicado en EG75, corregido antes de guardar. Pasan models, audio y fidelity en Chromium con 140 variantes, 28 artisan y 197 switches.
 
 El siguiente paso es comprobar en cámara cercana las paredes pudding y el relieve de las artisan.
+
+## Tanda 3 · Materiales en primer plano
+
+La pared pudding difunde el color en función de la distancia al LED y de la altura local, con un labio inferior más opaco. La estimación usa un LED por tecla y el material existente, sin pases de refracción. Las líneas de las artisan siguen las capas de esmalte. Luna, Estrella y Sakura incorporan piedras facetadas con aro solo en estudio. Se evita crear una tercera textura sin uso en calidad ligera.
+
+Chromium con SwiftShader, sin errores WebGL. Pasaron 10 casos en tests/stock-render.py entre archivo local y dist por HTTP, ES y EN, escritorio y emulación iPhone 13. Dos mezclan pudding y artisan. Los recuentos en estudio de las capturas pudding son 108 llamadas con RGB y 107 sin RGB. Son comprobaciones del render, no una medida de FPS en GPU física.
+
+| AL71 Silver | EG75 White / Orange |
+|---|---|
+| ![AL71](al71-pass2.jpg) | ![EG75](eg75-pass2.jpg) |
+| Pudding encendido | Pudding apagado |
+| ![RGB](pudding-pass2.jpg) | ![Sin RGB](off-pass2.jpg) |
+
+![Luna, Sakura y Gatito](art-pass2.jpg)
+
+Siguiente paso pendiente en este corte. Contrastar las señales de ataque y retorno con el banco de muestras y comprobar las dos compilaciones.

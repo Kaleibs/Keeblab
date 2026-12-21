@@ -16,7 +16,9 @@ with sync_playwright() as pw:
         args=['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader'])
     for mobile, lang, name, split in [(False,'es','BlackWidow V4 75%',False), (True,'en','Halo75 V2',True),
                                       (True,'es','RS7 V3',True), (False,'en','5075B Plus',True),
-                                      (True,'en','AL80',False), (False,'es','3068B Plus',False)]:
+                                      (True,'en','AL80',False), (False,'es','3068B Plus',False),
+                                      (True,'es','EG75',False), (False,'en','AL71 (68%)',True),
+                                      (False,'es','Evo75',True), (True,'en','AL68',True)]:
         options = dict(pw.devices['iPhone 13']) if mobile else dict(viewport=dict(width=1152,height=760))
         page = browser.new_page(**{**options, 'device_scale_factor':1, 'reduced_motion':'reduce'})
         page.on('pageerror', lambda e: errors.append(str(e)))
@@ -44,6 +46,20 @@ with sync_playwright() as pw:
             assert count == (82 if page.evaluate('st.std') == 'iso' else 81) and page.evaluate('!!K3.group.getObjectByName("media-roller")')
         if name == 'Halo75 V2':
             assert count == 83 and page.evaluate('st.profile==="msa"&&st.legendPos==="center"')
+        if name in ('EG75','AL71 (68%)'):
+            page.evaluate("""()=>{
+              st.capMat='PUD';st.rgb=true;
+              for(const [id,art] of [['s','moon'],['d','sakura'],['f','cat']])
+                st.keyOv[id]={art,cap:artById(art).base,leg:'#fff'};
+              render()
+            }""")
+            page.wait_for_function('!K3.pending&&!K3.asm&&!K3.anim&&K3.group.getObjectByName("artisan-jewel")',timeout=30000)
+            assert page.evaluate("""()=>{
+              let n=0;
+              K3.group.traverse(o=>{if(o.material?.[1]?.name==='pudding-diffuser')n++});
+              K3.r.render(K3.scene,K3.cam);
+              return n>30&&K3.r.getContext().getError()===0
+            }""")
         page.evaluate('loadStrikes()')
         assert page.evaluate('keyAudio.packs.size===17')
         if split and not mobile:
