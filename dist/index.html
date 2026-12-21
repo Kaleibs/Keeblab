@@ -14,9 +14,9 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <!-- Tipografías incluidas (Geist, Geist Mono y Bricolage Grotesque, licencia SIL OFL 1.1): funcionan sin internet -->
 <link rel="preload" href="assets/geist.c8397d9e0d.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/bricolage-grotesque.b33bd7c319.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/app.9ef47a2895.js" as="script">
+<link rel="preload" href="assets/app.5ff131a69c.js" as="script">
 <style id="fontcss">@font-face{font-family:"Geist";src:url(assets/geist.c8397d9e0d.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}@font-face{font-family:"Bricolage Grotesque";src:url(assets/bricolage-grotesque.b33bd7c319.woff2) format("woff2");font-weight:500 700;font-style:normal;font-display:swap}@font-face{font-family:"Geist Mono";src:url(assets/geist-mono.300ab8ba3f.woff2) format("woff2");font-weight:400 600;font-style:normal;font-display:swap}</style>
-<link rel="stylesheet" href="assets/styles.f9cbc88a9b.css">
+<link rel="stylesheet" href="assets/styles.33587d644b.css">
 </head>
 <body>
 <!-- iconos: Lucide (ISC, https://lucide.dev) -->
@@ -156,10 +156,21 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <a id="switchRecording" data-noi18n hidden target="_blank" rel="noopener noreferrer"></a>
 <details id="ownStrike" data-noi18n>
 <summary>Usar mi grabación</summary>
-<p class="hint">Elige una pulsación aislada, sin música (hasta 10 s y 3 MB). Se guardan los primeros 200 ms del golpe en este dispositivo para este teclado y switch.</p>
+<p class="hint">Elige un archivo por evento (máximo 10 s y 3 MB). Se guardan los primeros 200 ms en este dispositivo para este teclado, switch y grupo de teclas. Si falta un evento se usa el sonido del motor.</p>
+<select id="strikeKind" aria-label="Grupo de teclas">
+<option value="">Teclas normales</option><option value="space">Espacio</option>
+<option value="enterAnsi">Enter ANSI</option><option value="enterIso">Enter ISO</option><option value="bksp">Retroceso</option>
+</select>
 <input type="file" id="strikeFile" hidden accept="audio/*">
-<button type="button" class="btn" id="strikeChoose">Elegir audio</button>
-<button type="button" class="btn" id="strikeClear" hidden>Restablecer</button>
+<div class="record-row">
+<button type="button" class="btn" id="strikeChoose">Pulsación</button>
+<button type="button" class="btn" id="strikeClear" hidden>Quitar pulsación</button>
+</div>
+<div class="record-row">
+<button type="button" class="btn" id="releaseChoose">Liberación</button>
+<button type="button" class="btn" id="releaseClear" hidden>Quitar liberación</button>
+</div>
+<button type="button" class="btn" id="strikeListen">Escuchar ambas</button>
 </details>
 <label class="lbl">Stabs</label>
 <div class="seg" id="stab"><button data-v="screw">Atornillados</button><button data-v="clip">Clip-in</button><button data-v="plate">De placa</button></div>
@@ -522,9 +533,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  -->
 <script type="application/octet-stream" id="strikes" data-src="assets/cherry.1161ad8d99.bin"></script>
-<script type="text/plain" id="vendor3d" data-src="assets/three.2d15fc9054.js"></script>
+<script type="text/plain" id="vendor3d" data-src="assets/three.876d33b2cb.js"></script>
 <!-- traducción inglesa (src/i18n-en.json): incrustada aquí en el archivo único; en dist/ va aparte y solo se descarga en inglés -->
-<script>if(document.documentElement.dataset.lang==="en")document.write('<script src="assets/en.1f6af5ad0b.js"><\/script>')</script>
-<script src="assets/app.9ef47a2895.js"></script>
+<script>if(document.documentElement.dataset.lang==="en")document.write('<script src="assets/en.767e7d7c66.js"><\/script>')</script>
+<script src="assets/app.5ff131a69c.js"></script>
 </body>
 </html>

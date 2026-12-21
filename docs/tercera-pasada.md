@@ -26,3 +26,13 @@ Se incorporan además las dos versiones Serike V2, ATK 68 V2, PMO Wave 75 Pro, A
 Quedan 11 plantillas. Gamakay LK75, Krom Kasic, GravaStar Mercury K1 Pro, ATK Edge 75 HE, ATK RS6+, ATK RS7 V3, ATK RS7 Turbo, ATK RS8 Air, ATK RS8 Neo, ATK Hex 80 V2, Attack Shark X85. Otros diez modelos mantienen el ajuste de versiones previas. Antes de aplicar las cotas del Mercury hay que separar el armazón exterior del cuerpo. Para Kasic la anchura publicada es inferior a la de la matriz a paso de 19,05 mm.
 
 Próximo paso tras las pruebas de geometría, sonido y fidelidad. Verificar los dos formatos de distribución y la interfaz de grabaciones en español e inglés.
+
+## 3. Verificación y punto de continuación
+
+La compilación de eb97ded generó index.html y dist/. Se repitió node build.mjs y se compararon todos los archivos. La segunda ejecución dio los mismos bytes y los seis gzip coinciden con sus originales.
+
+En Chromium y SwiftShader pasaron 18 casos de tests/stock-render.py entre español e inglés, móvil emulado y escritorio, pasando del editor 2D a 3D en archivo local o HTTP. Incluyen QL75, MK80, 5075 V5 TMR y M1 V5 HE. Pasaron las comprobaciones de 140 variantes, 197 switches y 28 diseños con relieve. En tests/stock-audio.py se comprobaron 1.400 señales y los dos WAV y las tablas se regeneraron sin cambios. En tests/recordings.py se importaron y borraron muestras de prueba en ambos idiomas.
+
+Para reproducir estas pruebas se necesita Node con las dependencias del proyecto, Python con Playwright, Chromium y NumPy. Se puede seleccionar el navegador mediante CHROMIUM_EXECUTABLE.
+
+Siguiente tanda recomendada. Contrastar el esqueleto exterior del Mercury K1 Pro y la anchura del Kasic. Verificar los ATK por revisión antes de aplicar medidas. Revisar la distribución ISO de Newskill. Pendiente medir el rendimiento en una GPU antigua y un móvil físico y obtener pares de pulsación y retorno con autorización para redistribuirlos.
