@@ -58,3 +58,23 @@ Siguiente paso de este corte. Verificar de nuevo las salidas y conseguir pares d
 Se amplía el ajuste a 85 carcasas. Se han añadido Razer Huntsman Mini, Wooting 60HE, Logitech G PRO X 60, RK61, GXT 865 Asta, Corsair K70 MAX, Redragon K552 y K556, Akko MOD68 HE y Gungnyr TKL Pro. [Cotas y enlaces](referencias2.md). En K552, K556 y Gungnyr se ha reducido el hueco entre filas conservando el paso de tecla. La distancia entre bloques es una estimación. La prueba geométrica en el G PRO X 60 exige un borde mínimo que deja 290,9 mm para una referencia de 290 mm. Para el Wooting se usó como aproximación la revisión 60HE+, para el K556 la V2 y para el K552 la Rainbow. En RK61 hay más de una revisión. Hay 23 plantillas y 10 ajustes previos sin recalibrar. Para los RS8, algunas fichas indican un ancho que no admite las 87 teclas con el paso actual. Se mantiene la plantilla hasta verificarlo.
 
 La prueba acústica rápida de tests/acoustics.py volvió a pasar después de corregir el filtro. Se probó la salida del AudioWorklet en 3D con 30 switches, cuatro parejas, ratón y teclado. En el siguiente corte hay que repetir las pruebas de render con los nuevos modelos estrechos, compilar y verificar los archivos gzip.
+
+## Comprobación final de b6ab860
+
+El árbol descargado de GitHub coincide byte por byte con el ensayado. Dos ejecuciones de node build.mjs generan los mismos archivos. Los seis gzip se descomprimen a sus originales. Pasaron tests/models.js, tests/audio.js, tests/fidelity.js y los 14 casos de tests/stock-render.py. Se comprobó el cambio 2D → 3D y el contexto WebGL de cada caso.
+
+| Entorno Chromium | Idioma | Modelos probados |
+|---|---|---|
+| Escritorio | ES | BlackWidow V4 75 %, 3068B Plus, Evo75, Gungnyr TKL Pro |
+| Escritorio | EN | 5075B Plus, AL71, K552 Kumara |
+| Móvil emulado | ES | RS7 V3, EG75, G PRO X 60 |
+| Móvil emulado | EN | Halo75 V2, AL80, AL68, K556 Devarajas |
+
+Para reproducir, ejecutar desde la raíz con Python en UTF-8, Playwright, Chromium y NumPy. CHROMIUM_EXECUTABLE permite elegir el navegador en los dos scripts stock. La comprobación de sonido en vivo empleó la función run de tests/acoustics.py con quick=True y calidad ligera.
+
+- node build.mjs
+- python tests/stock-render.py
+- python tests/stock-audio.py
+- python tests/acoustics.py index.html --quick
+
+Para retomar, empezar por las filas Plantilla de [stock.md](stock.md), verificar la vista superior del Newskill y distinguir los RS8 Air y Neo. Contrastar las leyendas secundarias y perfiles por fila con tomas laterales del SKU exacto. Medir tiempos de cuadro en móvil real y una GPU antigua. Sustituir solo con permiso los bancos de familia por pares de pulsación y retorno del modelo correspondiente. Mantener la rama separada de main y sin despliegue.
