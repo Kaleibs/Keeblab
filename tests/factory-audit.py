@@ -1,0 +1,87 @@
+"""Audit every factory state in the shipped app; optionally print its inventory."""
+from pathlib import Path
+import json
+import os
+import sys
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_EXECUTABLE") or None)
+    page = browser.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto((root / "index.html").as_uri() + "?lang=es")
+    data = page.evaluate("""() => {
+      const inventory=[],sources=Object.fromEntries(FACTORY_VARIANT_REFS);
+      const refFor=n=>sources[n]||"";
+      for(const [i,[brand,name,c]] of PRESETS.entries()){
+        const full=brand+" "+name;
+        for(const [v,choice] of (c.vars?.length?c.vars:[null]).entries()){
+          const s=presetState(i,v,{...DEFAULT,std:"ansi",lang:"en"});
+          const round=decodeState(encodeState(s)), count=keyCount(buildLayout(s.size,s.std==="iso",s).keys);
+          const expected=choice?.sw||c.sw;
+          if(!s.sw.name||!expected||s.sw.name!==expected.name||s.sw.brand!==expected.brand
+            ||!swCompat(s.sw,s.plat)||round.sw.name!==s.sw.name||round.caseColor!==s.caseColor||
+            round.profile!==s.profile||round.capMat!==s.capMat||round.std!==s.std||round.lang!==s.lang)
+            throw Error("Stock save/restore: "+full+" "+v);
+          const g=caseGeom(s),a=buildLayout(s.size,s.std==="iso",s),keys=a.keys;
+          if(![g.w,g.d].every(f=>Number.isFinite(f)&&f>0)||new Set(keys.map(k=>k.id)).size!==keys.length)
+            throw Error("Geometry: "+full+" "+v);
+          if(choice?.caseColor&&s.caseColor!==choice.caseColor)throw Error("Color: "+full+" "+v);
+          inventory.push([full,choice?.n||s.themeName,s.caseColor,s.sw.brand+" "+s.sw.name,
+            s.std.toUpperCase()+"-"+s.lang.toUpperCase(),count,
+            g.w.toFixed(1)+" × "+g.d.toFixed(1),refFor(full),SPECS[full]?.src?.[0]||""])
+        }
+      }
+      const idx=(b,n)=>PRESETS.findIndex(p=>p[0]===b&&p[1]===n);
+      const rapid=presetState(idx("Logitech","PRO X2 RAPID"),0,DEFAULT);
+      const a=buildLayout(rapid.size,false,rapid),b=withSt(rapid,()=>buildLayout(rapid.size,false));
+      if(JSON.stringify(a)!==JSON.stringify(b)||!a.keys.some(k=>k.id==="screen")||keyCount(a.keys)!==84)
+        throw Error("inactive PRO X2 RAPID display");
+      const akko=presetState(idx("Akko","5075B Plus"),0,DEFAULT);
+      if(!stockAppearance(akko)||stockAppearance({...akko,profile:"sa"})||
+          stockAppearance({...akko,theme:{...akko.theme,alpha:"#abcdef"}}))
+        throw Error("custom caps identified as factory");
+      const saved={...WZ};
+      try{
+        const id=idx("Razer","BlackWidow V3");
+        WZ.budget=300;
+        WZ.feel="lineal";
+        const linear=wzPrebuiltCandidates().filter(r=>r.i===id);
+        WZ.feel="tactil";
+        const tactile=wzPrebuiltCandidates().filter(r=>r.i===id);
+        if(!linear.some(r=>r.name.includes("Yellow"))||linear.some(r=>r.name.includes("Green"))||
+           !tactile.some(r=>r.name.includes("Green"))||tactile.some(r=>r.name.includes("Yellow")))
+          throw Error("wizard factory switch filter");
+      }finally{Object.assign(WZ,saved)}
+      for(const [brand,name,expected,checks] of [
+        ["ATK","Edge 75 HE",82,k=>k.some(x=>x.id==="prtsc")&&!k.some(x=>x.id==="knob")],
+        ["Attack Shark","X85",81,k=>k.some(x=>x.id==="end")&&!k.some(x=>x.id==="ralt")],
+        ["Yunzii","B75 Pro",82,k=>k.some(x=>x.id==="end")&&!k.some(x=>x.id==="prtsc")],
+        ["Yunzii","AL68",66,k=>k.some(x=>x.id==="esc")&&!k.some(x=>x.id==="grave")],
+      ]){
+        const s=presetState(idx(brand,name),0,DEFAULT);
+        const {keys}=buildLayout(s.size,false,s);
+        if(keyCount(keys)!==expected||!checks(keys))throw Error(name+" factory layout")
+      }
+      return {models:PRESETS.length,variants:inventory.length,firstPartyModels:FACTORY_VARIANT_REFS.size,inventory}
+    }""")
+    assert not errors, errors
+    if "--markdown" in sys.argv:
+        esc = lambda s: str(s or "—").replace("|", "&#124;")
+        print("# Comprobación de premontados\n")
+        print(f'**{data["models"]} modelos · {data["variants"]} configuraciones.** '
+              f'{data["firstPartyModels"]} modelos con fuente de variantes contrastada en esta pasada. '
+              'La prueba comprueba qué carga KeebLab; no valida por sí sola el teclado real.\n')
+        print("El color mostrado es aproximado. Las medidas son del modelo renderizado, no certifican cotas de fabricación. "
+              "En modelos sin referencia de variante, el acabado, el switch y la distribución pueden requerir confirmación. "
+              "La última columna es una referencia previa de catálogo, no verificación de todas las variantes.\n")
+        print("| Modelo | Variante que carga | Carcasa | Switch | Distribución | Teclas | Render (mm) | Fuente de variantes | Referencia previa |")
+        print("|---|---|---|---|---|---:|---|---|---|")
+        for model, variant, col, sw, layout, count, dims, refs, spec in data["inventory"]:
+            row = [model, variant, col, sw, layout, count, dims, f"[Fuente]({refs})" if refs else "Sin confirmar",
+                   f"[Referencia]({spec})" if spec else "—"]
+            print("| " + " | ".join(map(esc, row)) + " |")
+    else:
+        print(json.dumps({k:v for k,v in data.items() if k != "inventory"}, ensure_ascii=False))

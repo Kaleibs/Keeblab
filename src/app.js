@@ -493,7 +493,7 @@ function alpha4(k,x,y,iso,rs){
     R(k,y+3,x,[["lshift",1.25],["nonus_bslash"],...ZR,["rshift",rs]]);
   }
 }
-const scrMode=()=>{try{return(st.look&&st.look.scr)||""}catch(e){return""}};
+const scrMode=(board=st)=>board?.look?.scr||"";
 // Medidas exteriores en mm. La distribución ISO conserva la tecla extra de la fila Z.
 function rainy75(s){
   return s?.size==="75"&&["Wobkey Rainy 75 Standard","Wobkey Rainy 75 Pro"].includes(s.caseModel)
@@ -573,8 +573,25 @@ function keyBlocks(board){
 function buildLayout(size,iso,board=st){
   const k=[];let W=15,H=5;
   const FROW=[1,2,3,4,5,6,7,8,9,10,11,12].map(F);
-  const shape=keyBlocks(board),model=board.caseModel;
+  const shape=keyBlocks(board),model=board.caseModel,screenMode=scrMode(board);
   const twoMods=[...BOT_65.slice(0,4),["ralt",1.25],["fn",1.25]];
+  if(size==="75k"&&["Attack Shark X85","Yunzii B75 Pro"].includes(model)){
+    const x85=model==="Attack Shark X85",right=15.125;
+    R(k,0,0,[["esc"],.25,...FROW.slice(0,4),.25,...FROW.slice(4,8),.25,...FROW.slice(8),.25,["del"]]);
+    k.push({id:"knob",x:right,y:0,w:1,h:1,dev:1});
+    alpha4(k,0,1.25,iso,1.75);
+    [x85?"home":"ins","end","pgup","pgdn"].forEach((id,j)=>R(k,1.25+j,right,[[id]]));
+    R(k,4.375,14.125,[["up"]]);R(k,5.375,0,x85?[...BOT_65.slice(0,4),["fn",1.25],["rctrl",1.25]]:BOT_65);
+    R(k,5.375,13.125,[["left"],["down"],["right"]]);
+    return {keys:k,W:16.125,H:6.375}
+  }
+  if(size==="75"&&model==="ATK Edge 75 HE"){
+    R(k,0,0,[["esc"],.25,...FROW.slice(0,4),.25,...FROW.slice(4,8),.25,...FROW.slice(8),.25,["prtsc"],["del"]]);
+    alpha4(k,0,1.25,iso,1.75);
+    ["home","end","pgup","pgdn"].forEach((id,j)=>R(k,1.25+j,15,[[id]]));
+    R(k,4.25,14,[["up"]]);R(k,5.25,0,[...BOT_FULL.slice(0,4),["fn",1.25],["rctrl",1.25],.5,["left"],["down"],["right"]]);
+    return {keys:k,W:16,H:6.25}
+  }
   if(size==="75k"&&["GravaStar Mercury K1","GravaStar Mercury K1 Pro"].includes(model)){
     R(k,0,0,[["esc"],.25,...FROW.slice(0,4),.25,...FROW.slice(4,8),.25,...FROW.slice(8)]);
     k.push({id:"knob",x:14.25,y:0,w:1.75,h:1,dev:1,roller:true});
@@ -643,7 +660,7 @@ function buildLayout(size,iso,board=st){
     if(size==="60k"){k.push({id:"knob",x:15.25,y:0,w:1,h:1,dev:1});W=16.25}}
   else if(size==="98s"||size==="98k"){ // estilo 98% compacto con pantalla y rueda (o solo rueda) arriba a la derecha
     R(k,0,0,[["esc"],.25,...FROW.slice(0,4),.25,...FROW.slice(4,8),.25,...FROW.slice(8)]);
-    if(size==="98s"&&scrMode()!=="top")k.push({id:"screen",x:14.5,y:0,w:3.1,h:1,dev:1});else R(k,0,15,[["prtsc"],["ins"],["home"]]);
+    if(size==="98s"&&screenMode!=="top")k.push({id:"screen",x:14.5,y:0,w:3.1,h:1,dev:1});else R(k,0,15,[["prtsc"],["ins"],["home"]]);
     k.push({id:"knob",x:18,y:0,w:1,h:1,dev:1});
     const y=1.25;alpha4(k,0,y,iso,1.75);
     R(k,y,15,[["del"],["numlk"],["kpslash"],["kpstar"]]);
@@ -654,7 +671,7 @@ function buildLayout(size,iso,board=st){
     W=19;H=y+5;
   }
   else if(size==="65k"){
-    alpha4(k,0,0,iso,1.75);k.push({id:"knob",x:15,y:0,w:1,h:1,dev:1});
+    alpha4(k,0,0,iso,1.75);if(model==="Yunzii AL68")k.find(key=>key.id==="grave").id="esc";k.push({id:"knob",x:15,y:0,w:1,h:1,dev:1});
     const paired=model==="Yunzii AL66"||model==="Yunzii AL68";
     (model==="Keychron Q2"?["pgup","pgdn"]:["del","pgup","pgdn"]).forEach((id,i)=>k.push({id,x:15,y:i+1,w:1,h:1}));k.push({id:"up",x:14,y:3,w:1,h:1});
     R(k,4,0,[...(paired?[...twoMods,.5]:BOT_65),["left"],["down"],["right"]]);W=16;H=5;
@@ -677,7 +694,7 @@ function buildLayout(size,iso,board=st){
       }
       y=1.25
     }
-    if(size==="75s"){const sc=scrMode(); // dónde va la pantalla según el modelo
+    if(size==="75s"){const sc=screenMode; // dónde va la pantalla según el modelo
       if(sc==="end"&&model==="Ajazz AK820 Pro"){
         R(k,0,0,[["esc"],.25,...FROW.slice(0,4),.25,...FROW.slice(4,8),.25,...FROW.slice(8),.25,["del"]]);
         k.push({id:"knob",x:15,y:0,w:1,h:1,dev:1})
@@ -691,15 +708,15 @@ function buildLayout(size,iso,board=st){
       else{R(k,0,0,[["esc"],...FROW]);k.push({id:"screen",x:13.25,y:0,w:1.55,h:1,dev:1},{id:"knob",x:15,y:0,w:1,h:1,dev:1})}
       y=1.25}
     alpha4(k,0,y,iso,1.75);
-    (size==="75"||size==="75k"?["home","pgup","pgdn"]:size==="75s"&&scrMode()==="under"?["screen","pgup","pgdn"]:size==="75s"&&(scrMode()==="end"||scrMode()==="key")?["home","pgup","pgdn"]:["del","pgup","pgdn"]).forEach((id,i)=>k.push(id==="screen"?{id,x:15,y:y+i,w:1,h:1,dev:1}:{id,x:15,y:y+i,w:1,h:1}));
-    k.push({id:"up",x:14,y:y+3,w:1,h:1},size==="75s"&&scrMode()==="end"?{id:"screen",x:15,y:y+3,w:1,h:1,dev:1}:{id:"end",x:15,y:y+3,w:1,h:1});
+    (size==="75"||size==="75k"?["home","pgup","pgdn"]:size==="75s"&&screenMode==="under"?["screen","pgup","pgdn"]:size==="75s"&&(screenMode==="end"||screenMode==="key")?["home","pgup","pgdn"]:["del","pgup","pgdn"]).forEach((id,i)=>k.push(id==="screen"?{id,x:15,y:y+i,w:1,h:1,dev:1}:{id,x:15,y:y+i,w:1,h:1}));
+    k.push({id:"up",x:14,y:y+3,w:1,h:1},size==="75s"&&screenMode==="end"?{id:"screen",x:15,y:y+3,w:1,h:1,dev:1}:{id:"end",x:15,y:y+3,w:1,h:1});
     const narrow=(size==="65"&&model==="Glorious GMMK 2 65%")||
-      (size==="75s"&&model==="AULA F75 Max"&&scrMode()==="key");
+      (size==="75s"&&model==="AULA F75 Max"&&screenMode==="key");
     R(k,y+4,0,[...(narrow?[...twoMods,.5]:BOT_65),["left"],["down"],["right"]]);
     W=16;H=y+5;
   }
   else if(size==="tkl"||size==="100"||size==="tklk"){
-    const sm=size!=="100"?scrMode():"",scrT=sm==="fr",col=sm==="col"; // fr: pantalla arriba a la derecha (QK80, Apex Pro TKL, GMK87…); col: columna con OLED y rodillo (PRO X2 RAPID)
+    const sm=size!=="100"?screenMode:"",scrT=sm==="fr",col=sm==="col"; // fr: pantalla arriba a la derecha (QK80, Apex Pro TKL, GMK87…); col: columna con OLED y rodillo (PRO X2 RAPID)
     const serike=size==="tklk"&&model==="Newskill Serike V2 TKL",serikeFull=size==="100"&&model==="Newskill Serike V2 Ivory";
     // The photographed Serike TKL has an empty strip between F12 and its dial.
     R(k,0,0,[["esc"],1,...FROW.slice(0,4),.5,...FROW.slice(4,8),.5,...FROW.slice(8),.25,...(scrT||serike?[]:[["prtsc"],["scrlk"],...(size==="tklk"||col?[]:[["pause"]])])]);
@@ -758,7 +775,7 @@ function platOfSw(s){return s.type==="HE"?"he":isOptical(s)?"optical":s.type==="
 function ensureCompat(silent){ // si el switch actual no vale para este teclado, pone uno que sí
   if(swCompat(st.sw))return;const pick=BASE_SW.find(x=>x.v&&swCompat(x))||BASE_SW.find(x=>swCompat(x));
   if(pick){const old=`${st.sw.brand} ${st.sw.name}`;st.sw=Object.assign({},pick);if(!silent)toast(`${old} no es compatible con este teclado: cambiado a ${pick.brand} ${pick.name}`)}}
-const STOCK_SW=[["Razer","Green","C",50,4,1.9,"#43a047","k",null,1],["Razer","Orange","T",45,4,1.9,"#fb8c00","k",null,1],["Razer","Yellow","L",45,3.5,1.2,"#fdd835","k",null,1],["Logitech","GX Blue","C",50,3.7,2,"#1e88e5","k",null,1],["Logitech","GX Brown","T",50,4,1.9,"#795548","k",null,1],["Logitech","GX Red","L",50,4,1.9,"#e53935","k",null,1],["SteelSeries","OmniPoint 2.0","HE",45,4,null,"#e0e0e0","k",null,0,"actuación ajustable 0,1–4,0 mm (antes 0,2–3,8)"],["Razer","Linear Optical (Red)","L",45,3.5,1.2,"#e53935","k",null,1,"1ª gen: 40 gf y 1,0 mm"],["Razer","Clicky Optical (Purple)","C",45,3.5,1.5,"#8e24aa","k",null,1],["Corsair","MLX Red","L",45,4,1.9,"#e53935","c",null,1],["Newskill","NewSwitch Red","L",null,4,null,"#e53935","c",null,1],["Newskill","NewSwitch Purple","T",null,4,null,"#8e24aa","c",null,1],["Newskill","NewSwitch Green","C",null,4,null,"#43a047","c",null,1],["Corsair","MGX (magnético)","HE",null,4,null,"#e0e0e0","k",55,1,"fuerza 30–55 gf según punto de actuación (0,1–4,0 mm)"],["Ajazz","Magnético AK680 MAX","HE",null,3.5,null,"#e8e8e8","c",40,1,"40 gf es la fuerza a recorrido completo"],["Razer","Analog Optical","AO",null,3.5,null,"#7b1fa2","k",null,1,"54 gf en el punto mínimo (1,5 mm); actuación 1,5–3,6 mm"],["Trust","GXT-RED","L",null,4,null,"#e53935","k",null,0,"Trust no publica fuerza ni recorrido"]].map(r=>toSw(r)); // switches propietarios: solo vienen montados en su teclado
+const STOCK_SW=[["Razer","Green","C",50,4,1.9,"#43a047","k",null,1],["Razer","Orange","T",50,3.5,2,"#fb8c00","c",null,1,"Gen-3; reinicio a 1,8 mm"],["Razer","Yellow","L",45,3.5,1.2,"#fdd835","k",null,1],["Logitech","GX Blue","C",50,3.7,2,"#1e88e5","k",null,1],["Logitech","GX Brown","T",50,4,1.9,"#795548","k",null,1],["Logitech","GX Red","L",50,4,1.9,"#e53935","k",null,1],["SteelSeries","OmniPoint 2.0","HE",45,4,null,"#e0e0e0","k",null,0,"actuación ajustable 0,1–4,0 mm (antes 0,2–3,8)"],["Razer","Linear Optical (Red)","L",45,3.5,1.2,"#e53935","k",null,1,"1ª gen: 40 gf y 1,0 mm"],["Razer","Clicky Optical (Purple)","C",45,3.5,1.5,"#8e24aa","k",null,1],["Corsair","MLX Red","L",45,4,1.9,"#e53935","c",null,1],["Newskill","NewSwitch Red","L",null,4,null,"#e53935","c",null,1],["Newskill","NewSwitch Purple","T",null,4,null,"#8e24aa","c",null,1],["Newskill","NewSwitch Green","C",null,4,null,"#43a047","c",null,1],["Corsair","MGX (magnético)","HE",null,4,null,"#e0e0e0","k",55,1,"fuerza 30–55 gf según punto de actuación (0,1–4,0 mm)"],["Ajazz","Magnético AK680 MAX","HE",null,3.5,null,"#e8e8e8","c",40,1,"40 gf es la fuerza a recorrido completo"],["Razer","Analog Optical","AO",null,3.5,null,"#7b1fa2","k",null,1,"54 gf en el punto mínimo (1,5 mm); actuación 1,5–3,6 mm"],["Trust","GXT-RED","L",null,4,null,"#e53935","k",null,0,"Trust no publica fuerza ni recorrido"]].map(r=>toSw(r)); // switches propietarios: solo vienen montados en su teclado
 const swOf=(b,n)=>{const st0=STOCK_SW.find(x=>x.brand===b&&x.name===n);if(st0)return Object.assign({},st0,{stock:1});const f=BASE_SW.find(x=>x.brand===b&&x.name===n);return f?Object.assign({},f):SWX(b,n)};
 const TH_GAME=TH("#1d1e21","#e4e4e4","#1d1e21","#e4e4e4","#1d1e21","#e4e4e4"),TH_GAME_W=TH("#eeeeec","#9da1a8","#eeeeec","#9da1a8","#eeeeec","#9da1a8");
 const GAME={legStyle:"shine",legendPos:"top",profile:"oem",rgb:true}; // keycaps gaming típicas: leyenda arriba y translúcida
@@ -766,7 +783,7 @@ const PRESETS=[
   ["Yunzii","AL80",{look:{"scr":"under","b":"none","bs":"silver","bt":"","u":"left","w":"plate","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"w"},lookInfo:"Carcasa de aluminio con tornillos Allen; pantalla LCD a la derecha (zona superior derecha) que muestra conexión/batería/hora; rueda junto a Supr; LED de estado grande junto a la flecha izquierda; peso trasero con acabado",price:115,priceX:0,size:"75s",material:"alu",caseColor:"#c9cbce",sw:SWX("Yunzii","Cocoa Cream V2"),theme:TH("#f1f1f1","#2b2b2b","#b9bcc0","#2b2b2b","#b9bcc0","#2b2b2b"),themeName:"Silver de serie",capMat:"PBT",rgb:true,info:"Pantalla LCD y rueda metálica arriba a la derecha."}],
   ["Yunzii","B75 Pro",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":0,"a":0,"k":"itw"},lookInfo:"USB-C, selector de 3 posiciones (BT/cable/2.4G) y hueco para el receptor en el canto trasero; rueda multifunción pulsable arriba a la derecha; carcasa de plástico, colores gris, negro-verde o rosa-morado; 45 mm de alto a",price:55,priceX:0,size:"75k",material:"abs",caseColor:"#c4c5c3",sw:SWX("Yunzii","Milk"),theme:TH("#e3e3e0","#2b2b2b","#9a9c9f","#1d1e21","#9a9c9f","#1d1e21"),themeName:"Gris de serie",capMat:"PBT",rgb:true,info:"Trae keycaps marrones de recambio para Esc, Enter, flechas y espacio (no montadas)."}],
   ["Glorious","GMMK Pro",{look:{"sh":"split","b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":6,"k":"abituw"},lookInfo:"Carcasa CNC de aluminio (negro o White Ice) sin patas; rueda de aluminio arriba a la derecha (plata o dorada); tiras RGB laterales a ambos lados (side glow); 32 mm de grosor",price:120,priceX:0,stab:"screw",size:"75k",material:"alu",caseColor:"#2b2c2f",sw:swOf("Glorious","Fox"),theme:TH("#f1f1f1","#1d1e21","#f1f1f1","#1d1e21","#f1f1f1","#1d1e21"),themeName:"Black Slate prebuilt (keycaps blancas)",capMat:"PBT",rgb:true,sideLight:true,info:"Tiras RGB en los laterales y rueda."}],
-  ["Glorious","GMMK 2 65%",Object.assign({},GAME,{ks:"gaming",look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"tw"},lookInfo:"Puerto USB-C empotrado en la carcasa; pequeños elementos de luz integrados en los laterales izquierdo y derecho; base de aluminio anodizado; patas traseras plegables; 900 g",price:75,priceX:0,size:"65",material:"alu",caseColor:"#1f2023",sw:swOf("Glorious","Fox"),theme:TH_GAME,themeName:"Negro de serie",capMat:"ABS",sideLight:true,info:"Marco de aluminio, luces laterales difusas."})],
+  ["Glorious","GMMK 2 65%",Object.assign({},GAME,{ks:"gaming",look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"tw"},lookInfo:"Puerto USB-C empotrado en la carcasa; pequeños elementos de luz integrados en los laterales izquierdo y derecho; marco superior de aluminio y base de polímero; patas traseras plegables; 900 g",price:75,priceX:0,size:"65",material:"alu",caseColor:"#1f2023",sw:swOf("Glorious","Fox"),theme:TH_GAME,themeName:"Negro de serie",capMat:"ABS",sideLight:true,info:"Marco de aluminio, luces laterales difusas."})],
   ["Akko","5075B Plus",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"w"},lookInfo:"Rueda arriba a la derecha (pulsar alterna volumen/luz); carcasa ABS, gasket mount, RGB south-facing; 335x146x42 mm; luz verde de carga en el teclado",price:100,priceX:1,size:"75k",material:"abs",caseColor:"#1f2023",sw:swOf("Akko","V3 Cream Yellow Pro"),theme:TH("#2a2b2e","#c9cbce","#8a8d91","#1d1e21","#8a8d91","#1d1e21"),themeName:"Black & Silver de serie",profile:"asa",legendPos:"center",capMat:"PBT",rgb:true}],
   ["Akko","3068B Plus",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"round","f":0,"a":0,"k":"beiw"},lookInfo:"Único USB-C en el canto trasero; esquinas redondeadas sin bisel superior; teclado bastante alto; patas con dos inclinaciones; teclas bicolor o tricolor según edición; chasis blanco, negro o rosa",price:85,priceX:1,size:"65",material:"abs",caseColor:"#1f2023",sw:swOf("Akko","V3 Cream Yellow Pro"),theme:TH("#1d1e21","#d4a838","#4a4c50","#d4a838","#d9a521","#1d1e21"),themeName:"Black & Gold de serie",profile:"cherry",vars:[{n:"ISO · Cherry",c:"#d4a838",std:"iso"},{n:"ANSI · ASA",c:"#d4a838",std:"ansi",profile:"asa",legendPos:"center"}],capMat:"PBT",accEsc:true,accEnter:true,rgb:true}],
   ["Corsair","K70 RGB PRO",Object.assign({},GAME,{ks:"gaming",look:{"b":"tc","bs":"light","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"tr","e":"auto","f":0,"a":0,"k":"biw"},lookInfo:"Marco de aluminio con teclas flotantes; teclas multimedia y rueda de volumen de aluminio arriba a la derecha; cable USB-C extraíble; reposamuñecas magnético de tacto suave; interruptor de modo torneo",price:140,priceX:0,size:"100",material:"alu",caseColor:"#1f2023",sw:swOf("Cherry","MX Red"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT",floating:true,media:true,wrist:true,info:"Placa de aluminio cepillado, rueda de volumen metálica."})],
@@ -797,7 +814,7 @@ const PRESETS=[
   ["Keychron","Q2",{look:{"sh":"split","b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":20,"a":6.5,"k":"abftuw"},lookInfo:"65% de aluminio CNC con rueda arriba a la derecha; selector Mac/Win; 33,8 mm detrás (sin teclas)",price:180,priceX:0,stab:"screw",size:"65k",material:"alu",caseColor:"#1f2023",sw:swOf("Keychron","K Pro Red"),theme:TH("#5d6064","#f1f1f1","#2a2b2e","#e8e8e8","#e5602a","#f1f1f1"),themeName:"Carbon Black (gris y negro)",profile:"osa",capMat:"PBT",accEsc:true,accEnter:true,rgb:true,info:"Reparto exacto de colores sin confirmar."}],
   ["Ducky","One 3 Mini",{look:{"b":"space","bs":"printed","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"biw"},lookInfo:"60% de plástico; logo Ducky en el frontal de la barra espaciadora; interruptores DIP para configurar; patas de varias alturas",price:125,priceX:0,size:"60",material:"abs",caseColor:"#1d1d1f",sw:swOf("Cherry","MX2A Red"),theme:TH_GAME,themeName:"Classic Black de serie",profile:"cherry",capMat:"PBT",legStyle:"shine",rgb:true,info:"Logo de Ducky en el frontal de la barra; suele traer keycaps de colores sueltas."}],
   ["Ducky","One 3 SF",{look:{"b":"space","bs":"printed","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"biuw"},lookInfo:"USB-C enrasado en la esquina trasera izquierda; logo Ducky en el frontal de la barra y 'Ducky One 3 SF' en el canto trasero; 4 interruptores DIP a la derecha; parte superior iridiscente con aspecto metálico; laterales de",price:139,priceX:1,size:"65",material:"abs",caseColor:"#1d1d1f",sw:swOf("Cherry","MX2A Brown"),theme:TH_GAME,themeName:"Classic Black de serie",profile:"cherry",capMat:"PBT",legStyle:"shine",rgb:true}],
-  ["Ducky","One 3 TKL",{look:{"b":"arrows","bs":"printed","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"arrows","e":"auto","f":0,"a":0,"k":"biw"},lookInfo:"LEDs Num/Caps/Scroll entre los dos bloques de teclas con el logo 'Ducky One3' al lado; Esc con logo Ducky en relieve; teclas con laterales translúcidos (Aura); carcasa más baja que en modelos anteriores; dos juegos de pa",price:150,priceX:0,size:"tkl",material:"abs",caseColor:"#ececec",sw:swOf("Cherry","MX2A Red"),theme:TH_GAME_W,themeName:"Classic Pure White",profile:"cherry",capMat:"PBT",legStyle:"shine",rgb:true}],
+  ["Ducky","One 3 TKL",{look:{"b":"arrows","bs":"printed","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"arrows","e":"auto","f":0,"a":0,"k":"biw"},lookInfo:"LEDs Num/Caps/Scroll entre los dos bloques de teclas con el logo 'Ducky One3' al lado; Esc con logo Ducky en relieve; teclas PBT de la edición Classic Pure White, no Aura; carcasa más baja que en modelos anteriores; dos juegos de pa",price:150,priceX:0,size:"tkl",material:"abs",caseColor:"#ececec",sw:swOf("Cherry","MX2A Red"),theme:TH_GAME_W,themeName:"Classic Pure White",profile:"cherry",capMat:"PBT",legStyle:"shine",rgb:true}],
   ["Ducky","One 3",{look:{"b":"space","bs":"printed","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"bu"},lookInfo:"Datos de la One 3 SF (mismo diseño de chasis): carcasa de plástico de 4 piezas con acabado superior iridiscente y biseles pequeños; logo Ducky + 'One 3' en el borde trasero; 4 DIP switches en la base; dos pares de patas ",price:155,priceX:0,size:"100",material:"abs",caseColor:"#1d1d1f",sw:swOf("Cherry","MX2A Blue"),theme:TH_GAME,themeName:"Classic Black de serie",profile:"cherry",capMat:"PBT",legStyle:"shine",rgb:true}],
   ["HyperX","Alloy Origins 60",Object.assign({},GAME,{ks:"gaming",look:{"b":"space","bs":"printed","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"b"},lookInfo:"Carcasa de aluminio negro mate; barra espaciadora ABS con aspecto 'mármol' de serie (se incluye otra con logo HyperX) y ESC alternativa con logo; patas plegables con 3 ángulos; ~296x105x37 mm.",price:90,priceX:1,size:"60",material:"alu",caseColor:"#1f2023",sw:SWX("HyperX","Red de serie"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT",floating:true,info:"Funciones secundarias impresas en el frontal; trae barra espaciadora extra."})],
   ["HyperX","Alloy Origins Core",Object.assign({},GAME,{ks:"gaming",look:{"b":"arrows","bs":"black","bt":"","u":"right","w":"none","wf":"mirror","t":0,"ind":"none","e":"round","f":0,"a":3,"k":"abeu"},lookInfo:"Logo HyperX completo en negro brillante encima de las flechas y 'HX' en la barra espaciadora; placa superior y base negro mate; patas con 3 ángulos (3°, 7°, 11°).",price:80,priceX:0,size:"tkl",material:"alu",caseColor:"#1f2023",sw:SWX("HyperX","Red de serie"),theme:TH_GAME,themeName:"Negro de serie",capMat:"ABS",floating:true})],
@@ -954,7 +971,7 @@ const PRESETS=[
   ["Glorious","GMMK 3 HE 75%",{ks:"gaming",look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"75% magnético con carcasa de polímero y sistema de gaskets modular (se cambian para variar el tacto); 8K con el cable recto; admite switches Glorious HE y MX de 3/5 pines. También existe en 65% (179 $) y 100% (199 $).",price:174,priceX:0,size:"75k",material:"abs",caseColor:"#1d1e21",
     sw:Object.assign(SWX("Glorious","Fox HE de serie","HE"),{stem:"#f08a24",note:"Magnético lineal de Glorious."}),theme:TH_GAME,themeName:"Negro de serie",profile:"cherry",capMat:"PBT",legStyle:"shine",legendPos:"top",rgb:true,
     info:"189 $ PVP (≈ 174 €) según Tom's Guide y PC Gamer."}],
-  ["Glorious","GMMK 3 Pro HE 75%",{ks:"gaming",look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"75% magnético inalámbrico con carcasa superior e inferior de aluminio CNC anodizado y gaskets modulares; solo admite switches magnéticos de Glorious.",price:368,priceX:0,size:"75k",material:"alu",caseColor:"#c4c6c9",
+  ["Glorious","GMMK 3 Pro HE 75%",{ks:"gaming",look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"75% magnético inalámbrico con carcasa superior e inferior de aluminio CNC anodizado y gaskets modulares; admite MX de 3 o 5 pines además de Glorious HE. El editor simula el montaje HE de serie.",price:368,priceX:0,size:"75k",material:"alu",caseColor:"#c4c6c9",
     sw:Object.assign(SWX("Glorious","Fox HE de serie","HE"),{stem:"#f08a24",note:"Magnético lineal de Glorious."}),theme:TH("#e9e9ea","#2b2c30","#9da1a8","#1d1e21","#2b2c30","#e9e9ea"),themeName:"Plata de serie",profile:"cherry",capMat:"PBT",legStyle:"shine",legendPos:"top",rgb:true,
     info:"399,99 $ PVP en Best Buy (≈ 368 €), en oferta a 319,49 $."}],
   ["Qwertykeys","QK100 Mk2",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"98% montado de aluminio con pantalla LCD y franja táctil de volumen; tri-modo con 8000 mAh; montaje gasket. La placa no consta.",price:201,priceX:0,size:"98s",material:"alu",caseColor:"#e6e2d8",
@@ -994,6 +1011,219 @@ const PRESETS=[
     sw:Object.assign(SWX("Attack Shark","magnético de serie","HE"),{force:40,travel:3.4,stem:"#e8eef6",note:"Magnético lineal, 40 gf."}),theme:TH_GAME,themeName:"Negro de serie",profile:"cherry",capMat:"PBT",legStyle:"shine",legendPos:"top",rgb:true,
     info:"59,99 $ en attackshark.com (≈ 55 €), rebajado a 52,79 $."}],
 ];
+/* Configuraciones que se han vendido juntas. No se combinan opciones de
+   distintas revisiones ni switches aftermarket. Los tonos son aproximados. */
+const FACTORY_VARIANT_REFS=new Map();
+const STOCK_ANSI={std:"ansi",lang:"en"};
+const stockSw=(b,n,type="L",extra={})=>({...SWX(b,n,type),stock:1,...extra});
+const stockChoice=(n,c,theme,sw,extra={})=>({n,c,caseColor:c,theme,themeName:n,sw,...extra});
+function auditedStock(model,source,variants){
+  const cfg=PRESETS.find(([brand,name])=>brand+" "+name===model)?.[2];
+  if(!cfg||!variants.length)throw Error("Missing factory variants: "+model);
+  cfg.vars=variants;FACTORY_VARIANT_REFS.set(model,source)
+}
+const factorySwitch=(b,n,t="L",x={})=>{
+  const known=[...STOCK_SW,...BASE_SW].find(s=>s.brand===b&&s.name===n);
+  return known?{...known,stock:1,...x}:stockSw(b,n,t,x)
+};
+const factoryPalette={
+  carbon:["#202125",TH_GAME],
+  white:["#eeeff0",TH_GAME_W],
+  pink:["#e5aabc",TH("#edb6c6","#422b33","#dfa1b6","#422b33","#eeb6c5","#422b33")]
+};
+function factoryRow(color,[c,theme],sw,extra={},onlyColor=false){
+  return stockChoice(onlyColor?color:color+" · "+sw.name,c,theme,sw,extra)
+}
+const kbVariants=(options,switches,extra={})=>options.flatMap(([label,palette])=>switches.map(sw=>factoryRow(label,palette,sw,extra)));
+{
+  const P=factoryPalette,R=(n,t,x)=>factorySwitch("Razer",n,t,x),L=(n,t)=>factorySwitch("Logitech",n,t);
+  const alts=[["Black",P.carbon],["Mercury White",P.white]];
+  auditedStock("Razer Huntsman Mini","https://www.razer.com/gaming-keyboards/razer-huntsman-mini",
+    kbVariants(alts,[R("Linear Optical (Red)"),R("Clicky Optical (Purple)","C")],STOCK_ANSI));
+  auditedStock("Razer BlackWidow V3","https://mysupport.razer.com/app/answers/detail/a_id/3827/kw/macros%20not%20working",
+    [...kbVariants([["Black",P.carbon]],[R("Green","C"),R("Yellow")]),
+     factoryRow("Quartz",P.pink,R("Green","C"),STOCK_ANSI)]);
+  auditedStock("Razer BlackWidow V4 75%","https://www.razer.com/newsroom/product-news/introducing-the-razer-blackwidow-v4-75-the-pinnacle-of-customizable-keyboards",
+    kbVariants([["Black",P.carbon],["White",P.white]],[R("Orange","T")]));
+  const gen2=R("Analog Optical Gen-2","AO",{force:40,travel:4,pre:null,note:"Actuación ajustable 0,1–4,0 mm."});
+  for(const [suffix,ref] of [["TKL","https://www.razer.com/gaming-keyboards/razer-huntsman-v3-pro-tenkeyless"],["Mini","https://www.razer.com/gaming-keyboards/razer-huntsman-v3-pro-mini/RZ03-04991800-R3U1"]])
+    auditedStock("Razer Huntsman V3 Pro "+suffix,ref,kbVariants([["Black",P.carbon],["White Edition",P.white]],[gen2]));
+  const magenta=["#d63c79",TH("#e24882","#ffffff","#c93670","#ffffff","#e24882","#ffffff")];
+  auditedStock("Logitech G512","https://www.logitechg.com/en-eu/shop/p/g512-mechanical-gaming-keyboard",
+    kbVariants([["Carbon",P.carbon]],[L("GX Brown","T"),L("GX Red"),L("GX Blue","C")]));
+  auditedStock("Logitech G PRO X TKL","https://ir.logitech.com/news/news-details/2023/Logitech-G-Takes-Esports-Performance-to-New-Levels-With-New-PRO-Series-Gear/default.aspx",
+    [...kbVariants([["Black",P.carbon]],[L("GX Brown","T"),L("GX Red"),L("GX Blue","C")]),
+     ...kbVariants([["White",P.white],["Magenta",magenta]],[L("GX Brown","T")],STOCK_ANSI)]);
+  auditedStock("Logitech G PRO X 60","https://news.logitech.com/press-releases/news-details/2024/LOGITECH-G-Unveils-the-PRO-X-60-Gaming-Keyboard-Featuring-KEYCONTROL-Technology---Designed-with-Esports-Athletes-and-Engineered-to-Win/default.aspx",
+    kbVariants([["Black",P.carbon],["White",P.white],["Magenta",magenta]],
+      [L("GX Optical Tactile","T"),L("GX Optical Linear")],STOCK_ANSI));
+  const H=(n,t)=>factorySwitch("HyperX",n,t);
+  auditedStock("HyperX Alloy Origins 60","https://hyperx.com/blogs/press/hyperx-alloy-origins-65-mechanical-gaming-keyboard-now-shipping-with-colorway-customizations",
+    [...kbVariants([["Black",P.carbon]],[H("Red de serie"),H("Aqua de serie","T")],STOCK_ANSI),
+     factoryRow("Pink",P.pink,H("Red de serie"),STOCK_ANSI)]);
+}
+{
+  const Q=(n,t)=>factorySwitch("Keychron",n,t),G=(n,t)=>factorySwitch("Gateron","G Pro "+n,t),P=factoryPalette;
+  const carbon=["#202126",TH("#686b70","#f5f5f5","#303237","#f5f5f5","#e75d38","#ffffff")];
+  const silver=["#c7c9cd",TH("#dedfe2","#303235","#92979d","#ffffff","#40536e","#ffffff")];
+  const white=["#eae9e6",TH("#eeeef0","#353637","#d0d1d1","#303237","#d35c4a","#ffffff")];
+  const navy=["#273b59",TH("#748eb5","#f3f5f9","#344f73","#f3f5f9","#e9ac48","#212934")];
+  auditedStock("Keychron Q1 Pro","https://www.keychron.com/products/keychron-q1-pro-qmk-via-wireless-custom-mechanical-keyboard",
+    kbVariants([["Carbon Black",carbon],["Silver Grey",silver],["Shell White",white]],
+      [Q("K Pro Red"),Q("K Pro Brown","T"),Q("K Pro Banana","T")],STOCK_ANSI));
+  auditedStock("Keychron Q2","https://www.keychron.com/products/keychron-q2-qmk-custom-mechanical-keyboard",
+    kbVariants([["Carbon Black",carbon],["Silver Grey",silver],["Navy Blue",navy],["Shell White",white]],
+      [G("Red"),G("Brown","T"),G("Blue","C")],STOCK_ANSI));
+  auditedStock("Keychron Q1 HE","https://www.keychron.com/products/keychron-q1-he-qmk-wireless-custom-keyboard",
+    kbVariants([["Carbon Black",carbon],["Shell White",white]],
+      [factorySwitch("Gateron","Double-Rail Magnetic Nebula","HE")],STOCK_ANSI));
+  for(const [model,source] of [["K8","https://www.keychron.com/products/keychron-k8-tenkeyless-wireless-mechanical-keyboard"],
+     ["K6","https://www.keychron.com/products/keychron-k6-wireless-mechanical-keyboard"]]){
+    const cfg=PRESETS.find(p=>p[0]==="Keychron"&&p[1]===model)[2];
+    auditedStock("Keychron "+model,source,kbVariants([["RGB ABS",[cfg.caseColor,cfg.theme]]],
+      [G("Brown","T"),G("Red"),G("Blue","C")],STOCK_ANSI))
+  }
+  const k2=PRESETS.find(p=>p[0]==="Keychron"&&p[1]==="K2")[2];
+  auditedStock("Keychron K2","https://www.keychron.com/products/keychron-k2-hot-swappable-wireless-mechanical-keyboard",
+    kbVariants([["K2 V2 hot-swap · RGB ABS",[k2.caseColor,k2.theme]]],[G("Brown","T"),G("Red"),G("Blue","C")],STOCK_ANSI));
+  const woot=PRESETS.find(p=>p[0]==="Wooting"&&p[1]==="80HE")[2];
+  auditedStock("Wooting 80HE","https://wooting.io/wooting-80he",
+    [stockChoice("PCR Black · Lekker L60 V2",woot.caseColor,woot.theme,stockSw("Wooting","Lekker L60 V2","HE",{force:40,bottom:60,stem:"#ef6c00"}),STOCK_ANSI)]);
+}
+
+{
+  const P=factoryPalette,Y=(n,t)=>factorySwitch("Yunzii",n,t);
+  const group=(labels,col)=>{
+    const rgb=col.slice(1).match(/../g).map(x=>parseInt(x,16));
+    const leg=rgb[0]*.299+rgb[1]*.587+rgb[2]*.114>140?"#242229":"#f5f2f5";
+    return Object.fromEntries(labels.map(id=>[id,{cap:col,leg}]))
+  };
+  const controls=["esc","enter","space","left","up","down","right"];
+  const withOverrides=(colors,switches)=>colors.flatMap(([n,p,keyOv])=>
+    switches.map(sw=>factoryRow(n,p,sw,{...STOCK_ANSI,keyOv})));
+  const cocoa=Y("Cocoa Cream V2"),zero=factorySwitch("Gateron","Zero"),milk2=Y("Milk V2"),milk=Y("Milk"),
+    blue=Y("Blue Grey Tactile","T"),candy=Y("Candy");
+  auditedStock("Yunzii AL80","https://www.yunzii.com/products/yunzii-al80-qmk-via-aluminum-lcd-mechanical-keyboard",
+    withOverrides([
+      ["Silver",["#c9cbce",TH("#f1f1f1","#2b2b2b","#b9bcc0","#2b2b2b","#32343a","#ffffff")],group(controls,"#32343a")],
+      ["Black",["#202127",TH("#282a2d","#f0f0f0","#e8e8e7","#292931","#282a2d","#f0f0f0")],group(["enter","space"],"#282a2d")],
+      ["Beige",["#ded4b6",TH("#eae5d1","#363228","#d3c7a8","#363228","#f1e9d2","#363228")],group(["space"],"#f1e9d2")]
+    ],[cocoa,zero]));
+  const al68=PRESETS.find(p=>p[0]==="Yunzii"&&p[1]==="AL68")[2];
+  al68.lookInfo="65% de 66 teclas y rueda, con montaje gasket confirmado. Tri-modo (cable, Bluetooth y 2,4 GHz). La placa sigue sin confirmación.";
+  auditedStock("Yunzii AL68","https://www.yunzii.com/products/yunzii-al68-qmk-via-custom-mechanical-keyboard",
+    withOverrides([
+      ["Black",["#2a2b2d",TH("#858487","#fcfaf4","#232426","#f2f1e9","#858487","#fcfaf4")],group(["enter","space"],"#858487")],
+      ["Silver",["#d1d2d3",TH("#f2f1e7","#303237","#42444b","#ededed","#f2f1e7","#303237")],group(["space"],"#f2f1e7")]
+    ],[milk2,cocoa,zero]).map(v=>({...v,accEnter:false})));
+  auditedStock("Yunzii B75 Pro","https://www.yunzii.com/products/yunzii-b75-pro-mechanical-keyboard",
+    withOverrides([
+       ["Grey",["#b6b0a7",TH("#e3e0d7","#2b2b2b","#777981","#f2f1eb","#777981","#f2f1eb")],{}],
+       ["Black",["#d0d1cf",TH("#292a2d","#eeeeee","#e8e8e7","#282a30","#6c835a","#f2f4eb")],group(controls,"#6c835a")],
+       ["Purple",["#bcb2d3",TH("#f5f2f6","#373041","#aba0c7","#2c2634","#c7b9e2","#31263b")],group(controls,"#c7b9e2")],
+       ["Dark Gray",["#383b44",TH("#a5a9ae","#202226","#30343c","#f4f4f4","#30343c","#f4f4f4")],{}]
+    ],[milk,cocoa,blue]));
+  const heart=[..."yuiophjklnm"];
+  auditedStock("Yunzii B75 Pro Max","https://www.yunzii.com/products/yunzii-b75-pro-max-mechanical-keyboard",
+    withOverrides([
+       ["Beige",["#e9e4d8",TH("#ece6d6","#3a3a3c","#b3becc","#282b30","#b3cde4","#282b30")],group(["space"],"#b3cde4")],
+       ["Black",P.carbon,{}],
+       ["White Heart",["#f2eeec",TH("#fbf5f3","#624443","#edc0c6","#624443","#e4909a","#3e272e")],group([...heart,"space","left","up","down","right"],"#e4909a")],
+       ["Pink Heart",["#e5aabc",TH("#f6dedf","#544248","#edb8c5","#564247","#d77890","#55353d")],{...group(heart,"#d77890"),space:{cap:"#f5eadc",leg:"#55353d"}}]
+    ],[candy,milk2,cocoa]));
+  const ql=PRESETS.find(p=>p[0]==="Yunzii"&&p[1]==="QL75")[2];
+  auditedStock("Yunzii QL75","https://www.yunzii.com/products/yunzii-ql75-retro-typewriter-qmk-via-mechanical-keyboard",
+    kbVariants([["Green",[ql.caseColor,ql.theme]],["Pink",["#dda9b6",ql.theme]]],[cocoa,Y("Onyx Tactile","T")],STOCK_ANSI));
+  const x85=PRESETS.find(p=>p[0]==="Attack Shark"&&p[1]==="X85")[2],x=x85.sw;
+  const gradient=(n,lo,hi)=>factoryRow(n,P.carbon,x,{...STOCK_ANSI,grad:{...x85.grad,c1:lo,c2:hi}},true);
+  auditedStock("Attack Shark X85","https://attackshark.com/products/attack-shark-x85",[
+    gradient("Gradient Black","#f2f2f2","#1c1d20"),gradient("BlackBerry","#292830","#d880a1"),
+    gradient("Gradient Purple","#dec9ec","#5b397a"),
+    factoryRow("White Purple",["#eeeff1",TH("#f0eef2","#2b2740","#a3aecb","#292b3d","#b8a4d5","#30263f")],
+      x,{...STOCK_ANSI,grad:{...x85.grad,on:false},legendPos:"top",keyOv:{
+        ...group(controls,"#b8a4d5"),...group(["f1","f2","f3","f4","f9","f10","f11","f12"],"#f0eef2")
+      }},true)
+  ]);
+}
+{
+  const P=factoryPalette,source="https://marsgaming.eu/es/teclados/teclado-gaming-mecanico-mk80";
+  for(const [suffix,chip,sku] of [["",P.carbon,"MK80"],[" Blanco",P.white,"MK80W"]]){
+    const variants=[];
+    for(const [market,locale] of [["ES",{std:"iso",lang:"es"}],["US",STOCK_ANSI]])
+      for(const [sw,code,type] of [["Rojo","R","L"],["Azul","B","C"],["Marrón","BR","T"]])
+        variants.push(stockChoice(sku+code+market,chip[0],chip[1],stockSw("Mars Gaming","Switch "+sw.toLowerCase()+" de serie",type),locale));
+    auditedStock("Mars Gaming MK80"+suffix,source,variants)
+  }
+  auditedStock("Krom Kasic","https://kromgaming.com/teclados/kasic",[
+    factoryRow("Negro ES",P.carbon,stockSw("Krom","Rojo de serie"),{std:"iso",lang:"es"})
+  ]);
+  const edge=PRESETS.find(p=>p[0]==="ATK"&&p[1]==="Edge 75 HE")[2],
+    edgeSw=stockSw("ATK","Magnético de serie (modelo no confirmado)","HE");
+  const edgePalette=(colors)=>TH(...colors);
+  const edgeWhite=edgePalette(["#eeeef0","#31343b","#c9ccd1","#252b33","#83cbd2","#1e3541"]);
+  const fkeys=(v,l)=>Object.fromEntries([1,2,3,4,9,10,11,12].map(i=>["f"+i,{cap:v,leg:l}]));
+  auditedStock("ATK Edge 75 HE","https://www.atk.store/products/atk-edge-75-he-esports-magnetic-keyboard",[
+    factoryRow("Obsidian Black",[edge.caseColor,edge.theme],edgeSw,{...STOCK_ANSI,keyOv:fkeys(edge.theme.alpha,edge.theme.alphaLeg)},true),
+    factoryRow("Skyline White",["#eeeff1",edgeWhite],edgeSw,{...STOCK_ANSI,keyOv:fkeys(edgeWhite.alpha,edgeWhite.alphaLeg)},true)
+  ]);
+  const ak=PRESETS.find(p=>p[0]==="Akko"&&p[1]==="5075B Plus")[2];
+  auditedStock("Akko 5075B Plus","https://en.akkogear.com/product/black-silver-5075b-plus-mechanical-keyboard/",
+    kbVariants([["Black & Silver",[ak.caseColor,ak.theme]]],[
+      factorySwitch("Akko","V3 Cream Yellow Pro"),factorySwitch("Akko","V3 Cream Blue Pro","T"),
+      factorySwitch("Akko","V3 Silver Pro"),factorySwitch("Akko","Dracula"),factorySwitch("Akko","Fairy","SL")
+    ],STOCK_ANSI));
+}
+
+{
+  const P=factoryPalette,Q=(n,t)=>factorySwitch("Keychron",n,t);
+  const kk=["#27282a",TH("#77787c","#ffffff","#25262a","#f4f4f4","#ce5c45","#ffffff")];
+  const cw=["#eae9e6",TH("#eeeef0","#353637","#ced1d2","#303237","#d35c4a","#ffffff")];
+  auditedStock("Keychron V1 (con rueda)","https://www.keychron.com/products/keychron-v1-qmk-via-custom-mechanical-keyboard",[
+    ...kbVariants([["Carbon Black",kk],["Frosted Black",["#303138",kk[1]]]],
+      [Q("K Pro Red"),Q("K Pro Brown","T"),Q("K Pro Blue","C")],STOCK_ANSI),
+    ...kbVariants([["Shell White",cw]],[Q("K Pro Red"),Q("K Pro Brown","T"),Q("K Pro Banana","T")],STOCK_ANSI)
+  ]);
+  const v1=PRESETS.find(p=>p[0]==="Keychron"&&p[1]==="V1 (con rueda)")[2];
+  v1.vars.forEach(v=>{if(v.n.startsWith("Frosted"))v.material="pc"});
+  for(const name of ["One 3 Mini","One 3 SF","One 3 TKL","One 3"]){
+    const row=(color,pal)=>[
+      factorySwitch("Cherry","MX Red"),factorySwitch("Cherry","MX Brown","T"),factorySwitch("Cherry","MX Blue","C"),
+      factorySwitch("Cherry","MX Silent Red","SL"),
+      ...(color==="Pure White"&&name==="One 3 TKL"?[]:[factorySwitch("Cherry","MX Speed Silver")]),
+      ...((color==="Classic Black"&&["One 3 Mini","One 3 TKL"].includes(name))||(color==="Pure White"&&name==="One 3 SF")?
+        [factorySwitch("Cherry","MX Black")]:[])
+    ].map(sw=>factoryRow(color,pal,sw,STOCK_ANSI));
+    auditedStock("Ducky "+name,"https://ducky.global/products/one-3-rgb",
+      name==="One 3 TKL"?[...row("Pure White",P.white),...row("Classic Black",P.carbon)]:
+        [...row("Classic Black",P.carbon),...row("Pure White",P.white)])
+  }
+  const mg=PRESETS.find(p=>p[0]==="MonsGeek"&&p[1]==="M1 V5 HE")?.[2];
+  if(mg){
+    const black=stockSw("Akko","AstroAim","HE"),white=stockSw("Akko","AstroLink","HE");
+    const look=mg.lookInfo.replace(/335\s*[x×]\s*146/g,"333 × 146");
+    mg.lookInfo=look.replace("La placa no consta: se estima aluminio.","Placa de aluminio.");
+    auditedStock("MonsGeek M1 V5 HE","https://www.monsgeek.com/keyboard/m1-v5-he-magnetic-switch-keyboard/",[
+      factoryRow("Black Transparent",[mg.caseColor,mg.theme],black,STOCK_ANSI),
+      factoryRow("White Transparent",["#e9ebed",TH_GAME_W],white,STOCK_ANSI)
+    ])
+  }
+}
+{
+  const P=factoryPalette;
+  auditedStock("Glorious GMMK 2 65%","https://www.gloriousgaming.com/products/gmmk2",
+    kbVariants([["Black",P.carbon],["White",P.white],["Pink",P.pink]],[factorySwitch("Glorious","Fox")],STOCK_ANSI));
+  const spec=PRESETS.find(p=>p[0]==="SteelSeries"&&p[1]==="Apex Pro TKL")[2];
+  spec.info="Apex Pro TKL (2023): 64 teclas con OmniPoint 2.0 y resto con interruptores rojos fijos. El audio del editor no distingue ambas zonas.";
+  const k65=PRESETS.find(p=>p[0]==="Corsair"&&p[1]==="K65 RGB MINI")[2];
+  const mxred=factorySwitch("Cherry","MX Red"),speed=factorySwitch("Cherry","MX Speed Silver"),
+    silent=factorySwitch("Cherry","MX Silent Red","SL");
+  auditedStock("Corsair K65 RGB MINI","https://www.corsair.com/ww/en/p/keyboards/ch-9194010-es/k65-rgb-mini-60-mechanical-gaming-keyboard-cherry-mx-red-black-es-ch-9194010-es",[
+    ...kbVariants([["Black US",[k65.caseColor,k65.theme]]],[speed,mxred,silent],STOCK_ANSI),
+    factoryRow("Black ES",[k65.caseColor,k65.theme],mxred,{std:"iso",lang:"es"}),
+    factoryRow("White US",P.white,speed,STOCK_ANSI)
+  ]);
+}
+
 const KITS=[{"b":"Zuoya","m":"GMK67 (V2 VIA)","lay":"65+knob","keys":67,"size":"65k","mat":"abs","matN":"plastic","fin":null,"col":[["Black","#1c1c1e"],["White","#f2f2f0"],["Sky Blue","#9cc9e6"],["Purple","#9b8ac4"],["Green","#9cc59a"],["Red","#c8433d"]],"mount":"gasket","plates":["PC"],"hs":"5-pin","leds":"LEDs sur","flex":null,"conn":"tri-modo (cable, Bluetooth y 2,4 GHz)","bat":3000,"knob":true,"screen":false,"rgb":"per-key","fw":"QMK/VIA (V2); V1 = software propio","ang":null,"kg":null,"front":null,"stab":{"inc":true,"brand":"propios","type":"plate","lube":true},"foam":["gaskets de Poron","espuma de carcasa"],"price":55.0,"cur":"€","note":"El barebone más barato y popular de AliExpress: 65% con rueda, tri-modo y VIA en la V2 por unos 40-65 €.","src":["https://www.thockking.com/products/gmk67-v2-65-wireless-qmk-mechanical-keyboard","https://www.whatgeek.com/collections/keyboards-for-pc-mac/products/zuoya-gmk67-gasket-triple-mode-gaming-keyboard-diy-kit"],"v":1,"px":0,"pb":"Zuoya GMK67 barebone ~59 $ en tiendas; AliExpress oficial UE ~50-60 € IVA incl.","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":0,"a":0,"k":"tw"},"det":"Carcasa de ABS sin tornillos, encajada a presión; knob rotatorio con muesca en la zona superior derecha; switch Win/Mac en la parte trasera del borde superior; patas de goma ajustables; 38x14x4 cm."},
 {"b":"Zuoya","m":"GMK81","lay":"75+screen","keys":79,"size":"75s","mat":"abs","matN":"plastic","fin":null,"col":[["Black","#1c1c1e"],["White","#f2f2f0"]],"mount":"gasket","plates":["PC"],"hs":"5-pin","leds":"LEDs sur","flex":null,"conn":"tri-modo (cable, Bluetooth y 2,4 GHz)","bat":3000,"knob":false,"screen":true,"rgb":"per-key","fw":"VIA","ang":null,"kg":0.87,"front":null,"stab":{"inc":true,"brand":"propios","type":"screw","lube":true},"foam":["Poron en placa","IXPE bajo switches","silicona inferior","espuma de carcasa"],"price":70.0,"cur":"€","note":"75% con pantalla LCD personalizable y VIA, sin rueda física. No existe un 'GMK80': el más parecido es este.","src":["https://www.thockking.com/products/gmk81-75-tri-mode-wireless-mechanical-keyboard-lcd","https://www.whatgeek.com/en-gb/products/zuoya-gmk81-via-supported-gasket-wireless-diy-kit","https://keeb-finder.com/keyboards/compare/zuoya-gmk81-via-supported-gasket-wireless-diy-kit-vs-zuoya-gmk87-gasket-wireless-diy-kit"],"v":1,"px":0,"pb":"WhatGeek 75,99 $ (PVP 99,99 $, agotado); en UE ~65-75 € IVA incl.","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":0,"a":0,"k":"","scr":"fr"},"det":"Kit gasket con pantalla LED personalizable (según review de cliente); carcasa de plástico; ubicación de pantalla/puerto no descrita."},
 {"b":"Zuoya","m":"GMK87","lay":"TKL+knob","keys":85,"size":"tklk","mat":"abs","matN":"plastic","fin":null,"col":[["Black","#1c1c1e"],["White","#f2f2f0"],["Toffee","#a47551"],["Pastel Green","#b5d8b0"]],"mount":"gasket","plates":["PC"],"hs":"5-pin","leds":"LEDs sur","flex":null,"conn":"tri-modo (cable, Bluetooth y 2,4 GHz)","bat":3000,"knob":true,"screen":true,"rgb":"per-key","fw":"VIA (wired/2.4G only)","ang":null,"kg":0.96,"front":null,"stab":{"inc":true,"brand":"propios","type":"screw","lube":true},"foam":["espuma sándwich","IXPE bajo switches","espuma de carcasa","tiras gasket"],"price":72.0,"cur":"€","note":"TKL económico con pantalla TFT (GIFs, hora, batería) y rueda metálica; el clásico 'TKL con pantalla' de AliExpress.","src":["https://www.thockking.com/products/gmk87-tkl-80-tri-mode-wireless-mechanical-keyboard","https://auth.kineticlabs.com/products/gmk87-keyboard","https://manuals.plus/asin/B0DY1MY83R","https://keeb-finder.com/keyboards/compare/zuoya-gmk81-via-supported-gasket-wireless-diy-kit-vs-zuoya-gmk87-gasket-wireless-diy-kit"],"v":1,"px":0,"pb":"estimado por serie Zuoya GMK81 (~75 $)","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":0,"a":0,"k":"iw","scr":"fr"},"det":"Carcasa de ABS; pantalla TFT-LCD (muestra modo, batería e imágenes) junto a un knob arriba a la derecha; el manual habla de interruptores de 3 posiciones para modo (USB/BT y 2.4G), posición física no clara. 'indicators' = estado en la pantalla."},
@@ -1058,7 +1288,21 @@ function stabCount(){const {keys}=buildLayout(st.size,st.std==="iso");let s2=0,s
 function stabLine(){const {s2,sp}=stabCount(),p=[],en=I18N.lang==="en";if(s2)p.push(en?`${s2}× 2u`:`${s2} de 2u`);if(sp)p.push(en?`${sp}× spacebar`:`${sp} de barra espaciadora`);return p.length?p.join(" + "):en?"none":"ninguno"}
 // La clave histórica guarda tamaño, formato, material, color, marca y modelo del switch.
 function originalSwitch(){return !!st.retail&&st.retailKey.split("|").slice(4).join("|")===st.sw.brand+"|"+st.sw.name}
+// A purchased base can keep its retail price without claiming its edited caps
+// or case are a configuration sold by the manufacturer.
 function stockBuild(){return !!st.retail&&st.retailKey===retailKey()&&!st.kcPrice&&!stabProd()}
+function stockAppearance(board){
+  const idx=PRESETS.findIndex(p=>p[0]+" "+p[1]===board.caseModel);
+  if(idx<0||board.customBase)return false;
+  const keys=["size","std","lang","material","caseColor","sw","profile","capMat","ks","legStyle","legendPos",
+    "theme","keyOv","grad","pat","accEsc","accEnter","accArrows","spaceColor","look","floating","media","wrist","sideLight","kana",
+    "acPlate","acMount","acFoam","acLube","acStab","stab","stabModel"];
+  const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==="object"?
+    Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
+  const signature=s=>{const n=sanitize(s);return JSON.stringify(keys.map(k=>canonical(n[k])))};
+  const sig=signature(board),cfg=PRESETS[idx][2];
+  return Array.from({length:cfg.vars?.length||1},(_,i)=>signature(presetState(idx,i,{...DEFAULT,std:board.std,lang:board.lang}))).includes(sig)
+}
 function priceInfo(){ // devuelve {total, detalle} sin contar keycaps
   const n=keyCount(buildLayout(st.size,st.std==="iso").keys),s=st.sw,kit=st.kit&&kitByName(st.kit);
   if(st.retail&&!kit){
@@ -1119,6 +1363,12 @@ function applyPreset(i,vi){
   const pr=PRESETS[i];if(!pr)return;const [brand,model,cfg0]=pr,vv=cfg0.vars&&cfg0.vars[vi|0];
   replaceSt(presetState(i,vi,st));K3.refit=true;
   $("#presetHint").textContent=presetInfo(vv?[brand,model,{...cfg0,...vv}]:pr);
+  const source=FACTORY_VARIANT_REFS.get(brand+" "+model);
+  if(source){
+    const link=document.createElement("a");link.href=source;link.target="_blank";link.rel="noopener noreferrer";
+    link.textContent=I18N.lang==="en"?"Manufacturer reference":"Referencia del fabricante";
+    $("#presetHint").append(" · ",link)
+  }
   render();toast(`${brand} ${model}${vv&&vi?" ("+vv.n+")":""} cargado con su configuración de serie`);
 }
 function presetInfo(pr){const c=pr[2],f=[],t=I18N.T,en=I18N.lang==="en",prof=PROFILES[c.profile||"cherry"].n;
@@ -2632,7 +2882,7 @@ for(const [model,w,d,h,url] of [
   ["ATK 68 V2",312,104,null,"https://www.sofmap.com/product_detail.aspx"],
   ["PMO Wave 75 Pro",319,136,null,"https://www.olx.ua/d/obyavlenie/mehanchna-alyumnva-klavatura-pmo-wave-75-pro-khail-lalic-switch-ID10Htgw.html"],
   ["Akko 5075 V5 TMR",328.8,141.5,null,"https://en.akkogear.com/product/5075-v5-tmr-magnetic-switch-keyboard/"],
-  ["MonsGeek M1 V5 HE",335,146,null,"https://myakkogear.com/products/monsgeek-m1-v5-he-magnetic-keyboard"],
+  ["MonsGeek M1 V5 HE",333,146,32.6,"https://www.monsgeek.com/keyboard/m1-v5-he-magnetic-switch-keyboard/"],
   ["Yunzii QL75",328.1,214.5,null,"https://www.yunzii.com/es/collections/new-keyboards/products/yunzii-ql75-retro-typewriter-qmk-via-mechanical-keyboard"],
   ["ATK RS6 V2",318,112,null,"https://www.atk.store/en-jp/blogs/news/built-with-aspas-atk-rs6-hall-effect-keyboard-live-now-with-exclusive-gifts"],
   ["Attack Shark X68 HE",325,118,null,"https://attackshark.com/products/attack-shark-x68-he-rapid-trigger-keyboard-magnetic-switch"],
@@ -2654,8 +2904,8 @@ for(const [model,w,d,h,url] of [
   ["Logitech G512",445,132,null,"https://support.logi.com/hc/hu/articles/360023463013-G512-Carbon-Mechanical-Gaming-Keyboard-Technical-Specifications"],
   ["Redragon K617 Fizz",295.7,105.6,null,"https://itrg.pl/certyfikaty/REDRAGON/K617-RGB%20Manual%20PL.pdf#page=2"],
   ["Ajazz AK820 Pro",327,136,null,"https://ajazzstore.com/products/ajazz-ak820-pro?variant=42723205677109"],
-  ["Keychron K2",311.14,121.14,null,"https://www.keychron.com/products/keychron-k2-qmk-wireless-mechanical-keyboard-version-3?variant=42132483440729"],
-  ["Keychron K8",354.17,124.14,null,"https://www.keychron.com/collections/keychron-k-series-normal-profile-keyboards/products/keychron-k8-qmk-wireless-mechanical-keyboard-version-2?page=1"],
+  ["Keychron K2",313,123,null,"https://www.keychron.com/products/keychron-k2-hot-swappable-wireless-mechanical-keyboard"],
+  ["Keychron K8",355,123,null,"https://www.keychron.com/products/keychron-k8-tenkeyless-wireless-mechanical-keyboard"],
   ["Keychron K6",313,104,null,"https://www.keychron.com/products/keychron-k6-wireless-mechanical-keyboard?variant=31441093361753"],
   ["Keychron V1 (con rueda)",328.45,148.72,null,"https://kopek.jp/wp-content/uploads/2026/07/V1manual-JP.pdf#page=25"],
   ["Keychron Q2",327.5,121,null,"https://keychronsupport.zendesk.com/hc/en-us/articles/8887393171351-Keychron-Q2-User-Manual"],
@@ -2758,7 +3008,7 @@ function cmpInfo(id){const s=cmpState(id);if(!s)return null;const [t,ni]=String(
   if(!pr&&!kit&&(s.caseModel||s.retail))pr=PRESETS.find(p=>`${p[0]} ${p[1]}`===(s.caseModel||s.name))||null;
   if(pr&&pr[2].size!==s.size)pr=null;
   if(kit&&kit.size!==s.size)kit=null; // build cargado desde un teclado de serie
-  const stock=pr&&withSt(s,stockBuild),kind=t==="p"?"De serie":t==="k"?(kit&&kit.caseOnly?"Carcasa suelta":"Kit barebone"):(id==="cur"?"Tu build":"Guardado")+(stock?" · tal cual viene de serie":kit?" · sobre el kit "+kit.b+" "+kit.m:"");
+  const stock=pr&&withSt(s,stockBuild),kind=t==="p"?"De serie":t==="k"?(kit&&kit.caseOnly?"Carcasa suelta":"Kit barebone"):(id==="cur"?"Tu build":"Guardado")+(stock&&stockAppearance(s)?" · tal cual viene de serie":kit?" · sobre el kit "+kit.b+" "+kit.m:"");
   const spec=pr?(SPECS[`${pr[0]} ${pr[1]}`]||{}):{},geo=caseGeom(s),n=keyCount(geo.keys);
   const real={};
   if(spec.w)Object.assign(real,{w:spec.w,d:spec.d,h:spec.h});else if(kit){const p=parseDims(kit.det);if(p)Object.assign(real,p)}
@@ -3016,17 +3266,21 @@ function diverse(list,n,key){const out=[],seen=new Map();const pool=list.slice()
   while(out.length<n&&pool.length){pool.forEach(x=>{x.adj=x.sc;for(const o of out){if(o.grp===x.grp)x.adj-=99;if(o.brand===x.brand)x.adj-=.55;if(o.size===x.size)x.adj-=.2}});
     pool.sort((x,y)=>y.adj-x.adj);const x=pool.shift();if(x.adj<-50)break;out.push(x)}
   return out}
-function wzPrebuilt(){const out=[];
-  PRESETS.forEach(([b,m,c0],i)=>{if(!c0.price||c0.price>WZ.budget)return;const fo=feelOk(c0.sw.type||"L",true);if(!fo)return;
-    [null,...(c0.vars||[])].forEach((v,vi)=>{if(vi===1)return;/* vars[0] es el color de serie, ya contado */const c=Object.assign({},c0,v||{}),th=c.theme,
+function wzPrebuiltCandidates(){const out=[];
+  PRESETS.forEach(([b,m,c0],i)=>{
+    (c0.vars?.length?c0.vars:[null]).forEach((v,vi)=>{
+      const c=Object.assign({},c0,v||{}),fo=feelOk(c.sw.type||"L",true);
+      if(!c.price||c.price>WZ.budget||!fo)return;
+      const th=c.theme,
       cf=colFit([[c.caseColor,.5],[th.alpha,.3],[th.mod,.2]]),bf=budgetFit(c.price/WZ.budget),pop=POPULAR_SW.has(swKey(c.sw)),metal=["alu","ecoat","brass"].includes(c.material);
       const sc=3.2*cf+1.6*bf+2*fo+(c.priceX?.25:0)+(c.sw.v?.15:0)+(metal&&WZ.budget>=110?.3:0)+(pop?.2:0);
       const why=[];if(wzTarget()&&cf>.72)why.push("muy cerca del color que pediste");else if(wzTarget()&&cf>.5)why.push("tonos parecidos a los que pediste");
       if(bf>.8)why.push(`aprovecha el ${Math.round(c.price/WZ.budget*100)} % del presupuesto`);else if(c.price<WZ.budget*.6)why.push(`te sobran ~${fmtE(WZ.budget-c.price)}`);
       if(fo===1)why.push(WZ.feel==="tactil"?"switch táctil de verdad":"switch lineal");if(metal)why.push("carcasa metálica");if(c.priceX)why.push("precio comprobado");if(pop)why.push("switch de los más vendidos");
-      out.push({kind:"pre",i,vi:v?vi-1:undefined,sc,grp:"p"+i,brand:b,size:c.size,total:c.price,name:`${b} ${m}${v?` (${v.n})`:""}`,why,
+      out.push({kind:"pre",i,vi:v?vi:undefined,sc,grp:"p"+i,brand:b,size:c.size,total:c.price,name:`${b} ${m}${v?` (${v.n})`:""}`,why,
         lines:[`Teclado de serie ${c.priceX?"":"aprox. "}${fmtE(c.price)}`,`${SIZES[c.size].l} · ${MATERIALS[c.material].n} · ${c.themeName}`,`Switches: ${c.sw.brand} ${c.sw.name} (${TYPES[c.sw.type]||"lineal"})`]})})});
-  return diverse(out,3)}
+  return out}
+function wzPrebuilt(){return diverse(wzPrebuiltCandidates(),3)}
 function wzBestTheme(caseHex){const all=THEMES.concat(GMK),t=wzTarget();
   let best=all[0],bs=-1;for(const th of all){const s2=t?1-colDist(th[1].alpha,t)*.7-colDist(th[1].mod,t)*.3:harmony(th[1],caseHex)+(th[0]==="Carbón"?.05:0);if(s2>bs){bs=s2;best=th}}return best}
 // keycaps con precio: packs de AliExpress con precio real; los GMK de la lista se cuentan como clon de calidad; los temas básicos según presupuesto
