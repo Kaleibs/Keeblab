@@ -424,7 +424,7 @@ function keyVoice(id,stab,iso){
 // El perfil no modifica la velocidad de la muestra del switch. Las keycaps altas y gruesas
 // (SA, MT3, XDA) radian más energía modal que las bajas, además de durar más.
 const CAP_SOUND={
-  low:[1760,3.8,.24,.89], mog:[985,9.3,.55,1],
+  asa:[943,10.6,.59,.9], low:[1760,3.8,.24,.89], mog:[985,9.3,.55,1],
   cherry:[1190, 6.0,.38,1.00], oem:[1070, 8.3,.48,.96],
   xda:   [ 960,12.0,.70, .85], dsa:[1360, 4.7,.33,1.09],
   sa:    [ 680,20.0,.95, .76], mt3:[ 745,15.8,.82,.80],
@@ -600,7 +600,7 @@ function buildOf(state){
 // Posición normalizada de cada tecla dentro de su distribución.
 const keyPlaces=new Map();
 function keyPlace(state,id,iso){
-  const tag=[state.size,iso,rainy75(state),NEW_BOARDS.get(state.caseModel)?.layout,state.look?.scr].join("/");
+  const tag=[state.size,iso,rainy75(state),keyBlocks(state)?.layout,state.caseModel==="Yunzii AL66",state.look?.scr].join("/");
   let map=keyPlaces.get(tag);
   if(!map){
     map=new Map();

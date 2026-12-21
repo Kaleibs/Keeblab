@@ -35,15 +35,32 @@
      dispose3D(g)
    })
  }
- for(const [name,info] of NEW_BOARDS){
-   const state=states.find(s=>s.caseModel===name);
+ counts.variants=0;
+ const visited=new Set();
+ for(const [i,[brand,model,cfg]] of PRESETS.entries())for(let j=0;j<(cfg.vars?.length||1);j++){
+   const name=brand+" "+model,state=presetState(i,j,DEFAULT),info=keyBlocks(state);
+   counts.variants++;
+   const restored=decodeState(encodeState(state));
+   for(const prop of ["profile","legendPos","capMat","caseColor","legStyle"])
+     if(restored[prop]!==state[prop])throw Error(name+" "+prop);
+   if(STOCK_SHELLS[name]){
+     const g=caseGeom(state),spec=SPECS[name];
+     if(Math.abs(g.w-spec.w)>.01||Math.abs(g.d-spec.d)>.01)throw Error(name+" envelope");
+   }
    for(const iso of [false,true])withSt({...state,std:iso?"iso":"ansi"},()=>{
      const keys=buildLayout(st.size,iso).keys.filter(k=>!k.dev);
+     if(!iso&&FACTORY_BLOCKS.has(name)&&keys.length!==info.keys)throw Error(name+" key count "+keys.length);
+     if(!iso&&name==="Yunzii AL66"&&keys.length!==66)throw Error("AL66");
      const ys=[...new Set(keys.map(k=>k.y))].sort((a,b)=>a-b);
      for(const k of keys){
-       const row=sculptedRow(k.y,ys,info.layout);
+       const row=sculptedRow(k.y,ys,info?.layout);
        if(row<0||row>5)throw Error(name+" row "+row);
        const {geo}=cachedCap(k,row);
+       const colors=capColors(k);
+       if(!colors.cap||!colors.leg)throw Error(name+" colours "+k.id);
+       keyLegend(k);
+       if(visited.has(geo.uuid))continue;
+       visited.add(geo.uuid);
        if(!geo.attributes.position.array.every(Number.isFinite))throw Error(name+" key "+k.id)
      }
    })

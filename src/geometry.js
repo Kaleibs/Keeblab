@@ -555,7 +555,7 @@ function buildModel(){
   deck.position.set(0,hF,zF);deck.rotation.x=a;G.add(deck);
   const ys=[...new Set(keys.map(k=>k.y))].sort((p,q)=>p-q);
   // An offset arrow cluster is not an extra sculpted keycap row.
-  const layout=NEW_BOARDS.get(st.caseModel);
+  const layout=keyBlocks(st);
   const splitRows=layout?.size===st.size&&layout.layout;
   const rowOf=y=>sculptedRow(y,ys,splitRows);
   const sideM=new Map();
@@ -575,7 +575,7 @@ function buildModel(){
         const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),lm);m.position.set(x,-well-.17,zc+z);deck.add(m)});
       const pl=new THREE.PointLight(0xb98cff,.6,cw);pl.position.set(0,.25,0);G.add(pl)}
   }
-  if(rainy75(st)||splitRows){
+  if(st.caseModel==="Yunzii AL66"&&st.size==="65k"||rainy75(st)||splitRows){
     // Puentes de aluminio entre los bloques de función, navegación y cursores.
     const rib=(x,y,w,d)=>{
       const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(rrShape(w,d,Math.min(.045,w*.3)),{
@@ -585,15 +585,20 @@ function buildModel(){
       mesh.position.set(-cw/2+pad+x+w/2,-well,(-cd/2+padT+y+d/2-zF)/Math.cos(a));
       mesh.castShadow=mesh.receiveShadow=true;deck.add(mesh)
     };
+    if(st.caseModel==="Yunzii AL66"&&st.size==="65k")rib(15.04,3.04,.94,.92);
+    else {
     if(splitRows){
       rib(1.045,0,.16,1);rib(5.295,0,.16,1);rib(9.545,0,.16,1);
       if(splitRows==="split80")rib(13.79,0,W-13.79,1);
+      if(splitRows==="dial80")rib(13.79,0,1.29,1);
+      if(splitRows==="dial81"||splitRows==="lcd80")rib(13.79,0,.17,1);
       if(splitRows==="knob81")rib(13.79,0,.91,1);
       if(W>16.2)rib(16.16,1.19,W-16.16,H-1.19)
     }else{
       rib(1.05,0,.4,1);rib(5.55,0,.15,1);rib(9.8,0,.15,1);rib(14.05,0,1.025,1)
     }
     rib(0,1.055,W,.14);rib(15.17,4.3,.93,1);rib(13.04,4.31,1.03,.88)
+    }
   }
   const parts={keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl};
   K3.parts=sw&&!K3.cmp?parts:null;

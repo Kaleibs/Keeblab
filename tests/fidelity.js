@@ -21,6 +21,9 @@
     for(const a of g.keys)for(const b of g.keys)if(a!==b)
       check(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,"overlap "+name+" "+a.id+"/"+b.id);
   }
+  check(model("5075B Plus").profile==="asa","Akko ASA");
+  const idx=PRESETS.findIndex(p=>p[1]==="3068B Plus");
+  check(presetState(idx,0,DEFAULT).profile==="cherry"&&presetState(idx,1,DEFAULT).profile==="asa","3068 revisions");
   const rainy=model("Rainy 75 Standard"),he=model("60HE");
   const errors=(s,v)=>physicalFit(s,v).rows.filter(r=>r.level==="error").map(r=>r.id);
   check(!errors(rainy,{space:6.25,rshift:1.75}).length,"stock Rainy");
