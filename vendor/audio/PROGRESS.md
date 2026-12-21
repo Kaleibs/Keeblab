@@ -210,5 +210,14 @@ Rama `feat/acoustic-engine-v2` desde `040cdd7` (main tras la PR #4). Sin desplie
 
 - Akko 5075 V5 TMR (Glassy Carbon Fiber Black): keycaps negras de doble inyección con textura de fibra de carbono, perfil Cherry y leyendas laterales retroiluminadas, según la página oficial de Akko. La textura no se dibuja.
 - Glorious GMMK 3 HE y GMMK 3 Pro HE 75%: keycaps GPBT negras de doble inyección con leyendas retroiluminadas arriba (página oficial de Glorious): set gaming con las leyendas retroiluminadas.
-- Las tiendas de ATK, Attack Shark y MonsGeek bloquean la lectura automática (429). Esos modelos siguen pendientes de revisar a mano con el navegador.
+- Las tiendas de ATK, Attack Shark y MonsGeek bloquean el lector automático (429), así que se revisaron con el navegador integrado, con las fotos y los datos de producto de sus tiendas oficiales:
+  - ATK Edge 75 HE (Obsidian Black): alfas y espacio blancos, modificadores negros, y Esc y Enter rojos.
+  - ATK RS7 V3: tapas de PBT con laterales de PC (pudding) y modificadores de PC transparente, que se representan ahumados sobre la carcasa negra.
+  - ATK RS7 Turbo: tapas negras con laterales translúcidos (pudding) y rótulos gaming.
+  - ATK RS8 Air y Neo, RS6+ y RS6 V2: ya coincidían con alguna de sus versiones de serie; no se cambian.
+  - Attack Shark X85 (Negro degradado): PBT de perfil Cherry con leyendas laterales y degradado de blanco a negro por filas. Para eso los teclados de serie pueden fijar ahora un degradado (`grad`), que antes se ponía siempre a cero.
+  - Attack Shark X68 HE (Negro): PBT negro retroiluminado con rótulos gaming.
+  - MonsGeek M1 V5 HE y M3 V5 HE (Black Transparent): keycaps negras translúcidas de PC con leyendas impresas arriba. Esto resuelve la duda de la tanda 9b.
+- Keycaps translúcidas (`JEL`): un plástico tintado oscuro deja pasar menos luz. El brillo del RGB y la transparencia ahora dependen del tono de la keycap; las claras no cambian.
+- Pruebas: smoke en index.html y dist, OK. Revisión en 3D del X85, el Edge 75 HE, el RS7 V3, el M3 V5 HE y el RS8 Neo, sin errores en la consola. La acústica completa sigue pendiente de un equipo sin carga.
 
