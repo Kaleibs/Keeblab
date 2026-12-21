@@ -79,3 +79,11 @@ Se incorporan doce juegos de medidas. El total pasa a 21 modelos con nuevas cota
 [BlackWidow V4 75 %](razer-v4.jpg) · [Halo75 V2](halo75.jpg). Las imágenes son capturas de la aplicación. La documentación sirve para determinar proporciones, recuentos y controles. No se ha hecho una comparación fotográfica píxel a píxel.
 
 Pasaron las pruebas de modelos, audio y fidelidad con 137 combinaciones, 28 artesanas y 197 switches. El siguiente paso es cotejar las filas de navegación en Evo75 y EG75, los rodillos de los modelos de tamaño completo y las leyendas secundarias de los compactos.
+
+## 8. Verificación de la segunda compilación
+
+Se regeneraron ambas salidas tras incorporar las doce carcasas. Se volvieron a comprobar los seis archivos comprimidos, la geometría, los iconos y las pruebas acústicas. Además de los cuatro casos anteriores, la prueba 2D y 3D de Chromium incluye el BlackWidow V4 75 % en escritorio ES (ISO, 82 teclas y grupo de rodillo) y el Halo75 V2 en móvil emulado EN (83 teclas, mSA y leyendas centradas). Los seis casos pasaron.
+
+La prueba tests/stock-audio.py genera ahora también la pulsación y liberación de una letra, Espacio, Enter ANSI, Enter ISO y Retroceso para las 137 configuraciones de fábrica. Pasaron 1370 señales a 48 kHz, sin valores inválidos, silencios ni coincidencias de la pulsación con su retorno. Los picos están entre 0,0184 y 0,9200. La regeneración desde el último index.html produjo el mismo WAV y los mismos CSV de alineación y comparación, comprobados por SHA-256. El tono real, los colores y los detalles de cada tirada siguen sujetos a las limitaciones anotadas en las secciones anteriores.
+
+Para retomar, consultar el [inventario](stock.md) y el [índice de fuentes](contraste.md). Revisar primero Evo75, EG75 y los 87 modelos con dimensiones de plantilla. Guardar las referencias y diferenciar medidas documentadas de estimaciones. Continuar en la rama sin desplegar.

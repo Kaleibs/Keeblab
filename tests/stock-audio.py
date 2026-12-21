@@ -10,6 +10,26 @@ page=browser.new_page()
 page.goto(Path("index.html").resolve().as_uri())
 ev=page.evaluate
 ev("loadStrikes()")
+print("Factory variants, sounds, min/max peak", ev("""()=>{
+ const ctx=new OfflineAudioContext(1,1,48000);
+ let variants=0,n=0;
+ const peaks=[];
+ for(let [i,entry] of PRESETS.entries())for(let v=0;v<(entry[2].vars?.length||1);v++){
+  const state=presetState(i,v,DEFAULT);
+  variants++;
+  for(const kind of [0,"space","enterAnsi","enterIso","bksp"]){
+   let prev;
+   for(const up of [false,true]){
+    const x=keyBuffer(ctx,state,kind,up,0,1).getChannelData(0);
+    if(!x.every(t=>Number.isFinite(t)&&Math.abs(t)<.921)||!x.some(t=>Math.abs(t)>.001))throw Error(state.name+" "+kind+" "+up);
+    if(up&&!x.some((t,k)=>Math.abs(t-prev[k])>.001))throw Error("identical "+state.name);
+    peaks.push(Math.max(...x.map(Math.abs)));
+    prev=x;n++
+   }
+  }
+ }
+ return [variants,n,Math.min(...peaks),Math.max(...peaks)]
+}"""))
 result=ev("""()=>{
   const sr=24000,ctx=new OfflineAudioContext(1,1,sr);
   const preset=presetState(PRESETS.findIndex(p=>p[1]==="5075B Plus"),0,DEFAULT);
