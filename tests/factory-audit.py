@@ -39,6 +39,19 @@ with sync_playwright() as pw:
       const a=buildLayout(rapid.size,false,rapid),b=withSt(rapid,()=>buildLayout(rapid.size,false));
       if(JSON.stringify(a)!==JSON.stringify(b)||!a.keys.some(k=>k.id==="screen")||keyCount(a.keys)!==84)
         throw Error("inactive PRO X2 RAPID display");
+      const k100=idx("Corsair","K100 RGB");
+      for(const [v,platform] of [[0,"optical"],[1,"mx"]]){
+        const s=presetState(k100,v,{...DEFAULT,std:"iso",lang:"es"});
+        const {keys}=buildLayout(s.size,false,s),g=caseGeom(s);
+        const rail=keys.filter(k=>k.id.startsWith("macro"));
+        if(s.plat!==platform||s.std!=="ansi"||s.lang!=="en"||keyCount(keys)!==110||rail.length!==6||
+           rail.some((k,i)=>k.x!==0||legendFor(k.id,"en",false).m!=="G"+(i+1))||
+           keys.filter(k=>!rail.includes(k)).some(k=>k.x<=1)||
+           Math.abs(g.w-470)>.1||Math.abs(g.d-166)>.1)
+          throw Error("K100 US "+platform);
+        if(buildLayout(s.size,false,{...s,customBase:true}).keys.some(k=>k.id.startsWith("macro")))
+          throw Error("K100 macro rail leaked into generic build");
+      }
       const akko=presetState(idx("Akko","5075B Plus"),0,DEFAULT);
       if(!stockAppearance(akko)||stockAppearance({...akko,profile:"sa"})||
           stockAppearance({...akko,theme:{...akko.theme,alpha:"#abcdef"}}))

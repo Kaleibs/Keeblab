@@ -23,7 +23,8 @@ with sync_playwright() as pw:
                                       (True,'en','K556 Devarajas',False), (False,'es','Gungnyr TKL Pro',True),
                                       (True,'en','QL75',True), (False,'es','5075 V5 TMR',False),
                                       (True,'es','MK80',False), (False,'en','M1 V5 HE',True),
-                                      (True,'en','Serike V2 TKL',True), (False,'es','Serike V2 Ivory',False), (True,'es','X85',True)]:
+                                      (True,'en','Serike V2 TKL',True), (False,'es','Serike V2 Ivory',False), (True,'es','X85',True),
+                                      (False,'es','K100 RGB',False), (True,'en','K100 RGB',True)]:
         options = dict(pw.devices['iPhone 13']) if mobile else dict(viewport=dict(width=1152,height=760))
         page = browser.new_page(**{**options, 'device_scale_factor':1, 'reduced_motion':'reduce'})
         page.on('pageerror', lambda e: errors.append(str(e)))
@@ -40,6 +41,7 @@ with sync_playwright() as pw:
           if(st.mode!=="2d"||!document.querySelector("#kb [data-id='enter']"))throw Error(name);
           if(name.startsWith("Serike")&&(!document.querySelector("#kb [data-id='semicolon']")?.textContent.includes("Ñ")||
              !buildLayout(st.size,true).keys.some(k=>k.id==="enter"&&k.iso)))throw Error("factory ISO ES");
+          if(name==="K100 RGB"&&!document.querySelector("#kb [data-id='macro6']")?.textContent.includes("G6"))throw Error("K100 macro legends");
           if(name==="QL75"&&Number(document.querySelector("#kb [data-id='a'] rect").getAttribute("rx"))<22)throw Error("round 2D key");
           st.mode="3d";render();return n
         }""",name)
@@ -52,6 +54,15 @@ with sync_playwright() as pw:
         }""",count),name
         if name.startswith('Serike'):
             assert count == (85 if name.endswith('TKL') else 105)
+        if name == 'K100 RGB':
+            assert count == 110 and page.evaluate('st.plat==="optical"')
+            page.evaluate("applyPreset(PRESETS.findIndex(p=>p[1]==='K100 RGB'),1)")
+            page.wait_for_function('!K3.pending&&!K3.asm&&!K3.anim',timeout=30000)
+            assert page.evaluate("""() => {
+              const ids=new Set();
+              K3.group.traverse(o=>{if(o.userData.kid?.startsWith("macro"))ids.add(o.userData.kid)});
+              return st.plat==="mx"&&ids.size===6
+            }""")
         if name == 'X85':
             assert count == 81 and page.evaluate('st.std==="ansi"&&st.lang==="en"')
         if name == 'QL75':

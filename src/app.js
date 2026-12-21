@@ -438,7 +438,7 @@ function legendFor(id,lang,iso){
   if(ARROWS[id])return{t:"arrow",m:ARROWS[id]};
   if(id==="space")return null;
   if(/^[a-z]$/.test(id))return{t:"letter",b:id.toUpperCase(),a:(lang==="es"&&id==="e")?"€":""};
-  if(/^f\d{1,2}$/.test(id))return{t:"mod",m:id.toUpperCase()};
+  if(/^f\d{1,2}$/.test(id)||/^macro[1-6]$/.test(id))return{t:"mod",m:id.startsWith("macro")?"G"+id.slice(5):id.toUpperCase()};
   if(KP[id]!==undefined)return /\d/.test(KP[id])?{t:"letter",b:KP[id],a:""}:{t:"sym",b:KP[id],s:"",a:""};
   const tbl=lang==="es"?ES:(iso?UK:US);
   if(tbl[id]){const [b,s="",a=""]=tbl[id];if(!s&&/^[A-ZÑÇ]$/.test(b))return{t:"letter",b,a};return{t:"sym",b,s,a}}
@@ -726,7 +726,8 @@ function buildLayout(size,iso,board=st){
     const compactRow=(size==="tkl"&&["Keychron K8","Redragon K552 Kumara","Newskill Gungnyr TKL Pro"].includes(model))||
       (size==="100"&&model==="Redragon K556 Devarajas");
     const mk80=size==="tkl"&&["Mars Gaming MK80","Mars Gaming MK80 Blanco"].includes(model);
-    const y=mk80?1:compactRow||serike?1.125:1.5;
+    const k100=size==="100"&&model==="Corsair K100 RGB"&&!board.customBase;
+    const y=mk80?1:compactRow||serike||k100?1.125:1.5;
     alpha4(k,0,y,iso,2.75);
     R(k,y+4,0,serike||serikeFull?BOT_FULL.map(key=>key[0]==="rwin"?["fn",key[1]]:key):BOT_FULL);
     if(col){R(k,y,15.25,[["ins"],["home"]]);R(k,y+1,15.25,[["del"],["end"]])}
@@ -750,6 +751,13 @@ function buildLayout(size,iso,board=st){
       R(k,y+2,x,[["kp4"],["kp5"],["kp6"]]);
       R(k,y+3,x,[["kp1"],["kp2"],["kp3"],["kpenter",1,2]]);
       R(k,y+4,x,[["kp0",2],["kpdot"]]);W=x+4}
+    if(k100){
+      // Six G-keys align with the physical rows in Corsair's ANSI manual.
+      const rail=1.35;
+      for(const key of k)key.x+=rail;
+      [0,y,y+1,y+2,y+3,y+4].forEach((row,i)=>R(k,row,0,[["macro"+(i+1)]]));
+      W+=rail;
+    }
   }
   else if(size==="40"){
     R(k,0,0,[["esc"],...[..."qwertyuiop"].map(c=>[c]),["bksp",1.75]]);
@@ -850,7 +858,7 @@ const PRESETS=[
   ["Royal Kludge","RK61",{look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"sharp","f":0,"a":0,"k":"u"},lookInfo:"Colores negro y blanco con cable a juego; sin patas plegables, ángulo fijo ligero.",price:45,priceX:0,size:"60",material:"abs",caseColor:"#eeeeee",sw:SWX("Royal Kludge","Brown de serie","T"),theme:TH_GAME_W,themeName:"Blanco de serie",profile:"oem",capMat:"ABS",legStyle:"shine",floating:true,rgb:true,rgbMode:"solid",rgbColor:"#3d7bff",info:"La versión blanca trae luz azul de un color; la RGB es otra referencia."}],
   ["Royal Kludge","RK84",{look:{"b":"none","bs":"black","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"Carcasa de plástico blanco con logo Royal Kludge negro; en la trasera USB-C + 2 USB-A; interruptor de encendido, selector BT/2.4 GHz y hueco del dongle en la base; patas magnéticas añadibles (+9.5 mm); ~44 mm de grosor; ",price:65,priceX:0,size:"75",material:"abs",caseColor:"#eeeeee",sw:SWX("Royal Kludge","Brown de serie","T"),theme:TH_GAME_W,themeName:"Blanco de serie",profile:"oem",capMat:"ABS",legStyle:"shine",rgb:true,info:"Marco superior desmontable."}],
   ["Logitech","G PRO X 60",Object.assign({},GAME,{ks:"logi",look:{"b":"front","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":2,"ind":"none","e":"sharp","f":0,"a":0,"k":"bit"},lookInfo:"Logo 'PRO' moldeado en el borde frontal; sin bisel alrededor; ESC blanca con logo G plateado; rueda de volumen en el lateral izquierdo; interruptor de modo juego en el lateral derecho; en el borde superior botones con LE",price:145,priceX:1,size:"60",material:"abs",caseColor:"#1f2023",sw:SWX("Logitech","GX Optical Tactile","T"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT",floating:true,keyOv:{esc:{cap:"#f1f1f1",leg:"#a8acb2",txt:"G"}},info:"Esc blanca con logo G; rueda de volumen en el lateral izquierdo."})],
-  ["Corsair","K100 RGB",Object.assign({},GAME,{ks:"gaming",look:{"b":"none","bs":"light","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"LightEdge de 44 zonas (barra de luz), logo de 'velas' iluminado, rueda de control iCUE de 8 zonas, 6 teclas G a la izquierda, teclas multimedia dedicadas, reposamuñecas y passthrough USB 2.0.",price:230,priceX:0,size:"100",material:"alu",caseColor:"#1f2023",sw:SWX("Corsair","OPX óptico de serie"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT",floating:true,media:true,wrist:true,sideLight:true,info:"Rueda iCUE y 6 teclas G de macros a la izquierda (no representadas)."})],
+  ["Corsair","K100 RGB",Object.assign({},GAME,{ks:"gaming",look:{"b":"none","bs":"light","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"LightEdge de 44 zonas (barra de luz), logo de 'velas' iluminado, rueda de control iCUE de 8 zonas, 6 teclas G a la izquierda, teclas multimedia dedicadas, reposamuñecas y passthrough USB 2.0.",price:230,priceX:0,size:"100",material:"alu",caseColor:"#1f2023",sw:SWX("Corsair","OPX óptico de serie"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT",floating:true,media:true,wrist:true,sideLight:true,info:"Seis teclas G a la izquierda; los controles iCUE no se simulan."})],
   ["Razer","Huntsman V3 Pro TKL",Object.assign({},GAME,{ks:"razer",look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":0,"k":"e"},lookInfo:"Placa superior de aluminio cepillado con bordes biselados; dial multifunción y dos botones negros arriba a la derecha; carcasa de plástico; reposamuñecas magnético de polipiel; 2 juegos de patas (3 ángulos).",price:211,priceX:1,size:"tklk",material:"alu",caseColor:"#1f2023",sw:swOf("Razer","Analog Optical"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT",floating:true,wrist:true})],
   ["Glorious","GMMK 3 Pro 75%",Object.assign({},GAME,{ks:"gaming",look:{"b":"none","bs":"silver","bt":"","u":"center","w":"none","wf":"mirror","t":2,"ind":"none","e":"auto","f":0,"a":0,"k":"t"},lookInfo:"Datos de la versión HE (mismo chasis): knob de volumen arriba a la derecha con un acento brillante muy reflectante al lado; en la trasera USB-C, selector macOS/Windows de 2 posiciones y selector de perfil de 3 posiciones",price:250,priceX:0,size:"75k",material:"alu",caseColor:"#1e1f22",sw:swOf("Glorious","Fox"),theme:TH_GAME,themeName:"Negro de serie",capMat:"PBT",sideLight:true})],
   ["Leopold","FC900R",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"Carcasa negra de plástico grueso mate; canales de cable a ambos lados; 6 pies de goma (4 en la base y 2 en las patas); DIP switches hundidos en la base; la versión probada lleva keycaps amarillo/azul.",price:140,priceX:0,size:"100",material:"abs",caseColor:"#1f1f21",sw:swOf("Cherry","MX Brown"),theme:TH("#1d1e21","#e6e6e6","#1d1e21","#e6e6e6","#1d1e21","#e6e6e6"),themeName:"Negro de serie",profile:"cherry",capMat:"PBT",info:"Sin retroiluminación. Switch Cherry a elegir al comprar."}],
@@ -1217,6 +1225,10 @@ const kbVariants=(options,switches,extra={})=>options.flatMap(([label,palette])=
   const k65=PRESETS.find(p=>p[0]==="Corsair"&&p[1]==="K65 RGB MINI")[2];
   const mxred=factorySwitch("Cherry","MX Red"),speed=factorySwitch("Cherry","MX Speed Silver"),
     silent=factorySwitch("Cherry","MX Silent Red","SL");
+  const k100=PRESETS.find(p=>p[0]==="Corsair"&&p[1]==="K100 RGB")[2];
+  const opx=stockSw("Corsair","OPX óptico de serie","L",{force:45,pre:1,travel:3.2,stem:"#dedee4"});
+  auditedStock("Corsair K100 RGB","https://help.corsair.com/hc/en-us/articles/360050111132-Product-information-K100-RGB-Gaming-Keyboard",
+    kbVariants([["Black US",[k100.caseColor,k100.theme]]],[opx,speed],STOCK_ANSI));
   auditedStock("Corsair K65 RGB MINI","https://www.corsair.com/ww/en/p/keyboards/ch-9194010-es/k65-rgb-mini-60-mechanical-gaming-keyboard-cherry-mx-red-black-es-ch-9194010-es",[
     ...kbVariants([["Black US",[k65.caseColor,k65.theme]]],[speed,mxred,silent],STOCK_ANSI),
     factoryRow("Black ES",[k65.caseColor,k65.theme],mxred,{std:"iso",lang:"es"}),
@@ -2923,7 +2935,7 @@ for(const [model,w,d,h,url] of [
   ["Gamakay TK75 Pro",318,140,null,"https://www.youtube.com/watch?v=zm90bIdtX6g"],
   ["AULA F75 Max",327.69,143.17,null,"https://www.aulastar.com/uploads/soft/20250611/1-250611111S4c8.pdf#page=3"],
   ["Royal Kludge RK84",315,125,null,"https://rkgamingstore.com/collections/rk84/products/rk84-wired-mechanical-keyboard"],
-  ["Corsair K100 RGB",470,166,null,"https://fichastecnicas.pchmayoreo.com/840006621935-C.pdf#page=3"],
+  ["Corsair K100 RGB",470,166,38,"https://www.corsair.com/us/en/p/keyboards/ch-912a01a-na/k100-rgb-optical-mechanical-gaming-keyboard-corsair-opx-switch-black-ch-912a01a-na"],
   ["Razer Huntsman V3 Pro TKL",363,139,null,"https://dl.razerzone.com/master-guides/RazerSynapse3/HUNTSMANV3PROTENKEYLESS-00000679-es.pdf#page=7"],
   ["Glorious GMMK 3 Pro 75%",338,152,null,"https://www.gloriousgaming.com/en-eu/pages/guide-gmmk-3-pro"],
   ["Leopold FC900R",440,140,null,"https://watchmono.com/blog-entry-4841.html"],
