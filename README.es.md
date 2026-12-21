@@ -4,7 +4,19 @@
 
 Diseña tu teclado mecánico en 2D, comprueba cómo queda en 3D y compara dos configuraciones antes de comprar las piezas. Puedes empezar por el asistente de presupuesto, elegir un teclado de serie o montar uno desde cero.
 
-**78 teclados de serie · 50 kits · 194 switches · 82 opciones de keycaps · 32 diseños de artisans**
+**118 teclados de serie · 140 variantes · 52 kits · 197 switches · 32 diseños de artisan**
+
+## Novedades del 21 de diciembre de 2026
+
+Las carcasas de 85 modelos usan medidas de referencia. Otros 10 conservan ajustes anteriores y 23 usan dimensiones genéricas. El [inventario por variante](docs/stock.md) recoge los colores, materiales, leyendas y perfiles por fila. Consulta las [fuentes](docs/referencias2.md) y los [resultados de las pruebas](docs/segunda-pasada.md).
+
+| Yunzii AL71 Silver | Weikav EG75 White / Orange |
+|---|---|
+| ![AL71](docs/al71-pass2.jpg) | ![EG75](docs/eg75-pass2.jpg) |
+| Pudding con RGB · [ver sin luz](docs/off-pass2.jpg) | Artisan de resina y esmalte |
+| ![Pudding](docs/pudding-pass2.jpg) | ![Luna, Sakura y Gatito](docs/art-pass2.jpg) |
+
+Escucha [seis switches en el mismo montaje](vendor/audio/Studio-ASA.wav) o [compara la muestra Cherry PBT con la simulación](vendor/audio/Cherry-PBT-AB.wav). En cada grupo suenan primero la pulsación y el retorno del banco y luego los del simulador. Los niveles están igualados para comparar el timbre.
 
 ## Prueba los switches con sonido
 
@@ -16,7 +28,7 @@ La misma secuencia de teclas, primero con las keycaps puestas y después con los
 
 En **3D → Switches → Detalle**, activa **Sonido**. Escribe con tu teclado o toca un switch para ver cómo baja y vuelve a su posición. También puedes pulsar **Escuchar** en la ficha del switch o activar el sonido en el probador de teclado.
 
-El motor usa 33 pulsaciones Cherry y 14 bancos adicionales con muestras de pulsación y retorno. La ficha distingue las grabaciones de las simulaciones. Por ejemplo, el Razer Green se grabó en un BlackWidow Elite. El sonido de los Yunzii AL80 y Akko 5075B Plus se aproxima a partir de otras muestras. [Fuentes y licencias](vendor/audio/README.md).
+El motor usa 33 pulsaciones Cherry y 17 bancos de switches y 8 específicos de material con muestras de pulsación y retorno. La ficha distingue las grabaciones de las simulaciones. Por ejemplo, el Razer Green se grabó en un BlackWidow Elite. El sonido de los Yunzii AL80 y Akko 5075B Plus se aproxima a partir de otras muestras. [Fuentes y licencias](vendor/audio/README.md).
 
 [Escucha Cherry, XDA y SA](vendor/audio/Cherry-XDA-SA.wav) en el mismo Akko 5075B Plus simulado. Los bloques empiezan en los segundos 0, 3 y 6. Cada uno incluye dos golpes normales, Espacio, Enter ANSI, Enter ISO y Retroceso. [Vídeos de referencia y variantes](vendor/audio/REFERENCES.md) · [Pruebas de audio](vendor/audio/PROGRESS.md).
 
@@ -63,10 +75,10 @@ La interfaz funciona en móvil y escritorio. Usa **ES / EN** o añade `?lang=es`
 - **Asistente** (sale la primera vez y con el botón 🧭 Asistente): "¿Qué quieres hacer hoy?" → mirar una build pre-hecha o hacer la tuya; luego presupuesto, colores y táctil/lineal, y prepara el teclado (o te da 3 opciones) sin pasarse del presupuesto. En la build propia suma kit + switches + stabs + keycaps aproximadas.
 - Tamaños: 100%, TKL, 75%, 65%, 60%, 40%, **65/75%/TKL/96% + rueda**, **75% + pantalla** (estilo Ajazz AK820 Pro / Yunzii AL80) y **98% + pantalla**, con rueda metálica. La pantalla puede mostrar reloj, el nombre del build, una imagen tuya o ir apagada · ISO/ANSI · leyendas en español o inglés (UK en ISO, US en ANSI) · **subleyenda japonesa** (hiragana en posición JIS, como los kits Gaijin/Hiragana de GMK Red Samurai): latín + kana o solo kana, en 2D y 3D, con una fuente japonesa incluida (subset de Noto Sans CJK JP, licencia OFL) y color propio para el kana (p. ej. rojo).
 - Carcasa: material/acabado + 16 colores o uno personalizado.
-- 194 switches para montar (incluye MMD Vivian V2, Wuque WS Morandi, Keygeek Y2, Gateron Baby Kangaroo 2.0, Gateron x Sillyworks Type R, TTC Silent Frozen V2, Akko Penguin Silent, Gateron Magnetic Jade Pro y TTC KOM POM) con filtro por tipo, marca y buscador; 167 contrastados (✓). Los switches propietarios de marcas comerciales (Razer, Logitech, Corsair, SteelSeries…) ya no salen en la lista: solo vienen montados en su teclado. **Compatibilidad**: cada teclado tiene su PCB (MX mecánico, magnético Hall effect, óptico propietario o EC) y solo deja elegir switches que funcionan en él. Botón **🔊 Sonido** para oír cada switch en YouTube.
+- 197 switches para montar (incluye MMD Vivian V2, Wuque WS Morandi, Keygeek Y2, Gateron Baby Kangaroo 2.0, Gateron x Sillyworks Type R, TTC Silent Frozen V2, Akko Penguin Silent, Gateron Magnetic Jade Pro y TTC KOM POM) con filtro por tipo, marca y buscador; 167 contrastados (✓). Los switches propietarios de marcas comerciales (Razer, Logitech, Corsair, SteelSeries…) ya no salen en la lista: solo vienen montados en su teclado. **Compatibilidad**: cada teclado tiene su PCB (MX mecánico, magnético Hall effect, óptico propietario o EC) y solo deja elegir switches que funcionan en él. Botón **🔊 Sonido** para oír cada switch en YouTube.
 - **Stabs**: atornillados al PCB (screw-in), clip-in o de placa, con explicación de cada tipo y cuántos lleva el layout (2u y barra espaciadora). En la vista Switches se ven los tornillos o el anclaje a la placa.
-- **Teclados de marca**: 78 modelos de serie (incluye MonsGeek FUN60 Pro y FUN60 Ultra magnéticos, Gamakay TK75 Pro y LK75 y Royal Kludge R75, todos hot-swap) (Krom, Tempest, Trust, MonsGeek, NuPhy, Yunzii, Glorious, Akko, Corsair, Razer, Logitech, Mars Gaming, Newskill, Redragon, Keychron, Ajazz, Ducky, HyperX, SteelSeries, Wooting, ASUS ROG, Epomaker, AULA, Royal Kludge, Leopold, Varmilo) para cargar y modificar. Los que se venden en varios colores lo enseñan con **Color de serie** (p. ej. AULA F75 Max en negro side-printed, blanco side-printed, Glacier Blue o blanco y azul). Cada uno carga sus keycaps de serie (colores, teclas de acento como la Esc naranja de Keychron o el Enter rojo de NuPhy, PBT/ABS, leyendas retroiluminadas o impresas, perfil) y lo característico de la carcasa: teclas flotantes, multimedia con rueda, luces laterales, reposamuñecas, tipo de luz (arcoíris, por filas, de un color o sin luz). Colores aproximados a partir de fichas oficiales, tiendas y reviews.
-- **Kits (barebones)**: 50 kits con todos sus datos (layout, material y acabado, colores, montaje, placas, PCB, conexión y batería, firmware, ángulo y peso, stabs, espumas y precio aproximado, con enlaces a las fuentes): Weikav Nut65/Lucky65/Nut75, Leobog Hi8, MonsGeek M2, Qwertykeys Neo60/QK80 MK2, Chilkey ND75, Wuque Zoom TKL Dyna, Zuoya GMK67/GMK81/GMK87, MonsGeek M1 V5/M1W/M3W/M5W/M7W, Akko MOD007, Leobog Hi75, KiiBOOM, Epomaker, Feker, CIDOO, KBDfans (Tofu65/Tofu60/KBD67 Lite/KBD75/Tiger Lite), Keychron (Q1 Max, Q2 Pro, Q3 Pro, V1 Max, Q5 Max, Q6 Max), GMMK Pro/3 Pro, Wuque Zoom65/Zoom75/Zoom98, Qwertykeys QK65/QK75N/Neo65/Neo80, Mode Sonnet/Envoy, Bakeneko65 y BM40. "Montar este kit" cambia carcasa, layout, color y stabs y mantiene tus switches y keycaps.
+- **Teclados de marca**: 118 modelos de serie (incluye MonsGeek FUN60 Pro y FUN60 Ultra magnéticos, Gamakay TK75 Pro y LK75 y Royal Kludge R75, todos hot-swap) (Krom, Tempest, Trust, MonsGeek, NuPhy, Yunzii, Glorious, Akko, Corsair, Razer, Logitech, Mars Gaming, Newskill, Redragon, Keychron, Ajazz, Ducky, HyperX, SteelSeries, Wooting, ASUS ROG, Epomaker, AULA, Royal Kludge, Leopold, Varmilo) para cargar y modificar. Los que se venden en varios colores lo enseñan con **Color de serie** (p. ej. AULA F75 Max en negro side-printed, blanco side-printed, Glacier Blue o blanco y azul). Cada uno carga sus keycaps de serie (colores, teclas de acento como la Esc naranja de Keychron o el Enter rojo de NuPhy, PBT/ABS, leyendas retroiluminadas o impresas, perfil) y lo característico de la carcasa: teclas flotantes, multimedia con rueda, luces laterales, reposamuñecas, tipo de luz (arcoíris, por filas, de un color o sin luz). Colores aproximados a partir de fichas oficiales, tiendas y reviews.
+- **Kits (barebones)**: 52 kits con todos sus datos (layout, material y acabado, colores, montaje, placas, PCB, conexión y batería, firmware, ángulo y peso, stabs, espumas y precio aproximado, con enlaces a las fuentes): Weikav Nut65/Lucky65/Nut75, Leobog Hi8, MonsGeek M2, Qwertykeys Neo60/QK80 MK2, Chilkey ND75, Wuque Zoom TKL Dyna, Zuoya GMK67/GMK81/GMK87, MonsGeek M1 V5/M1W/M3W/M5W/M7W, Akko MOD007, Leobog Hi75, KiiBOOM, Epomaker, Feker, CIDOO, KBDfans (Tofu65/Tofu60/KBD67 Lite/KBD75/Tiger Lite), Keychron (Q1 Max, Q2 Pro, Q3 Pro, V1 Max, Q5 Max, Q6 Max), GMMK Pro/3 Pro, Wuque Zoom65/Zoom75/Zoom98, Qwertykeys QK65/QK75N/Neo65/Neo80, Mode Sonnet/Envoy, Bakeneko65 y BM40. "Montar este kit" cambia carcasa, layout, color y stabs y mantiene tus switches y keycaps.
 - **Precios en euros** (nov. 2026, IVA incluido, tiendas de España/UE; "~" = estimado por serie): precio por switch y por el total que necesita el layout, teclados de marca, kits y juegos de stabs. La ficha calcula el **precio aproximado del build sin keycaps** (kit + switches + stabs si el kit no los trae, o el precio del teclado de serie).
 - **Modelos de stabs** con precio medio: Durock V2, TX AP (screw-in y clip-in), C³ Equalz V3, Owlab V3, WS V3.1, Gateron Ink, GMK, Zeal V2, Akko, Cherry clip-in y plate-mount, Everglide Panda V3, Gateron plate-mount V2.
 - **Pantallas en su sitio**: debajo de la rueda (Yunzii AL80), del tamaño de una tecla junto a las flechas (Ajazz AK820 Pro), rueda + pantalla (ROG Azoth), del tamaño de una tecla (AULA F75 Max), tele aparte encima (Epomaker RT100), TKL con pantalla (Apex Pro TKL, GMK87, QK80 MK2…).
@@ -187,14 +199,14 @@ Para depurar, ejecuta `npm run build:dev` y añade `?debug` a la URL para compro
 
 ## Rendimiento
 
-La versión de servidor en [dist/](dist/) carga unos **214 KB comprimidos** para el editor en español, más la fuente monoespaciada cuando se usa. Los recursos con nombre basado en su contenido se guardan en caché. El navegador revalida `index.html` (13 KB comprimidos) en cada visita.
+La versión de servidor en [dist/](dist/) carga unos **254 KB comprimidos** para el editor en español, más la fuente monoespaciada cuando se usa. Los recursos con nombre basado en su contenido se guardan en caché. El navegador revalida `index.html` (14 KB comprimidos) en cada visita.
 
 | Recurso | Cuándo se carga | Tamaño aprox. |
 | --- | --- | ---: |
 | Imágenes del asistente | Al abrir el asistente | 32 KB |
-| Traducción | Al usar inglés | 50 KB |
-| Three.js y geometría | Al entrar en 3D | 185 KB |
-| Muestras de audio | Al activar el sonido | 394 KB |
+| Traducción | Al usar inglés | 58 KB |
+| Three.js y geometría | Al entrar en 3D | 187 KB |
+| Muestras de audio | Al activar el sonido | 495 KB |
 | Caracteres japoneses | Al usarlos | 13 KB |
 
 El visor deja de dibujar cuando la escena está quieta. Si la GPU necesita margen, reduce la resolución durante el movimiento y recupera el detalle al parar. La versión de un solo archivo incluye los recursos para usarlos sin conexión.
@@ -205,7 +217,7 @@ El español es el idioma de origen: todos los textos se escriben en español en 
 - Cada clave es el texto en español y su valor, el texto en inglés. Las claves pueden llevar `{}` para las partes que cambian (nombres, precios, números): `"{} teclas": "{} keys"`. En el valor se puede usar `{1}`, `{2}`… para cambiar el orden.
 - Si un texto no está tal cual, se prueba frase a frase y por trozos separados por ` · `, ` — `, ` + `, `: `… Lo que no tiene traducción se queda en español.
 - No se traducen las leyendas del teclado (el idioma de las leyendas es un ajuste aparte del build) ni lo que va dentro de `data-noi18n`.
-- En `dist/` el diccionario va en un archivo aparte (`assets/en.*.js`, ~50 KB con gzip) que solo se descarga en inglés; en el `index.html` de un solo archivo va incrustado.
+- En `dist/` el diccionario va en un archivo aparte (`assets/en.*.js`, ~58 KB con gzip) que solo se descarga en inglés; en el `index.html` de un solo archivo va incrustado.
 
 Para añadir o corregir una traducción, edita `src/i18n-en.json` y vuelve a hacer `npm run build`.
 

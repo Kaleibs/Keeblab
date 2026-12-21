@@ -4,7 +4,19 @@
 
 Design a mechanical keyboard in 2D, inspect it in 3D and compare two builds before buying parts. Start with a budget, pick a prebuilt keyboard or put together a custom build.
 
-**78 prebuilt keyboards · 50 kits · 194 switches · 82 keycap options · 32 artisan designs**
+**118 prebuilt keyboards · 140 variants · 52 kits · 197 switches · 32 artisan designs**
+
+## What changed on 21 December 2026
+
+85 cases use reference dimensions. Another 10 retain earlier model adjustments and 23 use generic dimensions. The [variant inventory](docs/stock.md) lists colors, materials, legends and sculpted profiles. See [model references](docs/referencias2.md) and [test results](docs/segunda-pasada.md).
+
+| Yunzii AL71 Silver | Weikav EG75 White / Orange |
+|---|---|
+| ![AL71](docs/al71-pass2.jpg) | ![EG75](docs/eg75-pass2.jpg) |
+| Pudding with RGB · [lights off](docs/off-pass2.jpg) | Resin and enamel artisans |
+| ![Pudding](docs/pudding-pass2.jpg) | ![Moon, Sakura and Cat](docs/art-pass2.jpg) |
+
+Listen to [six switches in the same build](vendor/audio/Studio-ASA.wav) or [compare the Cherry PBT samples with the simulation](vendor/audio/Cherry-PBT-AB.wav). Each group plays the recorded press and release followed by their simulated counterparts. Levels are matched for timbre comparisons.
 
 ## Hear and see each keystroke
 
@@ -16,7 +28,7 @@ The demo repeats the same keystrokes with the keycaps on and off. Listen to the 
 
 Open **3D → Switches → Detail** and turn on **Sound**. Type on a physical keyboard or tap a switch to see it travel down and spring back up. You can also select **Listen** on a switch card or enable sound in the keyboard tester.
 
-The engine combines 33 Cherry key presses with 14 additional sample banks for presses and releases. The switch card labels recordings and simulations. For example, the Razer Green sample was recorded on a BlackWidow Elite. The Yunzii AL80 and Akko 5075B Plus use modeled sound. [Sources and licenses](vendor/audio/README.md).
+The engine combines 33 Cherry key presses with 17 switch banks and 8 material-specific banks for presses and releases. The switch card labels recordings and simulations. For example, the Razer Green sample was recorded on a BlackWidow Elite. The Yunzii AL80 and Akko 5075B Plus use modeled sound. [Sources and licenses](vendor/audio/README.md).
 
 [Compare Cherry, XDA and SA](vendor/audio/Cherry-XDA-SA.wav) on the same simulated Akko 5075B Plus. The three sections start at 0, 3 and 6 seconds. Each plays two regular strikes, Space, ANSI Enter, ISO Enter and Backspace. [Reference videos and variants](vendor/audio/REFERENCES.md) · [Audio checks](vendor/audio/PROGRESS.md).
 
@@ -63,10 +75,10 @@ The app works on phones and desktops. Select **ES / EN** or use `?lang=es` or `?
 - **Wizard** (shown on the first visit and with the 🧭 Wizard button): "What do you want to do today?" → browse a ready-made build or make your own; then budget, colors and tactile/linear, and it sets up the keyboard (or gives you 3 options) without going over budget. For your own build it adds up kit + switches + stabs + approximate keycaps.
 - Sizes: 100%, TKL, 75%, 65%, 60%, 40%, **65/75%/TKL/96% + knob**, **75% + screen** (Ajazz AK820 Pro / Yunzii AL80 style) and **98% + screen**, with a metal knob. The screen can show a clock, the build's name, your own image or be off · ISO/ANSI · Spanish or English legends (UK on ISO, US on ANSI) · **Japanese sublegends** (hiragana in JIS positions): Latin + kana or kana only, in 2D and 3D, with a bundled Japanese font (a subset of Noto Sans CJK JP, OFL licence) and its own color for the kana.
 - Case: material/finish + 16 colors or a custom one.
-- **194 switches** to build with, with filters by type and brand and a search box; verified ones are marked ✓. Proprietary switches from commercial brands (Razer, Logitech, Corsair, SteelSeries…) only come fitted to their keyboard. **Compatibility**: each keyboard has its own PCB (mechanical MX, magnetic Hall effect, proprietary optical or EC) and only lets you choose switches that work on it. A **🔊 Sound** button lets you hear each switch on YouTube.
+- **197 switches** to build with, with filters by type and brand and a search box; verified ones are marked ✓. Proprietary switches from commercial brands (Razer, Logitech, Corsair, SteelSeries…) only come fitted to their keyboard. **Compatibility**: each keyboard has its own PCB (mechanical MX, magnetic Hall effect, proprietary optical or EC) and only lets you choose switches that work on it. A **🔊 Sound** button lets you hear each switch on YouTube.
 - **Stabs**: screw-in, clip-in or plate-mount, with an explanation of each type and how many the layout needs (2u and spacebar). In the Switches view you can see the screws or the plate mounting. Stab models with an average price: Durock V2, TX AP, C³ Equalz V3, Owlab V3, WS V3.1, Gateron Ink, GMK, Zeal V2, Akko, Cherry, Everglide Panda V3 and Gateron plate-mount V2.
-- **78 brand keyboards** (Krom, Tempest, Trust, MonsGeek, NuPhy, Yunzii, Glorious, Akko, Corsair, Razer, Logitech, Mars Gaming, Newskill, Redragon, Keychron, Ajazz, Ducky, HyperX, SteelSeries, Wooting, ASUS ROG, Epomaker, AULA, Royal Kludge, Leopold, Varmilo, GravaStar, ATK, 8BitDo, IQUNIX…) to load and modify. Those sold in several colors offer a **Stock color** choice. Each one loads its stock keycaps (colors, accent keys like Keychron's orange Esc or NuPhy's red Enter, PBT/ABS, backlit or printed legends, profile) and the defining features of its case: floating keys, media keys with a knob, side lights, wrist rest, lighting type. Colors are approximated from official spec sheets, stores and reviews.
-- **50 barebone kits** with all their data (layout, material and finish, colors, mounting, plates, PCB, connectivity and battery, firmware, angle and weight, stabs, foams and approximate price, with links to the sources). "Build this kit" changes the case, layout, color and stabs and keeps your switches and keycaps.
+- **118 brand keyboards** (Krom, Tempest, Trust, MonsGeek, NuPhy, Yunzii, Glorious, Akko, Corsair, Razer, Logitech, Mars Gaming, Newskill, Redragon, Keychron, Ajazz, Ducky, HyperX, SteelSeries, Wooting, ASUS ROG, Epomaker, AULA, Royal Kludge, Leopold, Varmilo, GravaStar, ATK, 8BitDo, IQUNIX…) to load and modify. Those sold in several colors offer a **Stock color** choice. Each one loads its stock keycaps (colors, accent keys like Keychron's orange Esc or NuPhy's red Enter, PBT/ABS, backlit or printed legends, profile) and the defining features of its case: floating keys, media keys with a knob, side lights, wrist rest, lighting type. Colors are approximated from official spec sheets, stores and reviews.
+- **52 barebone kits** with all their data (layout, material and finish, colors, mounting, plates, PCB, connectivity and battery, firmware, angle and weight, stabs, foams and approximate price, with links to the sources). "Build this kit" changes the case, layout, color and stabs and keeps your switches and keycaps.
 - **Prices in euros** (Nov 2026, VAT included, Spanish/EU stores; "~" = estimated from the series): price per switch and for the total the layout needs, brand keyboards, kits and stab sets. The spec sheet works out the **approximate build price without keycaps**.
 - **Screens where they belong**: under the knob (Yunzii AL80), key-sized next to the arrows (Ajazz AK820 Pro), knob + screen (ROG Azoth), a separate TV on top (Epomaker RT100), TKL with a screen (Apex Pro TKL, GMK87, QK80 MK2…).
 - **Mobile interface**: switches on automatically on phones. A bottom bar with Brands, Kits, Keyboard, Case, Switches, Keycaps and Artisans; each opens a sheet that slides up from the bottom, and the keyboard stays visible at the top so you can see changes instantly and paint keys with your finger.
@@ -182,14 +194,14 @@ For debugging, run `npm run build:dev` and add `?debug` to the URL to check shad
 
 ## Performance
 
-The [dist/](dist/) server build loads about **214 KB compressed** for the Spanish editor, plus the monospace font when needed. Assets use content hashes for caching. The browser revalidates `index.html` (13 KB compressed) on each visit.
+The [dist/](dist/) server build loads about **254 KB compressed** for the Spanish editor, plus the monospace font when needed. Assets use content hashes for caching. The browser revalidates `index.html` (14 KB compressed) on each visit.
 
 | Resource | Loaded when | Approx. size |
 | --- | --- | ---: |
 | Wizard images | Opening the wizard | 32 KB |
-| Translation | Using English | 50 KB |
-| Three.js and geometry | Opening 3D | 185 KB |
-| Audio samples | Enabling sound | 394 KB |
+| Translation | Using English | 58 KB |
+| Three.js and geometry | Opening 3D | 187 KB |
+| Audio samples | Enabling sound | 495 KB |
 | Japanese glyphs | Used in a build | 13 KB |
 
 The viewer stops drawing when the scene is still. If the GPU struggles, it lowers resolution during movement and restores detail once the view settles. The single-file build bundles the assets for offline use.
@@ -200,7 +212,7 @@ Spanish is the source language: all text is written in Spanish in `src/app.js` a
 - Each key is the Spanish text and its value is the English text. Keys can contain `{}` for the parts that change (names, prices, numbers): `"{} teclas": "{} keys"`. The value can use `{1}`, `{2}`… to reorder them.
 - If a text isn't in the dictionary as-is, it is tried sentence by sentence and in pieces split on ` · `, ` — `, ` + `, `: `… Anything without a translation stays in Spanish.
 - Keyboard legends are not translated (the legend language is a separate build setting), and neither is anything inside `data-noi18n`.
-- In `dist/` the dictionary is a separate file (`assets/en.*.js`, ~50 KB gzipped) that is only downloaded in English; in the single-file `index.html` it is embedded.
+- In `dist/` the dictionary is a separate file (`assets/en.*.js`, ~58 KB gzipped) that is only downloaded in English; in the single-file `index.html` it is embedded.
 
 To add or fix a translation, edit `src/i18n-en.json` and run `npm run build` again.
 
