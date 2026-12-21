@@ -42,7 +42,7 @@ function buildCap(bot,top,c,H,tilt,dish,cyl,space=false){
   };
   const UV=(x,z)=>[(x-x0)/(x1-x0),1-(z-z0)/(z1-z0)];
   const FX=CAP_FX,FY=CAP_FY,AO=CAP_AO,ty=top.map(([x,z])=>yTop(x,z,1)),col=[];
-  for(let j=0;j<FX.length;j++)for(let i=0;i<N;i++){const [bx,bz]=bot[i],[tx,tz]=top[i];pos.push(bx+(tx-bx)*FX[j],ty[i]*FY[j],bz+(tz-bz)*FX[j]);uv.push(0,0);col.push(AO[j],AO[j],AO[j])}
+  for(let j=0;j<FX.length;j++)for(let i=0;i<N;i++){const [bx,bz]=bot[i],[tx,tz]=top[i];pos.push(bx+(tx-bx)*FX[j],ty[i]*FY[j],bz+(tz-bz)*FX[j]);uv.push(i/N,FY[j]);col.push(AO[j],AO[j],AO[j])}
   for(let j=0;j<FX.length-1;j++)for(let i=0;i<N;i++){const a=j*N+i,b=j*N+(i+1)%N,u=(j+1)*N+i,v=(j+1)*N+(i+1)%N;idx.push(a,u,b,b,u,v)}
   const wallN=idx.length,base=pos.length/3,S=dish===0?[1]:!studioDetail()?[1,.8,.55,.28]:[1,.95,.88,.79,.68,.57,.46,.35,.25,.16,.08,.03];
   for(const sc of S)for(let i=0;i<N;i++){const x=c[0]+(top[i][0]-c[0])*sc,z=c[1]+(top[i][1]-c[1])*sc;pos.push(x,yTop(x,z,sc),z);uv.push(...UV(x,z));const a=1;col.push(a,a,a)}
@@ -79,6 +79,29 @@ function capGeo(k,row){
     const wb=(k.iso?1.25:k.w)-2*g,wt=wb-2*P.ix;cg.front={xc:k.iso?.125:0,zb,zt,yt,w:(wb+wt)/2,wb,wt}}
   return cg;
 }
+// Double injection: use wall height (not world Y) so the boundary follows
+// the sculpted crown, including the ISO return. One existing wall draw call.
+function puddingWall(cap,led){
+  const mat=new THREE.MeshStandardMaterial({color:cap,roughness:.44,transparent:true,
+    emissive:led||0,envMapIntensity:.52,vertexColors:true});
+  mat.name="pudding-diffuser";
+  mat.customProgramCacheKey=()=>"pudding-wall-v1";
+  mat.onBeforeCompile=shader=>{
+    shader.vertexShader="varying float vSkirt;\n"+shader.vertexShader.replace(
+      "#include <begin_vertex>","#include <begin_vertex>\n vSkirt=uv.y;");
+    shader.fragmentShader="varying float vSkirt;\n"+shader.fragmentShader.replace(
+      "#include <color_fragment>",`
+        #include <color_fragment>
+        float lower=1.0-smoothstep(.637,.663,vSkirt);
+        float scatter=smoothstep(.0,.32,vSkirt)*(1.0-smoothstep(.36,.72,vSkirt));
+        vec3 milk=vec3(.76,.815,.87)*(.22+.55*vSkirt);
+        diffuseColor.rgb=mix(diffuseColor.rgb,milk,lower);
+        diffuseColor.a=mix(1.,.79+.1*scatter,lower);
+        totalEmissiveRadiance*=lower*(.22+.66*scatter);
+      `)
+  };
+  return mat
+}
 /* artisans en 3D: resina esculpida encima de la keycap.
    - cada capa rellena sale de la superficie de la tecla (nada flota) y las de encima sobresalen un poco más
    - los trazos (bigotes, nervios de alas, bocas) son cordones redondos que siguen el dibujo
@@ -97,60 +120,43 @@ function artShapes(a){
     return{kind,c,d,o:o||1,shapes:kind==="stroke"?null:data.paths.flatMap(q=>THREE.SVGLoader.createShapes(q)),pts,inside}});
   ART3.set(a.id,out);return out;
 }
-// campo de alturas por capa: distancia al borde -> perfil redondeado (como masilla/resina modelada), se cachea por artisan
-function inflateField(ly,vw,vh){
-  if(ly.field)return ly.field;
-  const s=3,W=Math.ceil(vw*s)+2,H=Math.ceil(vh*s)+2,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
-  c.translate(1,1);c.scale(s,s);c.fill(new Path2D(ly.d),"evenodd");const px=c.getImageData(0,0,W,H).data,D=new Float32Array(W*H),INF=1e9;
-  for(let i=0;i<W*H;i++)D[i]=px[i*4+3]>127?INF:0;
-  const at=(x,y)=>x<0||y<0||x>=W||y>=H?0:D[y*W+x];
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!D[i])continue;D[i]=Math.min(D[i],at(x-1,y)+1,at(x,y-1)+1,at(x-1,y-1)+1.414,at(x+1,y-1)+1.414)}
-  for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const i=y*W+x;if(!D[i])continue;D[i]=Math.min(D[i],at(x+1,y)+1,at(x,y+1)+1,at(x+1,y+1)+1.414,at(x-1,y+1)+1.414)}
-  let dm=0;for(let i=0;i<W*H;i++)dm=Math.max(dm,D[i]);const cap=Math.max(1.5,Math.min(dm/s,vw>200?7:9)); // radio de la "almohada" en unidades del dibujo
-  const f=(x,y)=>{const X=x*s+1,Y=y*s+1,x0=Math.floor(X),y0=Math.floor(Y),tx=X-x0,ty=Y-y0;
-    const d=((at(x0,y0)*(1-tx)+at(x0+1,y0)*tx)*(1-ty)+(at(x0,y0+1)*(1-tx)+at(x0+1,y0+1)*tx)*ty)/s;if(d<=0)return -1;const t=Math.min(1,d/cap);return Math.sqrt(1-(1-t)*(1-t))};
-  return(ly.field={f,cap})}
-function inflateGeo(ly,vw,vh){
-  if(ly.igeo)return ly.igeo;const F=inflateField(ly,vw,vh),g=vw>200?1.6:1.1,nx=Math.ceil(vw/g)+1,ny=Math.ceil(vh/g)+1,pos=[],idx=[],map=new Int32Array(nx*ny).fill(-1);
-  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=i*g,y=j*g,h=F.f(x,y);if(h<0)continue;map[j*nx+i]=pos.length/3;pos.push(x,h,y)}
-  for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=map[j*nx+i],b=map[j*nx+i+1],c2=map[(j+1)*nx+i],d=map[(j+1)*nx+i+1];if(a<0||b<0||c2<0||d<0)continue;idx.push(a,c2,b,b,c2,d)}
-  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
-  return(ly.igeo=geo)}
+// Pulido de resina: celdas de esmalte con borde de metal, sin inflar cada
+// dibujo sobre una cuadrícula. Se conservan las perforaciones del vector.
 function addArt3D(mesh,a,cg,inside){
   const [vw,vh]=a.vb||[100,100],rot=!!a.vb&&cg.topD>cg.topW*1.2,TW=rot?cg.topD:cg.topW,TD=rot?cg.topW:cg.topD,sc=Math.min(TW/vw,TD/vh)*(inside?.86:.94),L=artShapes(a);
-  const G0=new THREE.Group();G0.position.set(cg.c[0],inside?cg.topY*.42:cg.topY,cg.c[1]);G0.rotation.x=inside?0:(cg.tilt||0);mesh.add(G0); // dentro: la figura queda encapsulada a media altura
+  const G0=new THREE.Group();G0.position.set(cg.c[0],inside?cg.topY*.57:cg.topY,cg.c[1]);G0.rotation.x=(cg.tilt||0)*(inside?.55:1);mesh.add(G0); // dentro: la figura queda encapsulada a media altura
   const G=new THREE.Group();if(rot)G.rotation.y=Math.PI/2;G0.add(G);
   const dishD=inside?0:(cg.dishD||0),hw=TW/2,hd=TD/2;
   const capAt=(x,y)=>{const lx=(x-vw/2)*sc/hw,lz=(y-vh/2)*sc/hd;return dishD*Math.min(1,cg.cyl?lx*lx:lx*lx+lz*lz)}; // altura de la cara de la tecla bajo el punto
-  const base=inside?(a.vb?.07:.09):dishD+(a.vb?.055:.075),step=a.vb?.01:.013,tops=[];
-  const resin=(c,extra)=>new THREE.MeshPhysicalMaterial(Object.assign({color:new THREE.Color(c),roughness:.22,clearcoat:1,clearcoatRoughness:.06,sheen:.3,sheenRoughness:.4,sheenColor:new THREE.Color(shade(c,.35)),ior:1.5,specularIntensity:.9,envMapIntensity:.85},extra||{}));
-  const puff=[]; // altura extra del abombado de cada capa (en unidades del mundo)
-  const hAt=(x,y,upto)=>{let h=null;for(let j=0;j<upto;j++)if(L[j].kind==="fill"&&L[j].inside(x,y)){const ff=L[j].field,e=ff?Math.max(0,ff.f(x,y))*puff[j]:0;h=Math.max(h??-1,tops[j]+e)}return h};
   let nFill=0;
+  const detailed=studioDetail(),base=inside?.046:dishD+.038,step=.008,tops=[];
+  const resin=c=>detailed?new THREE.MeshPhysicalMaterial({
+    color:c,roughness:.24,clearcoat:.85,clearcoatRoughness:.14,ior:1.48,envMapIntensity:1.05
+  }):new THREE.MeshStandardMaterial({color:c,roughness:.28,envMapIntensity:.85});
+  const edge=new THREE.MeshStandardMaterial({color:lum(a.base)<.32?0xe1b876:0xb88a63,metalness:.8,roughness:.28,envMapIntensity:1.35});
+  const hAt=(x,y,upto)=>{
+    let h=null;
+    for(let j=0;j<upto;j++)if(L[j].kind==="fill"&&L[j].inside(x,y))h=Math.max(h??0,tops[j]);
+    return h
+  };
   L.forEach((ly,i)=>{
     if(ly.kind==="fill"){
-      let hTop=base+step*nFill++;const hBot=-.012;
-      { // si va encima de otra pieza abombada, se apoya sobre su relieve (no queda hundida dentro)
-        let sup0=-1;ly.pts.forEach(pp=>pp.forEach((q,qi)=>{if(qi%3)return;const h=hAt(q.x,q.y,i);if(h!=null)sup0=Math.max(sup0,h)}));
-        if(sup0>0)hTop=Math.max(hTop,sup0+.006)}
-      tops[i]=hTop;
-      const bt=(nFill===1?.014:.009)/sc,bs=(nFill===1?.009:.005)/sc,depth=Math.max(.01,(hTop-hBot)/sc-2*bt);
-      const geo=new THREE.ExtrudeGeometry(ly.shapes,{depth,bevelEnabled:true,bevelThickness:bt,bevelSize:bs,bevelSegments:8,curveSegments:32}); // canto muy redondeado: parece resina pulida
-      geo.rotateX(Math.PI/2);geo.scale(sc,sc,sc);geo.translate(-vw/2*sc,hTop-bt*sc,-vh/2*sc);geo.computeVertexNormals();
-      const mat=resin(ly.c),m=new THREE.Mesh(geo,mat);m.castShadow=!inside;m.receiveShadow=true;m.renderOrder=2;G.add(m);
-      { // encima, el abombado: la pieza deja de ser un recorte plano y queda redondeada como una figura modelada
-        const F=inflateField(ly,vw,vh),hm=Math.min(a.vb?.03:.045,F.cap*sc*.85);puff[i]=hm;
-        const ig=inflateGeo(ly,vw,vh).clone();ig.scale(sc,hm,sc);ig.translate(-vw/2*sc,hTop+.0015,-vh/2*sc);ig.computeVertexNormals();
-        const pm=new THREE.Mesh(ig,mat);pm.castShadow=!inside;pm.receiveShadow=true;pm.renderOrder=2;G.add(pm)}
+      const hTop=tops[i]=base+step*nFill++;
+      const bt=.003/sc,bs=.0038/sc;
+      const geo=new THREE.ExtrudeGeometry(ly.shapes,{depth:(hTop+.005)/sc-2*bt,
+        bevelEnabled:true,bevelThickness:bt,bevelSize:bs,bevelSegments:detailed?3:1,curveSegments:detailed?20:10});
+      geo.rotateX(Math.PI/2);geo.scale(sc,sc,sc);geo.translate(-vw/2*sc,hTop-bt*sc,-vh/2*sc);
+      const mat=resin(ly.c),m=new THREE.Mesh(geo,detailed?[mat,edge]:mat);
+      m.castShadow=!inside;m.receiveShadow=true;m.renderOrder=2;G.add(m);
       return}
     // puntos de apoyo: encima de la capa que tenga debajo o, si no hay ninguna, sobre la propia tecla
     const sup=(x,y)=>{const h=hAt(x,y,i);return h==null?capAt(x,y):h};
     if(ly.kind==="stroke"){
-      const r=1.5*sc;
+      const r=.93*sc;
       ly.pts.forEach(pp=>{if(pp.length<2)return;const hs=pp.map(q=>sup(q.x,q.y)),hm=Math.max(...hs);
         const v=pp.map(q=>new THREE.Vector3((q.x-vw/2)*sc,hm+r*.35,(q.y-vh/2)*sc));
         const curve=new THREE.CatmullRomCurve3(v,false,"centripetal",.2);
-        const tg=new THREE.TubeGeometry(curve,Math.max(8,pp.length*3),r,10,false);
+        const tg=new THREE.TubeGeometry(curve,Math.max(8,pp.length*2),r,detailed?8:5,false);
         const m=new THREE.Mesh(tg,resin(ly.c));m.castShadow=true;G.add(m);
         for(const e of[v[0],v[v.length-1]]){const cap=new THREE.Mesh(new THREE.SphereGeometry(r,12,8),m.material);cap.position.copy(e);G.add(cap)}});
       return}
@@ -609,16 +615,25 @@ function buildModel(){
       const cg=cachedCap(k,rowOf(k.y)),{cap,leg}=capColors(k),ov=st.keyOv[k.id],art=ov&&loadArtImg(artById(ov.art));
       const lc=art?leg:legColor(k,leg),tx=legendTextureC(k,cap,lc,cg,art),abs=st.capMat==="ABS";
       const resinKey=art&&!art.print,clearResin=resinKey&&!art.img; // los artisans de diseño: resina transparente con el dibujo dentro
-      let top=clearResin?new THREE.MeshPhysicalMaterial({color:new THREE.Color(mixHex(cap,"#ffffff",.45)),transparent:true,opacity:.19,roughness:.02,clearcoat:1,clearcoatRoughness:.01,ior:1.52,specularIntensity:1,envMapIntensity:1.7,depthWrite:false}) // resina transparente: deja ver el interior y brilla en los cantos
+      let top=clearResin?new THREE.MeshPhysicalMaterial({color:new THREE.Color(mixHex(cap,"#ffffff",.45)),transparent:true,opacity:.24,roughness:.105,clearcoat:1,clearcoatRoughness:.09,ior:1.52,specularIntensity:1,envMapIntensity:1.7,depthWrite:false}) // resina transparente: deja ver el interior y brilla en los cantos
         :resinKey?new THREE.MeshPhysicalMaterial({map:tx,roughness:.1,clearcoat:1,clearcoatRoughness:.03,ior:1.5,specularIntensity:1,envMapIntensity:.95,vertexColors:true}) // artisan: keycap entera de resina pulida
         :capFinish(abs,{map:tx});
       let sideOverride=clearResin?top:resinKey?new THREE.MeshPhysicalMaterial({color:new THREE.Color(shade(cap,-.1)),roughness:.1,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:.95,vertexColors:true}):null;
-      if(!resinKey&&(st.capMat==="PUD"||st.capMat==="JEL")){const glowC=st.rgb?new THREE.Color(rgbAt((k.x+(k.w||1)/2)/KB_WH[0],(k.y+(k.h||1)/2)/KB_WH[1])):null;
-        // Un plástico tintado oscuro (PC ahumado) deja pasar mucha menos luz que uno claro.
-        const pass=st.capMat==="JEL"?.22+.78*Math.min(1,lum(cap)/.6):1;
-        if(st.capMat==="JEL"){Object.assign(top,{transparent:true,opacity:.72+(1-pass)*.24,roughness:.18,envMapIntensity:.6});if(glowC){top.emissive=glowC;top.emissiveIntensity=.35*pass}}
-        sideOverride=new THREE.MeshStandardMaterial({color:new THREE.Color(st.capMat==="PUD"?"#f1f3f5":shade(cap,-.04)),transparent:true,opacity:st.capMat==="PUD"?.78:.62+(1-pass)*.3,roughness:.22,metalness:0,envMapIntensity:.5,vertexColors:true});
-        if(glowC){sideOverride.emissive=glowC;sideOverride.emissiveIntensity=st.capMat==="PUD"?.55:.4*pass}}
+      const shell=capShell(k);
+      if(!resinKey&&!ov?.metal&&(shell==="PUD"||shell==="JEL")){
+        const led=st.rgb?new THREE.Color(rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H)):null;
+        if(shell==="PUD")sideOverride=puddingWall(cap,led);
+        else{
+          const pass=.22+.78*Math.min(1,lum(cap)/.6);
+          Object.assign(top,{transparent:true,opacity:.72+(1-pass)*.24,roughness:.18,envMapIntensity:.6});
+          sideOverride=new THREE.MeshStandardMaterial({color:shade(cap,-.04),transparent:true,
+            opacity:.62+(1-pass)*.3,roughness:.22,envMapIntensity:.5,vertexColors:true});
+          if(led){
+            top.emissive=led;top.emissiveIntensity=.35*pass;
+            sideOverride.emissive=led;sideOverride.emissiveIntensity=.4*pass
+          }
+        }
+      }
       const metal=ov&&ov.metal;
       if(metal){top=new THREE.MeshPhysicalMaterial({map:tx,metalness:.9,roughness:.26,clearcoat:.4,clearcoatRoughness:.3,envMapIntensity:1.35});
         sideOverride=new THREE.MeshStandardMaterial({color:new THREE.Color(shade(cap,-.08)),metalness:.92,roughness:.3,envMapIntensity:1.25})}
@@ -627,7 +642,7 @@ function buildModel(){
       const sk=cap+"|"+abs+"|"+led;
       if(!sideOverride&&!sideM.has(sk))sideM.set(sk,capFinish(abs,{color:new THREE.Color(shade(cap,-.045))},led?new THREE.Color(led):null));
       const side=sideM.get(sk);
-      const m=new THREE.Mesh(cg.geo,[top,sideOverride||side]);if(st.capMat==="JEL")m.castShadow=false;
+      const m=new THREE.Mesh(cg.geo,[top,sideOverride||side]);
       if(!art&&["f","j","kp5"].includes(k.id))addHomingBar(m,cg,cap);
       if(clearResin){m.renderOrder=3;m.castShadow=false;
         let sd=0;for(const ch of k.id)sd=(sd*31+ch.charCodeAt(0))%9973;
@@ -635,7 +650,7 @@ function buildModel(){
         const cms=[0,1,2].map(j=>{const t=new THREE.CanvasTexture(resinCloud(cap,sd+1+j*97,k.iso?1.25:k.w,k.iso?1:k.h));t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
           return new THREE.MeshStandardMaterial({map:t,transparent:true,opacity:j?.55:.9,depthWrite:false,side:THREE.DoubleSide,roughness:.3,envMapIntensity:.5})});
         // humo en muchas capas finas a distintas alturas: volumen continuo (como la resina vertida en varias tandas)
-        [.05,.11,.17,.23,.29,.35].forEach((t,i)=>{const w=bw+(tw-bw)*t,d=bd+(td-bd)*t,pl=new THREE.Mesh(new THREE.PlaneGeometry(w*.95,d*.95).rotateX(-Math.PI/2),cms[i%3]);
+        (studioDetail()?[.06,.19,.32,.41]:[.12,.34]).forEach((t,i)=>{const w=bw+(tw-bw)*t,d=bd+(td-bd)*t,pl=new THREE.Mesh(new THREE.PlaneGeometry(w*.95,d*.95).rotateX(-Math.PI/2),cms[i%3]);
           pl.position.set(cx0,H0*t,cz0+(cg.c[1]-cz0)*t);pl.rotation.y=i%2?Math.PI:0;pl.renderOrder=1;m.add(pl)});
         addArt3D(m,art,cg,true)}
       else if(art&&!art.img&&!art.print)addArt3D(m,art,cg);
@@ -645,7 +660,7 @@ function buildModel(){
         let hsh=0;for(const ch of k.id)hsh=(hsh*31+ch.charCodeAt(0))|0;const rr=n=>((Math.sin(hsh*12.9898+n*78.233)*43758.5453)%1+1)%1-.5;
         m.rotation.y=rr(1)*.007;m.rotation.z=rr(2)*.005;m.rotation.x=rr(3)*.004;
         m.position.set(cx+rr(4)*.006,-well+.33+rr(5)*.004,(cz-zF)/Math.cos(a)+rr(6)*.006)}
-      if(!clearResin&&st.capMat!=="JEL")m.castShadow=true;m.receiveShadow=true;m.userData.kid=k.id;deck.add(m);
+      if(!clearResin&&shell!=="JEL")m.castShadow=true;m.receiveShadow=true;m.userData.kid=k.id;deck.add(m);
     }
   }
   if(st.media){ // botones multimedia y rueda de volumen moleteada

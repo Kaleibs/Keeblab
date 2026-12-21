@@ -65,6 +65,23 @@
      }
    })
  }
+ counts.artisans=0;
+ for(const art of ARTISANS.filter(a=>!a.print)){
+   const wide=!!art.vb,group=new THREE.Group(),key={id:wide?"space":"d",w:wide?6.25:1,h:1};
+   addArt3D(group,art,cachedCap(key,wide?5:3),true);
+   let count=0;
+   group.traverse(o=>{
+     if(!o.geometry)return;
+     count++;
+     for(const attr of ["position","normal"])if(!o.geometry.attributes[attr].array.every(Number.isFinite))
+       throw Error("artisan "+art.id+" "+attr)
+   });
+   if(!count)throw Error("empty "+art.id);
+   dispose3D(group);counts.artisans++
+ }
+ withSt(presetState(PRESETS.findIndex(p=>p[1]==="RS7 V3"),0,DEFAULT),()=>{
+   if(capShell({id:"a"})!=="PUD"||capShell({id:"lshift"})!=="JEL")throw Error("mixed modifiers")
+ });
  const save={swIdx:K3.swIdx,swInst:K3.swInst,stabG:K3.stabG};
  try{
    for(const sw of BASE_SW){

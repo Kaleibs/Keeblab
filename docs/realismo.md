@@ -17,3 +17,11 @@ Se reprodujo que al poner las leyendas en el frontal el dibujo de Windows pasaba
 - [AULA F75](https://epomaker.com/products/epomaker-aula-f75). 80 teclas, carcasa de 322,7 × 143,2 y posición baja de 5°. Se conserva la combinación Glacier Blue de la app.
 
 Las medidas son en milímetros. El recuento excluye pantalla y rueda. En otras configuraciones se conserva la plantilla cuando no hay medidas o al cambiar el formato. Siguiente paso: materiales de las teclas de doble inyección, modificadores transparentes y artesanas.
+
+## 3. Materiales
+
+Las pudding usan una sola pared con altura normalizada respecto a la fila. El hombro opaco y el difusor lechoso se separan por altura y el RGB pierde intensidad en los dos extremos. Se mantiene una pasada para la pared y otra para la tapa. El efecto es una aproximación de dispersión y no simula el transporte óptico completo. Referencias de [HyperX](https://row.hyperx.com/es/products/hyperx-pudding-keycaps-abs-full-key-set) y [ATK RS7 V3](https://www.atk.store/products/atk-rs7-v3-aluminum-hall-effect-keyboard). Los modificadores del RS7 V3 usan PC tintado, con excepción de la barra y los reemplazos individuales. El RS7 Turbo usa naranja de partida.
+
+Las 28 artesanas de relieve llevan capas de esmalte biseladas sobre una base de resina y trazos más finos. Estudio añade cantos metálicos. Ligero reduce la subdivisión, el número de capas transparentes y la complejidad del material. Se conservan las ilustraciones y fotos personalizadas. Se verificaron posiciones y normales de las 28 mallas. En Chromium pasaron models.js, audio.js y fidelity.js.
+
+Capturas del visor en Estudio: [Akko](akko-asa.jpg), [Yunzii](yunzii-al80.jpg), [pudding](pudding.jpg) y [artesanas](resin.jpg). Siguiente paso: medir el recorte de los retornos y comprobar las dos distribuciones.

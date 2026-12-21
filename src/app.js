@@ -1154,10 +1154,24 @@ function capColors(k){
   if(st.accArrows&&ARROWS[k.id])c="accent";
   return c==="accent"?{cap:T.accent,leg:T.accentLeg}:c==="mod"?{cap:T.mod,leg:T.modLeg}:{cap:T.alpha,leg:T.alphaLeg};
 }
+function capShell(k){
+  // RS7 V3 mixes translucent PC modifiers with dual-layer alphas.
+  return st.caseModel==="ATK RS7 V3"&&st.capMat==="PUD"&&st.ks==="gaming"&&
+    keyClass(k.id)==="mod"&&k.id!=="space"&&!st.keyOv[k.id]?"JEL":st.capMat
+}
 function drawKey(p,k,x,y,U){
   const P=PROFILES[st.profile],g=1.5,{cap:cap0,leg}=capColors(k),ov0=st.keyOv[k.id],ra=ov0&&ov0.art&&artById(ov0.art),resin2=ra&&!ra.img&&!ra.print;
   const cap=resin2?"#e3eaf0":cap0; // artisan de resina: keycap transparente
-  const side=resin2?shade(cap,-.2):st.capMat==="PUD"?(st.rgb?mixHex(rgbAt((k.x+(k.w||1)/2)/KB_WH[0],(k.y+(k.h||1)/2)/KB_WH[1]),"#ffffff",.55):"#e9ecef"):st.capMat==="JEL"?shade(cap,-.08):shade(cap,-.2),top=shade(cap,.06),grp=el("g",{"data-id":k.id,opacity:!resin2&&st.capMat==="JEL"?.82:1},p);
+  const shell=resin2||ov0?.metal?"":capShell(k);
+  const grp=el("g",{"data-id":k.id,opacity:shell==="JEL"?.82:1},p),top=shade(cap,.06);
+  let side=shade(cap,shell==="JEL"?-.08:-.2);
+  if(shell==="PUD"){
+    const id="pud"+(++CLIPN),glow=st.rgb?rgbAt((k.x+k.w/2)/KB_WH[0],(k.y+k.h/2)/KB_WH[1]):"#dce1e6";
+    const gradient=el("linearGradient",{id,x1:"0%",x2:"0%",y1:"0%",y2:"100%"},el("defs",{},grp));
+    for(const [offset,c] of [[0,mixHex(glow,"#ffffff",.48)],[.74,cap],[.848,cap],[.87,mixHex(glow,"#ffffff",.55)],[.945,mixHex(glow,"#fffafa",.3)],[1,shade(glow,-.24)]])
+      el("stop",{offset,"stop-color":c},gradient);
+    side="url(#"+id+")"
+  }
   let ix,iy,iw,ih;
   if(k.iso){
     const d=g+P.ro;
