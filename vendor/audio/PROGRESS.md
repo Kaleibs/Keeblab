@@ -206,3 +206,9 @@ Rama `feat/acoustic-engine-v2` desde `040cdd7` (main tras la PR #4). Sin desplie
 - La tipografía de cada marca (Corsair, HyperX, ROG...) se aproxima con la misma letra cuadrada; las fuentes de marca no se distribuyen.
 - **Siguiente:** pasar la acústica completa con el equipo libre y comprobar la pareja MX Clear / C³ Kiwi; después, keycaps de serie de las marcas entusiastas (ATK, MonsGeek, Attack Shark, Akko, Yunzii) con sus fotos oficiales.
 
+## 10 · Keycaps de serie de Akko y Glorious (tanda 9c, 2026-12-21)
+
+- Akko 5075 V5 TMR (Glassy Carbon Fiber Black): keycaps negras de doble inyección con textura de fibra de carbono, perfil Cherry y leyendas laterales retroiluminadas, según la página oficial de Akko. La textura no se dibuja.
+- Glorious GMMK 3 HE y GMMK 3 Pro HE 75%: keycaps GPBT negras de doble inyección con leyendas retroiluminadas arriba (página oficial de Glorious): set gaming con las leyendas retroiluminadas.
+- Las tiendas de ATK, Attack Shark y MonsGeek bloquean la lectura automática (429). Esos modelos siguen pendientes de revisar a mano con el navegador.
+

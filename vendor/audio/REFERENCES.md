@@ -216,3 +216,6 @@ Sin dato y pendientes: Akko CS Ocean Blue, Everglide Oreo, Keygeek Y2X, HMX Sogu
 - Qwertykeys Neo75 montado: [Divinikey](https://divinikey.com/collections/frontpage/products/qwertykeys-neo75-prebuilt-keyboard) (keycaps de ABS de doble inyección).
 - MonsGeek M3 V5 HE: [MonsGeek](https://monsgeek.eu/products/monsgeek-m3-v5-he-magnetic-keyboard) (keycaps de PC tampografiadas, perfil Cherry).
 - C³ Kiwi: [Milktooth](https://milktooth.com/products/kiwi), en la ficha del Kiwi que vende TKC (carcasa de UHMWPE arriba y abajo, tallo de POM, lubricado de fábrica, 43 g de actuación y 67 g al fondo, sonido descrito como grave). La fuerza coincide con la del catálogo. La página no nombra a C³Equalz ni a JWK: que sea el mismo switch se da por hecho, no lo confirma la fuente.
+- Akko 5075 V5 TMR: [página oficial](https://en.akkogear.com/product/5075-v5-tmr-magnetic-switch-keyboard/) («Double-shot with carbon fiber texture, Cherry profile. Side-printed legends»).
+- Glorious GMMK 3 HE montado: [página oficial](https://www.gloriousgaming.com/products/gmmk-3-he-prebuilt-keyboard) (keycaps GPBT de doble inyección).
+
