@@ -627,7 +627,7 @@ function buildLayout(size,iso,board=st){
     const sm=size!=="100"?scrMode():"",scrT=sm==="fr",col=sm==="col"; // fr: pantalla arriba a la derecha (QK80, Apex Pro TKL, GMK87…); col: columna con OLED y rodillo (PRO X2 RAPID)
     R(k,0,0,[["esc"],1,...FROW.slice(0,4),.5,...FROW.slice(4,8),.5,...FROW.slice(8),.25,...(scrT?[]:[["prtsc"],["scrlk"],...(size==="tklk"||col?[]:[["pause"]])])]);
     if(scrT)k.push({id:"screen",x:15.25,y:0,w:size==="tklk"?1.85:3,h:1,dev:1});
-    if(col)k.push({id:"screen",x:17.35,y:0,w:.9,h:1.3,dev:1},{id:"knob",x:17.3,y:1.75,w:1,h:1,dev:1});
+    if(col)k.push({id:"screen",x:17.35,y:0,w:.9,h:1.3,dev:1},{id:"knob",x:17.25,y:1.75,w:1,h:1,dev:1});
     else if(size==="tklk")k.push({id:"knob",x:17.25,y:0,w:1,h:1,dev:1});
     const y=1.5;alpha4(k,0,y,iso,2.75);R(k,y+4,0,BOT_FULL);
     if(col){R(k,y,15.25,[["ins"],["home"]]);R(k,y+1,15.25,[["del"],["end"]])}

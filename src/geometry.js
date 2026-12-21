@@ -559,7 +559,7 @@ function buildModel(){
   // cubierta inclinada donde van las teclas
   const deck=new THREE.Group();const a=Math.atan(tanA);
   deck.position.set(0,hF,zF);deck.rotation.x=a;G.add(deck);
-  const ys=[...new Set(keys.map(k=>k.y))].sort((p,q)=>p-q);
+  const ys=capRows(keys);
   // An offset arrow cluster is not an extra sculpted keycap row.
   const layout=keyBlocks(st);
   const splitRows=layout?.size===st.size&&layout.layout;
@@ -752,6 +752,10 @@ function buildModel(){
 }
 
 
+// Displays and media controls have their own offsets, not keycap rows.
+function capRows(keys){
+  return [...new Set(keys.filter(k=>!k.dev).map(k=>k.y))].sort((a,b)=>a-b)
+}
 function sculptedRow(y,ys,splitRows){
   return rainy75(st)||splitRows?Math.min(5,Math.round(y)):Math.max(0,5-(ys.length-1-ys.indexOf(y)))
 }

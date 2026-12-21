@@ -600,7 +600,8 @@ function buildOf(state){
 // Posición normalizada de cada tecla dentro de su distribución.
 const keyPlaces=new Map();
 function keyPlace(state,id,iso){
-  const tag=[state.size,iso,rainy75(state),keyBlocks(state)?.layout,state.caseModel==="Yunzii AL66",state.look?.scr].join("/");
+  // Two boards of the same size can have different F-key spacing.
+  const tag=JSON.stringify([state.caseModel,state.size,iso,state.look?.scr]);
   let map=keyPlaces.get(tag);
   if(!map){
     map=new Map();
@@ -610,6 +611,7 @@ function keyPlace(state,id,iso){
       for(const k of keys){W=Math.max(W,k.x+(k.w||1));H=Math.max(H,k.y+(k.h||1))}
       for(const k of keys)map.set(k.id,[(k.x+(k.w||1)/2)/W,(k.y+(k.h||1)/2)/H])
     }catch{}
+    if(keyPlaces.size>=64)keyPlaces.delete(keyPlaces.keys().next().value);
     keyPlaces.set(tag,map)
   }
   return map.get(id)||[.5,.5]

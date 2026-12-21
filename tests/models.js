@@ -57,7 +57,13 @@
        for(const a of all)for(const b of all)if(a!==b&&a.x+a.w>b.x&&b.x+b.w>a.x&&a.y+a.h>b.y&&b.y+b.h>a.y)
          throw Error(name+" overlap "+a.id+" "+b.id)
      }
-     const ys=[...new Set(keys.map(k=>k.y))].sort((a,b)=>a-b);
+     const all=buildLayout(st.size,iso).keys,ys=capRows(all);
+     const {W,H}=buildLayout(st.size,iso);
+     for(const k of all)if(k.x<0||k.y<0||k.x+k.w>W+.001||k.y+k.h>H+.001)throw Error(name+" bounds "+k.id);
+     for(const [index,id] of ["1","q","a","z","space"].entries()){
+       const key=keys.find(k=>k.id===id);
+       if(!key||sculptedRow(key.y,ys,info?.layout)!==index+1)throw Error(name+" profile row "+id)
+     }
      for(const k of keys){
        const row=sculptedRow(k.y,ys,info?.layout);
        if(row<0||row>5)throw Error(name+" row "+row);

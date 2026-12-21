@@ -16,6 +16,13 @@
       const x=alignedClip(clip,24000,true),end=releaseEnd(clipInfo(x,24000));
       check(clipInfo(x,24000).onset<end-.006&&power(x)>.87*power(clip),name+" "+id)
     }
+  for(const [first,next] of [["K65 PLUS","BlackWidow V4 75%"],["K2","Halo75 V2"]]){
+    const a=preset(first),b=preset(next);
+    keyPlaces.clear();keyPlace(a,"f9",false);
+    const warm=keyPlace(b,"f9",false);
+    keyPlaces.clear();
+    check(warm[0]===keyPlace(b,"f9",false)[0],next+" stereo after "+first)
+  }
   let referenced=0;
   for(const sw of BASE_SW){
     const s={...board,sw},key=sw.brand+" "+sw.name,g=SWITCH_GUIDE.get(key);
