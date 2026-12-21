@@ -217,7 +217,7 @@ const SW_RAW=[
 ["Cherry","MX Black","L",60,4,2,"#222222","k",null,1],
 ["Cherry","MX Brown","T",45,4,2,"#6d4c41","k",null,1,"punto táctil ~55 cN"],
 ["Cherry","MX Blue","C",50,4,2.2,"#1e88e5","k",null,1,"clic a ~60 cN"],
-["Cherry","MX Clear","T",55,4,2,"#e8e8e8","k",null,1,"táctil ~65 cN"],
+["Cherry","MX Clear","T",55,4,2,"#e8e8e8","k",88,1,"táctil ~65 cN"],
 ["Cherry","MX Grey (táctil)","T",70,4,2,"#8a8a8a","k",null,1,"táctil ~80 cN"],
 ["Cherry","MX Green","C",70,4,2.2,"#43a047","k",null,1,"clic a ~80 cN"],
 ["Cherry","MX Silent Red","SL",45,3.7,1.9,"#f06292","k",null,1],
@@ -522,6 +522,8 @@ function boardMargins(s,W,H){
 }
 // Key counts exclude the dial and display. ISO adds the key beside Shift.
 const FACTORY_BLOCKS=new Map([
+  ["MelGeek Real81",{size:"75",layout:"plain81",keys:81}],
+  ["Royal Kludge R75",{size:"75k",layout:"dial81",keys:81}],
   ["AULA F75",{size:"75k",layout:"dial80",keys:80}],
   ["Yunzii AL80",{size:"75s",layout:"lcd80",keys:80}],
   ["Yunzii B75 Pro",{size:"75k",layout:"knob82",keys:82}],
@@ -542,7 +544,8 @@ function buildLayout(size,iso,board=st){
     const y=1.25,split=shape.layout==="split80",extra=shape.layout==="knob82";
     R(k,0,0,[["esc"],.25,...FROW.slice(0,4),.25,...FROW.slice(4,8),.25,...FROW.slice(8)]);
     const compact=["dial80","dial81","lcd80"].includes(shape.layout);
-    if(compact){
+    if(shape.layout==="plain81")R(k,0,15.125,[["del"]]);
+    else if(compact){
       if(shape.layout!=="dial80")R(k,0,14,[["del"]]);
       k.push({id:"knob",x:15.125,y:0,w:1,h:1,dev:1})
     }else if(!split){
@@ -554,7 +557,7 @@ function buildLayout(size,iso,board=st){
     const nav=shape.layout==="lcd80"?["screen","pgup","pgdn"]:split||shape.layout==="dial80"?["del","pgup","pgdn"]:["home","pgup","pgdn"];
     nav.forEach((id,i)=>id==="screen"?k.push({id,x:15.125,y:y+i,w:1,h:1,dev:1}):R(k,y+i,15.125,[[id]]));
     R(k,y+4,0,BOT_65);R(k,y+3.1,14.125,[["up"]]);R(k,y+4.1,13.125,[["left"],["down"],["right"]]);
-    W=split||compact?16.125:16.8;H=6.35;
+    W=split||compact||shape.layout==="plain81"?16.125:16.8;H=6.35;
   }
   else if(size==="75"&&rainy75(board)){
     R(k,0,0,[["esc"],.5,...FROW.slice(0,4),.25,...FROW.slice(4,8),.25,...FROW.slice(8),1.125,["del"]]);
@@ -704,7 +707,7 @@ const PRESETS=[
     sw:Object.assign(SWX("Gamakay","Phoenix de serie","L"),{force:40,travel:3.3,stem:"#e8743b"}),theme:TH("#2a2d3a","#d9dce6","#454b62","#e9ebf2","#e8743b","#1f2023"),themeName:"Espacial de serie (aprox.)",profile:"mda",capMat:"PBT",accEsc:true,accEnter:true,rgb:true,stab:"plate",
     info:"Colores aproximados del tema espacial. Precio orientativo convertido de 104 £."}],
   ["Royal Kludge","R75",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"75% gasket con 5 capas de espuma, rueda metálica CNC desmontable y programable (QMK/VIA); hot-swap de 3 y 5 pines; trae 4 switches de repuesto.",price:60,priceX:0,size:"75k",material:"abs",caseColor:"#5c7aa6",
-    sw:Object.assign(SWX("RK","Linear Cream de serie","L"),{stem:"#f3e7c8",housing:"m"}),theme:TH("#f1f0ec","#3d4f6e","#5c7aa6","#ffffff","#3d4f6e","#ffffff"),themeName:"Blue de serie (aprox.)",profile:"cherry",capMat:"PBT",accEsc:true,accEnter:true,rgb:true,stab:"plate",
+    sw:Object.assign(SWX("RK","Linear Cream de serie","L"),{stem:"#f3e7c8",housing:"m"}),theme:TH("#f1f0ec","#3d4f6e","#5c7aa6","#ffffff","#3d4f6e","#ffffff"),themeName:"Blue de serie (aprox.)",profile:"mda",capMat:"PBT",accEsc:true,accEnter:true,rgb:true,stab:"plate",
     info:"Colores aproximados. Precio orientativo convertido de 64,99 $.",
     vars:[{n:"Blue",c:"#5c7aa6"},{n:"Clay Green",c:"#9fae96",caseColor:"#9fae96",theme:TH("#f1f0ec","#4d5c46","#9fae96","#2f3a2b","#4d5c46","#ffffff"),themeName:"Clay Green de serie (aprox.)"}]}],
   ["AULA","F75 Max",{look:{"scr":"key","b":"back","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":20,"a":5,"k":"abfiu"},lookInfo:"Insignia metálica centrada en la trasera con nombre y logo; pantalla arriba a la derecha junto al knob brillante (ocupa el sitio de F13); ranura magnética para el dongle junto al USB izquierdo; LED pequeño junto a Bloq M",price:85,priceX:0,size:"75s",material:"abs",caseColor:"#1f2023",sw:SWX("AULA","Reaper de serie"),theme:TH("#8a8c90","#d0d2d5","#3a3b3f","#d0d2d5","#3a3b3f","#d0d2d5"),themeName:"Negro degradado de serie",profile:"cherry",capMat:"PBT",legStyle:"shine",legendPos:"front",rgb:true,info:"Keycaps con la leyenda en el frontal (arriba lisas).",
@@ -801,7 +804,7 @@ const PRESETS=[
     sw:Object.assign(SWX("IQUNIX","Diamond Pro magnético de serie","HE"),{travel:3.1,stem:"#dfe7ef",note:"Magnético Diamond Pro (variante Shadowblade)."}),theme:TH_GAME,themeName:"Negro de serie",profile:"cherry",capMat:"PBT",rgb:true,
     info:"159,99 $ en iqunix.com (PVP 179,99 $; ≈ 147 €)."}],
   ["MelGeek","Real81",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"75% de 81 teclas con carcasa de ABS y PC, placa de aluminio anodizado sin flex-cut, montaje gasket y 5 capas de espuma; solo cable con 8K; teclas transparentes. Unos 1,1 kg.",price:128,priceX:0,size:"75",material:"abs",caseColor:"#1d1e21",
-    sw:Object.assign(SWX("MelGeek","Honey magnético de serie","HE"),{stem:"#f2b234",note:"Magnético Honey fabricado por TTC (también con Jellyfish)."}),theme:TH("#d8dbe0","#1d1e21","#d8dbe0","#1d1e21","#f2b234","#1d1e21"),themeName:"Transparente de serie",profile:"cherry",capMat:"JEL",rgb:true,stab:"plate",
+    sw:Object.assign(SWX("MelGeek","Honey magnético de serie","HE"),{stem:"#f2b234",note:"Magnético Honey fabricado por TTC (también con Jellyfish)."}),theme:TH("#d8dbe0","#1d1e21","#d8dbe0","#1d1e21","#f2b234","#1d1e21"),themeName:"Transparente de serie",profile:"oem",capMat:"JEL",rgb:true,stab:"plate",
     info:"139 $ en melgeek.com (≈ 128 €). Fuentes: pcgamer.com y hlplanet.com."}],
   ["Weikav","EG75",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"75% magnético con carcasa CNC de aluminio, montaje gasket y 5 capas de relleno; rapid trigger 0,001–3,4 mm y 8K. 316,4 × 136,3 mm, 18 mm delante y 33,8 mm detrás, unos 1,68 kg. El manual indica placa de FR4 y tri-modo; algunas tiendas lo venden solo con cable y KeyLab DB da placa de PC.",price:123,priceX:0,size:"75",material:"alu",caseColor:"#9fb3c8",
     sw:Object.assign({},swOf("Hejin","Xue Ren (magnético)")||SWX("Hejin","Xue Ren (magnético)","HE"),{name:"Xue Ren magnético de serie",stock:1}),theme:TH("#eef1f4","#3a4a5c","#9fb3c8","#1f2a36","#3a4a5c","#eef1f4"),themeName:"Plata y azul de serie",profile:"cherry",capMat:"PBT",rgb:true,
@@ -2392,7 +2395,7 @@ addBoards();
 const STOCK_SHELLS={
   "Akko 5075B Plus":"75k","Akko 3068B Plus":"65",
   "Yunzii AL80":"75s","Yunzii B75 Pro":"75k","Yunzii AL66":"65k",
-  "Keychron Q1 Pro":"75k","Keychron Q1 HE":"75k","AULA F75":"75k"
+  "Keychron Q1 Pro":"75k","Keychron Q1 HE":"75k","AULA F75":"75k","Royal Kludge R75":"75k"
 };
 for(const [model,w,d,h,url] of [
   ["Akko 5075B Plus",335,146,42,"https://akkogear.eu/products/black-silver-5075b-plus-mechanical-keyboard"],
@@ -2400,6 +2403,7 @@ for(const [model,w,d,h,url] of [
   ["Yunzii AL80",314.45,137.7,41.1,"https://www.yunzii.com/products/yunzii-al80-qmk-via-aluminum-lcd-mechanical-keyboard"],
   ["Yunzii B75 Pro",334.4,143.6,42.15,"https://www.yunzii.com/products/yunzii-b75-pro-mechanical-keyboard"],
   ["Yunzii AL66",322,113,42,"https://www.yunzii.com/products/yunzii-al66-mechanical-keyboard"],
+  ["Royal Kludge R75",323.088,141.986,41.91,"https://rkgamingstore.com/collections/75-keyboards/products/r75-75-wired-gaming-keyboard"],
   ["AULA F75",322.7,143.2,43.1,"https://epomaker.com/products/epomaker-aula-f75"],
   ["Keychron Q1 Pro",327.5,145,null,"https://www.keychron.com/products/keychron-q1-pro-qmk-via-wireless-custom-mechanical-keyboard"],
   ["Keychron Q1 HE",327.5,145,null,"https://www.keychron.com/products/keychron-q1-he-qmk-wireless-custom-keyboard"]

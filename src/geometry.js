@@ -596,6 +596,7 @@ function buildModel(){
     if(splitRows){
       rib(1.045,0,.16,1);rib(5.295,0,.16,1);rib(9.545,0,.16,1);
       if(splitRows==="split80")rib(13.79,0,W-13.79,1);
+      if(splitRows==="plain81")rib(13.79,0,1.29,1);
       if(splitRows==="dial80")rib(13.79,0,1.29,1);
       if(splitRows==="dial81"||splitRows==="lcd80")rib(13.79,0,.17,1);
       if(splitRows==="knob81")rib(13.79,0,.91,1);

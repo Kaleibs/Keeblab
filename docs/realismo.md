@@ -25,3 +25,10 @@ Las pudding usan una sola pared con altura normalizada respecto a la fila. El ho
 Las 28 artesanas de relieve llevan capas de esmalte biseladas sobre una base de resina y trazos más finos. Estudio añade cantos metálicos. Ligero reduce la subdivisión, el número de capas transparentes y la complejidad del material. Se conservan las ilustraciones y fotos personalizadas. Se verificaron posiciones y normales de las 28 mallas. En Chromium pasaron models.js, audio.js y fidelity.js.
 
 Capturas del visor en Estudio: [Akko](akko-asa.jpg), [Yunzii](yunzii-al80.jpg), [pudding](pudding.jpg) y [artesanas](resin.jpg). Siguiente paso: medir el recorte de los retornos y comprobar las dos distribuciones.
+
+## 4. Otros dos premontados y catálogo
+
+- [Royal Kludge R75](https://rkgamingstore.com/collections/75-keyboards/products/r75-75-wired-gaming-keyboard). Variante de cable con 81 teclas, rueda, perfil MDA y cotas 323,1 × 142 convertidas desde pulgadas. Aplicado también a Clay Green, sin confirmar el perfil de cada tirada.
+- [MelGeek Real81](https://www.melgeek.com/products/melgeek-real81-gaming-keyboard). 81 teclas, perfil OEM, acabado translúcido e impresión aproximada. La carcasa sigue siendo genérica.
+
+En conjunto se ajustaron nueve pares de cotas exteriores y nueve distribuciones de fábrica, con ocho modelos en común. [Índice de referencias](contraste.md). El inventario se regeneró desde el editor con las 137 configuraciones. El siguiente paso de modelado es cotejar las fotos de las variantes exactas, empezando por los modelos que siguen usando plantilla, y documentar las leyendas secundarias según país. No se asignaron perfiles por coincidencias parciales en los buscadores.

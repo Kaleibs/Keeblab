@@ -1,6 +1,6 @@
 # Inventario de serie · 21 de diciembre de 2026
 
-Valores del configurador al cargar cada combinación con la configuración predeterminada. Colores sRGB estimados para letras y modificadores antes de degradados o cambios por tecla. La paleta de acento sólo se usa donde corresponde. Medidas del render en mm. «Cotas» identifica los ocho modelos ajustados en esta revisión. «Modelo previo» conserva ajustes anteriores y «Plantilla» indica dimensiones genéricas. La columna de fuente enlaza la primera referencia del catálogo cuando existe. No acredita por sí sola el resto de datos ni una revisión visual de la variante.
+Valores del configurador al cargar cada combinación con la configuración predeterminada. Colores sRGB estimados para letras y modificadores antes de degradados o cambios por tecla. La paleta de acento sólo se usa donde corresponde. Medidas del render en mm. «Cotas» identifica los nueve modelos ajustados en esta revisión. «Modelo previo» conserva ajustes anteriores y «Plantilla» indica dimensiones genéricas. La columna de fuente enlaza la primera referencia del catálogo cuando existe. No acredita por sí sola el resto de datos ni una revisión visual de la variante.
 
 | Modelo | Variante | Perfil | Material | Leyenda | Letras | Mods | Acento | Impresión | Layout | Teclas | Ancho | Fondo | Carcasa | Fuente |
 |---|---|---|---|---|---|---|---|---|---|---:|---:|---:|---|---|
@@ -53,8 +53,8 @@ Valores del configurador al cargar cada combinación con la configuración prede
 | Gamakay TK75 Pro | Negro | Cherry | PBT | corner | #2b2c30 | #1c1d20 | #8a8d93 | print | ansi | 83 | 326.5 | 143.1 | Plantilla | — |
 | Gamakay TK75 Pro | Rosa | Cherry | PBT | corner | #fbf4f5 | #f2c4cf | #e58aa4 | print | ansi | 83 | 326.5 | 143.1 | Plantilla | — |
 | Gamakay LK75 | Espacial de serie (aprox.) | MDA | PBT | corner | #2a2d3a | #454b62 | #e8743b | print | ansi | 83 | 327.3 | 143.8 | Plantilla | — |
-| Royal Kludge R75 | Blue | Cherry | PBT | corner | #f1f0ec | #5c7aa6 | #3d4f6e | print | ansi | 83 | 327.3 | 143.8 | Plantilla | — |
-| Royal Kludge R75 | Clay Green | Cherry | PBT | corner | #f1f0ec | #9fae96 | #4d5c46 | print | ansi | 83 | 327.3 | 143.8 | Plantilla | — |
+| Royal Kludge R75 | Blue | MDA | PBT | corner | #f1f0ec | #5c7aa6 | #3d4f6e | print | ansi | 81 | 323.1 | 142.0 | Cotas | [Ficha](https://rkgamingstore.com/collections/75-keyboards/products/r75-75-wired-gaming-keyboard) |
+| Royal Kludge R75 | Clay Green | MDA | PBT | corner | #f1f0ec | #9fae96 | #4d5c46 | print | ansi | 81 | 323.1 | 142.0 | Cotas | [Ficha](https://rkgamingstore.com/collections/75-keyboards/products/r75-75-wired-gaming-keyboard) |
 | AULA F75 Max | Negro side-printed | Cherry | PBT | front | #8a8c90 | #3a3b3f | #3a3b3f | shine | ansi | 82 | 327.3 | 143.8 | Plantilla | — |
 | AULA F75 Max | Blanco side-printed | Cherry | PBT | front | #f3f2ef | #dddcd8 | #c9c8c4 | shine | ansi | 82 | 327.3 | 143.8 | Plantilla | — |
 | AULA F75 Max | Glacier Blue | Cherry | PBT | corner | #f1f1f1 | #8fb6d9 | #1d1e21 | shine | ansi | 82 | 327.3 | 143.8 | Plantilla | — |
@@ -110,7 +110,7 @@ Valores del configurador al cargar cada combinación con la configuración prede
 | Luminkey Luminkey80 MK II | Retro de serie | Cherry | PBT | corner | #ece6d6 | #9da1a8 | #c8433d | print | ansi | 87 | 369.4 | 147.8 | Plantilla | [Ficha](https://mechanicalkeyboards.com/products/createkeebs-luminkey80-mk-ii-tri-mode-keyboard) |
 | Yunzii Wood68 | Crema y nogal de serie | Cherry | PBT | corner | #efe7d8 | #c9b08f | #8a5a3b | print | ansi | 68 | 327.3 | 120.0 | Plantilla | [Ficha](https://www.yunzii.com/blogs/news/yunzii-wood68-wireless-mechanical-keyboard-launch-a-new-chapter-of-the-wood-series) |
 | IQUNIX EC75 | Negro de serie | Cherry | PBT | corner | #1d1e21 | #1d1e21 | #1d1e21 | print | ansi | 84 | 326.5 | 143.1 | Plantilla | [Ficha](https://iqunix.com/products/iqunix-ec75-hall-effect-keyboard) |
-| MelGeek Real81 | Transparente de serie | Cherry | JEL | corner | #d8dbe0 | #d8dbe0 | #f2b234 | print | ansi | 84 | 327.3 | 143.8 | Plantilla | [Ficha](https://www.pcgamer.com/hardware/gaming-keyboards/melgeek-real81-review/) |
+| MelGeek Real81 | Transparente de serie | OEM | JEL | corner | #d8dbe0 | #d8dbe0 | #f2b234 | print | ansi | 81 | 329.7 | 145.7 | Plantilla | [Ficha](https://www.pcgamer.com/hardware/gaming-keyboards/melgeek-real81-review/) |
 | Weikav EG75 | Plata y azul de serie | Cherry | PBT | corner | #eef1f4 | #9fb3c8 | #3a4a5c | print | ansi | 84 | 326.5 | 143.1 | Plantilla | [Ficha](https://manuals.plus/ae/3256811862926472) |
 | Yunzii AL68 | Blanco y negro de serie | Cherry | PBT | corner | #ecebe6 | #2b2c30 | #2b2c30 | print | ansi | 68 | 326.5 | 119.3 | Plantilla | [Ficha](https://root-nation.com/en/pc-en/pc-accessories-en/en-yunzii-al68-review/) |
 | Akko MOD68 HE | Gris de serie | Cherry | PBT | corner | #e9e9ea | #5a5c62 | #2b2c30 | print | ansi | 68 | 326.5 | 119.3 | Plantilla | [Ficha](https://akkogear.de/en/products/mod68-he-iso-de) |
