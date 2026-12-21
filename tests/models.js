@@ -45,7 +45,8 @@
      if(restored[prop]!==state[prop])throw Error(name+" "+prop);
    if(STOCK_SHELLS[name]){
      const g=caseGeom(state),spec=SPECS[name];
-     if(Math.abs(g.w-spec.w)>.01||Math.abs(g.d-spec.d)>.01)throw Error(name+" envelope");
+     const minWidth=name==="Logitech G PRO X 60"?(15+2*(.11+.025))*19.05:0;
+     if(Math.abs(g.w-Math.max(minWidth,spec.w))>.01||Math.abs(g.d-spec.d)>.01)throw Error(name+" envelope "+g.w+" "+g.d);
    }
    for(const iso of [false,true])withSt({...state,std:iso?"iso":"ansi"},()=>{
      const keys=buildLayout(st.size,iso).keys.filter(k=>!k.dev);

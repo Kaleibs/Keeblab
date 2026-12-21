@@ -1,6 +1,6 @@
 # Inventario de serie · 21 de diciembre de 2026
 
-Valores del configurador al cargar cada combinación con la configuración predeterminada. Colores sRGB estimados para letras y modificadores antes de degradados o cambios por tecla. La paleta de acento sólo se usa donde corresponde. Medidas del render en mm. «Cotas» identifica los 75 modelos ajustados en esta revisión. «Modelo previo» conserva ajustes anteriores y «Plantilla» indica dimensiones genéricas. La columna de fuente enlaza la primera referencia del catálogo cuando existe. No acredita por sí sola el resto de datos ni una revisión visual de la variante. Véase también el [contraste de la segunda pasada](referencias2.md).
+Valores del configurador al cargar cada combinación con la configuración predeterminada. Colores sRGB estimados para letras y modificadores antes de degradados o cambios por tecla. La paleta de acento sólo se usa donde corresponde. Medidas del render en mm. «Cotas» identifica los 85 modelos ajustados en esta revisión. «Modelo previo» conserva ajustes anteriores y «Plantilla» indica dimensiones genéricas. La columna de fuente enlaza la primera referencia del catálogo cuando existe. No acredita por sí sola el resto de datos ni una revisión visual de la variante. Véase también el [contraste de la segunda pasada](referencias2.md).
 
 | Modelo | Variante | Perfil | Material | Leyenda | Letras | Mods | Acento | Impresión | Layout | Teclas | Ancho | Fondo | Carcasa | Fuente |
 |---|---|---|---|---|---|---|---|---|---|---:|---:|---:|---|---|
@@ -16,16 +16,16 @@ Valores del configurador al cargar cada combinación con la configuración prede
 | Corsair K65 PLUS | Midnight Grey de serie | Cherry | PBT | corner | #8a8f99 | #262b3a | #c0c3c8 | print | ansi | 81 | 320.0 | 136.0 | Cotas | [Ficha](https://www.tomshardware.com/peripherals/gaming-keyboards/corsair-k65-plus-wireless-keyboard-review) |
 | Razer BlackWidow V4 75% | Negro de serie | OEM | ABS | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 81 | 321.0 | 155.5 | Cotas | [Ficha](https://dl.razerzone.com/master-guides/RazerSynapse3/BLACKWIDOWV475-00000677-en.pdf#page=7) |
 | Razer BlackWidow V3 | Negro de serie | OEM | ABS | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 104 | 450.7 | 154.8 | Cotas | [Ficha](https://dl.razerzone.com/master-guides/RazerSynapse3/BLACKWIDOWV3-00000590-en.pdf#page=6) |
-| Razer Huntsman Mini | Negro de serie | OEM | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 61 | 296.8 | 107.1 | Plantilla | [Ficha](https://mysupport.razer.com/app/answers/detail/a_id/2723) |
+| Razer Huntsman Mini | Negro de serie | OEM | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 61 | 293.3 | 103.3 | Cotas | [Ficha](https://pc.watch.impress.co.jp/docs/topic/feature/1438162.html) |
 | Logitech G PRO X TKL | Negro de serie | OEM | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 87 | 352.0 | 150.0 | Cotas | [Ficha](https://device.report/m/cbc4063525d6cd9adcbdbbecd5c39641bfc16c35b6acfa08f78ea0fa3eb461e1.pdf#page=2) |
 | Logitech G512 | Carbon de serie | OEM | ABS | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 104 | 445.0 | 132.0 | Cotas | [Ficha](https://support.logi.com/hc/hu/articles/360023463013-G512-Carbon-Mechanical-Gaming-Keyboard-Technical-Specifications) |
 | Mars Gaming MK80 | Negro de serie | OEM | ABS | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 87 | 359.5 | 136.4 | Plantilla | — |
 | Mars Gaming MK80 Blanco | Blanco de serie | OEM | ABS | top | #eeeeec | #eeeeec | #eeeeec | shine | ansi | 87 | 359.5 | 136.4 | Plantilla | — |
 | Newskill Serike V2 TKL | Negro de serie | Cherry | ABS | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 86 | 370.1 | 148.6 | Plantilla | — |
 | Newskill Serike V2 Ivory | Ivory de serie | Cherry | ABS | top | #eeeeec | #eeeeec | #eeeeec | shine | ansi | 104 | 451.1 | 148.6 | Plantilla | — |
-| Redragon K552 Kumara | Negro de serie | OEM | ABS | corner | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 87 | 358.7 | 135.6 | Plantilla | — |
+| Redragon K552 Kumara | Negro de serie | OEM | ABS | corner | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 87 | 354.0 | 124.0 | Cotas | [Ficha](https://mcashop.mx/up/images/products/k552-kr-sp-0.pdf#page=3) |
 | Redragon K617 Fizz | Blanco y gris de serie | OEM | ABS | corner | #f1f1f1 | #9a9ca0 | #9a9ca0 | shine | ansi | 61 | 295.7 | 105.6 | Cotas | [Ficha](https://itrg.pl/certyfikaty/REDRAGON/K617-RGB%20Manual%20PL.pdf#page=2) |
-| Redragon K556 Devarajas | Negro de serie | OEM | ABS | corner | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 104 | 439.7 | 135.6 | Plantilla | — |
+| Redragon K556 Devarajas | Negro de serie | OEM | ABS | corner | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 104 | 435.0 | 124.0 | Cotas | [Ficha](https://www.microcenter.com/product/705353/redragon-redragon-k556v2-rgb-bn-sw) |
 | Keychron Q1 Pro | Carbon Black de serie | KSA | PBT | corner | #4b514f | #1d1e21 | #7f9db5 | print | ansi | 81 | 327.5 | 145.0 | Cotas | [Ficha](https://www.keychron.com/products/keychron-q1-pro-qmk-via-wireless-custom-mechanical-keyboard) |
 | Ajazz AK820 Pro | Black / Grey | OEM | PBT | corner | #d6d7d9 | #7d8086 | #e8b923 | print | ansi | 81 | 327.0 | 136.0 | Cotas | [Ficha](https://ajazzstore.com/products/ajazz-ak820-pro?variant=42723205677109) |
 | Ajazz AK820 Pro | Purple / Blue | OEM | PBT | corner | #ececf2 | #b2aad6 | #caddf1 | print | ansi | 81 | 327.0 | 136.0 | Cotas | [Ficha](https://ajazzstore.com/products/ajazz-ak820-pro?variant=42723205677109) |
@@ -41,7 +41,7 @@ Valores del configurador al cargar cada combinación con la configuración prede
 | HyperX Alloy Origins 60 | Negro de serie | OEM | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 61 | 296.0 | 105.5 | Cotas | [Ficha](https://hyperx.com/collections/ngenuity/products/hyperx-alloy-origins-60-mechanical-gaming-keyboard) |
 | HyperX Alloy Origins Core | Negro de serie | OEM | ABS | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 87 | 360.0 | 132.5 | Cotas | [Ficha](https://media.kingston.com/support/downloads/Alloy_Origins_Core_user_manual.pdf#page=6) |
 | SteelSeries Apex Pro TKL | Negro de serie | OEM | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 84 | 355.4 | 139.3 | Cotas | [Ficha](https://device.report/m/79a675b601e69ac4090fc2a48a69afc690d2f6dff1683debaf49e98022159456.pdf#page=1) |
-| Wooting 60HE | Negro de serie | OEM | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 61 | 308.2 | 120.0 | Plantilla | — |
+| Wooting 60HE | Negro de serie | OEM | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 61 | 302.0 | 116.0 | Cotas | [Ficha](https://wooting.io/wooting-60he) |
 | Wooting 80HE | PCR Black de serie | OEM | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 84 | 346.0 | 142.0 | Cotas | [Ficha](https://wooting.io/wooting-80he?tab=reviews) |
 | ASUS ROG Azoth | Negro de serie | Cherry | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 81 | 326.0 | 136.0 | Cotas | [Ficha](https://rog.asus.com/keyboards/keyboards/compact/rog-azoth-model/spec/) |
 | Epomaker TH80 Pro | Theory de serie | MDA | PBT | corner | #ece8df | #9fa1a3 | #e9b949 | print | ansi | 80 | 328.0 | 142.0 | Cotas | [Ficha](https://www.thephonograph.net/epomaker-th80-pro-review/) |
@@ -60,9 +60,9 @@ Valores del configurador al cargar cada combinación con la configuración prede
 | AULA F75 Max | Blanco side-printed | Cherry | PBT | front | #f3f2ef | #dddcd8 | #c9c8c4 | shine | ansi | 80 | 327.7 | 143.2 | Cotas | [Ficha](https://www.aulastar.com/uploads/soft/20250611/1-250611111S4c8.pdf#page=3) |
 | AULA F75 Max | Glacier Blue | Cherry | PBT | corner | #f1f1f1 | #8fb6d9 | #1d1e21 | shine | ansi | 80 | 327.7 | 143.2 | Cotas | [Ficha](https://www.aulastar.com/uploads/soft/20250611/1-250611111S4c8.pdf#page=3) |
 | AULA F75 Max | Blanco y azul | Cherry | PBT | corner | #f3f3f1 | #3d6fcf | #3d6fcf | shine | ansi | 80 | 327.7 | 143.2 | Cotas | [Ficha](https://www.aulastar.com/uploads/soft/20250611/1-250611111S4c8.pdf#page=3) |
-| Royal Kludge RK61 | Blanco de serie | OEM | ABS | corner | #eeeeec | #eeeeec | #eeeeec | shine | ansi | 61 | 297.6 | 107.8 | Plantilla | — |
+| Royal Kludge RK61 | Blanco de serie | OEM | ABS | corner | #eeeeec | #eeeeec | #eeeeec | shine | ansi | 61 | 292.0 | 102.0 | Cotas | [Ficha](https://rkgamingstore.com/products/wireless-60-mechanical-gaming-keyboard-hot-swappable-red-switch) |
 | Royal Kludge RK84 | Blanco de serie | OEM | ABS | corner | #eeeeec | #eeeeec | #eeeeec | shine | ansi | 84 | 315.0 | 125.0 | Cotas | [Ficha](https://rkgamingstore.com/collections/rk84/products/rk84-wired-mechanical-keyboard) |
-| Logitech G PRO X 60 | Negro de serie | OEM | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 61 | 297.6 | 107.8 | Plantilla | — |
+| Logitech G PRO X 60 | Negro de serie | OEM | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 61 | 290.9 | 103.0 | Cotas | [Ficha](https://support.logi.com/hc/en-ca/articles/21908428998935-Specification-Logitech-G-PRO-X-60-Lightspeed-Gaming-Keyboard-Tactile) |
 | Corsair K100 RGB | Negro de serie | OEM | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 104 | 470.0 | 166.0 | Cotas | [Ficha](https://fichastecnicas.pchmayoreo.com/840006621935-C.pdf#page=3) |
 | Razer Huntsman V3 Pro TKL | Negro de serie | OEM | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 86 | 363.0 | 139.0 | Cotas | [Ficha](https://dl.razerzone.com/master-guides/RazerSynapse3/HUNTSMANV3PROTENKEYLESS-00000679-es.pdf#page=7) |
 | Glorious GMMK 3 Pro 75% | Negro de serie | OEM | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 80 | 338.0 | 152.0 | Cotas | [Ficha](https://www.gloriousgaming.com/en-eu/pages/guide-gmmk-3-pro) |
@@ -71,16 +71,16 @@ Valores del configurador al cargar cada combinación con la configuración prede
 | Varmilo VA87M | Moonlight | Cherry | PBT | corner | #c9cdd3 | #4a4f59 | #4f8f9a | print | ansi | 87 | 356.0 | 134.0 | Cotas | [Ficha](https://kivxlee.blogspot.com/2016/03/varmilo-va87m.html) |
 | Krom Kasic | Negro de serie | OEM | ABS | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 104 | 440.4 | 136.4 | Plantilla | — |
 | Tempest K20 Beast | Negro de serie | OEM | ABS | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 68 | 316.6 | 107.8 | Plantilla | — |
-| Trust GXT 865 Asta | Negro de serie | OEM | ABS | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 104 | 439.7 | 135.6 | Plantilla | — |
+| Trust GXT 865 Asta | Negro de serie | OEM | ABS | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 104 | 444.0 | 133.0 | Cotas | [Ficha](https://dezlwerqy1h00.cloudfront.net/Media/Datasheets/22631-Trust%20Gaming-GXT%20865%20Asta-Datasheet_en.pdf#page=2) |
 | Keychron Q1 HE | Carbon Black de serie | OSA | PBT | corner | #f1f1f1 | #1d1e21 | #c8322f | print | ansi | 81 | 327.5 | 145.0 | Cotas | [Ficha](https://www.keychron.com/products/keychron-q1-he-qmk-wireless-custom-keyboard) |
 | MonsGeek M1W V3 | Dark Night de serie | OEM | PBT | corner | #2a2b2e | #1d1e21 | #1d1e21 | print | ansi | 82 | 333.0 | 146.0 | Cotas | [Ficha](https://file.akkogear.com/2025_Akko_Catalog.pdf#page=15) |
-| Corsair K70 MAX | Steel Grey de serie | OEM | PBT | top | #3a3d42 | #3a3d42 | #3a3d42 | shine | ansi | 104 | 439.7 | 151.4 | Plantilla | — |
+| Corsair K70 MAX | Steel Grey de serie | OEM | PBT | top | #3a3d42 | #3a3d42 | #3a3d42 | shine | ansi | 104 | 442.0 | 166.0 | Cotas | [Ficha](https://www.corsair.com/ww/cf/explorer/gamer/keyboards/corsair-k70-max-everything-you-need-to-kno/) |
 | Ajazz AK680 MAX | Negro de serie | OEM | PBT | front | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 68 | 324.2 | 115.4 | Cotas | [Ficha](https://device.report/m/d8b27a2b324ca702fa1d0bd3eac7a048324d85de9bf964d56fae20983775b919.pdf#page=1) |
 | NuPhy Halo75 V2 | Obsidian Black de serie | mSA | PBT | center | #1d1e21 | #3a3b3f | #3fb6b0 | print | ansi | 83 | 320.0 | 135.0 | Cotas | [Ficha](https://pay.nuphy.com/products/halo75-v2-qmk-via-wireless-custom-mechanical-keyboard) |
 | Razer Huntsman V3 Pro Mini | Negro de serie | OEM | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 61 | 298.0 | 114.0 | Cotas | [Ficha](https://dl.razerzone.com/master-guides/RazerSynapse3/HUNTSMANV3PROMINI-00000688-en.pdf#page=6) |
 | Yunzii AL71 (68%) | Black | Cherry | PBT | corner | #1d1e21 | #1d1e21 | #1d1e21 | print | ansi | 71 | 350.0 | 115.0 | Cotas | [Ficha](https://www.yunzii.com/en-ca/products/yunzii-al71-mechanical-keyboard) |
 | Yunzii AL71 (68%) | Silver | Cherry | PBT | corner | #e8e5df | #d8d5d1 | #555366 | print | ansi | 71 | 350.0 | 115.0 | Cotas | [Ficha](https://www.yunzii.com/en-ca/products/yunzii-al71-mechanical-keyboard) |
-| Newskill Gungnyr TKL Pro | Negro de serie | OEM | ABS | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 87 | 367.7 | 146.1 | Plantilla | — |
+| Newskill Gungnyr TKL Pro | Negro de serie | OEM | ABS | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 87 | 356.0 | 128.0 | Cotas | [Ficha](https://www.newhomepc.net/gaming/teclados/teclado-gaming-newskill-gungnyr-tkl-pro-optomecanico-gateron-rojo-rgb-espan) |
 | GravaStar Mercury K1 Pro | Galaxy Black | Cherry | PBT | corner | #2a2b2f | #3a3b40 | #ff7a2f | print | ansi | 79 | 326.5 | 143.1 | Plantilla | — |
 | GravaStar Mercury K1 Pro | Cement Gray | Cherry | PBT | corner | #a7a8aa | #8b8c8e | #3a3b3f | print | ansi | 79 | 326.5 | 143.1 | Plantilla | — |
 | GravaStar Mercury K1 Pro | Battle-Worn Yellow | Cherry | PBT | corner | #2a2b2f | #d8b23a | #d8b23a | print | ansi | 79 | 326.5 | 143.1 | Plantilla | — |
@@ -116,7 +116,7 @@ Valores del configurador al cargar cada combinación con la configuración prede
 | Weikav EG75 | Silver / Blue | Cherry | PBT | corner | #eef1f4 | #9fb3c8 | #3a4a5c | print | ansi | 80 | 316.4 | 136.3 | Cotas | [Ficha](https://weikav.com/product/weikav-eg75-he/) |
 | Weikav EG75 | White / Orange | Cherry | JEL | corner | #f4f1eb | #f1eee8 | #ed6815 | print | ansi | 80 | 316.4 | 136.3 | Cotas | [Ficha](https://weikav.com/product/weikav-eg75-he/) |
 | Yunzii AL68 | Black / Grey | Cherry | PBT | corner | #858487 | #232426 | #e05a35 | print | ansi | 66 | 319.0 | 114.0 | Cotas | [Ficha](https://ae01.alicdn.com/kf/Sf4d4a63d05e7483a9e6976dbcc2f80f7v.pdf#page=2) |
-| Akko MOD68 HE | Gris de serie | Cherry | PBT | corner | #e9e9ea | #5a5c62 | #2b2c30 | print | ansi | 68 | 326.5 | 119.3 | Plantilla | [Ficha](https://akkogear.de/en/products/mod68-he-iso-de) |
+| Akko MOD68 HE | Gris de serie | Cherry | PBT | corner | #e9e9ea | #5a5c62 | #2b2c30 | print | ansi | 68 | 315.7 | 105.2 | Cotas | [Ficha](https://shop.mdpcloud.com/keyboard-wrl-mod68-he-02n-02h-03a-02g-02l-02k-akko-1458353) |
 | Akko 5075 V5 TMR | Negro fibra de carbono de serie | Cherry | PBT | front | #26272c | #26272c | #26272c | shine | ansi | 84 | 327.3 | 143.8 | Plantilla | [Ficha](https://akkogear.eu/products/5075-v5-tmr-magnetic-keyboard) |
 | ATK RS7 V3 | Negro de serie (tapas PBT con laterales de PC y modificadores de PC transparente) | Cherry | PUD | corner | #1c1d20 | #34332f | #34332f | print | ansi | 84 | 326.5 | 143.1 | Plantilla | [Ficha](https://www.atk.store/products/atk-rs7-v3-aluminum-hall-effect-keyboard) |
 | ATK RS7 Turbo | Negro de serie (tapas opacas con laterales translúcidos) | Cherry | PUD | corner | #1d1e21 | #1d1e21 | #1d1e21 | print | ansi | 84 | 326.5 | 143.1 | Plantilla | [Ficha](https://www.atk.store/products/atk-rs7-turbo-semi-aluminum-esports-hall-effect-keyboard) |

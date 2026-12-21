@@ -18,7 +18,9 @@ with sync_playwright() as pw:
                                       (True,'es','RS7 V3',True), (False,'en','5075B Plus',True),
                                       (True,'en','AL80',False), (False,'es','3068B Plus',False),
                                       (True,'es','EG75',False), (False,'en','AL71 (68%)',True),
-                                      (False,'es','Evo75',True), (True,'en','AL68',True)]:
+                                      (False,'es','Evo75',True), (True,'en','AL68',True),
+                                      (True,'es','G PRO X 60',True), (False,'en','K552 Kumara',False),
+                                      (True,'en','K556 Devarajas',False), (False,'es','Gungnyr TKL Pro',True)]:
         options = dict(pw.devices['iPhone 13']) if mobile else dict(viewport=dict(width=1152,height=760))
         page = browser.new_page(**{**options, 'device_scale_factor':1, 'reduced_motion':'reduce'})
         page.on('pageerror', lambda e: errors.append(str(e)))
