@@ -19,13 +19,13 @@ function addBoards(){
   }
   add("Redragon","PENUMBRA K687 HE",{
     keys:81,size:"75k",layout:"knob81",price:85,material:"alu",colour:"#444951",
-    sw:stock("Redragon","K687 HE","HE",3.4,null,"#d63c48"),
+    sw:stock("Redragon","K687 HE","HE",3.4,null,"#d63c48"),ks:"gaming",
     look:{e:"chamfer",a:6},theme:TH("#353943","#f5f4ed","#202125","#f2f1e7","#a82835","#ffffff"),
     info:t("PCB magnética exclusiva de Redragon. Rango de actuación de 0,1 a 3,4 mm.","Proprietary Redragon magnetic PCB. Actuation range 0.1–3.4 mm.")
   },"label flip",["alu","gasket",3,1],{w:334,d:140,h:42.9,g:1500,hs:"he",poll:8000,
     src:["https://redragonshop.com/products/penumbra-k687-he"]},["WbV0WfFcmXQ",t("Reseña","Review")]);
   add("Redragon","NOVA K709 HE",{
-    keys:68,size:"65",price:50,capMat:"POM",sw:stock("Redragon","UltraMag","HE",3.4),
+    keys:68,size:"65",price:50,capMat:"POM",ks:"gaming",sw:stock("Redragon","UltraMag","HE",3.4),
     theme:TH("#373940","#f0f3ff","#191b20","#dddfe3","#a52e37","#ffffff"),
     info:t("La tabla del fabricante indica POM y el texto promocional indica PBT. Verifica tu variante.","The specification table says POM, while marketing mentions PBT. Check your variant.")
   },"label flip",["alu","gasket",3,1],{w:336,d:119.1,h:39.9,g:820,hs:"he",poll:8000,

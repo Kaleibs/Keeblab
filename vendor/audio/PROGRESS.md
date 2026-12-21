@@ -183,3 +183,26 @@ Rama `feat/acoustic-engine-v2` desde `040cdd7` (main tras la PR #4). Sin desplie
 - Fallo previo de la acústica completa: las voces simuladas de MX Clear y Koala solo se diferencian en el tono.
 - **Siguiente:** keycaps de serie marca por marca, con su foto oficial como referencia, y corregir la voz de MX Clear o de Koala.
 
+## 9 · Rótulos gaming de serie y voz del MX Clear (tanda 9b, 2026-12-20)
+
+### Qué cambia
+
+- Los 23 teclados gaming que llevaban el negro genérico tienen ahora el set `gaming`: rótulos cuadrados en mayúsculas y los iconos de Windows y menú. Son los de Corsair, HyperX, SteelSeries, Wooting, ASUS ROG, Glorious, Mars Gaming, Newskill, Redragon, Krom, Tempest y Trust, más el Redragon PENUMBRA K687 HE y el NOVA K709 HE. No se cambian los colores: estos modelos salen de fábrica con keycaps negras retroiluminadas.
+- Qwertykeys Neo75 montado: sus keycaps son de ABS de doble inyección con algo de PBT en la mezcla (Divinikey), no de PBT.
+- ATK RS8 Air y Hex 80 V2: se revisaron y no estaban mal. Sus keycaps de serie son de policarbonato translúcido esmerilado, como ya constaba en la tanda 8.
+- Acústica, fallo «pitch only: MX Clear / Koala»: el motor trataba los dos switches como lubricados de fábrica. Cherry solo lubrica la serie MX2A; el MX Clear se vende como MX1A-C1xx (Deskthority), y en las fichas de Cherry los MX1A no llevan lubricación adicional. Ahora el MX Clear suena en seco: roce del tallo y sin el ligero apagado de agudos de la lubricación. El Koala sí sale lubricado de fábrica (Milktooth, kbd.news), y se añade a su nota. Al volver a pasar la prueba falló la pareja «MX Clear / C³ Kiwi» (1,32): el Kiwi no tenía material y sonaba igual que la toma del Holy Panda. Milktooth da la carcasa de UHMWPE arriba y abajo y el tallo de POM, y se añaden al motor. La ficha es la del Kiwi que vende TKC; que sea el mismo switch que el C³ Kiwi del catálogo se da por hecho. Además, la toma del Holy Panda tiene ahora sus materiales (tapa de PC, base de nylon y tallo de POM, según Milktooth), para que el color del material se mida respecto al switch grabado, como dice la regla de la tanda 5.
+
+### Pruebas
+
+- `npm ci` y `npm run build`: lo generado coincide byte a byte con lo que se sube.
+- smoke en index.html y dist: OK.
+- qa en index.html y dist: pasan todas las fases salvo la acústica (catálogo 3D con 170 entradas, 168 modelos y 197 switches; escritorio y móvil en los dos idiomas).
+- Revisión en 2D y 3D del Corsair K70 RGB PRO y del Redragon PENUMBRA K687 HE con el set gaming, sin errores en la consola.
+- **Acústica sin verificar.** Una pasada intermedia, con el equipo menos cargado, ya pasó la pareja «MX Clear / Koala», pero falló «MX Clear / C³ Kiwi» (1,32); de ahí sale la corrección del Kiwi. Después, la prueba no pudo medir: se para en la comprobación de que el reloj de audio vaya a tiempo real, con el equipo al 25–42 % de CPU por otras aplicaciones. Una prueba aparte con un AudioContext suelto mostraba el reloj bien, y la versión de main falla en el mismo punto. Se publica así por decisión del usuario; no se ha rebajado ninguna comprobación.
+
+### Limitaciones y siguiente tarea
+
+- MonsGeek M1 V5 HE y M3 V5 HE: la ficha dice que sus keycaps son de PC con leyendas tampografiadas, pero el motor no tiene material PC opaco y no consta si son translúcidas. Se dejan como estaban hasta confirmarlo con fotos.
+- La tipografía de cada marca (Corsair, HyperX, ROG...) se aproxima con la misma letra cuadrada; las fuentes de marca no se distribuyen.
+- **Siguiente:** pasar la acústica completa con el equipo libre y comprobar la pareja MX Clear / C³ Kiwi; después, keycaps de serie de las marcas entusiastas (ATK, MonsGeek, Attack Shark, Akko, Yunzii) con sus fotos oficiales.
+

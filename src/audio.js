@@ -319,7 +319,7 @@ const SW_MAT=new Map([
   ["NovelKeys Cream",["pom","pom","pom"]],["Kailh Box Cream",["pom","pom","pom"]],
   ["KTT Kang White V3",["pc","nylon","pom"]],["KTT Rose",["pc","nylon","pom"]],
   ["Gazzew Boba U4",["boba","boba",null]],["Gazzew Boba U4T",["boba","boba",null]],
-  ["Durock Mocha Silk",["pok","pok","pom"]],["Durock Daybreak",["pc","nylon",null]],["Durock Koala",["pc","nylon","pom"]],
+  ["Durock Mocha Silk",["pok","pok","pom"]],["Durock Daybreak",["pc","nylon",null]],["Durock Koala",["pc","nylon","pom"]],["JWK C³ Kiwi",["pe","pe","pom"]],
   ["HMX Sunset Gleam V2",["pc","nylon",null]],["TTC Gold Pink",["pc","nylon",null]],
   ["Akko CS Lavender Purple",["pc","nylon","pom"]],["Akko CS Rose Red",["pc","nylon","pom"]],
   ["Akko V3 Cream Yellow Pro",["pc","nylon","pom"]],["Akko V3 Cream Blue Pro",["pc","nylon","pom"]],
@@ -334,7 +334,7 @@ const STEM_AC={pom:[.3,-.2],ly:[-.3,.6],pok:[-.3,.6],pe:[.4,-.4]};
 // toma de otro es la diferencia entre sus materiales y los del grabado.
 const PACK_MAT={mxblack:["nylon","nylon"],mxbrown:["nylon","nylon"],mxblue:["nylon","nylon"],
   redink:["ink","ink","pom"],blackink:["ink","ink","pom"],alpaca:["pc","nylon","pom"],cream:["pom","pom","pom"],
-  boxnavy:["pc","nylon"],turquoise:["pc","nylon"],lavender:["pc","nylon","pom"]};
+  boxnavy:["pc","nylon"],turquoise:["pc","nylon"],lavender:["pc","nylon","pom"],holypanda:["pc","nylon","pom"]};
 function materialAc(top,bottom,stem){
   const [tb,tt]=HOUSING_AC[top]||HOUSING_AC.mix,[bb,bt]=HOUSING_AC[bottom]||HOUSING_AC.mix,[sb,sTilt]=STEM_AC[stem]||[0,0];
   return {body:.4*tb+.6*bb+sb,tilt:.6*tt+.4*bt+sTilt}
@@ -557,6 +557,10 @@ const BOARD_BUILD=new Map([
 ]);
 // Las marcas de gama de entrada no suelen lubricar sus switches de serie.
 const DRY_SWITCHES=/^(Outemu|Mars Gaming|Krom|Tempest|Trust|Newskill|Royal Kludge|Redragon|HyperX)$/;
+// Modelos concretos que salen de fábrica sin lubricar. Cherry solo lubrica la serie MX2A; el
+// MX Clear se vende como MX1A-C1xx (Deskthority), y en las fichas de Cherry los MX1A no llevan
+// lubricación adicional (REFERENCES.md, tanda 9).
+const DRY_MODELS=new Set(["Cherry MX Clear"]);
 function plateOfName(s){
   s=String(s||"").toLowerCase();
   return /acero|steel/.test(s)?"steel":/lat[óo]n|brass/.test(s)?"brass":/fibra|carbon/.test(s)?"cf":
@@ -583,7 +587,7 @@ function buildOf(state){
     plate="alu";mount=plastic?"tray":"gasket";foam=plastic?1:2;stabLube=1;source="custom"
   }
   const lubeStock=/lubricad|lubed|prelub/i.test(state.sw.note+" "+state.sw.name)?"factory":
-    DRY_SWITCHES.test(state.sw.brand)?"none":"factory";
+    DRY_SWITCHES.test(state.sw.brand)||DRY_MODELS.has(state.sw.brand+" "+state.sw.name)?"none":"factory";
   const own=STAB_PROD.find(s=>s.id===state.stabModel);
   if(own)stabLube=own.lube?1:0;
   const user={plate:PLATE_AC[state.acPlate]?state.acPlate:"",mount:MOUNT_AC[state.acMount]?state.acMount:"",
