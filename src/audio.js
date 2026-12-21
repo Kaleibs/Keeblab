@@ -171,7 +171,7 @@ function soundCaption(state,kind=0){
   return (en?"Simulation":"Simulación")+(state.caseModel?" · "+state.caseModel:"")
 }
 // Las muestras personales nunca se incluyen en un enlace o un archivo .keeblab.
-const ownAudio=new Map();
+const ownAudio=new Map(),pendingRecordings=new Map();
 function recordingId(s,up=false,kind=0){
   // Keep the legacy key for regular presses. Never copy a letter onto a stabiliser.
   const key="keeblab-clip-"+JSON.stringify([s.caseModel||s.kit||s.size,s.material,s.sw.brand,s.sw.name]);
@@ -194,10 +194,12 @@ function localRecording(s,up=false,kind=0){
 }
 async function importStrike(file,up=false,kind=0,id=recordingId(st,up,kind)){
   if(!file)return;
-  const en=I18N.lang==="en";
+  const en=I18N.lang==="en",ticket={};
+  pendingRecordings.set(id,ticket);
   try{
     if(file.size>3000000)throw Error();
     const buffer=await new OfflineAudioContext(1,1,24000).decodeAudioData(await file.arrayBuffer());
+    if(pendingRecordings.get(id)!==ticket)return;
     if(buffer.duration>10)throw Error();
     // A dual-mono interface can carry the mic on either channel. Select
     // the strongest signal instead of summing out-of-phase stereo.
@@ -218,7 +220,9 @@ async function importStrike(file,up=false,kind=0,id=recordingId(st,up,kind)){
     ownAudio.set(id,clip);keyAudio.cache.clear();
     if(recordingId(st,up,kind)===id){soundUI();if(keyAudio.on)previewSwitch(st,kind)}
     if(!saved)toast(en?"Recording kept for this session only":"Grabación disponible solo en esta sesión")
-  }catch{toast(en?"Choose an isolated press or release (up to 10 seconds, 3 MB).":"Elige una pulsación o liberación aislada (máximo 10 s y 3 MB).")}
+  }catch{
+    if(pendingRecordings.get(id)===ticket)toast(en?"Choose an isolated press or release (up to 10 seconds, 3 MB).":"Elige una pulsación o liberación aislada (máximo 10 s y 3 MB).")
+  }finally{if(pendingRecordings.get(id)===ticket)pendingRecordings.delete(id)}
 }
 function recordingKind(){return $("#strikeKind").value||0}
 function recordingStatus(){
@@ -248,6 +252,7 @@ function initRecording(){
     };
     $(up?"#releaseClear":"#strikeClear").onclick=()=>{
       const id=recordingId(st,up,recordingKind());
+      pendingRecordings.delete(id);
       try{localStorage.removeItem(id)}catch{}
       ownAudio.delete(id);keyAudio.cache.clear();soundUI()
     }

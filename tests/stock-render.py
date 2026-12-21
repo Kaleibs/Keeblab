@@ -22,7 +22,8 @@ with sync_playwright() as pw:
                                       (True,'es','G PRO X 60',True), (False,'en','K552 Kumara',False),
                                       (True,'en','K556 Devarajas',False), (False,'es','Gungnyr TKL Pro',True),
                                       (True,'en','QL75',True), (False,'es','5075 V5 TMR',False),
-                                      (True,'es','MK80',False), (False,'en','M1 V5 HE',True)]:
+                                      (True,'es','MK80',False), (False,'en','M1 V5 HE',True),
+                                      (True,'en','Serike V2 TKL',True), (False,'es','Serike V2 Ivory',False), (True,'es','X85',True)]:
         options = dict(pw.devices['iPhone 13']) if mobile else dict(viewport=dict(width=1152,height=760))
         page = browser.new_page(**{**options, 'device_scale_factor':1, 'reduced_motion':'reduce'})
         page.on('pageerror', lambda e: errors.append(str(e)))
@@ -37,6 +38,8 @@ with sync_playwright() as pw:
           applyPreset(i,0);
           const n=buildLayout(st.size,st.std==="iso").keys.filter(k=>!k.dev).length;
           if(st.mode!=="2d"||!document.querySelector("#kb [data-id='enter']"))throw Error(name);
+          if(name.startsWith("Serike")&&(!document.querySelector("#kb [data-id='semicolon']")?.textContent.includes("Ñ")||
+             !buildLayout(st.size,true).keys.some(k=>k.id==="enter"&&k.iso)))throw Error("factory ISO ES");
           if(name==="QL75"&&Number(document.querySelector("#kb [data-id='a'] rect").getAttribute("rx"))<22)throw Error("round 2D key");
           st.mode="3d";render();return n
         }""",name)
@@ -47,6 +50,10 @@ with sync_playwright() as pw:
           K3.group.traverse(o=>{if(o.userData.kid)ids.add(o.userData.kid)});
           return ids.size===n&&K3.r.info.render.calls>0&&K3.r.getContext().getError()===0
         }""",count),name
+        if name.startswith('Serike'):
+            assert count == (85 if name.endswith('TKL') else 105)
+        if name == 'X85':
+            assert count == 81 and page.evaluate('st.std==="ansi"&&st.lang==="en"')
         if name == 'QL75':
             assert count==84 and page.evaluate('!!K3.group.getObjectByName("paper-rest")')
         if name in ('5075 V5 TMR','M1 V5 HE'):

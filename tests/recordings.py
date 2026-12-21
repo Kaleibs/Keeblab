@@ -57,6 +57,24 @@ with sync_playwright() as pw:
           return !localRecording(st,true,'enterIso')&&!!localRecording(st,false,'enterIso')&&
             !!localRecording(st,true,'enterAnsi')&&$('#releaseClear').hidden&&!$('#strikeClear').hidden
         }""")
+        # Decode order must not override the order in which the user chose files.
+        assert ev("""async ([older,newer])=>{
+          const pcm=x=>Uint8Array.from(x).buffer;
+          const file=x=>({size:x.length,arrayBuffer:async()=>pcm(x)});
+          const kind="enterAnsi",up=true;
+          let finish;
+          const delayed=()=>({size:older.length,arrayBuffer:()=>new Promise(r=>{finish=()=>r(pcm(older))})});
+          const pending=importStrike(delayed(),up,kind);
+          await importStrike(file(newer),up,kind);
+          const chosen=localRecording(st,up,kind);
+          finish();await pending;
+          if(localRecording(st,up,kind)!==chosen)return false;
+          const interrupted=importStrike(delayed(),up,kind);
+          $('#strikeKind').value=kind;$('#strikeKind').onchange();$('#releaseClear').click();
+          finish();await interrupted;
+          return !localRecording(st,up,kind)&&!localStorage.getItem(recordingId(st,up,kind))
+              &&!!localRecording(st,false,kind)
+        }""", [list(fixture(True)["buffer"]), list(fixture(False)["buffer"])])
         assert not errors,errors
         print(lang, width, "10 event slots, channel selection, persistence and removal OK",flush=True)
         page.close()

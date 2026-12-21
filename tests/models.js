@@ -78,6 +78,24 @@
      }
    })
  }
+ // The Spanish stock caps must survive English UI and project export.
+ for(const [name,count,w,d] of [["Serike V2 TKL",85,355,126],["Serike V2 Ivory",105,444,138]]){
+   const i=PRESETS.findIndex(p=>p[1]===name),tkl=name.endsWith("TKL");
+   for(const variant of tkl?[0,1]:[0]){
+     const state=presetState(i,variant,{...DEFAULT,std:"ansi",lang:"en"});
+     const restored=decodeState(encodeState(state)),{keys}=buildLayout(state.size,true,state),g=caseGeom(state);
+     if(restored.std!=="iso"||restored.lang!=="es"||withSt(restored,()=>keyLegend({id:"semicolon"}).b)!=="Ñ")throw Error(name+" factory locale");
+     if(keyCount(keys)!==count||!keys.find(k=>k.id==="enter"&&k.iso)||!keys.some(k=>k.id==="fn")||
+         keys.some(k=>k.id==="rwin")||keys.some(k=>k.id==="knob"&&k.dev)!==tkl||
+         ["prtsc","scrlk","pause","kp0"].some(id=>keys.some(k=>k.id===id)===tkl))throw Error(name+" factory key geometry");
+     if(Math.abs(g.w-w)>.01||Math.abs(g.d-d)>.01)throw Error(name+" factory envelope");
+     if(tkl&&variant===1&&state.caseColor===presetState(i,0).caseColor)throw Error(name+" Ivory variant");
+   }
+ }
+ const x85=presetState(PRESETS.findIndex(p=>p[0]==="Attack Shark"&&p[1]==="X85"),0,{...DEFAULT,std:"iso",lang:"es"});
+ const x85Keys=buildLayout(x85.size,false,x85).keys;
+ if(x85.std!=="ansi"||x85.lang!=="en"||keyCount(x85Keys)!==81||!x85Keys.some(k=>k.id==="knob"&&k.dev))
+   throw Error("X85 ANSI factory variant");
  const roundBoard=presetState(PRESETS.findIndex(p=>p[1]==="QL75"),0,DEFAULT);
  const sample={id:"a",x:0,y:0,w:1,h:1};
  withSt(roundBoard,()=>{
