@@ -7,6 +7,16 @@
   const check=(ok,msg)=>{if(!ok)throw Error(msg)};
   const rms=x=>Math.sqrt(x.reduce((s,v)=>s+v*v,0)/x.length);
   const diff=(a,b)=>a.some((v,i)=>Math.abs(v-b[i])>.001);
+  for(const [id,hz] of TRAVEL_HZ){
+    const sw=BASE_SW.find(s=>s.brand+" "+s.name===id);
+    check(sw&&hz>=1000&&hz<4000,id+" travel reference");
+    const state={...board,sw};
+    const down=render(state,0,false),up=render(state,0,true);
+    try{
+      TRAVEL_HZ.set(id,hz*.57);keyAudio.cache.clear();
+      check(!diff(up,render(state,0,true))&&diff(down,render(state,0,false)),id+" travel isolation")
+    }finally{TRAVEL_HZ.set(id,hz);keyAudio.cache.clear()}
+  }
   const late=keyAudio.packs.get("blackink").r7;
   const aligned=alignedClip(late,24000,true);
   check(clipInfo(late,24000).onset>.034&&clipInfo(aligned,24000).onset<.004,"late Black Ink release");

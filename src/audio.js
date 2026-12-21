@@ -358,6 +358,12 @@ function housingOf(sw){
 }
 // [low-mid gain, treble gain, decay ms, return gain]. Relative voicing,
 // not SPL. Avoid inferring housing or actuation from a marketing colour.
+// RTINGS, Mid Actuation Peak Frequency. Friction during travel only.
+// See docs/segunda-pasada.md for variants and limitations.
+const TRAVEL_HZ=new Map([
+  ["Gateron Oil King",1076],["Gazzew Boba U4T",3694],["Gazzew Boba U4",3666],
+  ["Kailh Box Jade",3168],["Akko V3 Cream Yellow Pro",1029],["Cherry MX Clear",1965]
+]);
 const RESPONSE={
   deep:[1.35,-1.45,12,.94],bright:[-.65,1.3,5.8,1.04],soft:[.35,-1.15,5.2,.88],
   silent:[.15,-1.8,3.8,.78],magnetic:[.6,-.5,6.8,.93],click:[-.2,.65,5,1.03],
@@ -761,7 +767,8 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
   const vary=raw?1:1+(random()-.5)*.12,jitter=raw?0:(random()-.5)*.0003;
   // Same switch, cap material and key. Keep a parallel path for the recorded
   // attack and return so the simulated case does not mask their transients.
-  const matched=!raw&&pbt&&(!wide||slot!=null)&&pbt[(up?"r":"p")+(slot??(up?0:take%5))];
+  const matched=!raw&&pbt&&(!wide||slot!=null)&&
+    (pbt[(up?"r":"p")+(slot??(up?0:take%5))]||(!up&&rate===44100&&clip));
   const clean=matched?new Float32Array(data.length):null;
   if(clip){
     const step=rate*pitch/sr,lp=1-Math.exp(-2*Math.PI*cutoff/sr);
@@ -772,13 +779,17 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     // en las tomas (rebotes, el dedo, otras teclas) se cierra con un fundido.
     const end=raw?clip.length:up?Math.min(clip.length,rate*releaseEnd(info)):["green","apex","lavender"].includes(pack)?
       Math.min(clip.length,rate*.063):clip.length;
-    let low=0,envelope=amp*vary*calibrate;
+    // Keep the recorded envelope on the parallel path. Short returns can
+    // have a second contact just before the end (MX Blue Enter, for example).
+    const dryGain=amp*vary*calibrate;
+    const dryFade=clean&&up?Math.max(.001,Math.min(.004,end/rate-info.last)):.006;
+    let low=0,envelope=dryGain;
     for(let i=0;i+lead<data.length;i++){
       const cursor=i*step,j=Math.floor(cursor);if(j>=end-1)break;
       const x=clip[j]+(clip[j+1]-clip[j])*(cursor-j);
       low+=lp*(x-low);
       const fade=Math.min(1,(end-cursor)/(rate*.006));
-      if(clean)clean[i+lead]=x*fade*envelope;
+      if(clean)clean[i+lead]=x*Math.min(1,(end-cursor)/(rate*dryFade))*dryGain;
       data[i+lead]=(raw?x:low*fade)*envelope;envelope*=decay
     }
   }
@@ -846,8 +857,7 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
       // Heavy MX Clear spring and pronounced tactile event. Keep the
       // measured mid-travel band separate from the bottom-out transient.
       if(sw.brand==="Cherry"&&sw.name==="MX Clear"){
-        hit(Math.max(0,impact-.002),1965,up?.0013:.0022,up?.027:.063,.8);
-        eq(data,sr,"peak",1965,1.3,up?1.6:3.4);
+        if(!up)hit(Math.max(0,impact-.002),TRAVEL_HZ.get("Cherry MX Clear"),.0022,.063,.8);
         eq(data,sr,"high",3800,.8,-1.35)
       }
       // Cream Yellow Pro: short bright bottom-out, lighter upper stop.
@@ -859,8 +869,14 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
       const travel=Math.max(.65,Math.min(1.12,p.travel/4));
       const mass=Math.max(.75,Math.min(1.3,(Number(sw.bottom)||p.force+10)/62));
       const time=tailMs*travel*(up?.66:1)*(.85+.15*mass);
-      if(!up&&p.band&&!p.silent){
-        hit(Math.max(0,impact-.0018),[0,1110,1740,3220,4930][p.band],.0011,.018,.35)
+      if(!up){
+        const id=sw.brand+" "+sw.name;
+        const band=TRAVEL_HZ.get(id)||(!p.silent&&[0,1110,1740,3220,4930][p.band]);
+        if(band&&id!=="Cherry MX Clear")
+          hit(Math.max(0,impact-.0018),band,.0011,p.silent?.005:.018,.35)
+      }else if(sw.brand==="Gazzew"&&sw.name==="Boba U4"){
+        // Damped upper stop. U4T retains the harder return of the proxy.
+        eq(data,sr,"high",2200,.7,-3.1)
       }
       eq(data,sr,"peak",710*mass,.8,bodyDB*(wide?.55:1));
       eq(data,sr,"high",up?2950:3500,.72,edgeDB+(1-travel)*2);
@@ -913,7 +929,7 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     // El clic de un clicky se radia por encima de la placa: la construcción lo filtra menos.
     const reach=p.clicky&&!up?.45:1;
     eq(data,sr,"high",3000,.7,(genuine?0:p.tilt)+reach*(plateTop+caseTop*(1-isolation*.5)+foamTop-isolation*2.35+boardTilt)+
-      (state.capMat==="POM"?-.8:state.capMat==="ABS"?1:state.capMat==="JEL"?1.6:state.capMat==="PUD"?.6:0)-(build.lube==="hand"?.9:build.lube==="factory"?.35:0));
+      (state.capMat==="POM"?-.8:state.capMat==="ABS"?1:state.capMat==="JEL"?1.6:state.capMat==="PUD"?.6:0)-(build.lube==="hand"?.9:build.lube==="factory"?.42:-.55));
     eq(data,sr,"peak",4200,1.4,foamPop+(build.plate==="steel"?.8:0));
     // El aislamiento del gasket suaviza los primeros milisegundos del impacto.
     if(isolation>0){
@@ -942,7 +958,8 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     if(clean){
       const target=power(data),ref=power(clean);
       if(ref>0&&target>0){
-        const mix=up?.52:.4,trim=mix*Math.sqrt(target/ref);
+        const mix=up?(wide?.64:.68):(p.clicky?.58:.49);
+        const trim=mix*Math.sqrt(target/ref);
         for(let i=0;i<data.length;i++)data[i]=data[i]*(1-mix)+clean[i]*trim;
         const level=Math.sqrt(target/Math.max(1e-12,power(data)));
         for(let i=0;i<data.length;i++)data[i]*=level

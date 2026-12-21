@@ -33,3 +33,22 @@ Chromium con SwiftShader, sin errores WebGL. Pasaron 10 casos en tests/stock-ren
 ![Luna, Sakura y Gatito](art-pass2.jpg)
 
 Siguiente paso pendiente en este corte. Contrastar las señales de ataque y retorno con el banco de muestras y comprobar las dos compilaciones.
+
+## Tanda 4 · Pulsación y retorno
+
+[Escucha A/B con créditos y tiempos](../vendor/audio/README.md#controlled-ab-2026-12-21) y [seis switches en el mismo montaje](../vendor/audio/Studio-ASA.wav). Se preserva la envolvente de la toma en la mezcla paralela y el último contacto de retornos breves. En ABS se recupera también la vía directa de los ataques a 44,1 kHz de Red, Brown y Blue. El retorno del U4 lleva más amortiguación que el U4T. Se detectó una inversión del contenido en agudos entre seco y lubricado de fábrica en la prueba de teclado y se ajustó el filtro.
+
+Se usó el 5075B Plus simulado, perfil ASA, misma zona y toma, 24 kHz. Las 56 comparaciones aíslan letra, espacio, Enter ANSI y retroceso, por separado al bajar y subir. Black, Brown y Blue con PBT y ABS, Red solo con ABS. Medianas de la distancia absoluta al banco, antes y después. Se mide la duración entre el 5 % y el 95 % de energía y el centroide espectral ponderado por potencia.
+
+| Material | Evento | Diferencia de duración (ms) | Diferencia de centroide (Hz) |
+|---|---|---|---|
+| PBT | Pulsar | 4,21 → 3,73 | 890 → 804 |
+| PBT | Soltar | 1,19 → 0,93 | 1594 → 1408 |
+| ABS | Pulsar | 4,33 → 2,16 | 1021 → 640 |
+| ABS | Soltar | 1,50 → 0,83 | 1553 → 1329 |
+
+Estos resultados miden la coloración del procesado. No validan el sonido de una unidad física concreta. Los 140 montajes pasaron 1.400 pruebas de señal incluyendo Enter ISO y ANSI. Los seis segmentos de Studio-ASA quedaron a −29,97 dBFS RMS en la ventana activa, con pico inferior a 0,84.
+
+Para el roce durante la bajada se consultó el pico a mitad de recorrido de RTINGS en [Oil King](https://www.rtings.com/keyboard-switch/reviews/gateron/oil-king), [U4 62 g](https://www.rtings.com/keyboard-switch/reviews/gazzew/boba-u4-62g), [U4T 62 g](https://www.rtings.com/keyboard-switch/reviews/gazzew/boba-u4t-62g), [Box Jade](https://www.rtings.com/keyboard-switch/reviews/kailh/box-jade), [Cream Yellow Pro](https://www.rtings.com/keyboard-switch/reviews/akko/v3-cream-yellow-pro) y [MX Clear](https://www.rtings.com/keyboard-switch/reviews/cherry/mx-clear). El peso y la revisión pueden variar. El dato solo orienta una componente débil de fricción. No se asigna al golpe de fondo ni al retorno. [Vídeo del Akko](https://www.youtube.com/watch?v=n8gcLIyMNUQ) como enlace externo. Ninguna extracción de vídeo. Las simulaciones de Oil King, U4, U4T, Jade y Cream Yellow parten de muestras de otros switches, identificadas en los créditos.
+
+Siguiente paso de este corte. Verificar de nuevo las salidas y conseguir pares de grabaciones con autorización explícita, preferiblemente en la misma carcasa y posición de micrófono.
