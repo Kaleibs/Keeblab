@@ -20,7 +20,9 @@ with sync_playwright() as pw:
                                       (True,'es','EG75',False), (False,'en','AL71 (68%)',True),
                                       (False,'es','Evo75',True), (True,'en','AL68',True),
                                       (True,'es','G PRO X 60',True), (False,'en','K552 Kumara',False),
-                                      (True,'en','K556 Devarajas',False), (False,'es','Gungnyr TKL Pro',True)]:
+                                      (True,'en','K556 Devarajas',False), (False,'es','Gungnyr TKL Pro',True),
+                                      (True,'en','QL75',True), (False,'es','5075 V5 TMR',False),
+                                      (True,'es','MK80',False), (False,'en','M1 V5 HE',True)]:
         options = dict(pw.devices['iPhone 13']) if mobile else dict(viewport=dict(width=1152,height=760))
         page = browser.new_page(**{**options, 'device_scale_factor':1, 'reduced_motion':'reduce'})
         page.on('pageerror', lambda e: errors.append(str(e)))
@@ -35,6 +37,7 @@ with sync_playwright() as pw:
           applyPreset(i,0);
           const n=buildLayout(st.size,st.std==="iso").keys.filter(k=>!k.dev).length;
           if(st.mode!=="2d"||!document.querySelector("#kb [data-id='enter']"))throw Error(name);
+          if(name==="QL75"&&Number(document.querySelector("#kb [data-id='a'] rect").getAttribute("rx"))<22)throw Error("round 2D key");
           st.mode="3d";render();return n
         }""",name)
         page.wait_for_function('K3.ok&&K3.group&&!K3.asm&&!K3.pending&&!K3.anim',timeout=120000)
@@ -44,6 +47,11 @@ with sync_playwright() as pw:
           K3.group.traverse(o=>{if(o.userData.kid)ids.add(o.userData.kid)});
           return ids.size===n&&K3.r.info.render.calls>0&&K3.r.getContext().getError()===0
         }""",count),name
+        if name == 'QL75':
+            assert count==84 and page.evaluate('!!K3.group.getObjectByName("paper-rest")')
+        if name in ('5075 V5 TMR','M1 V5 HE'):
+            assert count==(83 if page.evaluate('st.std')=='iso' else 82)
+            assert page.evaluate('buildLayout(st.size,st.std==="iso").keys.some(k=>k.id==="knob")')
         if name == 'BlackWidow V4 75%':
             assert count == (82 if page.evaluate('st.std') == 'iso' else 81) and page.evaluate('!!K3.group.getObjectByName("media-roller")')
         if name == 'Halo75 V2':

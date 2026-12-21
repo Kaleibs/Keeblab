@@ -591,7 +591,7 @@ const BOARD_BUILD=new Map([
   ["MelGeek Real81",["alu","gasket",3,1,"v"]],
   // Tanda 7
   ["Weikav EG75",["fr4","gasket",3,1,"e"]],["Yunzii AL68",["pc","gasket",3,1,"e"]],["Akko MOD68 HE",["alu","gasket",2,1,"e"]],
-  ["Akko 5075 V5 TMR",["pc","gasket",3,1,"e"]],["ATK RS7 V3",["alu","gasket",3,1,"e"]],["ATK RS7 Turbo",["alu","gasket",3,1,"e"]],
+  ["Akko 5075 V5 TMR",["alu","gasket",3,1,"e"]],["ATK RS7 V3",["alu","gasket",3,1,"e"]],["ATK RS7 Turbo",["alu","gasket",3,1,"e"]],
   ["MonsGeek M1 V5 HE",["alu","gasket",3,1,"e"]],["MonsGeek M3 V5 HE",["alu","gasket",3,1,"e"]],["Glorious GMMK 3 HE 75%",["pc","gasket",2,1,"e"]],
   ["Glorious GMMK 3 Pro HE 75%",["alu","gasket",2,1,"e"]],["Qwertykeys QK100 Mk2",["pc","gasket",2,1,"e"]],["Qwertykeys Neo75",["pp","gasket",2,1,"e"]],
   // Tanda 8

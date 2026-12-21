@@ -8,7 +8,13 @@ Design a mechanical keyboard in 2D, inspect it in 3D and compare two builds befo
 
 ## What changed on 21 December 2026
 
-85 cases use reference dimensions. Another 10 retain earlier model adjustments and 23 use generic dimensions. The [variant inventory](docs/stock.md) lists colors, materials, legends and sculpted profiles. See [model references](docs/referencias2.md) and [test results](docs/segunda-pasada.md).
+97 cases use reference dimensions. Another 10 retain earlier model adjustments and 11 use generic dimensions. The [variant inventory](docs/stock.md) lists colors, materials, legends and sculpted profiles. See [model references](docs/referencias2.md) and [test results](docs/segunda-pasada.md).
+
+[Per-event recordings, thin bezels and new shapes](docs/tercera-pasada.md)
+
+| Yunzii QL75 | Akko 5075 V5 TMR |
+|---|---|
+| ![QL75](docs/ql75.jpg) | ![5075 TMR](docs/tmr.jpg) |
 
 | Yunzii AL71 Silver | Weikav EG75 White / Orange |
 |---|---|
@@ -194,13 +200,13 @@ For debugging, run `npm run build:dev` and add `?debug` to the URL to check shad
 
 ## Performance
 
-The [dist/](dist/) server build loads about **254 KB compressed** for the Spanish editor, plus the monospace font when needed. Assets use content hashes for caching. The browser revalidates `index.html` (14 KB compressed) on each visit.
+The [dist/](dist/) server build loads about **256 KB compressed** for the Spanish editor, plus the monospace font when needed. Assets use content hashes for caching. The browser revalidates `index.html` (14 KB compressed) on each visit.
 
 | Resource | Loaded when | Approx. size |
 | --- | --- | ---: |
 | Wizard images | Opening the wizard | 32 KB |
 | Translation | Using English | 58 KB |
-| Three.js and geometry | Opening 3D | 187 KB |
+| Three.js and geometry | Opening 3D | 188 KB |
 | Audio samples | Enabling sound | 495 KB |
 | Japanese glyphs | Used in a build | 13 KB |
 

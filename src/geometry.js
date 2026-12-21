@@ -65,6 +65,19 @@ function buildCap(bot,top,c,H,tilt,dish,cyl,space=false){
 function capGeo(k,row){
   const P=PROF3[st.profile]||PROF3.cherry,g=.025,mm=1/19.05;
   const H=P.h[row]*mm,tilt=P.tl[row]*Math.PI/180,dish=P.dish*mm,segments=studioDetail()?8:4,ne=Math.max(3,Math.round((k.iso?2:Math.max(k.w,k.h))*(studioDetail()?6:3)));
+  if(roundStockKey(k)){
+    // Two semicircles joined by straight sides on modifiers.
+    const n=studioDetail()?20:10;
+    const ring=r=>Array.from({length:2*(n+1)},(_,i)=>{
+      const side=i<=n?1:-1,t=(i%(n+1)/n-.5)*Math.PI;
+      return [side*((k.w-1)/2+Math.cos(t)*r),side*Math.sin(t)*r]
+    });
+    const depth=.024,angle=tilt*.3;
+    const cg=buildCap(ring(.463),ring(.411),[0,0],.46,angle,depth,false,k.id==="space");
+    // Keep front legends usable when the user changes their position.
+    const front={xc:0,zb:.463,zt:.411,yt:.46-Math.tan(angle)*.411,w:k.w-.44,wb:k.w-.38,wt:k.w-.5};
+    return Object.assign(cg,{round:true,front,isoTopD:0,tilt:angle,dishD:k.id==="space"?0:depth,cyl:false})
+  }
   let bot,top,c,isoTopD=0;
   if(k.iso){
     const L=(gx,gb,gf)=>[[-.75+gx,-1+gb],[.75-gx,-1+gb],[.75-gx,1-gf],[-.5+gx,1-gf],[-.5+gx,-gf],[-.75+gx,-gf]];
@@ -200,8 +213,11 @@ function addArt3D(mesh,a,cg,inside){
 /* las texturas de las leyendas se guardan entre reconstrucciones: cambiar el color de la carcasa, el peso o el fondo no las vuelve a dibujar
    (es lo más caro de cada reconstrucción). Se reconocen por todo lo que cambia su dibujo; las menos usadas se liberan. */
 const LEGC=new Map();
+function carbonStock(){
+  return st.caseModel==="Akko 5075 V5 TMR"&&st.capMat==="ABS"&&st.legendPos==="front"&&!st.customBase
+}
 function legendTextureC(k,top,leg,cg,art){
-  const sig=[studioDetail(),k.id,k.x,k.y,k.w,k.h,k.iso?1:0,top,leg,cg.topW,cg.topD,cg.isoTopD,art?[art.id,art.el?1:0,art.print?1:0].join(","):"",art?"":JSON.stringify(keyLegend(k)),
+  const sig=[studioDetail(),carbonStock(),!!cg.round,k.id,k.x,k.y,k.w,k.h,k.iso?1:0,top,leg,cg.topW,cg.topD,cg.isoTopD,art?[art.id,art.el?1:0,art.print?1:0].join(","):"",art?"":JSON.stringify(keyLegend(k)),
     st.legendPos,st.ks,st.kanaCol,st.pat.id!=="none"?[st.pat.id,st.pat.col,st.pat.op,KB_WH].join(","):"",document.fonts?document.fonts.status:""].join("|");
   let t=LEGC.get(sig);(K3.legUsed||(K3.legUsed=new Set())).add(sig);if(t){LEGC.delete(sig);LEGC.set(sig,t);return t}
   t=legendTexture(k,top,leg,cg,art);t.userData.keep=1;LEGC.set(sig,t);
@@ -211,6 +227,23 @@ function legendTexture(k,top,leg,cg,art){
   const PX=studioDetail()?384:192,cw=Math.max(48,Math.round(cg.topW*PX)),ch=Math.max(48,Math.round(cg.topD*PX)); // más píxeles: leyendas y estampados nítidos de cerca
   const cv=document.createElement("canvas");cv.width=cw;cv.height=ch;const c=cv.getContext("2d");
   c.fillStyle=top;c.fillRect(0,0,cw,ch);
+  if(!art&&cg.round&&c.roundRect&&top!=="#000000"){
+    c.beginPath();c.roundRect(2,2,cw-4,ch-4,ch/2);
+    c.strokeStyle="rgba(226,224,205,.36)";c.lineWidth=PX*.013;c.stroke()
+  }
+  if(!art&&carbonStock()&&studioDetail()&&top!=="#000000"&&!st.keyOv[k.id]){
+    // Deterministic fibres in the existing cached texture, no extra draw call.
+    let seed=1+Math.round(k.x*37+k.y*503);
+    const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+    c.save();
+    for(let i=0;i<cw*ch/360;i++){
+      const x=rand()*cw,y=rand()*ch;
+      c.setTransform(1,0,0,1,x,y);c.rotate(rand()*Math.PI);
+      c.fillStyle=rand()<.48?"rgba(230,235,244,.064)":"rgba(0,0,0,.24)";
+      c.fillRect(-10,-5,9+rand()*25,3+rand()*12)
+    }
+    c.restore()
+  }
   if(art&&!art.img&&!art.print){ // resina: el color tiene profundidad, más claro en el centro y más denso en los bordes
     const g2=c.createRadialGradient(cw*.45,ch*.4,Math.min(cw,ch)*.08,cw/2,ch/2,Math.max(cw,ch)*.75);g2.addColorStop(0,shade(top,.16));g2.addColorStop(.6,top);g2.addColorStop(1,shade(top,-.22));c.fillStyle=g2;c.fillRect(0,0,cw,ch);
     let sd=(k.id.length*7919)%2147483647||1;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
@@ -330,7 +363,7 @@ function plateAOdraw(keys,w,d,cw,cd,pad,padT,W,H,col,PX){
       }
     }else if(k.iso){rect(x0,z0,1.5,1);rect(x0+.25,z0+1,1.25,1)}else rect(x0,z0,k.w,k.h)}
   c.restore();
-  const hx=X(-cw/2+pad-.1),hz=Y(-cd/2+padT-.1),hw=(W+.2)*PX,hh=(H+.2)*PX,e=PX*.4;
+  const gap=openingGap(st),hx=X(-cw/2+pad-gap),hz=Y(-cd/2+padT-gap),hw=(W+2*gap)*PX,hh=(H+2*gap)*PX,e=PX*.4;
   const lg2=(x0,y0,x1,y1)=>{const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,"rgba(0,0,0,.5)");g.addColorStop(1,"rgba(0,0,0,0)");return g};
   c.fillStyle=lg2(hx,0,hx+e,0);c.fillRect(hx,hz,e,hh);c.fillStyle=lg2(hx+hw,0,hx+hw-e,0);c.fillRect(hx+hw-e,hz,e,hh);
   c.fillStyle=lg2(0,hz,0,hz+e);c.fillRect(hx,hz,hw,e);c.fillStyle=lg2(0,hz+hh,0,hz+hh-e);c.fillRect(hx,hz+hh-e,hw,e);
@@ -545,6 +578,33 @@ function buildBodyFx(G,deck,d){const B=bodyOf(),fx=B.fx||[];if(!fx.length)return
         for(const sg of[-1,1])box(th,.01,zl-zw,sg*(cw/2+bvs-th/2-.01),bvt+.004,(zw+zl)/2);   // laterales hasta la junta
         box(cw-2*pad+.04,.012,zl-zw,0,-well+.008,(zw+zl)/2)}}}                                 // fondo plateado entre las teclas de la fila F
 }
+// Rear paper rest, twin platen wheels and carriage lever, in deck coordinates.
+function typewriterRest(deck,cw,cd,padT,a,cmat){
+  const g=new THREE.Group(),dark=new THREE.MeshStandardMaterial({color:0x202126,roughness:.36}),
+    metal=new THREE.MeshStandardMaterial({color:0x9b9b99,metalness:.78,roughness:.26});
+  g.name="paper-rest";g.position.z=(-cd+padT*.46)/Math.cos(a);deck.add(g);
+  function part(geometry,material,x,y,z){
+    const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);
+    m.castShadow=true;m.receiveShadow=true;g.add(m);return m
+  }
+  function slab(w,d,h,r,mat,x,y,z){
+    const geo=new THREE.ExtrudeGeometry(rrShape(w,d,r),{depth:h,bevelThickness:.045,bevelSize:.04,bevelSegments:2,curveSegments:5});
+    geo.rotateX(-Math.PI/2);return part(geo,mat,x,y,z)
+  }
+  slab(cw-1.08,padT*.78,.52,.57,cmat,0,0,0);
+  slab(cw-2.28,.93,.12,.43,dark,0,.535,0);
+  slab(cw-2.54,.48,.29,.2,metal,0,.65,-.19).rotation.x=-.26;
+  for(const s of [-1,1]){
+    const x=s*(cw/2-.23);
+    part(new THREE.CylinderGeometry(.57,.57,.52,24),dark,x,.64,0).rotation.z=Math.PI/2;
+    part(new THREE.CylinderGeometry(.45,.45,.04,24),metal,x+s*.26,.64,0).rotation.z=Math.PI/2
+  }
+  const x=-cw/2+1;
+  const arm=new THREE.CatmullRomCurve3([[x,.5,.36],[x,1.08,.38],[x-.72,1.13,.66],[x-.84,1.12,1.25],[x-.84,1.09,2.1]].map(p=>new THREE.Vector3(...p)));
+  part(new THREE.TubeGeometry(arm,17,.087,8),metal,0,0,0);
+  slab(.24,.77,.13,.1,dark,x-.84,1.02,2.18);
+  for(let i=0;i<5;i++)part(new THREE.CylinderGeometry(.045,.045,.02,8),dark,cw/2-2.9+i*.26,.585,1.08)
+}
 function buildModel(){
   if(!K3.ok)return;
   // la escena anterior se libera después de dibujar la nueva: así los shaders compilados se reutilizan en vez de recompilarse en cada cambio
@@ -561,8 +621,9 @@ function buildModel(){
   const edge=LK.e==="auto"?(["alu","brass","ecoat"].includes(st.material)?"chamfer":"round"):LK.e;
   const bvt=edge==="round"?.1:edge==="sharp"?.025:.07,bvs=edge==="round"?.09:edge==="sharp"?.025:.07,B=bodyOf();
   const {P:prof,split}=caseProfile(edge,B,hF,bvt,well,fl);
+  const cut=openingGap(st);
   const fg=sweepShell({W0:cw+2*bvs,D0:cd+2*bvs,R:(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,NC:12,prof,
-    hole:{x0:-cw/2+pad-.1,x1:-cw/2+pad+W+.1,z0:-cd/2+padT-.1,z1:-cd/2+padT+H+.1,r:.12}});
+    hole:{x0:-cw/2+pad-cut,x1:-cw/2+pad+W+cut,z0:-cd/2+padT-cut,z1:-cd/2+padT+H+cut,r:.12}});
   shearDeck(fg,Math.max(.02,hF-well-.004),zF,tanA);
   const cmV=cmat.clone();cmV.vertexColors=true;const fmats=[cmV,bottomMat(B,cmV),polishMat(st.caseColor),seamMat(B),cmV];fmats.forEach(m=>m.vertexColors=true);
   if(["alu","ecoat","abs","brass"].includes(st.material)){
@@ -587,6 +648,7 @@ function buildModel(){
   // cubierta inclinada donde van las teclas
   const deck=new THREE.Group();const a=Math.atan(tanA);
   deck.position.set(0,hF,zF);deck.rotation.x=a;G.add(deck);
+  if(isQL75(st))typewriterRest(deck,cw,cd,padT,a,cmat);
   const ys=capRows(keys);
   // An offset arrow cluster is not an extra sculpted keycap row.
   const layout=keyBlocks(st);

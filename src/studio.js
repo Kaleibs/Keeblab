@@ -230,7 +230,7 @@ function studioShadowFilter(){
 // Geometrías inmutables compartidas entre colores, modelos y lados A/B.
 const capLibrary=new Map();
 function cachedCap(k,row){
-  const key=[studioDetail(),st.profile,k.iso?"iso":k.w,k.h,row,k.id==="space"].join("|");
+  const key=[studioDetail(),roundStockKey(k),st.profile,k.iso?"iso":k.w,k.h,row,k.id==="space"].join("|");
   let cap=capLibrary.get(key);
   if(cap)capLibrary.delete(key);
   else{

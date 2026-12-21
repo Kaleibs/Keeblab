@@ -8,7 +8,13 @@ Diseña tu teclado mecánico en 2D, comprueba cómo queda en 3D y compara dos co
 
 ## Novedades del 21 de diciembre de 2026
 
-Las carcasas de 85 modelos usan medidas de referencia. Otros 10 conservan ajustes anteriores y 23 usan dimensiones genéricas. El [inventario por variante](docs/stock.md) recoge los colores, materiales, leyendas y perfiles por fila. Consulta las [fuentes](docs/referencias2.md) y los [resultados de las pruebas](docs/segunda-pasada.md).
+Las carcasas de 97 modelos usan medidas de referencia. Otros 10 conservan ajustes anteriores y 11 usan dimensiones genéricas. El [inventario por variante](docs/stock.md) recoge los colores, materiales, leyendas y perfiles por fila. Consulta las [fuentes](docs/referencias2.md) y los [resultados de las pruebas](docs/segunda-pasada.md).
+
+[Grabaciones por evento, carcasas estrechas y nuevas geometrías](docs/tercera-pasada.md)
+
+| Yunzii QL75 | Akko 5075 V5 TMR |
+|---|---|
+| ![QL75](docs/ql75.jpg) | ![5075 TMR](docs/tmr.jpg) |
 
 | Yunzii AL71 Silver | Weikav EG75 White / Orange |
 |---|---|
@@ -199,13 +205,13 @@ Para depurar, ejecuta `npm run build:dev` y añade `?debug` a la URL para compro
 
 ## Rendimiento
 
-La versión de servidor en [dist/](dist/) carga unos **254 KB comprimidos** para el editor en español, más la fuente monoespaciada cuando se usa. Los recursos con nombre basado en su contenido se guardan en caché. El navegador revalida `index.html` (14 KB comprimidos) en cada visita.
+La versión de servidor en [dist/](dist/) carga unos **256 KB comprimidos** para el editor en español, más la fuente monoespaciada cuando se usa. Los recursos con nombre basado en su contenido se guardan en caché. El navegador revalida `index.html` (14 KB comprimidos) en cada visita.
 
 | Recurso | Cuándo se carga | Tamaño aprox. |
 | --- | --- | ---: |
 | Imágenes del asistente | Al abrir el asistente | 32 KB |
 | Traducción | Al usar inglés | 58 KB |
-| Three.js y geometría | Al entrar en 3D | 187 KB |
+| Three.js y geometría | Al entrar en 3D | 188 KB |
 | Muestras de audio | Al activar el sonido | 495 KB |
 | Caracteres japoneses | Al usarlos | 13 KB |
 

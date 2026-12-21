@@ -45,8 +45,8 @@
      if(restored[prop]!==state[prop])throw Error(name+" "+prop);
    if(STOCK_SHELLS[name]){
      const g=caseGeom(state),spec=SPECS[name];
-     const minWidth=name==="Logitech G PRO X 60"?(15+2*(.11+.025))*19.05:0;
-     if(Math.abs(g.w-Math.max(minWidth,spec.w))>.01||Math.abs(g.d-spec.d)>.01)throw Error(name+" envelope "+g.w+" "+g.d);
+     if(g.hole.x<=0||g.hole.y<=0||g.hole.y+g.hole.h>=g.d||g.hole.x+g.hole.w>=g.w)throw Error(name+" plate bounds");
+     if(Math.abs(g.w-spec.w)>.01||Math.abs(g.d-spec.d)>.01)throw Error(name+" envelope "+g.w+" "+g.d);
    }
    for(const iso of [false,true])withSt({...state,std:iso?"iso":"ansi"},()=>{
      const keys=buildLayout(st.size,iso).keys.filter(k=>!k.dev);
@@ -78,6 +78,18 @@
      }
    })
  }
+ const roundBoard=presetState(PRESETS.findIndex(p=>p[1]==="QL75"),0,DEFAULT);
+ const sample={id:"a",x:0,y:0,w:1,h:1};
+ withSt(roundBoard,()=>{
+   const round=cachedCap(sample,3);
+   if(!round.round||!round.front||round.topW<.8)throw Error("QL75 round cap");
+   withSt({...roundBoard,caseModel:""},()=>{
+     if(cachedCap(sample,3).round)throw Error("QL75 cache leak")
+   });
+   if(cachedCap(sample,3)!==round)throw Error("round cache miss")
+ });
+ const carbon=presetState(PRESETS.findIndex(p=>p[1]==="5075 V5 TMR"),0,DEFAULT);
+ if(carbon.capMat!=="ABS"||carbon.legendPos!=="front"||buildOf(carbon).plate!=="alu")throw Error("TMR stock");
  counts.artisans=0;
  for(const art of ARTISANS.filter(a=>!a.print)){
    const wide=!!art.vb,group=new THREE.Group(),key={id:wide?"space":"d",w:wide?6.25:1,h:1};

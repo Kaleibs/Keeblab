@@ -1,8 +1,8 @@
-# Contraste visual por modelo · segunda pasada
+# Contraste visual por modelo · segunda y tercera pasadas
 
 El inventario [de las 140 variantes](stock.md) recoge los colores, perfiles, material, leyendas y huella resultantes. Aquí se identifica la referencia de forma o de familia para cada uno de los 118 modelos. Las miniaturas sirven para comparar silueta, grupos de teclas y contrastes grandes. Pueden mostrar otra edición, idioma, iluminación o color. No son mediciones de pigmento, curvatura, serigrafía ni ángulo por fila. No se distribuyen las fotos. En caso de duda se mantiene la plantilla o el ajuste previo. El render añade holgura si la malla de teclas no cabe en la cota.
 
-| Modelo | Estado | Comparación | Fuente de cotas en esta tanda |
+| Modelo | Estado | Comparación | Fuente de cotas |
 |---|---|---|---|
 | Yunzii AL80 | Cotas | [Galería o ficha](https://www.yunzii.com/pages/customer-reviews) | — |
 | Yunzii B75 Pro | Cotas | [Galería o ficha](https://www.mwave.com.au/product/yunzii-b75-pro-trimode-hotswap-wireless-mechanical-keyboard-milk-switches-grey-ac82868) | — |
@@ -18,10 +18,10 @@ El inventario [de las 140 variantes](stock.md) recoge los colores, perfiles, mat
 | Razer Huntsman Mini | Cotas | [Galería o ficha](https://xoticpc.com/products/razer-huntsman-mini) | [Producto](https://pc.watch.impress.co.jp/docs/topic/feature/1438162.html) |
 | Logitech G PRO X TKL | Cotas | [Galería o ficha](https://www.itopya.com/logitech-g-pro-x-tkl-rapid-siyah-kablolu-mekanik-gaming-klavye_u27909?srsltid=AfmBOopMrfI3dWLomn3wzioZBf5X_iIHvPT1lWpeko96NSuB3HWWBkiG) | [Producto](https://device.report/m/cbc4063525d6cd9adcbdbbecd5c39641bfc16c35b6acfa08f78ea0fa3eb461e1.pdf#page=2) |
 | Logitech G512 | Cotas | [Galería o ficha](https://www.logitechg.com/nl-nl/shop/p/g512-mechanical-gaming-keyboard) | [Producto](https://support.logi.com/hc/hu/articles/360023463013-G512-Carbon-Mechanical-Gaming-Keyboard-Technical-Specifications) |
-| Mars Gaming MK80 | Plantilla | [Galería o ficha](https://www.mhr.pt/p3-p-1006494-teclado-mars-gaming-mk80-mechanical-tkl-keyboard-frgb-chroma-anti-dust-red-black-portuguese-pt?srsltid=AfmBOopMBmajQjM2gKm-NCb--jsV7bzO_Ke3jUcI_xHBcPfdMB_Jhzyn) | — |
-| Mars Gaming MK80 Blanco | Plantilla | [Galería o ficha](https://www.topachat.com/pages/detail2_cat_est_gaming_puis_rubrique_est_wg_pccla_puis_ref_est_in20016159.html) | — |
-| Newskill Serike V2 TKL | Plantilla | [Galería o ficha](https://www.newskillgaming.com/products/serike-v2-tkl) | — |
-| Newskill Serike V2 Ivory | Plantilla | [Galería o ficha](https://hardzone.es/reviews/teclados/newskill-serike-v2/) | — |
+| Mars Gaming MK80 | Cotas | [Galería o ficha](https://www.mhr.pt/p3-p-1006494-teclado-mars-gaming-mk80-mechanical-tkl-keyboard-frgb-chroma-anti-dust-red-black-portuguese-pt?srsltid=AfmBOopMBmajQjM2gKm-NCb--jsV7bzO_Ke3jUcI_xHBcPfdMB_Jhzyn) | [Producto](https://marsgaming.eu/es/teclados/teclado-gaming-mecanico-mk80) |
+| Mars Gaming MK80 Blanco | Cotas | [Galería o ficha](https://www.topachat.com/pages/detail2_cat_est_gaming_puis_rubrique_est_wg_pccla_puis_ref_est_in20016159.html) | [Producto](https://marsgaming.eu/es/teclados/teclado-gaming-mecanico-mk80) |
+| Newskill Serike V2 TKL | Cotas | [Galería o ficha](https://www.newskillgaming.com/products/serike-v2-tkl) | [Producto](https://newskillgaming.com/products/serike-v2-tkl) |
+| Newskill Serike V2 Ivory | Cotas | [Galería o ficha](https://hardzone.es/reviews/teclados/newskill-serike-v2/) | [Producto](https://newskillgaming.com/products/serike-v2) |
 | Redragon K552 Kumara | Cotas | [Galería o ficha](https://sologamerbolivia.com/products/kumara-k552-teclado-mecanico?srsltid=AfmBOoqJ0Qz-uU-JIBwdMCOZBDGhR8UanFCRF2ouXkMwti4NQKmLNu_3) | [Producto](https://mcashop.mx/up/images/products/k552-kr-sp-0.pdf#page=3) |
 | Redragon K617 Fizz | Cotas | [Galería o ficha](https://altex.ro/tastatura-gaming-mecanica-redragon-fizz-usb-layout-us-negru/cpd/TASK617RGBRD/) | [Producto](https://itrg.pl/certyfikaty/REDRAGON/K617-RGB%20Manual%20PL.pdf#page=2) |
 | Redragon K556 Devarajas | Cotas | [Galería o ficha](https://redragonshop.com/products/devarajas-k556) | [Producto](https://www.microcenter.com/product/705353/redragon-redragon-k556v2-rgb-bn-sw) |
@@ -61,7 +61,7 @@ El inventario [de las 140 variantes](stock.md) recoge los colores, perfiles, mat
 | Leopold FC750R | Cotas | [Galería o ficha](https://www.blibli.com/p/leopold-fc750r-two-tone-white-pd-tkl-double-shot-pbt-mechanical-keyboard/is--FHS-18424-01957-00003) | [Producto](https://leopold-keyboard.com/) |
 | Varmilo VA87M | Cotas | [Galería o ficha](https://www.technodom.kz/p/igr-klav-varmilo-va87m-moonlight-cherry-mx-blue-255550) | [Producto](https://kivxlee.blogspot.com/2016/03/varmilo-va87m.html) |
 | Krom Kasic | Plantilla | [Galería o ficha](https://www.kromgaming.com/en/keyboards/kasic) | — |
-| Tempest K20 Beast | Plantilla | [Galería o ficha](https://manuals.plus/asin/B0C5NDVW86) | — |
+| Tempest K20 Beast | Cotas | [Galería o ficha](https://manuals.plus/asin/B0C5NDVW86) | [Producto](https://www.pccomponentes.com/tempest-k20-beast-teclado-mecanico-gaming-rgb-tkl-negro) |
 | Trust GXT 865 Asta | Cotas | [Galería o ficha](https://www.tradeinn.com/techinn/en/trust-gxt-865-asta-mechanical-keyboard/137818797/p) | [Producto](https://dezlwerqy1h00.cloudfront.net/Media/Datasheets/22631-Trust%20Gaming-GXT%20865%20Asta-Datasheet_en.pdf#page=2) |
 | Keychron Q1 HE | Cotas | [Galería o ficha](https://www.centrecom.com.au/keychron-q1-he-qmk-rgb-wireless-gateron-double-rail-nebula-switch-keyboard-carbon-black-fully-assembled-knob) | — |
 | MonsGeek M1W V3 | Cotas | [Galería o ficha](https://monsgeek.eu/products/monsgeek-m1w-v3-via) | — |
@@ -73,7 +73,7 @@ El inventario [de las 140 variantes](stock.md) recoge los colores, perfiles, mat
 | Newskill Gungnyr TKL Pro | Cotas | [Ficha, foto pendiente](https://newskillgaming.com/en/products/newskill-gungnyr-tkl-pro-switch-red-teclado-gaming-optomecanico) | [Producto](https://www.newhomepc.net/gaming/teclados/teclado-gaming-newskill-gungnyr-tkl-pro-optomecanico-gateron-rojo-rgb-espan) |
 | GravaStar Mercury K1 Pro | Plantilla | [Galería o ficha](https://gravastar.jp/products/mercury-k1-pro-%E3%82%B9%E3%83%9A%E3%82%B7%E3%83%A3%E3%83%AB%E3%82%A8%E3%83%87%E3%82%A3%E3%82%B7%E3%83%A7%E3%83%B3-%E3%82%B5%E3%82%A4%E3%83%90%E3%83%BC%E3%83%91%E3%83%B3%E3%82%AF) | — |
 | GravaStar Mercury K1 | Cotas | [Galería o ficha](https://upg.uz/product/gravastar-mercury-k1-gradient-black-5585) | [Producto](https://www.gravastar.com/products/mercury-k1-gradient-white) |
-| ATK 68 V2 | Plantilla | [Galería o ficha](https://www.ebay.com/itm/317023785232) | — |
+| ATK 68 V2 | Cotas | [Galería o ficha](https://www.ebay.com/itm/317023785232) | [Producto](https://www.sofmap.com/product_detail.aspx) |
 | ATK RS6 Ultra | Cotas | [Galería o ficha](https://rozetka.com.ua/ua/keyboards-148121127/p536069479/) | [Producto](https://manuals.plus/asin/B0FNW4G3PH.pdf#page=6) |
 | ATK Edge 75 HE | Plantilla | [Galería o ficha](https://themall.aucklandairport.co.nz/en/intl-duty-free/product/pb-tech-m_KEYATK1012/atk-edge-75-he-esports-magnetic-keyboard-skyline-white.html) | — |
 | 8BitDo Retro Mechanical Keyboard | Cotas | [Galería o ficha](https://district.net/product/8bitdo-retro-keyboard-with-contr-95b) | [Producto](https://www.8bitdo.com/retro-mechanical-keyboard/) |
@@ -87,7 +87,7 @@ El inventario [de las 140 variantes](stock.md) recoge los colores, perfiles, mat
 | ATK RS6+ | Plantilla | [Galería o ficha](https://techspace.vn/ban-phim-he-atk-rs6-khung-nhom-polling-rate-8k-switch-snow-blade-pro) | — |
 | Qwertykeys QK60 HE | Cotas | [Galería o ficha](https://www.switchkeys.com.au/products/qwertykeys-qk60-pcbs) | [Producto](https://lethal.gg/es/collections/keyboards/products/qk60-he-keyboard) |
 | Womier SK75 TMR | Cotas | [Galería o ficha](https://womierkeyboard.com/products/womier-sk75-tmr-magnetic-keyboard) | — |
-| PMO Wave 75 Pro | Plantilla | [Galería o ficha](https://mechanicalkeyboards.com/products/pmokey-wave-75-pro-aluminum-wireless-keyboard) | — |
+| PMO Wave 75 Pro | Cotas | [Galería o ficha](https://mechanicalkeyboards.com/products/pmokey-wave-75-pro-aluminum-wireless-keyboard) | [Producto](https://www.olx.ua/d/obyavlenie/mehanchna-alyumnva-klavatura-pmo-wave-75-pro-khail-lalic-switch-ID10Htgw.html) |
 | Luminkey Luminkey80 MK II | Cotas | [Galería o ficha](https://divinikey.com/products/luminkey80-tkl-keyboard) | [Producto](https://keybay.tech/products/preorder-luminkey80-mk-ii-trimode-keyboard-kit?variant=54512666968339) |
 | Yunzii Wood68 | Cotas | [Galería o ficha](https://www.yunzii.com/products/yunzii-wood68-wireless-mechanical-keyboard) | [Producto](https://www.techpowerup.com/348502/yunzii-launches-wood-68-and-wood-84-wireless-mechanical-keyboards) |
 | IQUNIX EC75 | Cotas | [Galería o ficha](https://iqunix.com/products/iqunix-ec75-hall-effect-keyboard) | [Producto](https://iqunix.com/ja/products/iqunix-ec75-hall-effect-gaming-keyboard) |
@@ -95,10 +95,10 @@ El inventario [de las 140 variantes](stock.md) recoge los colores, perfiles, mat
 | Weikav EG75 | Cotas | [Galería o ficha](https://ttkgear.com/weikav-eg75-he) | — |
 | Yunzii AL68 | Cotas | [Galería o ficha](https://www.yunzii.com/en-ca/products/yunzii-al68-qmk-via-custom-mechanical-keyboard) | [Producto](https://ae01.alicdn.com/kf/Sf4d4a63d05e7483a9e6976dbcc2f80f7v.pdf#page=2) |
 | Akko MOD68 HE | Cotas | [Galería o ficha](https://eshop.setronic.cz/akko-mod68-he-akko-astroaim-bezdratova-herni-klavesnice-us-mraziva-cerna/) | [Producto](https://shop.mdpcloud.com/keyboard-wrl-mod68-he-02n-02h-03a-02g-02l-02k-akko-1458353) |
-| Akko 5075 V5 TMR | Plantilla | [Galería o ficha](https://akkogear.eu/products/5075-v5-tmr-magnetic-keyboard) | — |
+| Akko 5075 V5 TMR | Cotas | [Galería o ficha](https://akkogear.eu/products/5075-v5-tmr-magnetic-keyboard) | [Producto](https://en.akkogear.com/product/5075-v5-tmr-magnetic-switch-keyboard/) |
 | ATK RS7 V3 | Plantilla | [Galería o ficha](https://www.atk.store/products/atk-rs7-esports-hall-effect-keyboard) | — |
 | ATK RS7 Turbo | Plantilla | [Galería o ficha](https://ctstore-gaming-gear.com/products/atk-rs7-turbo-keyboard) | — |
-| MonsGeek M1 V5 HE | Plantilla | [Galería o ficha](https://akkogear.de/products/monsgeek-m1-v5-he-magnetic-keyboard) | — |
+| MonsGeek M1 V5 HE | Cotas | [Galería o ficha](https://akkogear.de/products/monsgeek-m1-v5-he-magnetic-keyboard) | [Producto](https://myakkogear.com/products/monsgeek-m1-v5-he-magnetic-keyboard) |
 | MonsGeek M3 V5 HE | Cotas | [Galería o ficha](https://akkogear.eu/es/products/monsgeek-m3-v5-he-magnetic-keyboard) | [Producto](https://www.thockking.com/collections/all/products/monsgeek-m3-v5-he-80-mechanical-keyboard) |
 | Glorious GMMK 3 HE 75% | Cotas | [Galería o ficha](https://pp.co.nz/product/ab50722/) | [Producto](https://www.gloriousgaming.com/en-eu/pages/guide-gmmk3-he) |
 | Glorious GMMK 3 Pro HE 75% | Cotas | [Galería o ficha](https://www.pccasegear.com/products/66986/glorious-gmmk-3-pro-he-75-prebuilt-wired-keyboard-black) | [Producto](https://www.gloriousgaming.com/pages/guide-gmmk3-pro-he) |
@@ -107,13 +107,13 @@ El inventario [de las 140 variantes](stock.md) recoge los colores, perfiles, mat
 | Wobkey Rainy 75 Standard | Modelo previo | [Galería o ficha](https://lumekeebs.com/products/wobkey-rainy75-mechanical-keyboard) | — |
 | Wobkey Rainy 75 Pro | Modelo previo | [Galería o ficha](https://mechanicalkeyboards.com/products/wobkey-rainy-75-pro-rgb) | — |
 | Yunzii B75 Pro Max | Cotas | [Galería o ficha](https://judge.me/reviews/stores/www.yunzii.com/products/yunzii-b75-pro-max-qmk-via-knob-tft-screen-wireless-mechanical-keyboard) | [Producto](https://m.media-amazon.com/images/I/B1xGhg0MniL.pdf#page=2) |
-| Yunzii QL75 | Plantilla | [Galería o ficha](https://shopee.co.id/YUNZII-QL75-QL-75-Retro-Typewriter-QMK-VIA-Mechanical-Keyboard-i.1234230364.43022247360) | — |
+| Yunzii QL75 | Cotas | [Galería o ficha](https://shopee.co.id/YUNZII-QL75-QL-75-Retro-Typewriter-QMK-VIA-Mechanical-Keyboard-i.1234230364.43022247360) | [Producto](https://www.yunzii.com/es/collections/new-keyboards/products/yunzii-ql75-retro-typewriter-qmk-via-mechanical-keyboard) |
 | ATK RS8 Air | Plantilla | [Familia RS8](https://www.atk.store/products/atk-rs8-series-high-performance-gaming-keyboard) | — |
 | ATK RS8 Neo | Plantilla | [Galería o ficha](https://www.atk.store/collections/keyboards) | — |
 | ATK Hex 80 V2 | Plantilla | [Galería o ficha](https://www.keydomshop.com.au/products/qwertykeys-qk-atk-hex80-8k-he-wired-magnetic-custom-keyboard) | — |
-| ATK RS6 V2 | Plantilla | [Galería o ficha](https://best.pconline.com.cn/youhui/16149503.html) | — |
+| ATK RS6 V2 | Cotas | [Galería o ficha](https://best.pconline.com.cn/youhui/16149503.html) | [Producto](https://www.atk.store/en-jp/blogs/news/built-with-aspas-atk-rs6-hall-effect-keyboard-live-now-with-exclusive-gifts) |
 | Attack Shark X85 | Plantilla | [Galería o ficha](https://maudau.com.ua/product/ihrova-bezdrotova-mekhanichna-klaviatura-attack-shark-x85-try-rezhymy-pidkliuchennia-white-jade-switch-purple) | — |
-| Attack Shark X68 HE | Plantilla | [Galería o ficha](https://attackshark.co.uk/products/attack-shark-x68-he-rapid-trigger-keyboard-magnetic-switch) | — |
+| Attack Shark X68 HE | Cotas | [Galería o ficha](https://attackshark.co.uk/products/attack-shark-x68-he-rapid-trigger-keyboard-magnetic-switch) | [Producto](https://attackshark.com/products/attack-shark-x68-he-rapid-trigger-keyboard-magnetic-switch) |
 | Redragon PENUMBRA K687 HE | Modelo previo | [Galería o ficha](https://redragonshop.com/es/products/penumbra-k687-cnc-aluminum-gaming-keyboard) | — |
 | Redragon NOVA K709 HE | Modelo previo | [Galería o ficha](https://redragonshop.com/products/nova-k709-he-rapid-trigger-gaming-keyboard) | — |
 | Razer BlackWidow V4 Tenkeyless HyperSpeed | Modelo previo | [Galería o ficha](https://dartek.bg/gaming/game-keyboards/razer-blackwidow-v4-tenkeyless-hyperspeed-us-layout-gaming-keyboard) | — |
