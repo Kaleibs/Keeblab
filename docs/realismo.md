@@ -41,3 +41,18 @@ En conjunto se ajustaron nueve pares de cotas exteriores y nueve distribuciones 
 - [Escuchar seis switches con el mismo volumen RMS](../vendor/audio/Studio-ASA.wav). [Orden, licencia y método](../vendor/audio/README.md). No se añadieron grabaciones de terceros. Los cinco primeros son aproximaciones a partir de otras familias y el último usa muestras MX Black PBT con montaje simulado.
 - Comparación con 24 eventos de MX Black, Brown y Blue en PBT. Cuatro teclas por switch, pulsación y retorno por separado. El material y la tecla de la muestra deben coincidir para mezclar una parte de la señal original con la respuesta procesada, conservando la energía. Frente a la versión intermedia sin esta mezcla, la mediana de la desviación absoluta del centroide espectral respecto al banco pasó de 1232 a 890 Hz al pulsar y de 2578 a 1594 Hz al soltar. [Antes](../vendor/audio/before-mix.csv) y [después](../vendor/audio/stock-comparison.csv). La distancia al banco mide cuánto modifica la señal el motor. Falta comparar con grabaciones autorizadas del montaje exacto.
 - En la ronda de pulsaciones en 3D pasaron 30 switches y cuatro parejas en modo rápido, incluidos ratón y teclado. Se midió en la salida de la aplicación antes de añadir la mezcla paralela. En el diagnóstico de los búferes finales pasaron las comprobaciones acústicas de materiales, espumas, posición, teclas y timbre. Siguiente paso: repetir en un dispositivo físico, validar con tomas independientes de cada montaje y comprobar la latencia.
+
+## 6. Compilación y pruebas de la rama
+
+Se regeneraron index.html y dist/ con `node build.mjs`. Las seis copias gzip coinciden con sus originales al descomprimirlas. No se ha desplegado. En Chromium con WebGL por software, `python tests/stock-render.py` abrió cada configuración en 2D y después en 3D, verificó teclado, lienzo, número de teclas, dibujo, estado de WebGL y carga de muestras. El modo móvil usa la emulación de iPhone 13 en Chromium.
+
+| Salida | Vista | Modelo | Teclas | Resultado |
+|---|---|---|---:|---|
+| dist/ | Móvil ES | ATK RS7 V3 | 85 | OK |
+| dist/ | Escritorio EN | Akko 5075B Plus | 82 | OK |
+| index.html | Móvil EN | Yunzii AL80 | 80 | OK |
+| index.html | Escritorio ES | Akko 3068B Plus | 69 | OK |
+
+Pasaron también tests/models.js, tests/audio.js y tests/fidelity.js sobre la versión distribuida. Se recorre la geometría de 137 variantes en ambas distribuciones y 28 artesanas de relieve. Se comprueba que las 197 opciones de switch producen pulsación y liberación finitas, audibles y distintas entre sí para cada switch. No se han certificado los 197 timbres individualmente. Quedan por validar el rendimiento en GPU antiguas, Safari y teléfonos físicos.
+
+De 118 premontados, nueve aplican las nuevas medidas, diez tienen tratamiento previo de carcasa y 99 conservan dimensiones de plantilla. En la tanda siguiente conviene resolver primero las discrepancias entre medidas y distribución en los compactos, como HyperX Alloy Origins 60 y Corsair K65 RGB Mini, y separar las variantes con reposamuñecas. Mantener la rama independiente.
