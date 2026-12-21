@@ -1133,7 +1133,7 @@ function capColors(k){
 function drawKey(p,k,x,y,U){
   const P=PROFILES[st.profile],g=1.5,{cap:cap0,leg}=capColors(k),ov0=st.keyOv[k.id],ra=ov0&&ov0.art&&artById(ov0.art),resin2=ra&&!ra.img&&!ra.print;
   const cap=resin2?"#e3eaf0":cap0; // artisan de resina: keycap transparente
-  const side=st.capMat==="PUD"?(st.rgb?mixHex(rgbAt((k.x+(k.w||1)/2)/KB_WH[0],(k.y+(k.h||1)/2)/KB_WH[1]),"#ffffff",.55):"#e9ecef"):st.capMat==="JEL"?shade(cap,-.08):shade(cap,-.2),top=shade(cap,.06),grp=el("g",{"data-id":k.id,opacity:st.capMat==="JEL"?.82:1},p);
+  const side=resin2?shade(cap,-.2):st.capMat==="PUD"?(st.rgb?mixHex(rgbAt((k.x+(k.w||1)/2)/KB_WH[0],(k.y+(k.h||1)/2)/KB_WH[1]),"#ffffff",.55):"#e9ecef"):st.capMat==="JEL"?shade(cap,-.08):shade(cap,-.2),top=shade(cap,.06),grp=el("g",{"data-id":k.id,opacity:!resin2&&st.capMat==="JEL"?.82:1},p);
   let ix,iy,iw,ih;
   if(k.iso){
     const d=g+P.ro;
@@ -1166,6 +1166,11 @@ function drawKey(p,k,x,y,U){
 function drawFront(p,k,x,y,U,ix,iw,yTop,c){ // leyenda impresa en la cara frontal de la tecla
   const L=keyLegend(k);if(!L)return;
   const yb=k.iso?yTop+(y+2*U-1.5-yTop)/2+2.5:yTop+(y+(k.h||1)*U-1.5-yTop)/2+2.6;
+  if(L.t==="icon"){
+    const d=LEG_ICONS[L.m],size=Math.min(8,iw*.55);
+    if(d)el("path",{d,fill:c,"fill-rule":"evenodd",transform:`translate(${ix+(iw-size)/2} ${yb-2.6-size/2}) scale(${size/100})`},p);
+    return
+  }
   let s=L.t==="mod"?L.m:L.t==="sym"?(L.s?L.s+" "+L.b:L.b):L.t==="letter"?L.b:L.m;if(L.k)s+=" "+L.k;
   let fs=7.2;const w=s.length*fs*.58;if(w>iw-2)fs=Math.max(5,fs*(iw-2)/w);
   const t=txt(p,ix+iw/2,yb,s,fs,c,"middle",600);if(L.k||L.t==="kana")t.setAttribute("font-family",KFONT);

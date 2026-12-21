@@ -230,10 +230,16 @@ function knobTextures(){ // relieve del moleteado y cepillado circular de la tap
   knurl.userData.keep=brushed.userData.keep=1;return(K3.knobTex={knurl,brushed})}
 function frontLegend(k,cg,col,glow){ // plano pegado a la cara frontal de la keycap con la leyenda
   const L=keyLegend(k);if(!L||!cg.front)return null;const F=cg.front;
-  if(L.t==="icon")return null;let s2=L.t==="mod"?L.m:L.t==="sym"?(L.s?L.s+" "+L.b:L.b):L.t==="letter"?L.b:L.m;if(!s2)return null;if(L.k)s2+=" "+L.k;
+  let s2=L.t==="mod"?L.m:L.t==="sym"?(L.s?L.s+" "+L.b:L.b):L.t==="letter"?L.b:L.m;if(!s2)return null;if(L.k)s2+=" "+L.k;
   const len=Math.hypot(F.yt,F.zb-F.zt),PX=320,cv=document.createElement("canvas");cv.width=Math.max(32,Math.round(F.w*PX));cv.height=Math.max(16,Math.round(len*PX));
   const c=cv.getContext("2d"),FF=(L.k||L.t==="kana")?KFONT:legFont();let fs=cv.height*.36;c.font=`700 ${fs}px ${FF}`;const tw=c.measureText(s2).width;if(tw>cv.width*.8){fs*=cv.width*.8/tw;c.font=`700 ${fs}px ${FF}`}
-  c.textAlign="center";c.textBaseline="middle";c.fillStyle=col;c.fillText(s2,cv.width/2,cv.height*.5);
+  c.textAlign="center";c.textBaseline="middle";c.fillStyle=col;
+  if(L.t==="icon"){
+    const d=LEG_ICONS[L.m];if(!d)return null;
+    const size=Math.min(cv.width*.6,cv.height*.58);
+    c.translate((cv.width-size)/2,(cv.height-size)/2);c.scale(size/100,size/100);
+    c.fill(new Path2D(d),"evenodd")
+  }else c.fillText(s2,cv.width/2,cv.height*.5);
   const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=8;
   const mat=new THREE.MeshStandardMaterial({map:tx,transparent:true,depthWrite:false,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2});
   if(glow){mat.emissive=new THREE.Color(0xffffff);mat.emissiveMap=tx;mat.emissiveIntensity=.9}
@@ -602,7 +608,7 @@ function buildModel(){
         :resinKey?new THREE.MeshPhysicalMaterial({map:tx,roughness:.1,clearcoat:1,clearcoatRoughness:.03,ior:1.5,specularIntensity:1,envMapIntensity:.95,vertexColors:true}) // artisan: keycap entera de resina pulida
         :capFinish(abs,{map:tx});
       let sideOverride=clearResin?top:resinKey?new THREE.MeshPhysicalMaterial({color:new THREE.Color(shade(cap,-.1)),roughness:.1,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:.95,vertexColors:true}):null;
-      if(st.capMat==="PUD"||st.capMat==="JEL"){const glowC=st.rgb?new THREE.Color(rgbAt((k.x+(k.w||1)/2)/KB_WH[0],(k.y+(k.h||1)/2)/KB_WH[1])):null;
+      if(!resinKey&&(st.capMat==="PUD"||st.capMat==="JEL")){const glowC=st.rgb?new THREE.Color(rgbAt((k.x+(k.w||1)/2)/KB_WH[0],(k.y+(k.h||1)/2)/KB_WH[1])):null;
         // Un plástico tintado oscuro (PC ahumado) deja pasar mucha menos luz que uno claro.
         const pass=st.capMat==="JEL"?.22+.78*Math.min(1,lum(cap)/.6):1;
         if(st.capMat==="JEL"){Object.assign(top,{transparent:true,opacity:.72+(1-pass)*.24,roughness:.18,envMapIntensity:.6});if(glowC){top.emissive=glowC;top.emissiveIntensity=.35*pass}}

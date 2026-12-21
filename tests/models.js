@@ -1,4 +1,18 @@
 ()=>{
+ const logi=presetState(PRESETS.findIndex(p=>p[2].ks==="logi"),0,DEFAULT);
+ logi.legendPos="front";
+ withSt(logi,()=>{
+   for(const id of ["enter","bksp","lwin","space"]){
+     const key=buildLayout(st.size,false).keys.find(k=>k.id===id);
+     const svg=document.createElementNS("http://www.w3.org/2000/svg","g");
+     drawFront(svg,key,0,0,54,4,42,38,"#fff");
+     const mesh=frontLegend(key,cachedCap(key,3),"#fff",false);
+     if(!svg.querySelector("path")||svg.textContent||!mesh)throw Error("front icon "+id);
+     const cv=mesh.material.map.image;
+     if(!cv.getContext("2d").getImageData(0,0,cv.width,cv.height).data.some(x=>x))throw Error("blank "+id);
+     dispose3D(mesh)
+   }
+ });
  const states=[...PRESETS.map((_,i)=>presetState(i,0)),...KITS.map((_,i)=>kitState(i))];
  const counts={entries:states.length,models:BASE_PROFILES.size,approx:0,switches:0};
  for(const s of states){
