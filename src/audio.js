@@ -279,7 +279,7 @@ function initKeyAudio(){
 }
 function silenceKeys(){
   for(const v of keyAudio.voices){v.stop();v.disconnect()}
-  keyAudio.voices.clear()
+  keyAudio.voices.clear();keyAudio.takes?.clear()
 }
 function soundUnavailable(){
   if(!keyAudio.on)return;
@@ -434,7 +434,7 @@ const CAP_SOUND={
 };
 // Material de la keycap: [frecuencia de los modos, caída, brillo añadido].
 // El ABS y el PC son más finos o rígidos que el PBT: modos más altos y menos amortiguados.
-const CAP_MATERIAL={PBT:[1,1,0],ABS:[1.08,.84,.07],PUD:[1.06,.88,.05],JEL:[1.13,.72,.1]};
+const CAP_MATERIAL={POM:[.96,.79,-.035],PBT:[1,1,0],ABS:[1.05,.82,.12],PUD:[1.06,.88,.05],JEL:[1.13,.72,.1]};
 function capResponse(data,sr,profile,wide,up,silent,material){
   const [hz,ms,mix,brightness0]=profile,[mf,md,mb]=CAP_MATERIAL[material]||CAP_MATERIAL.PBT;
   const brightness=brightness0+mb;
@@ -683,6 +683,30 @@ function clipInfo(clip,rate){
   }
   return clipInfos.get(clip)
 }
+// Trim a quiet lead-in only when the impact is clearly isolated. In particular,
+// Black Ink r7's main transient is later than the old 34 ms release window.
+const alignedSamples=new WeakMap();
+function alignedClip(clip,rate,up){
+  if(!clip)return clip;
+  if(alignedSamples.has(clip))return alignedSamples.get(clip);
+  const info=clipInfo(clip,rate);
+  const start=Math.floor(rate*(info.onset-(up?.003:.004)));
+  let result=clip;
+  if(start>rate*.004){
+    const pre=power(clip.subarray(0,start)),full=power(clip);
+    // Keep multi-impact recordings (click bar, tactile event) intact.
+    if(full>0&&pre/full<(up?.105:.025)){
+      result=clip.slice(start);
+      const ramp=Math.max(1,Math.round(rate*.001));
+      for(let i=0;i<Math.min(result.length,ramp);i++)result[i]*=i/ramp
+    }
+  }
+  alignedSamples.set(clip,result);
+  return result
+}
+function releaseEnd(info){
+  return Math.min(.070,Math.max(.034,info.onset+.019,Math.min(info.body+.009,.048)))
+}
 function keyBuffer(ctx,state,kind,up,take=0,zone=1){
   const wide=WIDE_KEYS[kind];
   const sw=state.sw,p=voiceOf(sw),sr=ctx.sampleRate,model=state.caseModel||state.kit||"";
@@ -708,6 +732,7 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     rate=44100
   }
   if(own&&!up){clip=own;rate=24000}
+  else clip=alignedClip(clip,rate,up);
   const fixed=pbt||direct||cherry,raw=own&&!up;
   // Los dos bancos se normalizaron de forma distinta. Igualar cada toma por su energía
   // de los primeros 40 ms para que el volumen dependa del tipo de switch y no del banco.
@@ -732,6 +757,10 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
   const amp=raw?.87:(up?(p.silent?.26:.34)*spring*lubed:.76)*strength*(p.silent?.42:1)*(p.clicky&&!up?1.15:1);
   // Variación sutil entre tomas: ±0,5 dB y unas décimas de milisegundo.
   const vary=raw?1:1+(random()-.5)*.12,jitter=raw?0:(random()-.5)*.0003;
+  // Same switch, cap material and key. Keep a parallel path for the recorded
+  // attack and return so the simulated case does not mask their transients.
+  const matched=!raw&&pbt&&(!wide||slot!=null)&&pbt[(up?"r":"p")+(slot??(up?0:take%5))];
+  const clean=matched?new Float32Array(data.length):null;
   if(clip){
     const step=rate*pitch/sr,lp=1-Math.exp(-2*Math.PI*cutoff/sr);
     const decay=Math.exp(-(raw?0:p.silent?63:up?15:Math.max(0,1.08-tail)*19)/sr);
@@ -739,14 +768,16 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     // Cerrar el ataque con un fundido antes de que suene al mantener pulsada la tecla.
     // El retorno es un único choque contra el tope superior. Lo que suena después
     // en las tomas (rebotes, el dedo, otras teclas) se cierra con un fundido.
-    const end=raw?clip.length:up?Math.min(clip.length,rate*.034):["green","apex","lavender"].includes(pack)?
+    const end=raw?clip.length:up?Math.min(clip.length,rate*releaseEnd(info)):["green","apex","lavender"].includes(pack)?
       Math.min(clip.length,rate*.063):clip.length;
     let low=0,envelope=amp*vary*calibrate;
     for(let i=0;i+lead<data.length;i++){
       const cursor=i*step,j=Math.floor(cursor);if(j>=end-1)break;
       const x=clip[j]+(clip[j+1]-clip[j])*(cursor-j);
       low+=lp*(x-low);
-      data[i+lead]=(raw?x:low*Math.min(1,(end-cursor)/(rate*.006)))*envelope;envelope*=decay
+      const fade=Math.min(1,(end-cursor)/(rate*.006));
+      if(clean)clean[i+lead]=x*fade*envelope;
+      data[i+lead]=(raw?x:low*fade)*envelope;envelope*=decay
     }
   }
   // Golpe corto: ruido filtrado por un resonador. Sin senos sostenidos ni pitidos.
@@ -776,8 +807,18 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     for(let i=from;i<data.length;i++){env*=k;data[i]*=1-absorb*(1-env)}
   }
   if(!clip){
-    hit(impact,1600*pitch,.004,.145,2);hit(impact,710*pitch,.009,.12,.7);
-    if(sw.type==="C")hit(.001,4000*pitch,.0035,.19,2.4)
+    if(up){
+      // Modeled top-out for packs without returns. A jacket resets more
+      // softly than its downstroke. Do not replay the bottom-out click.
+      const speed=Math.max(.76,Math.min(1.25,spring*Math.sqrt(p.travel/4)));
+      const top=p.silent?1150:p.magnetic?2130:p.tactile?1720:1970;
+      hit(.0004,top*pitch*speed,p.silent?.0016:.0032,.135,1.55);
+      hit(.0008,880*pitch,.005,.087,.56);
+      if(p.clicky&&!p.bar)hit(.0026/speed,3310*pitch,.0018,.055,1.28)
+    }else{
+      hit(impact,1600*pitch,.004,.145,2);hit(impact,710*pitch,.009,.12,.7);
+      if(p.clicky)hit(.001,4000*pitch,.0035,.19,2.4)
+    }
   }
   if(!raw){
     // Lubricación: roce del vástago antes del tope y vibración del muelle si va en seco.
@@ -793,13 +834,26 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
       hit(impact+.0012,6150*pitch,.011,.007,0);hit(impact+.0012,8930*pitch,.008,.004,0)
     }
     if(!fixed&&!up&&p.tactile)hit(clip?Math.max(0,impact-.0012-(+sw.pre||1.7)*.0006):Math.min(.009,(+sw.pre||1.7)*.003),1090*pitch,.0027,.041,1.3);
-    if(p.bar&&up)hit(.003,2940*pitch,.002,.048,1.45);
+    if(p.bar&&up&&!clip)hit(.003,2940*pitch,.002,.048,1.45);
     // Silent Pink comes from a UHK; the source does not establish a Kailh BOX.
     // Keep its transient and damp the tail like a related recording.
     if(!fixed||direct==="silentpink"){
       // A tiny mid-travel component, deliberately separate from bottom-out.
       const [bodyDB,edgeDB,tailMs,returnGain]=direct==="silentpink"?
         [.1,-.45,5.6,.93]:p.response;
+      // Heavy MX Clear spring and pronounced tactile event. Keep the
+      // measured mid-travel band separate from the bottom-out transient.
+      if(sw.brand==="Cherry"&&sw.name==="MX Clear"){
+        hit(Math.max(0,impact-.002),1965,up?.0013:.0022,up?.027:.063,.8);
+        eq(data,sr,"peak",1965,1.3,up?1.6:3.4);
+        eq(data,sr,"high",3800,.8,-1.35)
+      }
+      // Cream Yellow Pro: short bright bottom-out, lighter upper stop.
+      // Qualitative tuning, not measured SPL or a recording of the 5075B.
+      if(sw.brand==="Akko"&&sw.name==="V3 Cream Yellow Pro"){
+        eq(data,sr,"peak",up?2950:2280,1.05,up?.65:1.55);
+        eq(data,sr,"high",4800,.75,up?-.85:.55)
+      }
       const travel=Math.max(.65,Math.min(1.12,p.travel/4));
       const mass=Math.max(.75,Math.min(1.3,(Number(sw.bottom)||p.force+10)/62));
       const time=tailMs*travel*(up?.66:1)*(.85+.15*mass);
@@ -856,7 +910,7 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     eq(data,sr,"high",2000,.7,genuine?0:p.shell);
     // El clic de un clicky se radia por encima de la placa: la construcción lo filtra menos.
     const reach=p.clicky&&!up?.45:1;
-    eq(data,sr,"high",3000,.7,(genuine?0:p.tilt)+reach*(plateTop+caseTop*(1-isolation*.5)+foamTop-isolation*1.5+boardTilt)+
+    eq(data,sr,"high",3000,.7,(genuine?0:p.tilt)+reach*(plateTop+caseTop*(1-isolation*.5)+foamTop-isolation*2.35+boardTilt)+
       (state.capMat==="POM"?-.8:state.capMat==="ABS"?1:state.capMat==="JEL"?1.6:state.capMat==="PUD"?.6:0)-(build.lube==="hand"?.9:build.lube==="factory"?.35:0));
     eq(data,sr,"peak",4200,1.4,foamPop+(build.plate==="steel"?.8:0));
     // El aislamiento del gasket suaviza los primeros milisegundos del impacto.
@@ -865,7 +919,7 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
       let sum=0;const hist=new Float32Array(n);
       for(let i=0;i<end;i++){
         sum+=data[i]-hist[i%n];hist[i%n]=data[i];
-        data[i]=data[i]*(1-isolation*.6)+sum/n*isolation*.6
+        data[i]=data[i]*(1-isolation*.72)+sum/n*isolation*.72
       }
     }
     // Cavidad de la carcasa: más grave en teclados grandes y en el centro de un tray mount.
@@ -882,7 +936,16 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     const ring=resonate(data,sr,plateHz*(1+(take%3-1)*.012),(2+7*(1-plateDamp))*(1-isolation*.4));
     addScaled(data,ring,plateStiff*.2*foamPlate*(build.mount==="integrated"?1.6:1)*(1-isolation*.45)*(up?.6:1));
     if(metal&&!p.silent)hit(impact+.001,2520*pitch,.008,.003*foamPlate,1);
-    capResponse(data,sr,CAP_SOUND[state.profile]||CAP_SOUND.cherry,wide,up,p.silent,state.capMat)
+    capResponse(data,sr,CAP_SOUND[state.profile]||CAP_SOUND.cherry,wide,up,p.silent,state.capMat);
+    if(clean){
+      const target=power(data),ref=power(clean);
+      if(ref>0&&target>0){
+        const mix=up?.52:.4,trim=mix*Math.sqrt(target/ref);
+        for(let i=0;i<data.length;i++)data[i]=data[i]*(1-mix)+clean[i]*trim;
+        const level=Math.sqrt(target/Math.max(1e-12,power(data)));
+        for(let i=0;i<data.length;i++)data[i]*=level
+      }
+    }
   }
   let peak=0,finite=true;
   for(const x of data){if(!Number.isFinite(x)){finite=false;break}peak=Math.max(peak,Math.abs(x))}
@@ -900,7 +963,11 @@ function playKey(state,id,stab,up,delay=0,iso=state.std==="iso"){
     let slot=id.charCodeAt(0)%8;
     if(!up&&id===keyAudio.lastId)slot=(keyAudio.take+1)%8;
     if(!up){keyAudio.take=slot;keyAudio.lastId=id}
-    v.buffer=keyBuffer(ctx,state,kind,up,kind||up?0:slot,keyZone(place));
+    // A held key can overlap another. Remember its own take until keyup.
+    const takes=keyAudio.takes||=new Map();
+    if(!up) takes.set(id,slot);
+    else {slot=takes.get(id)??slot;takes.delete(id)}
+    v.buffer=keyBuffer(ctx,state,kind,up,kind?0:slot,keyZone(place));
     v.playbackRate.value=localRecording(state)?1:.996+Math.random()*.008;
     if(voices.size>=16){const old=voices.values().next().value;old.stop();voices.delete(old)}
     // Imagen estéreo discreta según la columna, como al escuchar el teclado de frente.

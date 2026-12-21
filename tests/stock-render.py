@@ -1,0 +1,51 @@
+"""Factory model smoke test for file:// and the split distribution."""
+import functools
+import http.server
+import os
+from pathlib import Path
+import threading
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(root / 'dist'))
+server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+errors = []
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_EXECUTABLE') or None,
+        args=['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader'])
+    for mobile, lang, name, split in [(True,'es','RS7 V3',True), (False,'en','5075B Plus',True),
+                                      (True,'en','AL80',False), (False,'es','3068B Plus',False)]:
+        options = dict(pw.devices['iPhone 13']) if mobile else dict(viewport=dict(width=1152,height=760))
+        page = browser.new_page(**{**options, 'device_scale_factor':1, 'reduced_motion':'reduce'})
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.on('console', lambda m: errors.append(m.text) if m.type=='error' and 'favicon' not in m.text else None)
+        page.add_init_script('localStorage.setItem("keeblab-quality",JSON.stringify("lite"))')
+        url = f'http://127.0.0.1:{server.server_port}/index.html' if split else (root/'index.html').as_uri()
+        page.goto(url+'?lang='+lang)
+        page.locator('[data-wz="editor"]').click()
+        assert page.locator('html').get_attribute('lang') == lang
+        count = page.evaluate("""name=>{
+          const i=PRESETS.findIndex(p=>p[1]===name);
+          applyPreset(i,0);
+          const n=buildLayout(st.size,st.std==="iso").keys.filter(k=>!k.dev).length;
+          if(st.mode!=="2d"||!document.querySelector("#kb [data-id='enter']"))throw Error(name);
+          st.mode="3d";render();return n
+        }""",name)
+        page.wait_for_function('K3.ok&&K3.group&&!K3.asm&&!K3.pending&&!K3.anim',timeout=120000)
+        assert page.locator('#three canvas').is_visible()
+        assert page.evaluate("""n=>{
+          const ids=new Set();
+          K3.group.traverse(o=>{if(o.userData.kid)ids.add(o.userData.kid)});
+          return ids.size===n&&K3.r.info.render.calls>0&&K3.r.getContext().getError()===0
+        }""",count),name
+        page.evaluate('loadStrikes()')
+        assert page.evaluate('keyAudio.packs.size===17')
+        if split and not mobile:
+            for test in ('models','audio','fidelity'):
+                assert page.evaluate((root/'tests'/(test+'.js')).read_text())
+        page.close()
+        assert not errors,errors
+        print(name, lang, 'mobile' if mobile else 'desktop', count, 'OK',flush=True)
+    browser.close()
+server.shutdown()

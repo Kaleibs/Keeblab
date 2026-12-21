@@ -12,7 +12,7 @@ function listeningPair(ctx,states,match){
       const kind=keyVoice(id,false,iso),zone=keyZone(keyPlace(state,id,iso));
       for(const up of [false,true]){
         const start=Math.round(sr*(index*.27+(up?.102:0)));
-        const sample=keyBuffer(ctx,state,kind,up,kind||up?0:index,zone).getChannelData(0);
+        const sample=keyBuffer(ctx,state,kind,up,kind?0:index,zone).getChannelData(0);
         for(let i=0;i<sample.length;i++)pcm[start+i]+=sample[i]
       }
     });

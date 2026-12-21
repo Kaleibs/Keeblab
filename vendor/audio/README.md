@@ -44,3 +44,20 @@ KeebLab render, 12 seconds at 24 kHz mono. Each segment plays A, S, D, Space, En
 | 6 | Gazzew Boba U4T | Holy Panda |
 | 8 | Kailh Box Jade | Box Navy |
 | 10 | Cherry MX Black | MX Black PBT |
+
+## [Studio-ASA.wav](Studio-ASA.wav) · 2026-12-21
+
+Simulated 5075B Plus, ASA PBT, ANSI. Each two-second segment uses the same A, S, D, Space, Enter and Backspace sequence, with release 102 ms after press. RMS matched across the active 1.72 s buffers, followed by a common 5× gain. Mono PCM16 at 24 kHz. The relative level of the return is preserved within each segment. This demo is unsuitable for comparing absolute loudness.
+
+| Start (s) | Selected switch | Recorded source used in simulation |
+|---|---|---|
+| 0 | Akko V3 Cream Yellow Pro | Cream |
+| 2 | Gateron Oil King | Black Ink |
+| 4 | Gazzew Boba U4 | Holy Panda |
+| 6 | Gazzew Boba U4T | Holy Panda |
+| 8 | Kailh Box Jade | Box Navy |
+| 10 | Cherry MX Black | Cherry MX Black PBT |
+
+First five excerpts derived from [Thomas Lai, kbsim](https://github.com/tplai/kbsim/tree/ba103f3b0afa9dab80447aa2e7e2ed80b6bd80e4/src/assets/audio), [MIT notice](LICENSE.txt). Final excerpt derived from **Keyboard sounds from Mechvibes (https://mechvibes.com)** by Hai Nguyen, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the PBT source and license above. Changes include trimming, synthesis, filtering, mixing and gain adjustments. All cases and keycap responses are simulated. No video audio is included.
+
+With Python, NumPy, Playwright and Chromium, run `python tests/stock-audio.py` from the built checkout. Optionally set CHROMIUM_EXECUTABLE. [Clip alignment](clip-alignment.csv) lists clips with adjusted lead-in and their energy retention before synthesis. [Before parallel mixing](before-mix.csv) and [current comparison](stock-comparison.csv) compare unprocessed bank slots against the simulated keyboard, with the same switch, PBT, ASA, fixed zone and take. Metrics are the 5–95% cumulative energy interval in ms and power-weighted centroid in Hz at 24 kHz. The baseline uses the same processing with the parallel clean path disabled. This measures processing coloration, not agreement with a physical 5075B Plus.

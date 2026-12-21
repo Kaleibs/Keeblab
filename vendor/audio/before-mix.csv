@@ -1,0 +1,25 @@
+switch,key,stroke,bank_t5_t95_ms,bank_centroid_hz,render_t5_t95_ms,render_centroid_hz
+MX Black,letter,press,2.5,3246.4,9.54,2115.6
+MX Black,letter,release,15.58,6815.0,16.71,1985.6
+MX Black,space,press,4.17,2248.5,14.25,1191.7
+MX Black,space,release,10.88,4659.1,10.04,1362.7
+MX Black,enterAnsi,press,12.58,2339.6,18.46,1153.7
+MX Black,enterAnsi,release,10.54,3758.7,11.08,1843.1
+MX Black,bksp,press,3.08,2748.4,9.67,1924.7
+MX Black,bksp,release,14.04,2814.8,12.38,1128.8
+MX Brown,letter,press,9.12,4442.2,12.42,1987.3
+MX Brown,letter,release,5.42,5971.7,7.54,2112.5
+MX Brown,space,press,12.0,1843.3,18.46,1214.3
+MX Brown,space,release,13.54,3615.5,14.58,1237.1
+MX Brown,enterAnsi,press,40.67,2527.9,51.79,1248.8
+MX Brown,enterAnsi,release,11.54,1565.2,11.83,997.1
+MX Brown,bksp,press,49.25,2493.2,59.67,1461.7
+MX Brown,bksp,release,26.42,1942.2,30.71,1327.1
+MX Blue,letter,press,31.67,3268.3,11.42,1656.1
+MX Blue,letter,release,20.38,3011.0,10.5,1338.8
+MX Blue,space,press,21.29,6504.3,22.33,2008.7
+MX Blue,space,release,21.08,6420.4,17.58,1362.3
+MX Blue,enterAnsi,press,8.79,7480.4,30.21,3445.2
+MX Blue,enterAnsi,release,22.83,5626.7,23.67,1639.9
+MX Blue,bksp,press,19.04,6825.2,15.92,3343.5
+MX Blue,bksp,release,19.83,4652.5,20.21,1875.5

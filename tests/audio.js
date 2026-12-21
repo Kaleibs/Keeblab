@@ -7,6 +7,15 @@
   const check=(ok,msg)=>{if(!ok)throw Error(msg)};
   const rms=x=>Math.sqrt(x.reduce((s,v)=>s+v*v,0)/x.length);
   const diff=(a,b)=>a.some((v,i)=>Math.abs(v-b[i])>.001);
+  const late=keyAudio.packs.get("blackink").r7;
+  const aligned=alignedClip(late,24000,true);
+  check(clipInfo(late,24000).onset>.034&&clipInfo(aligned,24000).onset<.004,"late Black Ink release");
+  check(aligned!==late&&aligned[0]===0&&power(aligned)>.88*power(late),"preserve return");
+  for(const bank of [keyAudio.packs,keyAudio.pbt])for(const [name,slots] of bank)
+    for(const [id,clip] of Object.entries(slots))if(id[0]==="r"){
+      const x=alignedClip(clip,24000,true),end=releaseEnd(clipInfo(x,24000));
+      check(clipInfo(x,24000).onset<end-.006&&power(x)>.87*power(clip),name+" "+id)
+    }
   let referenced=0;
   for(const sw of BASE_SW){
     const s={...board,sw},key=sw.brand+" "+sw.name,g=SWITCH_GUIDE.get(key);
