@@ -25,12 +25,16 @@
       if (rig.primed && rig.chunks.length * 128 >= rig.sr * .03) rig.primed()
     } };
     rig.tap = tap; rig.sr = ctx.sampleRate;
+    // Guarda la última pulsación: la aplicación la borra de K3.press al acabar la animación y,
+    // con fotogramas lentos, un sondeo podría no llegar a verla suelta.
+    const press = press3D;
+    press3D = function (id, down, ...rest) { const q = press(id, down, ...rest); if (down && q) rig.last = q; return q };
     return true
   };
   // Espera 30 ms de audio real antes de enviar el evento. Si el primer bloque
   // ya contiene el golpe, cut lo puede confundir con la cola de la tecla anterior.
   rig.arm = async () => {
-    rig.chunks = []; rig.rec = true;
+    rig.chunks = []; rig.rec = true; rig.last = null;
     try {
       await new Promise((resolve, reject) => {
         const timer = setTimeout(() => reject(Error("AudioWorklet sin muestras")), 10000);
@@ -168,6 +172,7 @@
     const r = K3.r.domElement.getBoundingClientRect();
     return [r.left + (c.x + 1) / 2 * r.width, r.top + (1 - c.y) / 2 * r.height]
   };
+  rig.released = id => rig.last?.id === id && !rig.last.down;
   rig.down = id => !!K3.press?.get(id)?.down;
   return true
 })()

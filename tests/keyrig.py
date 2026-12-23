@@ -83,7 +83,7 @@ class Rig:
         p.mouse.click(x, y)
         # La aplicación suelta la tecla con un temporizador; justo después de reconstruir la
         # escena puede llegar tarde: se espera a que suba antes de dejar sonar la cola.
-        p.wait_for_function("k=>{const q=K3.press?.get(k);return q&&!q.down}", arg=key, timeout=10000)
+        p.wait_for_function("k=>__rig.released(k)", arg=key, timeout=10000)
         p.wait_for_timeout(tail * 1000)
         hit = p.evaluate("keyAudio.lastId")
         assert hit == key, f"el clic pulsó {hit}, no {key}"
