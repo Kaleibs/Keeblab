@@ -67,7 +67,7 @@ const SWITCH_GUIDE=new Map([
   ["JWK Ultimate Black",["linear",0,"jVC4XZdl9NI",0,0]],
   ["JWK C³ Tangerine",["linear",0,"EAoewHev9WQ",0,0]],
   ["JWK C³ Kiwi",["tactile",0,"BmpsULt8mk8",0,0]],
-  ["Durock T1",["deep",0,"QpoLXgvDkTs",0,1]],
+  ["Durock T1",["bright",0,"QpoLXgvDkTs",0,1]],
   ["Durock Koala",["deep",0,"qTDdgddDSS0",0,0]],
   ["Durock Dolphin",["silent",1,"WuYaTy957_s",0,0]],
   ["Durock Shrimp Silent",["silent",2,"fJme4soorL4",0,0]],
