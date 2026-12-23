@@ -85,6 +85,7 @@ La interfaz funciona en móvil y escritorio. Usa **ES / EN** o añade `?lang=es`
 - **Stabs**: atornillados al PCB (screw-in), clip-in o de placa, con explicación de cada tipo y cuántos lleva el layout (2u y barra espaciadora). En la vista Switches se ven los tornillos o el anclaje a la placa.
 - **Teclados de marca**: 118 modelos de serie (incluye MonsGeek FUN60 Pro y FUN60 Ultra magnéticos, Gamakay TK75 Pro y LK75 y Royal Kludge R75, todos hot-swap) (Krom, Tempest, Trust, MonsGeek, NuPhy, Yunzii, Glorious, Akko, Corsair, Razer, Logitech, Mars Gaming, Newskill, Redragon, Keychron, Ajazz, Ducky, HyperX, SteelSeries, Wooting, ASUS ROG, Epomaker, AULA, Royal Kludge, Leopold, Varmilo) para cargar y modificar. Los que se venden en varios colores lo enseñan con **Color de serie** (p. ej. AULA F75 Max en negro side-printed, blanco side-printed, Glacier Blue o blanco y azul). Cada uno carga sus keycaps de serie (colores, teclas de acento como la Esc naranja de Keychron o el Enter rojo de NuPhy, PBT/ABS, leyendas retroiluminadas o impresas, perfil) y lo característico de la carcasa: teclas flotantes, multimedia con rueda, luces laterales, reposamuñecas, tipo de luz (arcoíris, por filas, de un color o sin luz). Colores aproximados a partir de fichas oficiales, tiendas y reviews.
 - **Kits (barebones)**: 52 kits con todos sus datos (layout, material y acabado, colores, montaje, placas, PCB, conexión y batería, firmware, ángulo y peso, stabs, espumas y precio aproximado, con enlaces a las fuentes): Weikav Nut65/Lucky65/Nut75, Leobog Hi8, MonsGeek M2, Qwertykeys Neo60/QK80 MK2, Chilkey ND75, Wuque Zoom TKL Dyna, Zuoya GMK67/GMK81/GMK87, MonsGeek M1 V5/M1W/M3W/M5W/M7W, Akko MOD007, Leobog Hi75, KiiBOOM, Epomaker, Feker, CIDOO, KBDfans (Tofu65/Tofu60/KBD67 Lite/KBD75/Tiger Lite), Keychron (Q1 Max, Q2 Pro, Q3 Pro, V1 Max, Q5 Max, Q6 Max), GMMK Pro/3 Pro, Wuque Zoom65/Zoom75/Zoom98, Qwertykeys QK65/QK75N/Neo65/Neo80, Mode Sonnet/Envoy, Bakeneko65 y BM40. "Montar este kit" cambia carcasa, layout, color y stabs y mantiene tus switches y keycaps.
+- **Configurar cada teclado**: los 118 teclados de serie y los 52 kits llevan un bloque «Configurar» con su configurador web, el driver o VIA con su archivo JSON, por versión y distribución (ISO/ANSI). Son enlaces a las páginas de los fabricantes que solo se abren al pulsarlos; si un modelo no lleva software o no se ha podido confirmar, se dice. Los datos están en `src/drivers.js`.
 - **Precios en euros** (nov. 2026, IVA incluido, tiendas de España/UE; "~" = estimado por serie): precio por switch y por el total que necesita el layout, teclados de marca, kits y juegos de stabs. La ficha calcula el **precio aproximado del build sin keycaps** (kit + switches + stabs si el kit no los trae, o el precio del teclado de serie).
 - **Modelos de stabs** con precio medio: Durock V2, TX AP (screw-in y clip-in), C³ Equalz V3, Owlab V3, WS V3.1, Gateron Ink, GMK, Zeal V2, Akko, Cherry clip-in y plate-mount, Everglide Panda V3, Gateron plate-mount V2.
 - **Pantallas en su sitio**: debajo de la rueda (Yunzii AL80), del tamaño de una tecla junto a las flechas (Ajazz AK820 Pro), rueda + pantalla (ROG Azoth), del tamaño de una tecla (AULA F75 Max), tele aparte encima (Epomaker RT100), TKL con pantalla (Apex Pro TKL, GMK87, QK80 MK2…).
@@ -210,7 +211,7 @@ La versión de servidor en [dist/](dist/) carga unos **256 KB comprimidos** para
 | Recurso | Cuándo se carga | Tamaño aprox. |
 | --- | --- | ---: |
 | Imágenes del asistente | Al abrir el asistente | 32 KB |
-| Traducción | Al usar inglés | 58 KB |
+| Traducción | Al usar inglés | 63 KB |
 | Three.js y geometría | Al entrar en 3D | 188 KB |
 | Muestras de audio | Al activar el sonido | 495 KB |
 | Caracteres japoneses | Al usarlos | 13 KB |
@@ -223,7 +224,7 @@ El español es el idioma de origen: todos los textos se escriben en español en 
 - Cada clave es el texto en español y su valor, el texto en inglés. Las claves pueden llevar `{}` para las partes que cambian (nombres, precios, números): `"{} teclas": "{} keys"`. En el valor se puede usar `{1}`, `{2}`… para cambiar el orden.
 - Si un texto no está tal cual, se prueba frase a frase y por trozos separados por ` · `, ` — `, ` + `, `: `… Lo que no tiene traducción se queda en español.
 - No se traducen las leyendas del teclado (el idioma de las leyendas es un ajuste aparte del build) ni lo que va dentro de `data-noi18n`.
-- En `dist/` el diccionario va en un archivo aparte (`assets/en.*.js`, ~58 KB con gzip) que solo se descarga en inglés; en el `index.html` de un solo archivo va incrustado.
+- En `dist/` el diccionario va en un archivo aparte (`assets/en.*.js`, ~63 KB con gzip) que solo se descarga en inglés; en el `index.html` de un solo archivo va incrustado.
 
 Para añadir o corregir una traducción, edita `src/i18n-en.json` y vuelve a hacer `npm run build`.
 

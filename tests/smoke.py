@@ -119,6 +119,27 @@ with sync_playwright() as p:
     check("motivos_asistente",why,why)
     rb=pg.evaluate("()=>{const r=[];for(let i=0;i<25;i++){randomBuild();r.push(!!SIZES[st.size]&&!!MATERIALS[st.material]&&!['HE','EC','AO'].includes(st.sw.type)&&!!st.themeName)}return r.every(Boolean)}")
     check("aleatorio",rb,rb)
+    # drivers: todos los teclados y kits tienen entrada, enlaces https y bloque «Configurar»; nada se pide a internet al mostrarlos
+    dr=pg.evaluate("""()=>{const keys=[...PRESETS.map(p=>p[0]+' '+p[1]),...KITS.map(k=>k.b+' '+k.m)],bad=[];
+      for(const k of keys){const d=DRIVERS[k];if(!d){bad.push('sin entrada: '+k);continue}
+        if(!d.l.length&&!d.n)bad.push('vacío: '+k);if(!d.s&&!d.q)bad.push('sin nombre: '+k);
+        for(const l of d.l){if(!/^https:\\/\\/[^ ]+$/.test(l.u))bad.push('enlace: '+k);if(l.t==='json'&&!d.l.some(x=>/usevia|launcher/.test(x.u)))bad.push('JSON sin VIA: '+k)}
+        const seen=d.l.map(l=>l.u+l.d+l.std);if(new Set(seen).size!==seen.length)bad.push('repetido: '+k)}
+      for(const k of Object.keys(DRIVERS))if(!keys.includes(k))bad.push('sobra: '+k);return bad}""")
+    check("drivers_datos",not dr,dr or "ok")
+    reqs=[];pg.on("request",lambda r:reqs.append(r.url) if r.url.startswith("http") and "127.0.0.1" not in r.url else None)
+    ui=pg.evaluate("""()=>{const bad=[],pick=(s,i)=>{s.value=i;s.dispatchEvent(new Event('change',{bubbles:true}))},ok=(b,k)=>b&&b.dataset.k===k&&b.querySelectorAll('a[target=_blank][rel~=noopener]').length===DRIVERS[k].l.length;
+      PRESETS.forEach((p,i)=>{pick($('#preset'),i);if(!ok($('#presetCfg .drv'),p[0]+' '+p[1]))bad.push(p[1])});
+      KITS.forEach((k,i)=>{pick($('#kitSel'),i);if(!ok($('#kitCard .drv'),k.b+' '+k.m))bad.push(k.m)});
+      const kit=KITS.findIndex(k=>k.m==='M1 V5 VIA');pick($('#kitSel'),kit);applyKit(kit);
+      for(const std of ['iso','ansi']){st.std=std;render();for(const q of ['#kitCard','#spec']){const g=$(q+' .drvb .tag');if(!g||g.textContent!==std.toUpperCase()||!g.classList.contains('ok'))bad.push(q+' '+std)}}
+      const j=PRESETS.findIndex(p=>p[1]==='AL66');applyPreset(j);if(!ok($('#spec .drv'),'Yunzii AL66'))bad.push('ficha');
+      st.kit='';st.caseModel='';render();if($('#spec .drv'))bad.push('ficha sin modelo');return bad}""")
+    check("drivers_panel",not ui and not reqs,[ui,reqs[:3]])
+    e=b.new_page(viewport={"width":1440,"height":900});e.goto(URL+"?lang=en");time.sleep(.6)
+    es=e.evaluate("""()=>{const box=document.createElement('div');document.body.append(box);const bad=new Set(),re=/[áéíóúñ¿¡«»]|\\b(de|del|el|la|los|las|con|sin|para|solo|según|web de|versión|tu|cable y)\\b/i;
+      const look=k=>{for(const std of ['iso','ansi']){box.replaceChildren(driverBlock(k,std));const w=document.createTreeWalker(box,4);while(w.nextNode()){const t=I18N.T(w.currentNode.nodeValue);if(re.test(t))bad.add(t)}}};Object.keys(DRIVERS).forEach(look);box.remove();return [...bad]}""")
+    check("drivers_en",not es,es or "ok");e.close()
     # todos los controles del panel, en 2D y en 3D
     for mode in ["2d","3d"]:
         pg.evaluate(f"st.mode='{mode}';render()");time.sleep(3 if mode=="3d" else .3)

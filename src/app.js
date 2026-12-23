@@ -1350,6 +1350,7 @@ function renderKitCard(){const k=KITS[+$("#kitSel").value];const box=$("#kitCard
   const cn=document.createElement("small");cn.textContent=k.col[KITCOL[k.m]||0][0];cs.appendChild(cn);box.appendChild(cs);
   const dl=document.createElement("dl");for(const [a,b] of kitRows(k)){const dt=document.createElement("dt");dt.textContent=a;const dd=document.createElement("dd");dd.textContent=b;dl.append(dt,dd)}box.appendChild(dl);
   {const bl=document.createElement("div");bl.className="buyk";bl.append("Buscar: ");bl.appendChild(buyLinks(`${k.b} ${k.m} barebone`,"sm"));box.appendChild(bl)}
+  box.appendChild(driverBlock(`${k.b} ${k.m}`,st.std));
   if(k.src.length){const sr=document.createElement("div");sr.className="hint";sr.append("Fuentes: ");k.src.forEach((u,i)=>{const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";a.textContent=(new URL(u)).hostname.replace(/^www\./,"");sr.append(a);if(i<k.src.length-1)sr.append(" · ")});box.appendChild(sr)}}
 const KITCOL={};
 function kitState(i,base){const k=KITS[i];if(!k)return null;const col=k.col[KITCOL[k.m]||0][1],s=cloneSt(base||DEFAULT);
@@ -1882,6 +1883,7 @@ function renderSpec(n){
   }
   renderFit(box);
   renderBuy(box);
+  renderDrivers(box);
 }
 /* ============ dónde comprar (búsquedas en Amazon.es y AliExpress, sin afiliados) ============ */
 const BUY={amz:q=>"https://www.amazon.es/s?k="+encodeURIComponent(q),ali:q=>"https://es.aliexpress.com/w/wholesale-"+encodeURIComponent(q.trim().replace(/\s+/g,"-"))+".html"};
@@ -1910,6 +1912,45 @@ function renderBuy(box){const items=buyItems();if(!items.length)return;
   const ul=document.createElement("div");ul.className="buyrows";
   for(const [k,n,q] of items){const r=document.createElement("div");r.className="buyr";const t=document.createElement("small");t.textContent=k;const nm=document.createElement("span");nm.textContent=n;r.append(t,nm,buyLinks(q));ul.appendChild(r)}
   d.appendChild(ul);const h=document.createElement("p");h.className="hint";h.textContent="Abren una búsqueda, no una ficha concreta: compara vendedor, número de unidades y si es la versión correcta (ISO/ANSI, 3 o 5 pines) antes de comprar.";d.appendChild(h);box.appendChild(d)}
+
+/* ============ configurar: driver, web o VIA + JSON ============
+   Los datos están en src/drivers.js. Son enlaces normales: nada se descarga ni se consulta hasta que se pulsan. */
+const DRV_KIND={web:["Configurador web","keyboard"],json:["Archivo JSON para VIA","download"],app:["Descargar driver","download"],page:["Página de descargas","link"],info:["","link"]};
+const urlHost=u=>new URL(u).hostname.replace(/^www\./,"");
+const DRV_HOSTS={"cdn.shopify.com":"","mega.nz":"MEGA","drive.google.com":"Google Drive"};   // servidores de archivos: el dominio no dice de quién es
+const drvName=d=>/^iCUE/.test(d.s)?d.s:d.s.slice(0,1).toUpperCase()+d.s.slice(1);
+function driverBlock(key,std){
+  const d=DRIVERS[key],box=document.createElement("div");box.className="drv";box.dataset.k=key;box.dataset.std=std;if(!d)return box;
+  const add=(tag,cls,txt,to=box)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;to.appendChild(e);return e};
+  const h=add("div","drvh");add("b","","Configurar",h);if(d.s)add("span","",drvName(d),h);
+  if(d.q==="?")add("span","tag","sin confirmar",h);else if(d.q==="nd")add("span","tag","no encontrado",h);
+  if(d.n)add("p","drvn",d.n);
+  const fits=l=>!l.std||l.std===std,ls=[...d.l.filter(fits),...d.l.filter(l=>!fits(l))];   // primero lo que vale para tu distribución
+  if(ls.length){const list=add("div","drvl");
+    for(const l of ls){const a=add("a","drvb "+l.t+(fits(l)?"":" other"),"",list);a.href=l.u;a.target="_blank";a.rel="noopener noreferrer nofollow";
+      a.innerHTML=ico(DRV_KIND[l.t][1]);const tx=add("span","",null,a),isVia=l.t==="web"&&/usevia\.app/.test(l.u);
+      add("b","",isVia?"Abrir VIA":DRV_KIND[l.t][0]||l.d,tx);
+      const det=[l.t!=="info"&&!(isVia&&l.d==="VIA")&&l.d.replace(isVia?/^VIA · /:/^$/,"")].filter(Boolean),sm=add("small","",null,tx);
+      det.forEach((t,i)=>{if(i)sm.append(" · ");add("span","",t,sm)});
+      const host=DRV_HOSTS[urlHost(l.u)]??urlHost(l.u);if(host){if(det.length)sm.append(" · ");add("span","",host,sm).dataset.noi18n=""}
+      if(!sm.firstChild)sm.remove();
+      if(l.std){const g=add("span","tag",l.std.toUpperCase(),a);if(fits(l)&&d.l.some(x=>x.std&&x.std!==std))g.classList.add("ok")}}}
+  if(d.l.some(l=>l.t==="json")&&d.l.some(l=>/usevia\.app/.test(l.u))){
+    const how=add("details","drvhow");add("summary","","Cómo cargar el archivo en VIA",how);const ol=add("ol","","",how);
+    for(const t of ["Conecta el teclado por cable y descarga el archivo JSON. Si viene en .zip, descomprímelo; si se abre en una pestaña, guárdalo con Ctrl+S.","Abre VIA en Chrome o Edge: no funciona en Firefox ni en Safari.","En «Settings», activa «Show Design tab».","En la pestaña «Design», carga el archivo JSON.","Vuelve a «Configure», pulsa «Authorize device» y elige tu teclado."])add("li","",t,ol)}
+  if(d.l.length)add("p","drvf",`Enlaces a webs externas, revisados en ${DRV_DATE}. Si el teclado va bien, no actualices el firmware: un archivo equivocado puede dejarlo inservible.`);
+  return box}
+function driverKey(s){if(s.kit){const k=kitByName(s.kit);return k&&k.size===s.size?s.kit:""}
+  const p=s.caseModel&&PRESETS.find(p=>`${p[0]} ${p[1]}`===s.caseModel);return p&&p[2].size===s.size?s.caseModel:""}
+function renderDrivers(box){const key=driverKey(st);
+  // al cambiar ISO/ANSI, los bloques de los paneles de marcas y kits ponen delante los archivos de esa distribución
+  document.querySelectorAll("#presetCfg .drv,#kitCard .drv").forEach(e=>{const pr=e.closest("#presetCfg")&&PRESETS.find(p=>`${p[0]} ${p[1]}`===e.dataset.k),std=pr&&pr[2].std||st.std;
+    if(e.dataset.std!==std)e.replaceWith(driverBlock(e.dataset.k,std))});
+  if(!key||!DRIVERS[key])return;
+  const d=document.createElement("details");d.className="buy cfg";d.open=!!renderDrivers.open;d.addEventListener("toggle",()=>{renderDrivers.open=d.open});
+  const sm=document.createElement("summary"),block=driverBlock(key,st.std),head=block.querySelector(".drvh");
+  sm.append(...head.childNodes);head.remove();   // aquí el título del bloque hace de desplegable
+  d.append(sm,block);box.appendChild(d)}
 
 /* ============ personalizador de colores ============ */
 const hexToRgb=h=>{const c=hex6(h);return[0,2,4].map(i=>parseInt(c.slice(i,i+2),16))};
@@ -2091,7 +2132,8 @@ function buildStaticUI(){
   const brands=[...new Set(PRESETS.map(p=>p[0]))];
   $("#preset").innerHTML=brands.map(b=>`<optgroup label="${b}">${PRESETS.map((p,i)=>p[0]===b?`<option value="${i}">${p[0]} ${p[1]} · ${p[2].priceX?"":"~"}${fmtE(p[2].price)}</option>`:"").join("")}</optgroup>`).join("");
   const pvar={i:0};
-  const drawVars=()=>{const pr=PRESETS[+$("#preset").value],v=pr&&pr[2].vars,box=$("#presetVar");$("#presetVarBox").hidden=!v;box.textContent="";if(!v)return;
+  const drawVars=()=>{const pr=PRESETS[+$("#preset").value],v=pr&&pr[2].vars,box=$("#presetVar");
+    if(pr)$("#presetCfg").replaceChildren(driverBlock(`${pr[0]} ${pr[1]}`,presetState(+$("#preset").value,pvar.i,st).std));$("#presetVarBox").hidden=!v;box.textContent="";if(!v)return;
     v.forEach((x,j)=>{const b=document.createElement("button");b.dataset.v=j;b.setAttribute("aria-pressed",String(j===pvar.i));
       b.innerHTML=`<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${x.c};border:1px solid rgba(255,255,255,.35);margin-right:6px;vertical-align:-1px"></span>`;b.append(x.n);box.appendChild(b)})};
   $("#preset").addEventListener("change",()=>{pvar.i=0;drawVars()});
@@ -3041,10 +3083,12 @@ function comfortOf(I){let sc=6;const why=[],add=(v,t)=>{sc+=v;why.push([v,t])};
   return{v:Math.max(1,Math.min(10,Math.round(sc*10)/10)),why}}
 function hsText(I){const h=I.kit?I.kit.hs:I.spec.hs;if(!h)return null;
   return{"3/5":"Sí · 3 y 5 pines","5":"Sí · 5 pines","3":"Sí · 3 pines",si:"Sí (MX; pines sin especificar)",opc:"Según versión (hay versión hot-swap)",no:"No (switches soldados)",he:"Sí · switches magnéticos",opt:"Sí · switches ópticos"}[h]||String(h).replace(/^5-pin$/,"Sí · 5 pines").replace(/^3-pin y 5-pin$/,"Sí · 3 y 5 pines")}
-function fwText(I){if(I.kit)return I.kit.fw||null;const f=I.spec.fw,so=I.spec.soft;if(!f&&!so)return null;return so||f}
+const cmpDrv=I=>DRIVERS[I.kit?`${I.kit.b} ${I.kit.m}`:I.pr?`${I.pr[0]} ${I.pr[1]}`:""]||null;
+function fwText(I){const d=cmpDrv(I);return(I.kit?I.kit.fw:I.spec.soft||I.spec.fw)||(d&&d.q!=="?"&&drvName(d))||null}
 function connText(I){if(I.kit)return I.kit.conn||null;const c=I.spec.conn;return I.spec.connn||{tri:"Tri-modo: cable, Bluetooth y 2,4 GHz",bt:"Cable y Bluetooth",cable:"Solo cable",inal:"Cable e inalámbrico 2,4 GHz"}[c]||null}
 function platText(s){return{mx:"Mecánico MX",he:"Magnético (Hall effect)",optical:"Óptico",ec:"Electrocapacitivo (EC)"}[s.plat||platOfSw(s.sw)]||"Mecánico MX"}
-function webCfg(I){const t=((fwText(I)||"")+" "+(I.spec.soft||"")).toLowerCase();if(/via|web|launcher|wootility|tofix/.test(t))return"Sí";if(I.spec.fw==="none"||/sin software/.test(t))return"No hace falta";if(t.trim())return"No (programa para instalar)";return null}
+function webCfg(I){const d=cmpDrv(I);if(d&&d.q!=="nd"){const w=d.l.filter(l=>l.t==="web");if(w.some(l=>!l.some))return"Sí";if(w.length)return"Según la versión";if(d.q==="no")return"No hace falta";if(d.q!=="?")return"No (programa para instalar)"}
+  const t=((fwText(I)||"")+" "+(I.spec.soft||"")).toLowerCase();if(/via|web|launcher|wootility|tofix/.test(t))return"Sí";if(I.spec.fw==="none"||/sin software/.test(t))return"No hace falta";if(t.trim())return"No (programa para instalar)";return null}
 function cmpFeatures(I){const fw=(fwText(I)||"").toLowerCase(),hs=hsText(I)||"",c=(connText(I)||"").toLowerCase();
   return[["QMK/VIA",/via|qmk/.test(fw)],["Hot-swap",/^sí|según/i.test(hs)],["Config. web",webCfg(I)==="Sí"],["Magnético (HE)",(I.s.plat||platOfSw(I.s.sw))==="he"],["Inalámbrico",/bluetooth|2,4|2\.4|tri|inalámb/.test(c)],["RGB",!!I.s.rgb],["Rueda",I.geo.knob||!!I.s.media],["Pantalla",I.geo.screen]]}
 /* ---------- siluetas a escala (mm) ---------- */
@@ -3099,7 +3143,8 @@ function cmpTable(A,B){const L=[A,B],esc=t=>String(t==null||t===""?"—":t).repl
   row("Tecnología",I=>esc(platText(I.s)));
   row("Hot-swap",I=>{const t=hsText(I);return t?esc(t)+(I.spec.hsn?` <small>(<span>${esc(I.spec.hsn)}</span>)</small>`:""):null});
   row("Firmware / software",I=>{const t=fwText(I);return t?esc(t):null});
-  row("Configurar desde el navegador",I=>{const w=webCfg(I);return w?esc(w)+(w==="Sí"&&/via/i.test(fwText(I)||"")?' <small>(usevia.app)</small>':""):null});
+  row("Configurar desde el navegador",I=>{const w=webCfg(I),d=cmpDrv(I),u=d?[...new Set(d.l.filter(l=>l.t==="web").map(l=>l.u))]:[];
+    return w?`<span>${esc(w)}</span>`+(u.length?`<br><small data-noi18n>${u.map(x=>`<a href="${x}" target="_blank" rel="noopener noreferrer nofollow">${esc(urlHost(x))}</a>`).join(" · ")}</small>`:""):null});
   row("Conexión",I=>{const t=connText(I);return t?esc(t):null});
   row("Polling",I=>I.spec.poll?`${I.spec.poll.toLocaleString(I18N.loc)} Hz`:null,I=>I.spec.poll||null);
   row("Batería",I=>{const b=I.spec.bat||(I.kit&&I.kit.bat);return b?`${b.toLocaleString(I18N.loc)} mAh${I.spec.batn?` <small>(<span>${esc(I.spec.batn)}</span>)</small>`:""}`:null},I=>I.spec.bat||(I.kit&&I.kit.bat)||null);

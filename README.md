@@ -85,6 +85,7 @@ The app works on phones and desktops. Select **ES / EN** or use `?lang=es` or `?
 - **Stabs**: screw-in, clip-in or plate-mount, with an explanation of each type and how many the layout needs (2u and spacebar). In the Switches view you can see the screws or the plate mounting. Stab models with an average price: Durock V2, TX AP, C³ Equalz V3, Owlab V3, WS V3.1, Gateron Ink, GMK, Zeal V2, Akko, Cherry, Everglide Panda V3 and Gateron plate-mount V2.
 - **118 brand keyboards** (Krom, Tempest, Trust, MonsGeek, NuPhy, Yunzii, Glorious, Akko, Corsair, Razer, Logitech, Mars Gaming, Newskill, Redragon, Keychron, Ajazz, Ducky, HyperX, SteelSeries, Wooting, ASUS ROG, Epomaker, AULA, Royal Kludge, Leopold, Varmilo, GravaStar, ATK, 8BitDo, IQUNIX…) to load and modify. Those sold in several colors offer a **Stock color** choice. Each one loads its stock keycaps (colors, accent keys like Keychron's orange Esc or NuPhy's red Enter, PBT/ABS, backlit or printed legends, profile) and the defining features of its case: floating keys, media keys with a knob, side lights, wrist rest, lighting type. Colors are approximated from official spec sheets, stores and reviews.
 - **52 barebone kits** with all their data (layout, material and finish, colors, mounting, plates, PCB, connectivity and battery, firmware, angle and weight, stabs, foams and approximate price, with links to the sources). "Build this kit" changes the case, layout, color and stabs and keeps your switches and keycaps.
+- **Set up each keyboard**: all 118 stock keyboards and 52 kits have a "Set up" block with their web configurator, driver, or VIA with its JSON file, by version and layout (ISO/ANSI). These are links to the manufacturers' pages that only open when clicked; if a model has no software or could not be confirmed, it says so. The data lives in `src/drivers.js`.
 - **Prices in euros** (Nov 2026, VAT included, Spanish/EU stores; "~" = estimated from the series): price per switch and for the total the layout needs, brand keyboards, kits and stab sets. The spec sheet works out the **approximate build price without keycaps**.
 - **Screens where they belong**: under the knob (Yunzii AL80), key-sized next to the arrows (Ajazz AK820 Pro), knob + screen (ROG Azoth), a separate TV on top (Epomaker RT100), TKL with a screen (Apex Pro TKL, GMK87, QK80 MK2…).
 - **Mobile interface**: switches on automatically on phones. A bottom bar with Brands, Kits, Keyboard, Case, Switches, Keycaps and Artisans; each opens a sheet that slides up from the bottom, and the keyboard stays visible at the top so you can see changes instantly and paint keys with your finger.
@@ -205,7 +206,7 @@ The [dist/](dist/) server build loads about **256 KB compressed** for the Spanis
 | Resource | Loaded when | Approx. size |
 | --- | --- | ---: |
 | Wizard images | Opening the wizard | 32 KB |
-| Translation | Using English | 58 KB |
+| Translation | Using English | 63 KB |
 | Three.js and geometry | Opening 3D | 188 KB |
 | Audio samples | Enabling sound | 495 KB |
 | Japanese glyphs | Used in a build | 13 KB |
@@ -218,7 +219,7 @@ Spanish is the source language: all text is written in Spanish in `src/app.js` a
 - Each key is the Spanish text and its value is the English text. Keys can contain `{}` for the parts that change (names, prices, numbers): `"{} teclas": "{} keys"`. The value can use `{1}`, `{2}`… to reorder them.
 - If a text isn't in the dictionary as-is, it is tried sentence by sentence and in pieces split on ` · `, ` — `, ` + `, `: `… Anything without a translation stays in Spanish.
 - Keyboard legends are not translated (the legend language is a separate build setting), and neither is anything inside `data-noi18n`.
-- In `dist/` the dictionary is a separate file (`assets/en.*.js`, ~58 KB gzipped) that is only downloaded in English; in the single-file `index.html` it is embedded.
+- In `dist/` the dictionary is a separate file (`assets/en.*.js`, ~63 KB gzipped) that is only downloaded in English; in the single-file `index.html` it is embedded.
 
 To add or fix a translation, edit `src/i18n-en.json` and run `npm run build` again.
 
