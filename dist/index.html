@@ -14,9 +14,9 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <!-- Tipografías incluidas (Geist, Geist Mono y Bricolage Grotesque, licencia SIL OFL 1.1): funcionan sin internet -->
 <link rel="preload" href="assets/geist.c8397d9e0d.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/bricolage-grotesque.b33bd7c319.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/app.8396e36053.js" as="script">
+<link rel="preload" href="assets/app.90885894a5.js" as="script">
 <style id="fontcss">@font-face{font-family:"Geist";src:url(assets/geist.c8397d9e0d.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}@font-face{font-family:"Bricolage Grotesque";src:url(assets/bricolage-grotesque.b33bd7c319.woff2) format("woff2");font-weight:500 700;font-style:normal;font-display:swap}@font-face{font-family:"Geist Mono";src:url(assets/geist-mono.300ab8ba3f.woff2) format("woff2");font-weight:400 600;font-style:normal;font-display:swap}</style>
-<link rel="stylesheet" href="assets/styles.f0a693fc5a.css">
+<link rel="stylesheet" href="assets/styles.5144e3a860.css">
 </head>
 <body>
 <!-- iconos: Lucide (ISC, https://lucide.dev) -->
@@ -174,7 +174,7 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <button type="button" class="btn" id="strikeListen">Escuchar ambas</button>
 </details>
 <label class="lbl">Stabs</label>
-<div class="seg" id="stab"><button data-v="screw">Atornillados</button><button data-v="clip">Clip-in</button><button data-v="plate">De placa</button></div>
+<div class="seg wrap" id="stab"><button data-v="screw">Atornillados</button><button data-v="clip">Clip-in</button><button data-v="plate">De placa</button><button data-v="costar">Costar</button><button data-v="top">Superior</button><button data-v="low">Perfil bajo</button></div>
 <select id="stabModel" aria-label="Modelo de stabs" style="margin-top:8px"></select>
 <p class="hint" id="stabHint"></p>
 <details class="sub" id="acoustic" style="margin-top:10px">
@@ -185,6 +185,7 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <label>Espumas<select id="acFoam"><option value="">De serie</option><option value="0">Sin espuma</option><option value="1">Espuma de carcasa</option><option value="2">Carcasa y sándwich</option><option value="3">Completa (IXPE / PET)</option></select></label>
 <label>Lubricación de switches<select id="acLube"><option value="">De serie</option><option value="none">Sin lubricar</option><option value="factory">De fábrica</option><option value="hand">A mano</option></select></label>
 <label>Lubricación de stabs<select id="acStab"><option value="">De serie</option><option value="no">Sin lubricar</option><option value="yes">Lubricados</option></select></label>
+<label>Dónde se escucha<select id="acListen"><option value="desk">Sobre la mesa elegida</option><option value="close">De cerca, sin sala</option><option value="room">En una habitación</option></select></label>
 </div>
 <p class="hint" id="acHint" data-noi18n></p>
 </details>
@@ -445,6 +446,9 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+Everglide Oreo and Crystal Purple: built-in Mechvibes sound packs by Hải Nguyễn, obtained from the
+clackety npm package (https://www.npmjs.com/package/clackety) and edited for playback. MIT / CC BY 4.0.
+
 Standalone audio assets under GPL-3.0, processed for playback:
 Razer Green (BlackWidow Elite) by Akira via sahaj-b/wayvibes, Apex Pro TKL V2 by Akira via
 nathan-fiscaletti/keyboardsounds and Akko Lavenders via LeanBitLab/LeanType-SoundPacks (Monkeytype).
@@ -533,10 +537,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  -->
-<script type="application/octet-stream" id="strikes" data-src="assets/cherry.1161ad8d99.bin"></script>
-<script type="text/plain" id="vendor3d" data-src="assets/three.ad71a4cd19.js"></script>
+<script type="application/octet-stream" id="strikes" data-src="assets/cherry.430bd28459.bin"></script>
+<script type="text/plain" id="vendor3d" data-src="assets/three.5c86c6afeb.js"></script>
 <!-- traducción inglesa (src/i18n-en.json): incrustada aquí en el archivo único; en dist/ va aparte y solo se descarga en inglés -->
-<script>if(document.documentElement.dataset.lang==="en")document.write('<script src="assets/en.cfe6fa2d41.js"><\/script>')</script>
-<script src="assets/app.8396e36053.js"></script>
+<script>if(document.documentElement.dataset.lang==="en")document.write('<script src="assets/en.29d33949b3.js"><\/script>')</script>
+<script src="assets/app.90885894a5.js"></script>
 </body>
 </html>

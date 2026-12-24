@@ -96,7 +96,6 @@ En el [foro Geekhack](https://geekhack.org/index.php?topic=81434.0) se comentan 
 | KTT Strawberry | [YouTube](https://www.youtube.com/watch?v=pgHnIdgXo4E) | deep | 3 | [milktooth.com](https://milktooth.com/products/strawberry) · [rtings.com](https://www.rtings.com/keyboard-switch/reviews/ktt/strawberry) |
 | KTT Kang White V3 | [YouTube](https://www.youtube.com/watch?v=e_gATl6Fekw) | linear | — | [clickandthock.com](https://www.clickandthock.com/linear-switches-1/ktt-kang-white-v3) |
 | Everglide Aqua King V3 | [YouTube](https://www.youtube.com/watch?v=NcZK1Hr33gM) | soft | — | [milktooth.com](https://milktooth.com/products/aqua-king) |
-| Everglide Oreo | [YouTube](https://www.youtube.com/watch?v=HHFK-GbECWA) | tactile | — | [milktooth.com](https://milktooth.com/products/oreo) |
 | Gazzew Boba U4 | [YouTube](https://www.youtube.com/watch?v=V-iNdStuYMc) | silent | — | [reddit.com](https://www.reddit.com/r/MechanicalKeyboards/comments/mfhwup) |
 | Gazzew Boba U4T | [YouTube](https://www.youtube.com/watch?v=FuugCJ-V0Ng) | deep | 3 | [rtings.com](https://www.rtings.com/keyboard-switch/reviews/gazzew/boba-u4t-62g) · [clickandthock.com](https://www.clickandthock.com/tactile-switches-1/gazzew-boba-u4t) · [reddit.com](https://www.reddit.com/r/MechanicalKeyboards/comments/mfhwup) |
 | Wooting Lekker L60 | [YouTube](https://www.youtube.com/watch?v=BmVh19dA58U) | magnetic | — | — |
@@ -195,3 +194,35 @@ En el [foro Geekhack](https://geekhack.org/index.php?topic=81434.0) se comentan 
 | Gateron Magnetic Jade Attraction | [YouTube](https://www.youtube.com/watch?v=HrQBtNdcfEA) | magnetic | — | — |
 | Yunzii Milk | [YouTube](https://www.youtube.com/watch?v=7cTmTqjgMXs) | linear | — | — |
 | Hejin Xue Ren (magnético) | [YouTube · familia](https://www.youtube.com/watch?v=BzRP3xyMb3E) | magnetic | — | — |
+| HMX Xmas | [Ficha](https://unikeyboards.com/products/hmx-xmas-linear-switch-factory-lubed-35pcs) | linear | — | — |
+| HMX Summer Cyan | [Ficha](https://unikeyboards.com/products/hmx-summer-cyan-linear-switch-factory-lubed-10pcs) | soft | — | — |
+| HMX Flying Squirrel Silent | [Ficha](https://unikeyboards.com/products/hmx-flying-squirrel-silent-linear-switch-factory-lubed-10pcs) | silent | — | — |
+| HMX White Meteor | [Ficha](https://unikeyboards.com/products/hmx-white-meteor-tactile-switch-factory-lubed-10pcs) | bright | — | — |
+| HMX Quantum | [Ficha](https://unikeyboards.com/products/hmx-quantum-linear-switch-factory-lubed-10pcs) | bright | — | — |
+| HMX Grey | [Ficha](https://unikeyboards.com/products/hmx-grey-linear-switch-factory-lubed-10pcs) | bright | — | — |
+| HMX Hazelnut V2 | [Ficha](https://unikeyboards.com/products/hmx-hazelnut-v2-linear-switch-factory-lubed-10pcs) | bright | — | — |
+| HMX Nono | [Ficha](https://unikeyboards.com/products/hmx-nono-linear-switch-factory-lubed-10pcs) | bright | — | — |
+| HMX Iris | [Ficha](https://unikeyboards.com/products/hmx-iris-linear-switch-factory-lubed-10pcs) | linear | — | — |
+| HMX Cinnamon | [Ficha](https://unikeyboards.com/products/hmx-cinnamon-semi-silent-linear-switch-10pcs) | deep | — | — |
+| HMX Meme | [Ficha](https://unikeyboards.com/products/hmx-meme-linear-switch-factory-lubed-10pcs) | deep | — | — |
+| HMX Rain | [Ficha](https://unikeyboards.com/products/hmx-rain-rail-bottom-out-linear-switch-factory-lubed-10pcs) | bright | — | — |
+| HMX Azalea | [Ficha](https://unikeyboards.com/products/hmx-azalea-linear-switch-factory-lubed-10pcs) | bright | — | — |
+| HMX Reze | [Ficha](https://unikeyboards.com/products/hmx-reze-tactile-switch-factory-lubed-10pcs) | deep | — | — |
+| HMX Rosa Centifolia | [Ficha](https://unikeyboards.com/products/hmx-rosa-centifolia-linear-switch-factory-lubed-10pcs) | bright | — | — |
+| HMX Waverider V2 | [Ficha](https://unikeyboards.com/products/hmx-waverider-v2-tactile-switch-factory-lubed-10pcs) | bright | — | — |
+| HMX Black Cat | [Ficha](https://unikeyboards.com/products/hmx-black-cat-tactile-switch-factory-lubed-10pcs) | bright | — | — |
+| HMX Cthulhu | [Ficha](https://unikeyboards.com/products/hmx-cthulhu-linear-switch-factory-lubed-10pcs) | bright | — | — |
+| HMX Egg Yolk | [Ficha](https://unikeyboards.com/products/hmx-egg-yolk-linear-switch-factory-lubed-10pcs) | bright | — | — |
+| HMX Cream Tea | [Ficha](https://unikeyboards.com/products/hmx-cream-tea-light-tactile-switch-factory-lubed-edition-10pcs) | deep | — | — |
+| HMX Moonlight Silent | [Ficha](https://unikeyboards.com/products/hmx-moonlight-silent-tactile-switch-factory-lubed-35pcs) | silent | — | — |
+| HMX Blush Charm SP | [Ficha](https://unikeyboards.com/products/hmx-blush-charm-sp-hall-effect-switch-factory-lubed-35pcs) | magnetic | — | — |
+| Keygeek Taro Cheese | [Ficha](https://unikeyboards.com/products/keygeek-taro-cheese-linear-switch-factory-lubed-10pcs) | deep | — | — |
+| Keygeek Arctic | [Ficha](https://unikeyboards.com/products/keygeek-arctic-linear-switch-factory-lubed-10pcs) | bright | — | — |
+| Keygeek Celadon | [Ficha](https://unikeyboards.com/products/keygeek-celadon-linear-switch-factory-lubed-10pcs) | deep | — | — |
+| Keygeek TT Blue | [Ficha](https://unikeyboards.com/products/keygeek-tt-blue-linear-switch-factory-lubed-10pcs) | linear | — | — |
+| Keygeek Ultraviolet | [Ficha](https://unikeyboards.com/products/keygeek-ultraviolet-linear-switch-factory-lubed-10pcs) | bright | — | — |
+| BSUN Bunny | [Ficha](https://unikeyboards.com/products/bsun-bunny-tactile-switch-factory-lubed-10pcs) | bright | — | — |
+| Wingtree Nezuko | [Ficha](https://unikeyboards.com/products/wingtree-nezuko-light-tactile-switch-factory-lubed-10pcs) | tactile | — | — |
+| Wingtree Pumpkin Silent HP | [Ficha](https://unikeyboards.com/products/wingtree-x-lichicx-pumpkin-silent-hp-tactile-switch-factory-lubed-10pcs) | silent | — | — |
+| Gateron Icey Spring | [Ficha](https://unikeyboards.com/products/gateron-icey-spring-linear-switch-factory-lubed-10pcs) | linear | — | — |
+| Everglide Crystal Violet | [Ficha](https://milktooth.com/products/switches/crystal-violet) | soft | — | — |

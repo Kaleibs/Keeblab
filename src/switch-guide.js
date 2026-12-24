@@ -89,7 +89,6 @@ const SWITCH_GUIDE=new Map([
   ["KTT Strawberry",["deep",3,"pgHnIdgXo4E",0,0]],
   ["KTT Kang White V3",["linear",0,"e_gATl6Fekw",0,0]],
   ["Everglide Aqua King V3",["soft",0,"NcZK1Hr33gM",0,0]],
-  ["Everglide Oreo",["tactile",0,"HHFK-GbECWA",0,0]],
   ["Gazzew Boba U4",["silent",0,"V-iNdStuYMc",0,0]],
   ["Gazzew Boba U4T",["deep",3,"FuugCJ-V0Ng",0,0]],
   ["Wooting Lekker L60",["magnetic",0,"BmVh19dA58U",0,0]],

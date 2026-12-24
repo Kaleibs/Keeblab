@@ -89,7 +89,7 @@ with sync_playwright() as pw:
               return n>30&&K3.r.getContext().getError()===0
             }""")
         page.evaluate('loadStrikes()')
-        assert page.evaluate('keyAudio.packs.size===17')
+        assert page.evaluate('keyAudio.packs.size===19')
         if split and not mobile:
             for test in ('models','audio','fidelity'):
                 assert page.evaluate((root/'tests'/(test+'.js')).read_text())

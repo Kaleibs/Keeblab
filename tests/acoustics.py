@@ -30,6 +30,9 @@ def run(page, url, quick=False, log=print):
         rig.set(BOARD, keys=keys, **fields)
         return rig.press(key, name)
 
+    # Cada pulsación varía al azar (±1 dB, brillo y ±0,4 % de tono), más que algunas de estas diferencias.
+    # Para comparar un factor del teclado se fija ese azar y se devuelve al medir la variación entre tomas.
+    page.evaluate("() => { window.__random = Math.random; Math.random = () => .5 }")
     # Placa: cuanto más rígida y menos amortiguada, más agudos y menos graves medios.
     plates = [M("plate " + p, acPlate=p)["press"] for p in ["steel", "alu", "fr4", "pc", "pom"]]
     for i in range(1, len(plates)):
@@ -117,6 +120,7 @@ def run(page, url, quick=False, log=print):
             worst, f = max(worst, abs(db(ea, eb))), f * 2
         check(worst > 1.5, f"pitch only: {a} / {b} {worst:.2f}")
     check(len(pairs) >= (4 if quick else 8), f"pairs {len(pairs)}")
+    page.evaluate("() => { Math.random = window.__random }")
     # Variación sutil al repetir la misma tecla: cada pulsación usa la toma siguiente.
     rig.set(BOARD, keys=("a",))
     takes = [rig.press("a", f"take {i}")["press"] for i in range(5)]

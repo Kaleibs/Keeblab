@@ -233,3 +233,15 @@ Las tomas del banco están grabadas muy cerca del switch: el espacio salía casi
 - Los contactos del cable del estabilizador no cambian entre esas variantes: al variar, a veces se cancelaban con la toma y un Enter en seco apenas se distinguía de uno lubricado. En seco el traqueteo es algo mayor y, lubricado, algo menor.
 - Pruebas nuevas en [audio.js](../../tests/audio.js) para los 197 switches: cuerpo grave del espacio, más grave que el Enter, nivel frente a una letra, variación y golpe único.
 - Son ajustes hechos con medidas, no con una escucha humana ni contra una grabación de cada teclado.
+
+## 12 · Switches de 2026, estabilizadores y salida (2026-12-24)
+
+- 229 switches. Los 32 nuevos toman su tono de la ficha (`SW_TONE`) y no del nombre; [fuentes](../../docs/switches-y-stabs-2026.md).
+- Banco: 19 paquetes. Everglide Oreo (grabación del propio switch) y Crystal Purple (familia del Crystal Violet), paquetes propios de Mechvibes.
+- Los silenciosos parten de la toma del Silent Pink en vez de un switch normal con los agudos cortados: su centro baja de 1,3–2,6 kHz a unos 0,9–1 kHz. Suben unos 5 dB y siguen más de 10 dB por debajo de un lineal.
+- Los lineales de recorrido corto (3,7 mm o menos) parten de Reaper o Raspberry, que tocan fondo con el poste del tallo. El centro de una letra pasa de unos 2,7 a 1,8 kHz. En los que usan Raspberry u Oreo sin serlo se deshace parte del grave de su barra (`TAKE_TRIM`).
+- La base y la tapa de la carcasa se leen por separado y el tallo ya no se confunde con la carcasa. Materiales nuevos: PA12, PA66 con fibra, ABS y mezclas; tallos de UHMWPE y nylon.
+- Estabilizadores: contactos, tono y agudos propios por tipo y modelo (`stabVoice`). Entre los atornillados y los de montaje superior apenas hay diferencia, como cabe esperar.
+- Salida: el compresor, que aplastaba el ataque al escribir deprisa, se sustituye por un limitador suave. Se añade la respuesta de la mesa elegida o de una habitación (`listening.js`), y una variación de ±1 dB por pulsación. «De cerca» no añade nada.
+- Medido con la misma frase y la misma secuencia antes y después. Son ajustes hechos con medidas, no con una escucha humana.
+- [keyrig.js](../../tests/keyrig.js): la ventana de análisis empezaba en cero y borraba el golpe, así que medía casi solo la cola. Ahora conserva el ataque; el traqueteo se sigue midiendo en la cola. [acoustics.py](../../tests/acoustics.py) fija el azar de cada pulsación al comparar un factor del teclado.

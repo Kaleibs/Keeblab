@@ -54,9 +54,12 @@
     rig.L = L; rig.R = R; rig.chunks = [];
     return n / rig.sr
   };
-  function spectrum(x, sr) {
+  function spectrum(x, sr, tail = false) {
     const N = 8192, re = new Float64Array(N), im = new Float64Array(N), n = Math.min(N, x.length);
-    for (let i = 0; i < n; i++) re[i] = x[i] * (.5 - .5 * Math.cos(2 * Math.PI * i / n));
+    // El tramo empieza en silencio y el golpe llega en los primeros milisegundos: una ventana de Hann
+    // completa lo borraba y medía casi solo la cola. Basta con un fundido de salida. Para medir solo
+    // la cola (tail), como en el traqueteo, sí interesa la ventana completa.
+    for (let i = 0; i < n; i++) re[i] = x[i] * (tail ? .5 - .5 * Math.cos(2 * Math.PI * i / n) : .5 + .5 * Math.cos(Math.PI * i / n));
     for (let i = 1, j = 0; i < N; i++) { let b = N >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]] } }
     for (let len = 2; len <= N; len <<= 1) {
       const a = -2 * Math.PI / len;
@@ -137,7 +140,7 @@
   rig.rattle = name => {
     const m = rig.m.get(name).press, y = new Float32Array(m.mono.length);
     y.set(m.mono.subarray(Math.round(m.sr * .004), Math.round(m.sr * .03)));
-    return bandOf(spectrum(y, m.sr), m.sr, 1800, 4000)
+    return bandOf(spectrum(y, m.sr, true), m.sr, 1800, 4000)
   };
   // Grabación continua para los WAV: mezcla a mono y remuestrea lo capturado (no sintetiza nada).
   rig.export = async rate => {
