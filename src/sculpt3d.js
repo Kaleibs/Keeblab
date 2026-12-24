@@ -177,7 +177,7 @@ function resinCap(k){
   cg=buildCap(roundPoly(at(g),.08,seg,n),roundPoly(at(g+.065),.13,seg,n),k.iso?[.12,-.3]:[0,0],.655,0,-.035,false);
   cg.geo.userData.keep=1;resinCaps.set(key,cg);return cg
 }
-function resinMaterials(col){
+function resinMaterials(col,long){
   const tint=new THREE.Color(mixHex(col,"#ffffff",.62));
   // Al mirar una pared de lado la luz cruza más resina: gana color y reflejo, y el bloque se ve macizo.
   const body=(mat,name)=>{mat.customProgramCacheKey=()=>"keeblab-resin-"+name;return mat};
@@ -188,8 +188,8 @@ function resinMaterials(col){
     diffuseColor.a=mix(diffuseColor.a,.62,klRim*klRim*klRim);
     #include <output_fragment>`)};
   if(!FILM.on||!studioDetail())return{move};
-  const still=body(new THREE.MeshPhysicalMaterial({color:0xffffff,transmission:1,thickness:.15,ior:1.45,roughness:.02,
-    attenuationColor:tint,attenuationDistance:.75,specularIntensity:1,envMapIntensity:.95}),"still");
+  const still=body(new THREE.MeshPhysicalMaterial({color:0xffffff,transmission:1,thickness:long?.05:.15,ior:1.45,roughness:.02,
+    attenuationColor:tint,attenuationDistance:long?.3:.95,specularIntensity:1,envMapIntensity:.95}),"still");
   still.onBeforeCompile=s=>{s.uniforms.uTint={value:new THREE.Color(mixHex(col,"#a9b4c2",.45))};
     s.fragmentShader="uniform vec3 uTint;\n"+s.fragmentShader.replace("#include <output_fragment>",`
     float klRim=1.-abs(dot(normal,normalize(vViewPosition)));
@@ -212,7 +212,7 @@ function resinEdges(cg){
 function artisanKey(k,art,cap,cg,led){
   const w=k.iso?1.25:k.w,h=k.iso?2:k.h,cx=k.iso?.125:0;
   if(art.k==="resin"){
-    const {move,still}=resinMaterials(cap),box=resinCap(k),m=new THREE.Mesh(box.geo,[move,move]),tall=art.wide&&h>w;
+    const {move,still}=resinMaterials(cap,art.wide),box=resinCap(k),m=new THREE.Mesh(box.geo,[move,move]),tall=art.wide&&h>w;
     m.name="artisan-resin";m.renderOrder=3;m.castShadow=m.receiveShadow=false;
     if(still){const q=new THREE.Mesh(box.geo,[still,still]);q.name="artisan-glass";q.castShadow=q.receiveShadow=false;m.add(q)}
     resinEdges(box).forEach((geo,i)=>{

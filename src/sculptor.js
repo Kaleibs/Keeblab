@@ -70,7 +70,7 @@ function* carve(part,whole,reach,depth,fine,out){
   }
   if(!live.length)return;
   // Piezas pequeñas (ojos, botones) con más detalle; las grandes, con un tope de vértices.
-  const cells=live.length/3,n=part.n&&fine?part.n:max(3,min(fine?(cells<90?20:12):7,Math.round(sqrt((fine?(reach>1?30000:15000):3200)/cells)))),h=B/n;
+  const cells=live.length/3,n=part.n?(fine?part.n:Math.ceil(part.n*.75)):max(3,min(fine?(cells<90?20:12):7,Math.round(sqrt((fine?(reach>1?30000:15000):3200)/cells)))),h=B/n;
   const W=(x1-x0+1)*n+1,H=(y1-y0+1)*n+1,D=(z1-z0+1)*n+1,WH=W*H,F=new Float32Array(WH*D).fill(NaN),id=new Int32Array(WH*D).fill(-1);
   const X=ox+x0*B,Y=oy+y0*B,Z=oz+z0*B;
   for(let q=0;q<live.length;q+=3){if(q%48===0)yield;const a=(live[q]-x0)*n,b=(live[q+1]-y0)*n,c=(live[q+2]-z0)*n;

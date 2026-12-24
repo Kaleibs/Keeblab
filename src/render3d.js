@@ -203,8 +203,9 @@ function warmShaders(){
     if(k===gl.ACTIVE_UNIFORMS&&!ask.call(gl,p,ext.COMPLETION_STATUS_KHR)){blind.add(p);return 0}
     return ask.call(gl,p,k)
   };
-  if(FILM.on){filmResize(4);r.setRenderTarget(FILM.scene)}
-  try{r.compile(K3.scene,K3.cam)}finally{delete gl.getProgramParameter;r.setRenderTarget(null)}
+  const curve=r.toneMapping;
+  if(FILM.on){filmResize(4);r.setRenderTarget(FILM.scene);r.toneMapping=THREE.NoToneMapping} // igual que filmScene: si no, three.js los compila otra vez
+  try{r.compile(K3.scene,K3.cam)}finally{delete gl.getProgramParameter;r.setRenderTarget(null);r.toneMapping=curve}
   if(blind.size){warm.list=r.info.programs.filter(p=>blind.has(p.program));warm.ext=ext;warm.since=performance.now()}
 }
 // true cuando ya se puede dibujar. wait: terminar ahora mismo, aunque haya que esperar a la gráfica.
