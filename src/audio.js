@@ -450,16 +450,16 @@ function voiceOf(sw){
 }
 // En los bancos 5, 6 y 7 son Enter, Espacio y Retroceso. Solo Enter usa 5.
 // El Enter ISO comparte el golpe base con ANSI, con una cavidad y unos apoyos distintos.
-// [ranura, frecuencia relativa, caída en ms, intervalo entre apoyos en ms, corte relativo,
+// [ranura, frecuencia relativa, intervalo entre apoyos en ms, corte relativo,
 //  superficie en unidades: el Enter ISO ocupa unas 2,75 u entre sus dos filas]
 const WIDE_KEYS={
-  space:     [6,.52,19,3.8,.72,6.25],
-  enterAnsi: [5,.84,12,2.1,.94,2.25],
-  enterIso:  [5,.62,18,2.9,.84,2.75],
-  bksp:      [7,.93,10,1.7,1.04,2],
-  shift:     [null,.77,13,2.5,.89,2.5],
-  numpad:    [null,.96,11,1.9,.98,2],
-  other:     [null,.88,12,2,.95,2]
+  space:     [6,.52,3.8,.72,6.25],
+  enterAnsi: [5,.84,2.1,.94,2.25],
+  enterIso:  [5,.62,2.9,.84,2.75],
+  bksp:      [7,.93,1.7,1.04,2],
+  shift:     [null,.77,2.5,.89,2.5],
+  numpad:    [null,.96,1.9,.98,2],
+  other:     [null,.88,2,.95,2]
 };
 function keyVoice(id,stab,iso){
   if(id==="space"||id==="bksp")return id;
@@ -755,8 +755,81 @@ function alignedClip(clip,rate,up){
   alignedSamples.set(clip,result);
   return result
 }
+// Algunas tomas de teclas grandes y de retornos llevan un primer roce y el golpe fuerte 20 o 40 ms
+// después: suenan como dos teclas o con retraso. Se acorta el hueco entre los dos contactos con
+// un fundido, sin tocar ninguno de los dos golpes ni la velocidad de la toma.
+const tightSamples=new WeakMap();
+function tightClip(clip,rate,gap){
+  if(!clip)return clip;
+  if(tightSamples.has(clip))return tightSamples.get(clip);
+  const win=Math.round(rate*.001),env=new Float32Array(Math.ceil(clip.length/win));
+  for(let i=0;i<clip.length;i++)env[Math.floor(i/win)]+=clip[i]*clip[i];
+  let main=0;
+  for(let i=1;i<env.length;i++)if(env[i]>env[main])main=i;
+  let first=0,result=clip;
+  while(first<main&&env[first]<env[main]*.012)first++;
+  const from=(first+4)*win,to=main*win-Math.round(rate*.003),fade=Math.round(rate*.0015);
+  if((main-first)*win>rate*gap&&to-from>fade){
+    // Conserva el primer contacto (4 ms) y deja el hueco en «gap».
+    const keep=Math.max(from,Math.min(to-fade,first*win+Math.round(rate*(gap-.003))));
+    result=new Float32Array(clip.length-(to-keep));
+    result.set(clip.subarray(0,keep));result.set(clip.subarray(to),keep);
+    for(let i=0;i<fade;i++){
+      const k=(i+1)/(fade+1);
+      result[keep-fade+i]=clip[keep-fade+i]*(1-k)+clip[to-fade+i]*k
+    }
+  }
+  tightSamples.set(clip,result);
+  return result
+}
 function releaseEnd(info){
   return Math.min(.070,Math.max(.034,info.onset+.019,Math.min(info.body+.009,.048)))
+}
+// Nivel de referencia de una letra (heardPower con amp = 1) y del retorno frente a ella.
+const HEARD=2e-4,UP_HEARD=1.2;
+// Cuerpo de una tecla ancha: [modo fundamental en Hz, caída en ms, energía frente al golpe, agudos en dB,
+// nivel frente a una letra en dB]. Las tomas del banco están grabadas muy cerca del switch y casi no
+// traen el «toc» de la barra, que sale de la keycap larga apoyada en la placa y la carcasa.
+// Referencias del propio banco con cuerpo real: Raspberry (Halo75 V2) y Topre Purple Hybrid.
+const WIDE_BODY={
+  space:[228,15,1.5,-4,2], enterIso:[285,11.5,.95,-2.4,1.4], enterAnsi:[335,9.5,.62,-1.5,1],
+  shift:[305,10,.7,-1.6,1], bksp:[365,8,.45,-1,.6], numpad:[385,7.5,.4,-.8,.4], other:[350,8.5,.5,-1,.6]
+};
+function wideBody(data,sr,kind,at,{up,silent,tune,damp,lift,random}){
+  const [hz,ms,share,top]=WIDE_BODY[kind];
+  // Una toma que es casi solo chasquido (el Enter del MX Blue) se baja algo más de agudos.
+  const k4=1-Math.exp(-2*Math.PI*4000/sr);let low=0,hiss=0;
+  for(const x of data){low+=k4*(x-low);hiss+=(x-low)*(x-low)}
+  const total=power(data);
+  if(!total)return;
+  const depth=()=>{
+    const k=1-Math.exp(-2*Math.PI*800/sr);let a=0,b=0,sum=0;
+    for(const x of data){a+=k*(x-a);b+=k*(a-b);sum+=b*b}
+    return sum/power(data)
+  };
+  eq(data,sr,"high",2300,.7,(top*Math.max(0,1-1.4*depth())-25*Math.max(0,hiss/total-.15))*(up?.6:1));
+  const dry=power(data);
+  if(!dry)return;
+  // Cada pulsación cae en un punto algo distinto de la barra: cambia la mezcla de modos.
+  const spot=random()-.5,detune=1+(random()-.5)*.02,base=hz*tune*detune*(up?1.3:1);
+  const wet=new Float32Array(data.length),first=Math.max(0,Math.round(at*sr)),rise=sr*(silent?.0016:.0007);
+  for(const [ratio,weight,fall] of [[1,1,1],[1.88,.74+spot*.3,.72],[2.93,.42-spot*.24,.5],[4.4,.2,.34]]){
+    const w=2*Math.PI*base*ratio/sr,k=Math.exp(-1/(sr*ms*.001*fall*damp*(up?.6:1)));
+    let env=weight*(silent&&ratio>2?.4:1);
+    for(let i=first;i<wet.length;i++){
+      const t=i-first;
+      wet[i]+=env*Math.sin(w*t)*Math.min(1,t/rise);env*=k
+    }
+  }
+  // Solo se añade el cuerpo que le falta a la toma: una barra grabada en un teclado montado ya lo trae.
+  const goal=share*lift*(up?.5:1)*(silent?1.15:1);
+  addScaled(data,wet,Math.sqrt(Math.max(goal*.04,goal-2.4*depth())))
+}
+// Nivel aproximado al oído: potencia por encima de unos 500 Hz (primer orden, como la curva A).
+function heardPower(data,sr){
+  const k=1-Math.exp(-2*Math.PI*500/sr);let low=0,sum=0;
+  for(const x of data){low+=k*(x-low);sum+=(x-low)*(x-low)}
+  return sum/sr
 }
 function keyBuffer(ctx,state,kind,up,take=0,zone=1){
   const wide=WIDE_KEYS[kind];
@@ -783,7 +856,10 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     rate=44100
   }
   if(own){clip=own;rate=24000}
-  else clip=alignedClip(clip,rate,up);
+  else{
+    clip=alignedClip(clip,rate,up);
+    if(up||slot!=null)clip=tightClip(clip,rate,up?.007:.01)
+  }
   const fixed=pbt||direct||cherry,raw=!!own;
   // Los dos bancos se normalizaron de forma distinta. Igualar cada toma por su energía
   // de los primeros 40 ms para que el volumen dependa del tipo de switch y no del banco.
@@ -800,14 +876,15 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
   const pitch=raw?1:(fixed?1:p.pitch)*(direct==="apex"?1:boardPitch)*capPitch;
   // El filtro por modelo ya no tiene que imitar la caja (lo hacen la ecualización y las
   // resonancias): se suaviza. El clic de un clicky sale del propio switch y apenas se filtra.
-  const cutoff=raw?12000:Math.max(p.clicky&&!up?9000:0,Math.min(fixed?11800:p.cutoff,filter*(up?1.2:1.5)))*(wide?.[4]??1);
+  const cutoff=raw?12000:Math.max(p.clicky&&!up?9000:0,Math.min(fixed?11800:p.cutoff,filter*(up?1.2:1.5)))*(wide?.[3]??1);
   const strength=Math.min(1.13,.77+(Number(sw.bottom)||p.force+12)*.0035);
   // Retorno: un muelle más duro devuelve el vástago con más energía contra el tope superior.
   const spring=Math.pow(Math.max(30,p.force)/50,.38);
   const lubed=build.lube==="hand"?.82:build.lube==="factory"?.93:1;
   const amp=raw?.87:(up?(p.silent?.26:.34)*spring*lubed:.76)*strength*(p.silent?.42:1)*(p.clicky&&!up?1.15:1);
-  // Variación sutil entre tomas: ±0,5 dB y unas décimas de milisegundo.
-  const vary=raw?1:1+(random()-.5)*.12,jitter=raw?0:(random()-.5)*.0003;
+  // Variación sutil entre tomas: ±0,5 dB y unas décimas de ms. Las anchas ya varían de timbre (wideBody):
+  // mover en ellas los contactos del cable respecto a la toma los cancelaba en unas pulsaciones y no en otras.
+  const vary=raw?1:1+(random()-.5)*(wide?.04:.12),jitter=raw||wide?0:(random()-.5)*.0003;
   // Same switch, cap material and key. Keep a parallel path for the recorded
   // attack and return so the simulated case does not mask their transients.
   const matched=!raw&&pbt&&(!wide||slot!=null)&&
@@ -837,14 +914,14 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     }
   }
   // Golpe corto: ruido filtrado por un resonador. Sin senos sostenidos ni pitidos.
-  function hit(at,hz,decay,gain,noise){
+  function hit(at,hz,decay,gain,noise,rand=random){
     const first=Math.max(0,Math.round(sr*(at+jitter)));if(first>=data.length)return;
     const r=Math.exp(-1/(decay*sr)),w=2*Math.PI*Math.min(hz,sr*.45)/sr,a=2*r*Math.cos(w),b=r*r;
     const burst=Math.max(6,Math.round(sr*.0005)),n=Math.min(data.length-first,Math.ceil(decay*sr*7)+burst);
     const tone=new Float32Array(n),grit=new Float32Array(n);
     let y1=0,y2=0,low=0,peak=0;
     for(let k=0;k<n;k++){
-      const e=k<burst?(random()*2-1)*(1-k/burst):0;
+      const e=k<burst?(rand()*2-1)*(1-k/burst):0;
       low+=(e-low)*(p.silent?.19:.74);
       const y=e+a*y1-b*y2;y2=y1;y1=y;tone[k]=y;grit[k]=low;
       peak=Math.max(peak,Math.abs(y))
@@ -868,8 +945,8 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
       // softly than its downstroke. Do not replay the bottom-out click.
       const speed=Math.max(.76,Math.min(1.25,spring*Math.sqrt(p.travel/4)));
       const top=p.silent?1150:p.magnetic?2130:p.tactile?1720:1970;
-      hit(.0004,top*pitch*speed,p.silent?.0016:.0032,.135,1.55);
-      hit(.0008,880*pitch,.005,.087,.56);
+      hit(.0004,top*pitch*speed,p.silent?.0016:.0032,.27,1.55);
+      hit(.0008,880*pitch,.005,.16,.56);
       if(p.clicky&&!p.bar)hit(.0026/speed,3310*pitch,.0018,.055,1.28)
     }else{
       hit(impact,1600*pitch,.004,.145,2);hit(impact,710*pitch,.009,.12,.7);
@@ -935,26 +1012,23 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
       }
     }
     if(wide){
-      const [,body,ms,gap,,units]=wide;
-      // El retorno golpea el tope superior. Menos cuerpo y apoyos más próximos.
-      const hz=resonance*body*pitch*(up?1.31:1),duration=ms*.001*tail*(up?.58:1);
+      const [,body,gap,,units]=wide;
+      // El cuerpo de la keycap ancha se añade al final (wideBody); aquí van el cable y sus apoyos.
       const dry=!build.stabLube,tick=(dry?(state.stab==="plate"?.075:.06):.014)*(up?.74:1);
-      // Cuerpo de la keycap grande y su cable: más masa, más nivel y más duración.
-      const mass=.05+.012*units;
-      hit(impact,hz,duration*(.85+.06*units),up?mass*.56:mass,.58);
-      hit(impact+.0008,hz*1.69,duration*.52,up?mass*.4:mass*.53,.85);
+      // El estabilizador es siempre el mismo: sus contactos no cambian entre las variantes de la tecla.
+      const cable=studioRandom(p.hash+(up?201:0)+zone*389);
       // Los apoyos del cable son contactos metálicos: su brillo depende poco del tamaño.
-      hit(impact+.0004,1740*Math.sqrt(body)*pitch,.003,tick,1.2);
-      hit(impact+gap*(up?.0007:.001),2210*Math.sqrt(body)*pitch,.0036,tick*.77,1.35);
+      hit(impact+.0004,1740*Math.sqrt(body)*pitch,.003,tick,1.2,cable);
+      hit(impact+gap*(up?.0007:.001),2210*Math.sqrt(body)*pitch,.0036,tick*.77,1.35,cable);
       // Cable sin lubricar: un segundo contacto tras el rebote, mayor cuanto más larga es la tecla.
       // La toma de la tecla grande ya trae el cable de su teclado. Lubricado, ese traqueteo
-      // (1,8-4 kHz después del tope) se atenúa unos 8 dB.
+      // (1,8-4 kHz después del tope) se atenúa unos 12 dB.
       if(!dry&&clip){
         const rattle=bandpass(data,sr,2700,.9),from=Math.round(sr*(impact+.0025));
-        for(let i=from;i<data.length;i++)data[i]-=.6*rattle[i]*Math.min(1,(i-from)/(sr*.0015))
+        for(let i=from;i<data.length;i++)data[i]-=.75*rattle[i]*Math.min(1,(i-from)/(sr*.0015))
       }
-      if(dry)for(const [at,g,hz] of [[2.4,.8,2900],[4.1,.5,3350],[5.6,.3,2700]])
-        hit(impact+gap*at*.001*(up?.8:1),hz*pitch,.0022,tick*g*Math.min(1.6,units/2.5),1.5)
+      if(dry)for(const [at,g,hz] of [[2.4,1.1,2900],[4.1,.7,3350],[5.6,.4,2700]])
+        hit(impact+gap*at*.001*(up?.8:1),hz*pitch,.0022,tick*g*Math.min(1.6,units/2.5),1.5,cable)
       // Una keycap más ancha mueve más aire por debajo de 400 Hz. Un pistón pequeño radia
       // una potencia proporcional al cuadrado de su superficie (+6 dB por cada doble) y la
       // tecla más pesada baja algo más despacio: se toman +4,5 dB por doble de superficie,
@@ -1011,6 +1085,17 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
         for(let i=0;i<data.length;i++)data[i]*=level
       }
     }
+    // Los retornos Cherry grabados llevan mucho siseo por encima de 5 kHz.
+    if(up&&pbt)eq(data,sr,"high",5000,.7,-4);
+    if(wide)wideBody(data,sr,kind,impact,{up,silent:p.silent,random,tune:Math.sqrt(resonance/430),
+      damp:(.62+.38*foamDecay)*(1.12-.24*plateDamp),lift:Math.pow(10,plateBody*.06)*(p.clicky&&!up?.8:1)});
+    // Cada banco se grabó con su distancia y su ganancia. Acerca (no iguala) las teclas grandes y los
+    // retornos a un nivel común, que conserva fuerza, lubricación y tipo de switch a través de «amp».
+    if(wide||up||pbt||cherry){
+      const goal=HEARD*amp*amp*(p.silent?.15:1)*(up?UP_HEARD:1)*Math.pow(10,(wide?WIDE_BODY[kind][4]:0)/10);
+      const fix=Math.min(2.2,Math.max(.5,Math.pow(goal/Math.max(1e-12,heardPower(data,sr)),up?.3:wide?.35:.45)));
+      for(let i=0;i<data.length;i++)data[i]*=fix
+    }
   }
   let peak=0,finite=true;
   for(const x of data){if(!Number.isFinite(x)){finite=false;break}peak=Math.max(peak,Math.abs(x))}
@@ -1028,11 +1113,13 @@ function playKey(state,id,stab,up,delay=0,iso=state.std==="iso"){
     let slot=id.charCodeAt(0)%8;
     if(!up&&id===keyAudio.lastId)slot=(keyAudio.take+1)%8;
     if(!up){keyAudio.take=slot;keyAudio.lastId=id}
+    // El espacio casi nunca se repite seguido: sin un turno propio sonaría siempre idéntico.
+    if(!up&&kind)slot=keyAudio.wideTurn=((keyAudio.wideTurn??-1)+1)%4;
     // A held key can overlap another. Remember its own take until keyup.
     const takes=keyAudio.takes||=new Map();
     if(!up) takes.set(id,slot);
     else {slot=takes.get(id)??slot;takes.delete(id)}
-    v.buffer=keyBuffer(ctx,state,kind,up,kind?0:slot,keyZone(place));
+    v.buffer=keyBuffer(ctx,state,kind,up,slot,keyZone(place));
     v.playbackRate.value=localRecording(state,up,kind)?1:.996+Math.random()*.008;
     if(voices.size>=16){const old=voices.values().next().value;old.stop();voices.delete(old)}
     // Imagen estéreo discreta según la columna, como al escuchar el teclado de frente.

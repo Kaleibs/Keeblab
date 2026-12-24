@@ -221,3 +221,15 @@ Rama `feat/acoustic-engine-v2` desde `040cdd7` (main tras la PR #4). Sin desplie
 - Keycaps translúcidas (`JEL`): un plástico tintado oscuro deja pasar menos luz. El brillo del RGB y la transparencia ahora dependen del tono de la keycap; las claras no cambian.
 - Pruebas: smoke en index.html y dist, OK. Revisión en 3D del X85, el Edge 75 HE, el RS7 V3, el M3 V5 HE y el RS8 Neo, sin errores en la consola. La acústica completa sigue pendiente de un equipo sin carga.
 
+
+## 11 · Espacio, Enter y retornos (2026-12-24)
+
+Las tomas del banco están grabadas muy cerca del switch: el espacio salía casi con el mismo tono que una letra (centro espectral de 1,2–1,3 kHz tras el compresor en un 5075B Plus), frente a unos 640 Hz de la única barra grabada en un teclado completo parecido (Raspberry, Halo75 V2).
+
+- `wideBody`: cuatro modos amortiguados para el cuerpo de la keycap ancha, según tecla, placa, espumas y tamaño. Solo se añade lo que le falta a la toma, así que el Halo75 y el Topre apenas cambian. Sustituye a los dos golpes de ruido anteriores, que a veces se cancelaban con la toma.
+- `tightClip`: acorta el hueco cuando el golpe fuerte llegaba 20–40 ms después del primer roce (espacio del MX Red y del Box Navy, Enter y Retroceso del MX Brown PBT, varios retornos). No altera la velocidad.
+- `heardPower`: acerca, sin igualarlos, el nivel de las teclas grandes, los retornos y las tomas Cherry. Los retornos modelados (Green, Apex, Lavender) estaban unos 10 dB por debajo de los grabados. Conserva fuerza, lubricación y tipo de switch.
+- El espacio, el Enter y las demás teclas grandes alternan cuatro variantes; antes sonaban siempre idénticas.
+- Los contactos del cable del estabilizador no cambian entre esas variantes: al variar, a veces se cancelaban con la toma y un Enter en seco apenas se distinguía de uno lubricado. En seco el traqueteo es algo mayor y, lubricado, algo menor.
+- Pruebas nuevas en [audio.js](../../tests/audio.js) para los 197 switches: cuerpo grave del espacio, más grave que el Enter, nivel frente a una letra, variación y golpe único.
+- Son ajustes hechos con medidas, no con una escucha humana ni contra una grabación de cada teclado.
