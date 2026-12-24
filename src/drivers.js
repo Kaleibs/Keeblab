@@ -57,6 +57,11 @@ const DRIVERS=(()=>{
   const mars={s:"sin software conocido",l:[page("https://marsgaming.eu/product-downloads"),info("https://marsgaming.eu/es/teclados/teclado-gaming-mecanico-mk80","Ficha oficial")],n:"El fabricante solo publica el manual, sin ningún programa.",q:"no"};
   const newskill=(f,u)=>({s:"software de Newskill (Windows)",l:[app(nk+f,"Windows"),page("https://newskillgaming.com/en/products/"+u,"Página del modelo")]});
   const grava={s:"driver web de GravaStar",l:[web("https://support.gravastar.com/")],n:"Entra en «Other series» y conéctalo por cable o 2,4 GHz (no por Bluetooth)."};
+  const lemo=page("https://www.keychron.com/pages/firmware-and-json-files-of-the-lemokey-qmk-keyboards"),kk=page("https://www.keychron.com/pages/firmware-and-json-files-of-the-keychron-qmk-k-pro-and-k-max-series-keyboards");
+  const mchose={s:"MCHOSE M HUB",l:[page("https://mchose.store/pages/mchose-hub","M HUB"),page("https://www.mchose.store/pages/firmware-2","Firmware")]};
+  const nuVia={s:"VIA (web)",l:[via,page("https://nuphy.com/pages/json-files-for-nuphy-keyboards","Archivos JSON")]},nuIO={s:"NuPhyIO (web)",l:[web("https://www.nuphy.io/en-US","NuPhyIO")]};
+  const lofree=page("https://www.lofree.co/pages/download-center"),rfc={s:"REALFORCE CONNECT (Windows)",l:[page("https://www.realforce.co.jp/en/support/download/keyboard_win.html","Windows")]};
+  const byPcb={s:"VIA (web)",l:[via],n:"El archivo JSON depende de la PCB que lleve. Pídelo en la tienda donde la compres.",q:"?"},vial={s:"VIAL (web)",l:[web("https://vial.rocks/","VIAL")],n:"VIAL lo reconoce solo, sin archivo JSON."};
   const rk={s:"software de Royal Kludge (Windows)",l:[page("https://rkgamingstore.com/pages/software","Windows")]};
   const melgeek={s:"MelGeek HIVE (web y app)",l:[web("https://hive.melgeek.com/","HIVE"),page("https://www.melgeek.com/pages/download","HIVE")]};
   const gamakay={s:"software de Gamakay (Windows y macOS)",l:[page("https://gamakay.com/pages/downloads","Windows y macOS")]};
@@ -196,5 +201,49 @@ const DRIVERS=(()=>{
   "CannonKeys Bakeneko65 CNC":{s:"VIA (web)",l:[via,info("https://docs.cannonkeys.com/bakeneko","Guía de CannonKeys")],n:"VIA lo reconoce solo. Puede aparecer como «Instant65» o «Savage65»: es normal."},
   "KPrepublic BM40 RGB Hotswap (PCB ortolineal)":{s:"VIA (web)",l:[via],n:"VIA lo reconoce solo, sin archivo JSON."},
   "Chilkey ND75":{s:"configurador web de Chilkey",l:[web("https://nd75.chilkey.com/"),page("https://chilkey.com/pages/console")],n:"El ND75 LP es otro modelo y usa otra web."},
-  "Aiglatson Studio Vella 60 PE":{s:"configurador web Venom",l:[web("https://venom.how/")]}
+  "Aiglatson Studio Vella 60 PE":{s:"configurador web Venom",l:[web("https://venom.how/")]},
+  "Lemokey P1 Pro":key("p1_pro_ansi_encoder_v1.1_20250722.json.zip?v=1754554973","p1_pro_iso_encoder_v1.0.0_20240514.json.zip?v=1719568168",lemo),
+  "Lemokey L3":key("l3_ansi_v1.1_250717.json.zip?v=1754561915","l3_iso_v1.1.json.zip?v=1754561973",lemo),
+  "Keychron K3 Max":{s:"Keychron Launcher o VIA (web)",l:[launcher,via,kk],n:LAUNCH},
+  "Keychron K10 Max":{s:"Keychron Launcher o VIA (web)",l:[launcher,via,kk],n:LAUNCH},
+  "Keychron C3 Pro 8K":{s:"Keychron Launcher o VIA (web)",l:[launcher,via,page("https://www.keychron.com/blogs/news/firmware-and-json-files-of-the-keychron-qmk-c-pro-8k-series-keyboards")],n:LAUNCH+" El C3 Pro normal usa otro archivo."},
+  "Keychron Q65 Max":{s:"Keychron Launcher o VIA (web)",l:[launcher,via,kq],n:LAUNCH},
+  "Keychron Q3 HE":{s:"Keychron Launcher (web)",l:[launcher,khe],n:"El punto de actuación y las funciones magnéticas se ajustan en Keychron Launcher."},
+  "Wobkey Crush 80":{s:"VIA (web)",l:[via,page("https://wiki.wobkey.com/en/Products/Crush-80/Driver-Firmware","Archivos JSON")]},
+  "Wobkey Zen 65":{s:"VIA (web)",l:[via,page("https://wiki.wobkey.com/en/Products/ZEN-65/Driver-Firmware","Archivos JSON")]},
+  "MCHOSE GX87":mchose,
+  "MCHOSE Ace 68 Turbo":{...mchose,l:[...mchose.l,info("https://support.mchose.store/hc/en-us/articles/49818714737172-Ace-68-Turbo-M-HUB-User-Manual","Guía de uso")]},
+  "Shortcut Studio Bridge75":{s:"VIA (web)",l:[via,info("https://help.divinikey.com/support/solutions/articles/63000288303-shortcut-studio-bridge75","Guía de Divinikey")]},
+  "NuPhy Air60 V2":nuVia,"NuPhy Halo65 V2":nuVia,"NuPhy Air75 V3":nuIO,"NuPhy Kick75":nuIO,
+  "Lofree Flow 2 84":{s:"VIA (web)",l:[via,lofree]},
+  "Lofree Block 98":{s:"",l:[lofree],n:"Lofree no confirma en su página qué programa usa este modelo.",q:"?"},
+  "HHKB Professional HYBRID Type-S":{s:"HHKB Keymap Tool (Windows y macOS)",l:[page("https://happyhackingkb.com/download","Windows y macOS")]},
+  "HHKB Studio":{s:"HHKB Studio Keymap Tool (Windows y macOS)",l:[page("https://happyhackingkb.com/us/studio/portal","Windows y macOS")]},
+  "Realforce R4 TKL":rfc,"Realforce GX1 TKL":rfc,"Realforce RC1":rfc,
+  "Filco Majestouch 3 TKL":dip,
+  "Vortex Model M SSK":{s:"",l:[],n:"No hemos encontrado ninguna descarga oficial para este modelo. Mejor no instalar drivers de webs que no sean del fabricante.",q:"nd"},
+  "Ducky One X Mini Wireless":{s:"Ducky Hub (web)",l:[web("https://duckyhub.io/","Ducky Hub")]},
+  "Varmilo Minilo VXT81":{s:"VIA (web)",l:[via,page("https://varmilo.com/pages/via-manual","Archivos JSON")],n:"Varmilo no confirma en su página que este modelo use VIA.",q:"?"},
+  "Luminkey Luminkey75 V2":{s:"VIAL o programa de Luminkey, según la PCB",l:[web("https://vial.rocks/","VIAL · PCB de cable",some),info("https://www.luminkey.com/pages/user-guide","Guía de uso")],n:"La PCB de cable va con VIAL y la trimodo con el programa de Luminkey."},
+  "AULA F99":{s:"driver de AULA (Windows)",l:[page(ep+"epomaker-x-aula-f99-driver","Windows")]},
+  "AULA F87 Pro":{s:"driver de AULA (Windows)",l:[page(ep+"epomaker-x-aula-f87-pro-driver","Windows")]},
+  "Epomaker RT82":{s:"VIA (web)",l:[via,page("https://epomaker.com/blogs/via-json/epomaker-rt82-json","Archivo JSON"),page(ep+"epomaker-rt82-image-tool","Pantalla")]},
+  "Epomaker TH40":{s:"VIA (web)",l:[via,page("https://epomaker.com/blogs/via-json/epomaker-th40-json","Archivo JSON")]},
+  "Epomaker Galaxy70":{s:"driver de Epomaker (Windows)",l:[page(ep+"epomaker-galaxy70-driver","Windows")]},
+  "Epomaker HE75 V2 TMR":{s:"driver de Epomaker o Epomaker Hub (web)",l:[web("https://hub.epomaker.com","Epomaker Hub"),page(ep+"epomaker-he75-v2-tmr-driver","Windows")]},
+  "Royal Kludge S98":rk,"Royal Kludge M75":rk,
+  "Royal Kludge R65":{s:"VIA (web)",l:[via,page("https://rkgamingstore.com/pages/software","Archivo JSON y guía de VIA")]},
+  "Womier SK80":{s:"driver de Womier (Windows)",l:[page("https://womierkeyboard.com/pages/softwares","Windows"),app("https://cdn.shopify.com/s/files/1/0564/2289/1591/files/Womier_SK80_Driver_V1.0.rar?v=1733371077","Windows")]},
+  /* ---------- bases ---------- */
+  "Geon F1-8X V2":byPcb,"Wind Studio Wind X80":{...byPcb,n:"La PCB de cable va con VIAL y la trimodo con VIA. El archivo lo da la tienda donde la compres."},
+  "Wind Studio Z75":byPcb,"Chaosera Heracles 80":byPcb,"Swagkeys Eave65 Plus":byPcb,"Smith + Rune Iron165 R2":byPcb,
+  "MM Studio Class65 V3":vial,"Sensy Seal80":vial,
+  "KBDfans Tofu TKL R2":{s:"VIA (web)",l:[via,kbdPage],n:KBDQ,q:"?"},"KBDfans Athena75":{s:"VIA (web)",l:[via,kbdPage],n:KBDQ,q:"?"},"KBDfans Agar":{s:"VIA (web)",l:[via,kbdPage],n:KBDQ,q:"?"},
+  "Qwertykeys Neo98":neo("NEO98_1.JSON?v=1770825964","Neo_98-_ANSI_1.JSON?v=1770825975"),
+  "Qwertykeys Neo70":neo("neo70_ansi_v3.json?v=1711355838","neo70_via_v1_03_20231130.json?v=1701422858"),
+  "Wuque Studio Ikki68 Aurora R2":{s:"VIA (web)",l:[via,mlPage],n:"El archivo de esta PCB no está confirmado: búscalo en la página oficial.",q:"?"},
+  "Meletrix Zoom75":{s:"VIA (web)",l:[via,json(ml+"zoom75_wireless_rgb-via-v33.json?v=1725969893","PCB trimodo"),mlPage]},
+  "Meletrix Zoom65 V2.5":{s:"VIA (web)",l:[via,mlPage],n:"El archivo de esta PCB no está confirmado: búscalo en la página oficial.",q:"?"},
+  "CannonKeys Satisfaction75 R2":{s:"VIA (web)",l:[via,info("https://docs.cannonkeys.com/satisfaction75/user_guide/","Guía de CannonKeys")]},
+  "CannonKeys Savage65":{s:"VIA (web)",l:[via,info("https://docs.cannonkeys.com/via-json-loading/","Guía de CannonKeys")]}
   }})();

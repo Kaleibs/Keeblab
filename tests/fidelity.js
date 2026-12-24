@@ -12,11 +12,13 @@
   check(buildOf(model("Neo75")).plate==="pp","Neo75");
   for(const [name,info] of NEW_BOARDS){
     const i=PRESETS.findIndex(p=>p[0]+" "+p[1]===name);
-    const s=presetState(i,0,DEFAULT),g=caseGeom(s),keys=g.keys.filter(k=>!k.dev);
+    // los kits con medidas publicadas pasan los mismos controles que los teclados
+    const kit=KITS.findIndex(k=>k.b+" "+k.m===name);check(i>=0||kit>=0,"missing "+name);
+    const s=i>=0?presetState(i,0,DEFAULT):{...kitState(kit),std:"ansi"},g=caseGeom(s),keys=g.keys.filter(k=>!k.dev);
     check(s.caseModel===name&&decodeState(encodeState(s)).caseModel===name,"roundtrip "+name);
     check(!physicalFit(s).rows.some(r=>r.level==="error"),"fit "+name);
     check(!info.keys||keys.length===info.keys,"keys "+name);
-    check(SPECS[name].src.length&&BOARD_BUILD.has(name)&&modelBase(s).approx,"sources "+name);
+    check(SPECS[name].src.length&&(i>=0?BOARD_BUILD.has(name):buildOf(s).source==="kit")&&modelBase(s).approx,"sources "+name);
     check(new Set(keys.map(k=>k.id)).size===keys.length,"duplicate "+name);
     const flat=g.keys.filter(k=>!k.on); // las piezas montadas sobre otra comparten sitio
     for(const a of flat)for(const b of flat)if(a!==b)

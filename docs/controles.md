@@ -37,6 +37,41 @@ El sitio de cada pieza está en `buildLayout` y `measuredLayout` (`src/app.js`),
 
 También se comprobó con foto que el sitio que ya tenían era correcto en Ajazz AK820 Pro, AULA F75, Keychron Q1, Q3, Q5 y Q6 Max, Zuoya GMK67, Glorious GMMK Pro, MonsGeek M1W, Attack Shark X85, Yunzii AL66 y AL68, Razer BlackWidow V4 75%, IQUNIX EZ80 y GravaStar Mercury K1.
 
+## Teclados y bases de la comunidad
+
+Están en `src/boards-community.js`: la distribución en `COMMUNITY_LAYOUTS` y los datos en `addCommunityBoards` y `addCommunityKits`. Los sitios se midieron sobre fotos cenitales o archivos de VIA.
+
+| Modelo | Qué se ve | Fuente |
+|---|---|---|
+| Wobkey Crush 80, MCHOSE GX87 y Wind X80 | 88 teclas con F13. Testigo o chapa en la tapa, bajo Av Pág | wiki.wobkey.com, mchose.store, divinikey.com |
+| Lemokey L3 | 91 teclas. Rueda y cuatro teclas de macro en la columna izquierda; barra negra con testigos sobre las flechas | keychron.com y archivo de VIA |
+| Keychron Q65 Max | 72 teclas. Rueda y M2 a M5 a la izquierda | keychron.com |
+| Keychron Q3 HE | 87 teclas. Rueda entre F12 e Impr Pant | keychron.com |
+| AULA F87 Pro | Barra de luz entre navegación y flechas | epomaker.com |
+| AULA F99 | 99 teclas. El 0 del numérico mide 1u y las flechas ocupan su hueco | epomaker.com |
+| Wobkey Zen 65 y Iron165 R2 | 67 teclas. Chapa metálica en la esquina | wiki.wobkey.com, cannonkeys.com |
+| NuPhy Air75 V3 y Kick75 | 83 y 80 teclas. Rueda de color en la esquina | nuphy.com, rtings.com |
+| Lofree Flow 2 84 | Franja lisa a la derecha. La tira táctil va en el canto y no se dibuja | lofree.co |
+| Lofree Block 98 | 98 teclas. Dos ruedas naranjas en la banda trasera y pulsador junto a Esc | lofree.co |
+| HHKB Studio | 60 teclas. Palanca entre G, H y B y tres botones bajo el espacio | happyhackingkb.com |
+| HHKB Type-S y KBDfans Agar | 60 teclas con distribución HHKB. Esquinas inferiores tapadas | hhkeyboard.us, divinikey.com |
+| Epomaker RT82 | 80 teclas. Pantalla en la esquina, sin rueda | epomaker.com |
+| Epomaker Galaxy70 | 82 teclas. Navegación en dos columnas, rueda en la esquina y línea de luz | epomaker.com |
+| Epomaker HE75 V2 TMR | 79 teclas contadas en la foto. Rueda sobre cristal negro | epomaker.com |
+| Epomaker TH40 | 44 teclas. Espacio partido en 2,25u y 2,75u. No tiene Esc | epomaker.com |
+| Royal Kludge S98 | 98 teclas. Pantalla y rueda sobre el numérico, testigos junto a Esc | rkgamingstore.com |
+| Royal Kludge M75 | 81 teclas. Rueda arriba y OLED sobre → | rkgamingstore.com |
+| Royal Kludge R65 y Zoom65 V2.5 | 66 teclas. Rueda en la esquina | rkgamingstore.com, cannonkeys.com |
+| Womier SK80 | 81 teclas. Pantalla ancha en la esquina y testigos en columna | womierkeyboard.com |
+| Luminkey75 V2 | 81 teclas. Rodillo horizontal en la esquina. El brazo naranja no se dibuja | divinikey.com |
+| KBDfans Athena75 | 80 teclas. Pantalla cuadrada con marco dorado, tecla en la esquina y pulsador sobre → | divinikey.com |
+| MM Studio Class65 V3 | 71 teclas. F1 a F5 en columna a la izquierda | divinikey.com |
+| Wind Studio Z75 | 81 teclas contadas en la foto. Indicador luminoso sobre → | divinikey.com |
+| Qwertykeys Neo98 y Neo70 | 101 y 71 teclas | Archivos de VIA de qwertykeys.com |
+| Ikki68 Aurora R2 | 69 teclas contadas en la foto. Chapa entre navegación y flechas | cannonkeys.com |
+| Meletrix Zoom75 | 79 teclas con el módulo de pantalla. También hay módulo de rueda, de dos teclas y de chapa | Archivo de VIA, cannonkeys.com |
+| CannonKeys Satisfaction75 R2 | 81 teclas. OLED en la esquina y rueda de latón debajo | cannonkeys.com |
+
 ## Forma tomada de análisis escritos
 
 | Modelo | Detalle | Fuente |
@@ -56,3 +91,6 @@ También se comprobó con foto que el sitio que ya tenían era correcto en Ajazz
 - **Zoom98:** el recuento de 103 sale de contar las teclas de la foto; el 98 del nombre es el formato.
 - **Sin foto comprobada:** Epomaker RT100 y TH80 Pro, Leobog Hi75, Gamakay TK75 Pro, KiiBOOM Loop65 y Phantom 81, CIDOO V65 V2, Feker IK75 Pro, Akko MOD007, IQUNIX ZX75 y Royal Kludge R75. Conservan la posición de su plantilla.
 - El contenido de las pantallas y los dibujos de las matrices son propios de KeebLab, no los del fabricante.
+- **Sin medidas exteriores publicadas:** Realforce RC1 (falta el fondo), Filco Majestouch 3, Varmilo VXT81, Womier SK80, Keychron Q3 HE y 13 de las 18 bases. Usan los márgenes generales de su tamaño.
+- **Womier SK80:** los juegos Kanagawa se dibujan con colores lisos, sin la ilustración.
+- **Sensy Seal80:** se vende con espacio de 7u. Se dibuja la fila ANSI normal.

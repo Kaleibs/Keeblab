@@ -498,7 +498,8 @@ const WIDE_KEYS={
   other:     [null,.88,2,.95,2]
 };
 function keyVoice(id,stab,iso){
-  if(id==="space"||id==="bksp")return id;
+  if(isSpace(id))return "space";
+  if(id==="bksp")return id;
   if(id==="enter")return iso?"enterIso":"enterAnsi";
   if(!stab)return 0;
   if(id==="lshift"||id==="rshift")return "shift";
