@@ -26,7 +26,7 @@ with sync_playwright() as pw:
             round.profile!==s.profile||round.capMat!==s.capMat||round.std!==s.std||round.lang!==s.lang)
             throw Error("Stock save/restore: "+full+" "+v);
           const g=caseGeom(s),a=buildLayout(s.size,s.std==="iso",s),keys=a.keys;
-          if(![g.w,g.d].every(f=>Number.isFinite(f)&&f>0)||new Set(keys.map(k=>k.id)).size!==keys.length)
+          if(![g.w,g.d].every(f=>Number.isFinite(f)&&f>0)||new Set(keys.filter(k=>!k.dev).map(k=>k.id)).size!==keyCount(keys))
             throw Error("Geometry: "+full+" "+v);
           if(choice?.caseColor&&s.caseColor!==choice.caseColor)throw Error("Color: "+full+" "+v);
           inventory.push([full,choice?.n||s.themeName,s.caseColor,s.sw.brand+" "+s.sw.name,
@@ -68,11 +68,16 @@ with sync_playwright() as pw:
            !tactile.some(r=>r.name.includes("Green"))||tactile.some(r=>r.name.includes("Yellow")))
           throw Error("wizard factory switch filter");
       }finally{Object.assign(WZ,saved)}
+      const at=(k,id)=>k.find(x=>x.id===id),has=(k,id)=>!!at(k,id);
       for(const [brand,name,expected,checks] of [
         ["ATK","Edge 75 HE",82,k=>k.some(x=>x.id==="prtsc")&&!k.some(x=>x.id==="knob")],
         ["Attack Shark","X85",81,k=>k.some(x=>x.id==="end")&&!k.some(x=>x.id==="ralt")],
         ["Yunzii","B75 Pro",82,k=>k.some(x=>x.id==="end")&&!k.some(x=>x.id==="prtsc")],
         ["Yunzii","AL68",66,k=>k.some(x=>x.id==="esc")&&!k.some(x=>x.id==="grave")],
+        ["Yunzii","AL80",79,k=>at(k,"screen").y>at(k,"pgdn").y&&at(k,"knob").y<1],
+        ["Qwertykeys","QK100 Mk2",100,k=>has(k,"screen")&&has(k,"matrix")&&has(k,"touch")&&!has(k,"knob")],
+        ["Razer","Huntsman V3 Pro TKL",84,k=>has(k,"knob")&&!has(k,"screen")&&k.filter(x=>x.id==="btn").length===2],
+        ["Gamakay","LK75",83,k=>at(k,"knob").w>=2],
         ["MelGeek","Viva63 HE",64,k=>k.some(x=>x.id==="up")&&k.some(x=>x.id==="knob")&&k.some(x=>x.id==="screen")],
         ["8BitDo","Retro 108",108,k=>k.some(x=>x.id==="extra4")],
       ]){
@@ -81,7 +86,14 @@ with sync_playwright() as pw:
         if(keyCount(keys)!==expected||!checks(keys))throw Error(name+" factory layout")
       }
       for(const [name,expected,check] of [
-        ["Zuoya GMK81",81,k=>k.some(x=>x.id==="knob")],
+        ["Zuoya GMK81",79,k=>!has(k,"knob")&&has(k,"screen")],
+        ["Chilkey ND75",80,k=>!has(k,"knob")&&at(k,"screen").y>at(k,"pgdn").y&&at(k,"screen").h>1],
+        ["Weikav Nut75",82,k=>!has(k,"screen")&&at(k,"knob").y>4],
+        ["Wuque Studio Zoom75 TIGA",80,k=>at(k,"knob").y>4&&at(k,"screen").y<1],
+        ["Wuque Studio Zoom65 V3",67,k=>at(k,"screen").w<=1&&!has(k,"knob")],
+        ["Wuque Studio Zoom98",103,k=>has(k,"screen")&&!has(k,"knob")],
+        ["Qwertykeys QK65 MK3",63,k=>has(k,"screen")&&has(k,"matrix")&&!has(k,"knob")],
+        ["Qwertykeys QK80 MK2",84,k=>has(k,"screen")&&has(k,"matrix")&&!has(k,"knob")],
         ["MonsGeek M2 (QMK)",98,k=>!k.some(x=>x.id==="knob")],
         ["MonsGeek M5W",108,k=>k.some(x=>x.id==="extra4")],
         ["Keychron Q6 Max (Barebone, knob)",108,k=>k.find(x=>x.id==="knob").x<k.find(x=>x.id==="prtsc").x],
@@ -100,6 +112,9 @@ with sync_playwright() as pw:
         const {keys,W,H}=buildLayout(s.size,iso,s),ids=keys.map(k=>k.id);
         if(!ids.includes("esc")||(/^6[05]/.test(s.size)&&ids.includes("grave")))throw Error("Esc: "+s.name);
         if(keys.some(k=>k.x<-.01||k.y<-.01||k.x+k.w>W+.01||k.y+k.h>H+.01))throw Error("Bounds: "+s.name);
+        const flat=keys.filter(k=>!k.on&&!k.iso&&!k.margin);
+        for(const a of flat)for(const b of flat)if(a!==b&&(a.dev||b.dev)&&a.x+a.w>b.x+.01&&b.x+b.w>a.x+.01&&a.y+a.h>b.y+.01&&b.y+b.h>a.y+.01)
+          throw Error("Overlap: "+s.name+" "+a.id+" "+b.id);
         withSt(s,()=>{setBoard(keys,W,H);
           for(const k of keys){if(k.dev)continue;const {cap,leg}=capColors(k),c=legColor(k,leg);
             if(c!==leg&&contrast(c,cap)<2.99)throw Error("Legend: "+s.name+" "+k.id)}})

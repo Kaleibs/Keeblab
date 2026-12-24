@@ -18,7 +18,8 @@
     check(!info.keys||keys.length===info.keys,"keys "+name);
     check(SPECS[name].src.length&&BOARD_BUILD.has(name)&&modelBase(s).approx,"sources "+name);
     check(new Set(keys.map(k=>k.id)).size===keys.length,"duplicate "+name);
-    for(const a of g.keys)for(const b of g.keys)if(a!==b)
+    const flat=g.keys.filter(k=>!k.on); // las piezas montadas sobre otra comparten sitio
+    for(const a of flat)for(const b of flat)if(a!==b)
       check(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,"overlap "+name+" "+a.id+"/"+b.id);
   }
   check(model("5075B Plus").profile==="asa","Akko ASA");
