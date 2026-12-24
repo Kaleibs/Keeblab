@@ -48,7 +48,7 @@ const DRIVERS=(()=>{
   const ngen={s:"HyperX NGENUITY (Windows)",l:[page("https://hyperx.com/pages/ngenuity","NGENUITY · Windows")]};
   const woot={s:"Wootility (web y app)",l:[web("https://wooting.io/wootility","Wootility · también como app")]};
   const atk={s:"ATK Hub (web)",l:[web("https://hub.atk.pro/","ATK Hub"),info("https://www.atk.store/blogs/news/atk-v-hub-web-version-instructions","Guía de uso")]};
-  const core={s:"Glorious CORE (Windows y macOS)",l:[page("https://www.gloriousgaming.com/pages/core","Glorious CORE · Windows y macOS")]};
+  const core={s:"Glorious CORE (Windows y macOS)",l:[page("https://www.gloriousgaming.com/pages/software","Glorious CORE · Windows y macOS")]};
   const rainy={s:"VIA (web)",l:[via,json("https://drive.wobkey.com/f/d/XNltG/Rainy-75-RGB-USB-3.0.JSON","Cable",ansi),json("https://drive.wobkey.com/f/d/o29f2/Rainy-75-RGB-2.4G-3.0.JSON","2,4 GHz",ansi),
     json("https://drive.wobkey.com/f/d/mEU5/Rainy75-ISO-USB.JSON","Cable",iso),json("https://drive.wobkey.com/f/d/G8TE/Rainy75-ISO-2.4G.JSON","2,4 GHz",iso),page("https://wiki.wobkey.com/en/Products/Rainy-75/Driver-Firmware")],
     n:"Usa el archivo de cable o el de 2,4 GHz según cómo lo tengas conectado."};
@@ -61,7 +61,7 @@ const DRIVERS=(()=>{
   const melgeek={s:"MelGeek HIVE (web y app)",l:[web("https://hive.melgeek.com/","HIVE"),page("https://www.melgeek.com/pages/download","HIVE")]};
   const gamakay={s:"software de Gamakay (Windows y macOS)",l:[page("https://gamakay.com/pages/downloads","Windows y macOS")]};
   const newBit=(s,os)=>({s,l:[page("https://app.8bitdo.com/Ultimate-Software-V2","Ultimate Software V2 · "+os)]});
-  const th80={s:"Epomaker Hub (web) o driver",l:[web("https://hub.epomaker.com","Epomaker Hub"),page(ep+"epomaker-th80-driver","Windows")]};
+  const th80={s:"Epomaker Hub (web) o driver",l:[web("https://hub.epomaker.com","Epomaker Hub"),page(ep+"epomaker-driver","Windows y macOS")]};
   const leobog={s:"LEOBOG ONE (Windows)",l:[page("https://leobogtech.com/blogs/software/leobog-driver","LEOBOG ONE · Windows")]};
   const mode={s:"VIA (web)",l:[via,info("https://compendium.modedesigns.com/pcbs/","Guía de PCB de Mode")],n:"VIA lo reconoce solo, sin archivo JSON."};
   const kbdPage=page("https://kbdfans.com/apps/kbd-notify/faq-downloads");
@@ -114,7 +114,7 @@ const DRIVERS=(()=>{
   "Wooting 60HE":woot,"Wooting 80HE":woot,
   "ASUS ROG Azoth":{s:"Gear Link (web) o Armoury Crate (Windows)",l:[web("https://gearlink.asus.com/","Gear Link"),page("https://www.asus.com/supportonly/rog%20azoth/helpdesk_download/","Armoury Crate · Windows"),info("https://rog.asus.com/support/FAQ/1054795","Guía de Gear Link")],n:"Gear Link puede pedirte antes una actualización desde Armoury Crate."},
   "Epomaker TH80 Pro":th80,
-  "Epomaker RT100":{s:"driver de Epomaker (Windows) o Epomaker Hub",l:[page(ep+"epomaker-rt100-driver","Windows"),web("https://hub.epomaker.com","Epomaker Hub",some)],n:"Los lotes antiguos y casi todas las versiones ISO usan el driver de Windows; el resto, Epomaker Hub."},
+  "Epomaker RT100":{s:"driver de Epomaker o Epomaker Hub (web)",l:[page(ep+"epomaker-driver","Windows y macOS"),web("https://hub.epomaker.com","Epomaker Hub",some)],n:"Los lotes antiguos y casi todas las versiones ISO usan el driver descargable; el resto, Epomaker Hub."},
   "AULA F75":{s:"driver web o de Windows",l:[web("https://aulaiso.aulastar.com/","ANSI e ISO alemán",some),page(ep+"epomaker-x-aula-f75-driver","Windows",ansi),page(ep+"epomaker-x-aula-f75-iso-es-driver","ISO español",iso),page("https://www.aulastar.com/drive/","Lista de AULA")],n:"Cada distribución tiene su driver: para el ISO español usa el suyo."},
   "AULA F75 Max":{s:"driver de AULA (Windows)",l:[page("https://aulagear.com/blogs/software/aula-f75-max","Windows"),page("https://www.aulastar.com/drive/","Lista de AULA")],n:"El ISO alemán tiene un driver aparte en la misma página."},
   "MonsGeek FUN60 Pro":{s:"driver web de MonsGeek",l:[web(mgWeb.u,"",ansi),web("https://web.monsgeek.com/","",iso),mgPage],n:"La versión ISO usa una web distinta de la ANSI."},
@@ -170,7 +170,7 @@ const DRIVERS=(()=>{
   "KBDfans Tofu65 2.0":{s:"VIA (web)",l:[via,kbdPage],n:KBDQ,q:"?"},
   "KBDfans KBD67 Lite R4":{s:"VIA (web)",l:[via,kbdPage],n:KBDQ,q:"?"},
   "KBDfans KBD75 V3.1":{s:"VIA (web)",l:[via,kbdPage],n:KBDQ,q:"?"},
-  "KBDfans Tiger Lite":{s:"VIA (web)",l:[via,info("https://geon.works/pages/tiger-lite-kbdfnas-pcb-flashing-firmware","Guía y JSON de Geonworks")],n:"KBDfans no publica el archivo; la guía es de Geonworks, otro fabricante.",q:"?"},
+  "KBDfans Tiger Lite":{s:"VIA (web)",l:[via,info("https://web.archive.org/web/20250119022409/https://geon.works/pages/tiger-lite-kbdfnas-pcb-flashing-firmware","Guía de Geonworks (copia archivada)")],n:"KBDfans no publica el archivo. La guía era de Geonworks, otro fabricante, que ya la ha retirado: queda la copia de archive.org.",q:"?"},
   "KBDfans Tofu60 2.0":{s:"VIA (web)",l:[via,kbdPage],n:"VIA lo reconoce solo como «TOFU60»."},
   "KBDfans Tofu60 Redux V2 (solo carcasa)":{s:"según la PCB que le pongas",l:[via,kbdPage],n:"La carcasa no se configura: depende de la PCB. Con una DZ60RGB, VIA la reconoce sola."},
   "KBDfans Tofu60 3.0":{s:"VIA (web)",l:[via,json("https://kbdfans.com/apps/kbd-notify/resource-download?id=via-vial-f7b852e48a2e638928402241"),kbdPage]},
