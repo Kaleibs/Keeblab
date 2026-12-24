@@ -286,18 +286,18 @@ const SW_RAW=[
 ["JWK","Lilac","L",null,4,2,"#b39ddb","w",63.5,0],
 ["JWK","Ultimate Black","L",null,4,2,"#222222","k",58.5,1],
 ["JWK","C³ Tangerine","L",null,4,2,"#ff9800","c",62,1],
-["JWK","C³ Kiwi","T",43,4,2,"#9ccc65","g",67,1,"táctil, carcasa de UHMWPE, lubricado de fábrica"],
+["JWK","C³ Kiwi","T",43,4,2,"#8d9094","g",67,1,"táctil, carcasa de UHMWPE, lubricado de fábrica"],
 ["Durock","T1","T",55,4,2,"#e8e8e8","c",67,1,"actuación ~55 gf según una sola tienda"],
 ["Durock","Koala","T",42,4,2,"#f5f5f5","g",67,1,"táctil 65 gf a 0,5 mm, lubricado de fábrica"],
-["Durock","Dolphin","SL",null,3.8,2,"#4fc3f7","c",62,1],
+["Durock","Dolphin","SL",null,3.8,2,"#0f4c81","c",62,1],
 ["Durock","Shrimp Silent","ST",null,4,2,"#ff8a80","c",67,1,"Silent T1 (táctil silencioso)"],
 ["ZealPC","Zealios V2","T",null,4,2,"#7b1fa2","c",67,1],
 ["ZealPC","Tealios V2","L",null,4,2,"#26a69a","c",67,0],
 ["ZealPC","Zilents V2","ST",null,3.6,2,"#7b1fa2","c",67,0],
 ["ZealPC","Roselios","SL",null,4,2,"#f48fb1","c",67,1],
-["Drop","Holy Panda X","T",null,4,2,"#f5f5f5","c",67,0],
-["Drop","Invyr Holy Panda","T",null,4,2,"#f5f5f5","k",67,1],
-["Drop","Halo True","T",54,4,1.9,"#f5f5f5","c",100,1,"táctil 60 gf"],
+["Drop","Holy Panda X","T",null,4,2,"#e8b84a","k",67,0],
+["Drop","Invyr Holy Panda","T",null,4,2,"#e3a583","m",67,1],
+["Drop","Halo True","T",54,4,1.9,"#f2937f","c",100,1,"táctil 60 gf"],
 ["Drop","Halo Clear","T",52,4,1.9,"#f5f5f5","c",78,1,"táctil 65 gf"],
 ["Glorious","Panda","T",67,4,2,"#f9a825","c",null,1,"fuerza táctil"],
 ["TTC","Gold Pink","L",37,4,2,"#f48fb1","w",45,1,"fondo 42–45 gf según fuente"],
@@ -454,6 +454,7 @@ const LEG_ICONS={ // trazos en una caja de 100×100 (rellenos con la regla eveno
   menu:"M26 18h48v64H26ZM33 25v50h34V25ZM38 33h24v5H38ZM38 45h24v5H38ZM38 57h24v5H38Z",
   bksp:"M10 50 30 34v12h60v8H30v12Z",
   enter:"M82 22h8v36H32v12L12 54 32 38v12h50Z",
+  bulb:"M50 14a26 26 0 0 0-15 47c4 3 5 6 5 11h20c0-5 1-8 5-11a26 26 0 0 0-15-47ZM41 76h18v5H41ZM44 84h12v5H44Z",
   dash:"M30 47h40v6H30Z"};
 const KEYSETS={
   al71:{n:"Yunzii AL71",font:"sans",icons:{menu:"menu"},en:{lwin:"Super",enter:"↵ Enter",bksp:"← Backspace"}},
@@ -469,6 +470,7 @@ function stockLegend(k,L){ // aplica los rótulos del set de serie (null: sin ca
   const own=st.lang!=="es"&&K.en&&K.en[k.id];if(own)return{t:"mod",m:K.upper?own.toUpperCase():own};
   if(L&&L.t==="mod"&&K.upper)return Object.assign({},L,{m:L.m.toUpperCase()});
   return L}
+const symbolLegend=s=>/^[⇧←↵⏎⇥]$/.test(s); // un símbolo suelto se dibuja más grande que una palabra
 function keyClass(id){if(/^[a-z0-9]$/.test(id)||ALPHA_IDS.has(id)||/^kp\d$/.test(id))return"alpha";return"mod"}
 
 /* ============ layouts (unidades de 1u) ============ */
@@ -493,6 +495,8 @@ function alpha4(k,x,y,iso,rs){
     R(k,y+3,x,[["lshift",1.25],["nonus_bslash"],...ZR,["rshift",rs]]);
   }
 }
+// 60% y 65% no tienen fila F: su primera tecla es Esc, no º/`.
+function escRow(k){k.find(key=>key.id==="grave").id="esc"}
 const scrMode=(board=st)=>board?.look?.scr||"";
 // Medidas exteriores en mm. La distribución ISO conserva la tecla extra de la fila Z.
 function rainy75(s){
@@ -563,7 +567,14 @@ const FACTORY_BLOCKS=new Map([
   ["Yunzii B75 Pro",{size:"75k",layout:"knob82",keys:82}],
   ["Akko 5075B Plus",{size:"75k",layout:"knob82",keys:82}],
   ["Keychron Q1 Pro",{size:"75k",layout:"dial81",keys:81}],
-  ["Keychron Q1 HE",{size:"75k",layout:"dial81",keys:81}]
+  ["Keychron Q1 HE",{size:"75k",layout:"dial81",keys:81}],
+  ["Keychron Q1 Max (Barebone)",{size:"75k",layout:"dial81",keys:81}],
+  ["Keychron V1 Max (Barebone)",{size:"75k",layout:"dial81",keys:81}],
+  ["Glorious GMMK Pro (Barebone 75%)",{size:"75k",layout:"knob82",keys:82}],
+  ["Glorious GMMK 3 Pro (Barebones 75%)",{size:"75k",layout:"dial80",keys:80}],
+  ["MonsGeek M1 V5 VIA",{size:"75k",layout:"column82",keys:82}],
+  ["Leobog Hi75",{size:"75k",layout:"dial81",keys:81}],
+  ["Leobog Hi8",{size:"75k",layout:"dial80",keys:80}]
 ]);
 function keyBlocks(board){
   const block=FACTORY_BLOCKS.get(board.caseModel);
@@ -600,9 +611,18 @@ function buildLayout(size,iso,board=st){
     R(k,4.25,14,[["up"]]);R(k,5.25,0,[...twoMods,.5,["left"],["down"],["right"]]);
     return {keys:k,W:16,H:6.25}
   }
+  if(size==="65"&&model==="MelGeek Viva63 HE"){
+    // 60% footprint with arrows; knob and OLED sit in a separate right column.
+    alpha4(k,0,0,iso,1);escRow(k);
+    for(const key of k)if(key.y===3)key.id==="lshift"?key.w-=.25:key.x-=.25;
+    k.push({id:"up",x:13,y:3,w:1,h:1},{id:"menu",x:14,y:3,w:1,h:1});
+    R(k,4,0,[...BOT_65.slice(0,4),["ralt"],["fn"],["left"],["down"],["right"]]);
+    k.push({id:"knob",x:15.4,y:.1,w:1.3,h:1.3,dev:1},{id:"screen",x:15.3,y:3.4,w:1.5,h:1.5,dev:1});
+    return {keys:k,W:16.8,H:5}
+  }
   // A wider 65% with two navigation columns and dropped arrows.
   if(size==="65"&&model==="Yunzii AL71 (68%)"){
-    alpha4(k,0,0,iso,2.75);
+    alpha4(k,0,0,iso,2.75);escRow(k);
     R(k,4,0,[...BOT_65.slice(0,6),["menu"],["rctrl"]]);
     R(k,0,15.25,[["ins"],["home"]]);R(k,1,15.25,[["end"],["pgup"]]);
     R(k,2,15.25,[["del"],["pgdn"]]);R(k,3.2,15.25,[["up"]]);
@@ -656,12 +676,13 @@ function buildLayout(size,iso,board=st){
     R(k,y+4.125,13.125,[["left"],["down"],["right"]]);
     W=16.125;H=6.375;
   }
-  else if(size==="60"||size==="60k"){alpha4(k,0,0,iso,2.75);R(k,4,0,BOT_FULL);W=15;H=5;
+  else if(size==="60"||size==="60k"){alpha4(k,0,0,iso,2.75);escRow(k);R(k,4,0,BOT_FULL);W=15;H=5;
     if(size==="60k"){k.push({id:"knob",x:15.25,y:0,w:1,h:1,dev:1});W=16.25}}
   else if(size==="98s"||size==="98k"){ // estilo 98% compacto con pantalla y rueda (o solo rueda) arriba a la derecha
     R(k,0,0,[["esc"],.25,...FROW.slice(0,4),.25,...FROW.slice(4,8),.25,...FROW.slice(8)]);
-    if(size==="98s"&&screenMode!=="top")k.push({id:"screen",x:14.5,y:0,w:3.1,h:1,dev:1});else R(k,0,15,[["prtsc"],["ins"],["home"]]);
-    k.push({id:"knob",x:18,y:0,w:1,h:1,dev:1});
+    const knobless=model==="MonsGeek M2 (QMK)";
+    if(size==="98s"&&screenMode!=="top")k.push({id:"screen",x:14.5,y:0,w:3.1,h:1,dev:1});else R(k,0,knobless?16:15,[["prtsc"],["ins"],["home"]]);
+    if(!knobless)k.push({id:"knob",x:18,y:0,w:1,h:1,dev:1});
     const y=1.25;alpha4(k,0,y,iso,1.75);
     R(k,y,15,[["del"],["numlk"],["kpslash"],["kpstar"]]);
     R(k,y+1,15,[["kp7"],["kp8"],["kp9"],["kpminus"]]);
@@ -671,9 +692,9 @@ function buildLayout(size,iso,board=st){
     W=19;H=y+5;
   }
   else if(size==="65k"){
-    alpha4(k,0,0,iso,1.75);if(model==="Yunzii AL68")k.find(key=>key.id==="grave").id="esc";k.push({id:"knob",x:15,y:0,w:1,h:1,dev:1});
+    alpha4(k,0,0,iso,1.75);escRow(k);k.push({id:"knob",x:15,y:0,w:1,h:1,dev:1});
     const paired=model==="Yunzii AL66"||model==="Yunzii AL68";
-    (model==="Keychron Q2"?["pgup","pgdn"]:["del","pgup","pgdn"]).forEach((id,i)=>k.push({id,x:15,y:i+1,w:1,h:1}));k.push({id:"up",x:14,y:3,w:1,h:1});
+    (["Keychron Q2","Keychron Q2 Pro (Barebone)"].includes(model)?["pgup","pgdn"]:["del","pgup","pgdn"]).forEach((id,i)=>k.push({id,x:15,y:i+1,w:1,h:1}));k.push({id:"up",x:14,y:3,w:1,h:1});
     R(k,4,0,[...(paired?[...twoMods,.5]:BOT_65),["left"],["down"],["right"]]);W=16;H=5;
   }
   else if(size==="65"||size==="75"||size==="75s"||size==="75k"){
@@ -707,7 +728,7 @@ function buildLayout(size,iso,board=st){
         k.push({id:"screen",x:14,y:0,w:1,h:1,dev:1},{id:"knob",x:15,y:0,w:1,h:1,dev:1})}
       else{R(k,0,0,[["esc"],...FROW]);k.push({id:"screen",x:13.25,y:0,w:1.55,h:1,dev:1},{id:"knob",x:15,y:0,w:1,h:1,dev:1})}
       y=1.25}
-    alpha4(k,0,y,iso,1.75);
+    alpha4(k,0,y,iso,1.75);if(size==="65")escRow(k);
     (size==="75"||size==="75k"?["home","pgup","pgdn"]:size==="75s"&&screenMode==="under"?["screen","pgup","pgdn"]:size==="75s"&&(screenMode==="end"||screenMode==="key")?["home","pgup","pgdn"]:["del","pgup","pgdn"]).forEach((id,i)=>k.push(id==="screen"?{id,x:15,y:y+i,w:1,h:1,dev:1}:{id,x:15,y:y+i,w:1,h:1}));
     k.push({id:"up",x:14,y:y+3,w:1,h:1},size==="75s"&&screenMode==="end"?{id:"screen",x:15,y:y+3,w:1,h:1,dev:1}:{id:"end",x:15,y:y+3,w:1,h:1});
     const narrow=(size==="65"&&model==="Glorious GMMK 2 65%")||
@@ -718,11 +739,17 @@ function buildLayout(size,iso,board=st){
   else if(size==="tkl"||size==="100"||size==="tklk"){
     const sm=size!=="100"?screenMode:"",scrT=sm==="fr",col=sm==="col"; // fr: pantalla arriba a la derecha (QK80, Apex Pro TKL, GMK87…); col: columna con OLED y rodillo (PRO X2 RAPID)
     const serike=size==="tklk"&&model==="Newskill Serike V2 TKL",serikeFull=size==="100"&&model==="Newskill Serike V2 Ivory";
+    // Keychron places the knob in the F13 position, before Print Screen.
+    const f13=(size==="tklk"&&model==="Keychron Q3 Pro (Barebone)")||(size==="100"&&model==="Keychron Q6 Max (Barebone, knob)");
+    if(f13){
+      R(k,0,0,[["esc"],.25,...FROW.slice(0,4),.25,...FROW.slice(4,8),.25,...FROW.slice(8)]);
+      k.push({id:"knob",x:14,y:0,w:1,h:1,dev:1});R(k,0,15.25,[["prtsc"],["scrlk"],["pause"]])
+    }
     // The photographed Serike TKL has an empty strip between F12 and its dial.
-    R(k,0,0,[["esc"],1,...FROW.slice(0,4),.5,...FROW.slice(4,8),.5,...FROW.slice(8),.25,...(scrT||serike?[]:[["prtsc"],["scrlk"],...(size==="tklk"||col?[]:[["pause"]])])]);
+    else R(k,0,0,[["esc"],1,...FROW.slice(0,4),.5,...FROW.slice(4,8),.5,...FROW.slice(8),.25,...(scrT||serike?[]:[["prtsc"],["scrlk"],...(size==="tklk"||col?[]:[["pause"]])])]);
     if(scrT)k.push({id:"screen",x:15.25,y:0,w:size==="tklk"?1.85:3,h:1,dev:1});
     if(col)k.push({id:"screen",x:17.35,y:0,w:.9,h:1.3,dev:1},{id:"knob",x:17.25,y:1.75,w:1,h:1,dev:1});
-    else if(size==="tklk")k.push({id:"knob",x:17.25,y:0,w:1,h:1,dev:1});
+    else if(size==="tklk"&&!f13)k.push({id:"knob",x:17.25,y:0,w:1,h:1,dev:1});
     const compactRow=(size==="tkl"&&["Keychron K8","Redragon K552 Kumara","Newskill Gungnyr TKL Pro"].includes(model))||
       (size==="100"&&model==="Redragon K556 Devarajas");
     const mk80=size==="tkl"&&["Mars Gaming MK80","Mars Gaming MK80 Blanco"].includes(model);
@@ -750,7 +777,10 @@ function buildLayout(size,iso,board=st){
       R(k,y+1,x,[["kp7"],["kp8"],["kp9"],["kpplus",1,2]]);
       R(k,y+2,x,[["kp4"],["kp5"],["kp6"]]);
       R(k,y+3,x,[["kp1"],["kp2"],["kp3"],["kpenter",1,2]]);
-      R(k,y+4,x,[["kp0",2],["kpdot"]]);W=x+4}
+      R(k,y+4,x,[["kp0",2],["kpdot"]]);W=x+4;
+      // 108 keys: four extra keys above the numpad, left blank because their labels vary.
+      if(["Keychron Q6 Max (Barebone, knob)","MonsGeek M5W","8BitDo Retro 108"].includes(model))
+        R(k,0,x,[["extra1"],["extra2"],["extra3"],["extra4"]])}
     if(k100){
       // Six G-keys align with the physical rows in Corsair's ANSI manual.
       const rail=1.35;
@@ -758,6 +788,13 @@ function buildLayout(size,iso,board=st){
       [0,y,y+1,y+2,y+3,y+4].forEach((row,i)=>R(k,row,0,[["macro"+(i+1)]]));
       W+=rail;
     }
+  }
+  else if(size==="40"&&model.startsWith("KPrepublic BM40")){ // rejilla de 12 × 4 con espacio de 2u
+    R(k,0,0,[["tab"],...[..."qwertyuiop"].map(c=>[c]),["bksp"]]);
+    R(k,1,0,[["esc"],...[..."asdfghjkl"].map(c=>[c]),["semicolon"],["quote"]]);
+    R(k,2,0,[["lshift"],...ZR,["enter"]]);
+    R(k,3,0,[["lctrl"],["lwin"],["lalt"],["menu"],["fn"],["space",2],["ralt"],["left"],["down"],["up"],["right"]]);
+    W=12;H=4;
   }
   else if(size==="40"){
     R(k,0,0,[["esc"],...[..."qwertyuiop"].map(c=>[c]),["bksp",1.75]]);
@@ -815,9 +852,9 @@ const PRESETS=[
       {n:"Purple / Blue",c:"#ecebf1",caseColor:"#ecebf1",theme:TH("#ececf2","#43434c","#b2aad6","#47425a","#caddf1","#3b4d60"),spaceColor:"accent",accArrows:true,
        keyOv:Object.fromEntries(["f5","f6","f7","f8"].map(id=>[id,{cap:"#a89dce",leg:"#423e50"}]))}
     ],profile:"oem",capMat:"PBT",accEsc:true,accEnter:true,rgb:true,info:"Pantalla TFT de 0,85\" y rueda metálica."}],
-  ["Keychron","K2",{look:{"b":"none","bs":"silver","bt":"","u":"sl","w":"none","wf":"mirror","t":2,"ind":"none","e":"sharp","f":0,"a":0,"k":"btuw"},lookInfo:"USB-C y dos selectores (cable/off/BT y Win/Mac) en el lateral izquierdo; carcasa de plástico muy alta; marco lateral de aluminio opcional; patas de unos 9°",price:90,priceX:0,size:"75",material:"abs",caseColor:"#2b2b2d",sw:swOf("Keychron","K Pro Brown"),theme:TH("#3b3d40","#e6e6e6","#6b6e72","#e6e6e6","#e8642c","#f1f1f1"),themeName:"De serie (Esc y tecla de luz naranjas)",profile:"oem",capMat:"ABS",legStyle:"shine",accEsc:true,rgb:true,keyOv:{del:{cap:"#e8642c",leg:"#f1f1f1",txt:"Luz"}}}],
-  ["Keychron","K8",{look:{"b":"none","bs":"silver","bt":"","u":"sl","w":"none","wf":"mirror","t":2,"ind":"none","e":"sharp","f":35,"a":0,"k":"bftuw"},lookInfo:"TKL inalámbrico; 35 mm delante y 42 mm detrás con teclas; marco de plástico o aluminio",price:95,priceX:0,size:"tkl",material:"abs",caseColor:"#2b2b2d",sw:swOf("Keychron","K Pro Red"),theme:TH("#3b3d40","#e6e6e6","#6b6e72","#e6e6e6","#e8642c","#f1f1f1"),themeName:"De serie (Esc y tecla de luz naranjas)",profile:"oem",capMat:"ABS",legStyle:"shine",accEsc:true,rgb:true,keyOv:{pause:{cap:"#e8642c",leg:"#f1f1f1",txt:"Luz"}}}],
-  ["Keychron","K6",{look:{"b":"none","bs":"silver","bt":"","u":"sl","w":"none","wf":"mirror","t":2,"ind":"none","e":"auto","f":30,"a":0,"k":"bftuw"},lookInfo:"65% inalámbrico con marco inferior inclinado; 30 mm delante y 37 mm detrás con teclas",price:85,priceX:0,size:"65",material:"abs",caseColor:"#2b2b2d",sw:swOf("Keychron","K Pro Red"),theme:TH("#3b3d40","#e6e6e6","#6b6e72","#e6e6e6","#e8642c","#f1f1f1"),themeName:"De serie (Esc y tecla de luz naranjas)",profile:"oem",capMat:"ABS",legStyle:"shine",accEsc:true,rgb:true,keyOv:{del:{cap:"#e8642c",leg:"#f1f1f1",txt:"Luz"}}}],
+  ["Keychron","K2",{look:{"b":"none","bs":"silver","bt":"","u":"sl","w":"none","wf":"mirror","t":2,"ind":"none","e":"sharp","f":0,"a":0,"k":"btuw"},lookInfo:"USB-C y dos selectores (cable/off/BT y Win/Mac) en el lateral izquierdo; carcasa de plástico muy alta; marco lateral de aluminio opcional; patas de unos 9°",price:90,priceX:0,size:"75",material:"abs",caseColor:"#2b2b2d",sw:swOf("Keychron","K Pro Brown"),theme:TH("#3b3d40","#e6e6e6","#6b6e72","#e6e6e6","#e8642c","#f1f1f1"),themeName:"De serie (Esc y tecla de luz naranjas)",profile:"oem",capMat:"ABS",legStyle:"shine",accEsc:true,rgb:true,keyOv:{del:{cap:"#e8642c",leg:"#f1f1f1",txt:"💡"}}}],
+  ["Keychron","K8",{look:{"b":"none","bs":"silver","bt":"","u":"sl","w":"none","wf":"mirror","t":2,"ind":"none","e":"sharp","f":35,"a":0,"k":"bftuw"},lookInfo:"TKL inalámbrico; 35 mm delante y 42 mm detrás con teclas; marco de plástico o aluminio",price:95,priceX:0,size:"tkl",material:"abs",caseColor:"#2b2b2d",sw:swOf("Keychron","K Pro Red"),theme:TH("#3b3d40","#e6e6e6","#6b6e72","#e6e6e6","#e8642c","#f1f1f1"),themeName:"De serie (Esc y tecla de luz naranjas)",profile:"oem",capMat:"ABS",legStyle:"shine",accEsc:true,rgb:true,keyOv:{pause:{cap:"#e8642c",leg:"#f1f1f1",txt:"💡"}}}],
+  ["Keychron","K6",{look:{"b":"none","bs":"silver","bt":"","u":"sl","w":"none","wf":"mirror","t":2,"ind":"none","e":"auto","f":30,"a":0,"k":"bftuw"},lookInfo:"65% inalámbrico con marco inferior inclinado; 30 mm delante y 37 mm detrás con teclas",price:85,priceX:0,size:"65",material:"abs",caseColor:"#2b2b2d",sw:swOf("Keychron","K Pro Red"),theme:TH("#3b3d40","#e6e6e6","#6b6e72","#e6e6e6","#e8642c","#f1f1f1"),themeName:"De serie (Esc y tecla de luz naranjas)",profile:"oem",capMat:"ABS",legStyle:"shine",accEsc:true,rgb:true,keyOv:{del:{cap:"#e8642c",leg:"#f1f1f1",txt:"💡"}}}],
   ["Keychron","V1 (con rueda)",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":17.9,"a":3.5,"k":"abftuw"},lookInfo:"Carcasa de ABS, versión Frosted Black translúcida o Carbon Black opaca; rueda de aluminio arriba a la derecha; selector Mac/Win; 25,8 mm detrás (sin teclas); patas para 7,08° y 9,52°",price:100,priceX:0,stab:"screw",size:"75k",material:"abs",caseColor:"#1e1f22",sw:swOf("Keychron","K Pro Red"),theme:TH("#8c8f93","#f1f1f1","#1d1e21","#e8e8e8","#e5602a","#f1f1f1"),themeName:"Carbon Black de serie",profile:"osa",capMat:"PBT",accEsc:true,accEnter:true,rgb:true,info:"Existe también en Frosted Black (carcasa translúcida ahumada)."}],
   ["Keychron","Q2",{look:{"sh":"split","b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":20,"a":6.5,"k":"abftuw"},lookInfo:"65% de aluminio CNC con rueda arriba a la derecha; selector Mac/Win; 33,8 mm detrás (sin teclas)",price:180,priceX:0,stab:"screw",size:"65k",material:"alu",caseColor:"#1f2023",sw:swOf("Keychron","K Pro Red"),theme:TH("#5d6064","#f1f1f1","#2a2b2e","#e8e8e8","#e5602a","#f1f1f1"),themeName:"Carbon Black (gris y negro)",profile:"osa",capMat:"PBT",accEsc:true,accEnter:true,rgb:true,info:"Reparto exacto de colores sin confirmar."}],
   ["Ducky","One 3 Mini",{look:{"b":"space","bs":"printed","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"biw"},lookInfo:"60% de plástico; logo Ducky en el frontal de la barra espaciadora; interruptores DIP para configurar; patas de varias alturas",price:125,priceX:0,size:"60",material:"abs",caseColor:"#1d1d1f",sw:swOf("Cherry","MX2A Red"),theme:TH_GAME,themeName:"Classic Black de serie",profile:"cherry",capMat:"PBT",legStyle:"shine",rgb:true,info:"Logo de Ducky en el frontal de la barra; suele traer keycaps de colores sueltas."}],
@@ -922,7 +959,7 @@ const PRESETS=[
   ["Yunzii","AL66",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"65% de 66 teclas con rueda y carcasa CNC de aluminio; montaje gasket con placa de PC ranurada; tri-modo con batería de 4600 mAh; hot-swap. 322 × 113 × 42 mm, 1,15 kg.",price:92,priceX:0,size:"65k",material:"alu",caseColor:"#2a2b2d",
     sw:Object.assign(SWX("Yunzii","Milk de serie"),{force:45,travel:4,pre:2,stem:"#f3efe6",note:"Lineal lubricado de fábrica, 45 gf."}),theme:TH("#ecebe6","#2b2c30","#2b2c30","#ecebe6","#2b2c30","#ecebe6"),themeName:"Blanco y negro de serie",profile:"cherry",capMat:"PBT",rgb:true,
     info:"99,99 $ en MechanicalKeyboards.com (≈ 92 €). Fuentes: parkablogs.com y la ficha de Drop."}],
-  ["MelGeek","Viva63 HE",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"Magnético compacto (63 teclas) con columna de control a la derecha: pantalla OLED táctil de 1,58\" y rueda; carcasa transparente (la ficha dice ABS + PC + metal); placa de FR4 con gaskets de silicona y espumas de Poron; solo cable, rapid trigger 0,01–2,5 mm. 330 × 115 × 43 mm, 890 g. La columna de control se aproxima con la distribución 60%.",price:184,priceX:0,size:"65",material:"pc",caseColor:"#d9dde2",
+  ["MelGeek","Viva63 HE",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"Magnético compacto (64 teclas según MelGeek) con columna de control a la derecha: pantalla OLED táctil de 1,58\" y rueda; carcasa transparente (la ficha dice ABS + PC + metal); placa de FR4 con gaskets de silicona y espumas de Poron; solo cable, rapid trigger 0,01–2,5 mm. 330 × 115 × 43 mm, 890 g. La posición exacta de la rueda y la pantalla en esa columna es aproximada.",price:184,priceX:0,size:"65",material:"pc",caseColor:"#d9dde2",
     sw:Object.assign(SWX("TTC","KOM HE de serie","HE"),{travel:3.5,stem:"#e8e8e8",note:"Magnético TTC Pro KOM (MelGeek × TTC), 3,5 mm de recorrido."}),theme:TH("#f2f2f0","#2b2c30","#c9ccd2","#2b2c30","#7aa7d9","#ffffff"),themeName:"Transparente de serie",profile:"oem",capMat:"PBT",rgb:true,
     info:"199,99 $ PVP (≈ 184 €). Fuentes: digitaltrends.com y prosettings.net."}],
   ["ATK","RS6+",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"65% ANSI magnético con carcasa de aluminio; montaje tray; placa de aluminio y espuma de silicona en la versión estándar (la Ultra lleva placa de FR4 dorada, switches Ice Blade PRO y espuma Poron); solo cable.",price:110,priceX:0,size:"65",material:"alu",caseColor:"#1e1f23",
@@ -1237,7 +1274,7 @@ const kbVariants=(options,switches,extra={})=>options.flatMap(([label,palette])=
 }
 
 const KITS=[{"b":"Zuoya","m":"GMK67 (V2 VIA)","lay":"65+knob","keys":67,"size":"65k","mat":"abs","matN":"plastic","fin":null,"col":[["Black","#1c1c1e"],["White","#f2f2f0"],["Sky Blue","#9cc9e6"],["Purple","#9b8ac4"],["Green","#9cc59a"],["Red","#c8433d"]],"mount":"gasket","plates":["PC"],"hs":"5-pin","leds":"LEDs sur","flex":null,"conn":"tri-modo (cable, Bluetooth y 2,4 GHz)","bat":3000,"knob":true,"screen":false,"rgb":"per-key","fw":"QMK/VIA (V2); V1 = software propio","ang":null,"kg":null,"front":null,"stab":{"inc":true,"brand":"propios","type":"plate","lube":true},"foam":["gaskets de Poron","espuma de carcasa"],"price":55.0,"cur":"€","note":"El barebone más barato y popular de AliExpress: 65% con rueda, tri-modo y VIA en la V2 por unos 40-65 €.","src":["https://www.thockking.com/products/gmk67-v2-65-wireless-qmk-mechanical-keyboard","https://www.whatgeek.com/collections/keyboards-for-pc-mac/products/zuoya-gmk67-gasket-triple-mode-gaming-keyboard-diy-kit"],"v":1,"px":0,"pb":"Zuoya GMK67 barebone ~59 $ en tiendas; AliExpress oficial UE ~50-60 € IVA incl.","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":0,"a":0,"k":"tw"},"det":"Carcasa de ABS sin tornillos, encajada a presión; knob rotatorio con muesca en la zona superior derecha; switch Win/Mac en la parte trasera del borde superior; patas de goma ajustables; 38x14x4 cm."},
-{"b":"Zuoya","m":"GMK81","lay":"75+screen","keys":79,"size":"75s","mat":"abs","matN":"plastic","fin":null,"col":[["Black","#1c1c1e"],["White","#f2f2f0"]],"mount":"gasket","plates":["PC"],"hs":"5-pin","leds":"LEDs sur","flex":null,"conn":"tri-modo (cable, Bluetooth y 2,4 GHz)","bat":3000,"knob":false,"screen":true,"rgb":"per-key","fw":"VIA","ang":null,"kg":0.87,"front":null,"stab":{"inc":true,"brand":"propios","type":"screw","lube":true},"foam":["Poron en placa","IXPE bajo switches","silicona inferior","espuma de carcasa"],"price":70.0,"cur":"€","note":"75% con pantalla LCD personalizable y VIA, sin rueda física. No existe un 'GMK80': el más parecido es este.","src":["https://www.thockking.com/products/gmk81-75-tri-mode-wireless-mechanical-keyboard-lcd","https://www.whatgeek.com/en-gb/products/zuoya-gmk81-via-supported-gasket-wireless-diy-kit","https://keeb-finder.com/keyboards/compare/zuoya-gmk81-via-supported-gasket-wireless-diy-kit-vs-zuoya-gmk87-gasket-wireless-diy-kit"],"v":1,"px":0,"pb":"WhatGeek 75,99 $ (PVP 99,99 $, agotado); en UE ~65-75 € IVA incl.","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":0,"a":0,"k":"","scr":"fr"},"det":"Kit gasket con pantalla LED personalizable (según review de cliente); carcasa de plástico; ubicación de pantalla/puerto no descrita."},
+{"b":"Zuoya","m":"GMK81","lay":"75+screen","keys":81,"size":"75s","mat":"abs","matN":"plastic","fin":null,"col":[["Black","#1c1c1e"],["White","#f2f2f0"]],"mount":"gasket","plates":["PC"],"hs":"5-pin","leds":"LEDs sur","flex":null,"conn":"tri-modo (cable, Bluetooth y 2,4 GHz)","bat":3000,"knob":true,"screen":true,"rgb":"per-key","fw":"VIA","ang":null,"kg":0.87,"front":null,"stab":{"inc":true,"brand":"propios","type":"screw","lube":true},"foam":["Poron en placa","IXPE bajo switches","silicona inferior","espuma de carcasa"],"price":70.0,"cur":"€","note":"75% con rueda, pantalla LCD personalizable y VIA. No existe un 'GMK80': el más parecido es este.","src":["https://www.thockking.com/products/gmk81-75-tri-mode-wireless-mechanical-keyboard-lcd","https://www.whatgeek.com/en-gb/products/zuoya-gmk81-via-supported-gasket-wireless-diy-kit","https://keeb-finder.com/keyboards/compare/zuoya-gmk81-via-supported-gasket-wireless-diy-kit-vs-zuoya-gmk87-gasket-wireless-diy-kit"],"v":1,"px":0,"pb":"WhatGeek 75,99 $ (PVP 99,99 $, agotado); en UE ~65-75 € IVA incl.","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":0,"a":0,"k":"","scr":"fr"},"det":"Kit gasket con pantalla LED personalizable (según review de cliente); carcasa de plástico; ubicación de pantalla/puerto no descrita."},
 {"b":"Zuoya","m":"GMK87","lay":"TKL+knob","keys":85,"size":"tklk","mat":"abs","matN":"plastic","fin":null,"col":[["Black","#1c1c1e"],["White","#f2f2f0"],["Toffee","#a47551"],["Pastel Green","#b5d8b0"]],"mount":"gasket","plates":["PC"],"hs":"5-pin","leds":"LEDs sur","flex":null,"conn":"tri-modo (cable, Bluetooth y 2,4 GHz)","bat":3000,"knob":true,"screen":true,"rgb":"per-key","fw":"VIA (wired/2.4G only)","ang":null,"kg":0.96,"front":null,"stab":{"inc":true,"brand":"propios","type":"screw","lube":true},"foam":["espuma sándwich","IXPE bajo switches","espuma de carcasa","tiras gasket"],"price":72.0,"cur":"€","note":"TKL económico con pantalla TFT (GIFs, hora, batería) y rueda metálica; el clásico 'TKL con pantalla' de AliExpress.","src":["https://www.thockking.com/products/gmk87-tkl-80-tri-mode-wireless-mechanical-keyboard","https://auth.kineticlabs.com/products/gmk87-keyboard","https://manuals.plus/asin/B0DY1MY83R","https://keeb-finder.com/keyboards/compare/zuoya-gmk81-via-supported-gasket-wireless-diy-kit-vs-zuoya-gmk87-gasket-wireless-diy-kit"],"v":1,"px":0,"pb":"estimado por serie Zuoya GMK81 (~75 $)","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":0,"a":0,"k":"iw","scr":"fr"},"det":"Carcasa de ABS; pantalla TFT-LCD (muestra modo, batería e imágenes) junto a un knob arriba a la derecha; el manual habla de interruptores de 3 posiciones para modo (USB/BT y 2.4G), posición física no clara. 'indicators' = estado en la pantalla."},
 {"b":"Weikav","m":"Nut65","lay":"65","keys":67,"size":"65","mat":"alu","matN":"aluminium","fin":"bead-blasted (220 grit) anodized","col":[["Silver","#c9c9c9"],["Black","#232323"],["Cream","#efe6d2"],["Red","#b5322e"],["Teal","#2f8f8a"],["Pink","#f0bfc8"]],"mount":"gasket","plates":["FR4"],"hs":"5-pin","leds":"LEDs sur","flex":true,"conn":"tri-modo (cable, Bluetooth y 2,4 GHz)","bat":6000,"knob":false,"screen":false,"rgb":"per-key","fw":"QMK/VIA","ang":null,"kg":null,"front":null,"stab":{"inc":true,"brand":null,"type":null,"lube":null},"foam":["Poron en placa","IXPE bajo switches","lámina PET","espuma de alta densidad","tiras de silicona"],"price":88.0,"cur":"€","note":"Aluminio CNC 6063 con barra de luz RGB reactiva y apertura sin tornillos; PCB de 1,2 mm con flex cuts o de 1,6 mm rígida a elegir.","src":["https://lumekeebs.com/products/weikav-nut65-wireless-mechanical-keyboard-barebone","https://www.ozokeyboards.com/products/weikav-nut65-mechanical-keyboard-barebone-kit"],"v":1,"px":0,"pb":"Lumekeebs UK 76 £ IVA incl. (~88 €)","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"plate","wf":"colored","t":0,"ind":"none","e":"auto","f":0,"a":3,"k":"atw"},"det":"Barra de luz RGB de 4 segmentos en el frontal; aluminio CNC 6063 esmerilado; trasera con placa anodizada, piezas decorativas, parches metálicos y compartimento para el receptor; siliconas anti-golpe en las 4 esquinas; 314x113x19.5 mm; modos por Fn (sin switche"},
 {"b":"Weikav","m":"Lucky65 V3","lay":"65","keys":67,"size":"65","mat":"alu","matN":"aluminium","fin":"anodized / e-coat","col":[["Black","#1f1f1f"],["Silver","#c8c8c8"],["Red","#b3312c"],["Milky White","#f4f1ea"],["Cool White","#eef1f4"],["Milk Powder","#f3d9d6"],["Transparent Black","#3a3a3a"]],"mount":"gasket","plates":["FR4"],"hs":"5-pin","leds":"LEDs sur","flex":true,"conn":"tri-modo (cable, Bluetooth y 2,4 GHz)","bat":4000,"knob":false,"screen":false,"rgb":"per-key","fw":"QMK/VIA","ang":7,"kg":1.2,"front":20.5,"stab":{"inc":true,"brand":null,"type":null,"lube":null},"foam":["Poron","IXPE bajo switches","EPDM en carcasa","lámina PET"],"price":85.0,"cur":"€","note":"La V3 es la versión actual del Lucky65 (la V2 añadió apertura sin tornillos y compartimento magnético para el receptor); de los 65% de aluminio con mejor relación calidad-precio.","src":["https://web.archive.org/web/20260701135739/https://www.ozokeyboards.com/products/weikav-lucky65-v3-65-wireless-mechanical-keyboard","https://keebtalk.com/t/in-stock-lucky65-v2-via-qmk-support-screwless-structure-magnetic-receiver-compartment/21398"],"v":1,"px":0,"pb":"kit ~85 $ (Velocifire vía keeb-finder); 105 € parece alto","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"large","wf":"mirror","t":1,"ind":"none","e":"auto","f":20.5,"a":7,"k":"afw"},"det":"Aluminio CNC 6063 con peso trasero tipo 'cristal' grande con logo; ball-catch; colores rojo, plata, crema, rosa, negro y blanco."},
@@ -1279,7 +1316,7 @@ const KITS=[{"b":"Zuoya","m":"GMK67 (V2 VIA)","lay":"65+knob","keys":67,"size":"
 {"b":"Wuque Studio","m":"Zoom98","lay":"98","keys":98,"size":"98s","mat":"alu","matN":"aluminium","fin":"electrostatic spray (EE) / e-coat o anodizado (SE)","col":[["Black","#1b1b1d"],["White","#eeeeea"],["Milk Tea","#d9c3a5"],["Sky Blue","#8fc1e6"],["Milky Green","#bcd9b8"],["Plum","#6b3a5a"],["Red","#b3202a"],["Cool Gray","#8a8c8f"]],"mount":"gasket (sleeve)","plates":["PC"],"hs":"hotswap multi-layout (tipo de pin no especificado)","leds":null,"flex":true,"conn":"tri-modo (cable, Bluetooth y 2,4 GHz) o versión solo cable","bat":4500,"knob":true,"screen":true,"rgb":"per-key","fw":"VIA (tri-mode) / QMK+VIA (cable)","ang":7.7,"kg":2.9,"front":22,"stab":{"inc":true,"brand":"WS 3.1","type":"screw","lube":null},"foam":["kit de Poron"],"price":276.95,"cur":"€","note":"98% de aluminio gasket con módulo intercambiable (LCD de serie, knob, 2 teclas o badge), tri-mode con 2 baterías de 2250 mAh y RGB por tecla; PCB 1.2 mm con o sin flex-cut. 2,9 kg (EE/SE con peso de aluminio, sin switches ni keycaps).","src":["https://cannonkeys.com/products/zoom98-keyboard","https://www.maxgaming.com/en/barebone/zoom98-essential-edition-barebone-hotswap-white"],"v":1,"px":1,"pb":"Computer Orbit EU Zoom98 EE 276,95 € (agotado); SE 300,95–325,95 €","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"plate","wf":"pvd","t":1,"ind":"none","e":"auto","f":22,"a":7.7,"k":"afw","scr":"fr"},"det":"Zona modular con opciones LCD, knob, badge magnético o 2 teclas; peso externo de aluminio anodizado o acero PVD (negro, dorado, prisma...); 2.9-3.4 kg."},
 {"b":"Keychron","m":"Q5 Max (Barebone, knob)","lay":"96","keys":100,"size":"98k","mat":"alu","matN":"aluminium","fin":"anodized (CNC 6063, polished + sandblasted)","col":[["Carbon Black","#2b2c2e"],["Shell White","#e9e7e1"]],"mount":"gasket (double gasket)","plates":["PC"],"hs":"5-pin","leds":"LEDs sur","flex":null,"conn":"tri-modo (cable, Bluetooth y 2,4 GHz)","bat":4000,"knob":true,"screen":false,"rgb":"per-key","fw":"QMK/VIA (Keychron Launcher)","ang":5.2,"kg":2.215,"front":22.6,"stab":{"inc":true,"brand":"Keychron (propios)","type":"screw","lube":true},"foam":["espuma absorbente","IXPE bajo switches","lámina PET","látex","espuma acústica inferior","almohadilla inferior"],"price":189.0,"cur":"€","note":"96% de aluminio con doble gasket, knob y tri-modo con 4000 mAh y 1000 Hz en 2.4G; el peso de 2,215 kg es el de la versión montada.","src":["https://www.keychron.com/products/keychron-q5-max-qmk-via-wireless-custom-mechanical-keyboard"],"v":1,"px":0,"pb":"175,99 $ sin IVA → ~189 € IVA incl.","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":22.6,"a":5.2,"k":"af"},"det":"Aluminio CNC 6063 pulido y chorreado (Carbon Black / Shell White); knob; trasera 35.8 mm."},
 {"b":"Keychron","m":"Q6 Max (Barebone, knob)","lay":"100","keys":108,"size":"100","mat":"alu","matN":"aluminium","fin":"anodized (CNC 6063, polished + sandblasted)","col":[["Carbon Black","#2b2c2e"],["Shell White","#e9e7e1"]],"mount":"gasket (double gasket)","plates":["PC"],"hs":"5-pin","leds":"LEDs sur","flex":null,"conn":"tri-modo (cable, Bluetooth y 2,4 GHz)","bat":4000,"knob":true,"screen":false,"rgb":"per-key","fw":"QMK/VIA (Keychron Launcher)","ang":5.2,"kg":2.184,"front":20.1,"stab":{"inc":true,"brand":"Keychron (propios)","type":"screw","lube":true},"foam":["espuma absorbente","IXPE bajo switches","lámina PET","látex","espuma acústica inferior","almohadilla inferior"],"price":189.0,"cur":"€","note":"Full size 100% de aluminio con gasket, knob y tri-modo; uno de los pocos 100% premium inalámbricos con QMK/VIA. El peso de 2,184 kg es el de la versión montada.","src":["https://www.keychron.com/products/keychron-q6-max-qmk-via-wireless-custom-mechanical-keyboard"],"v":1,"px":0,"pb":"175,99 $ sin IVA → ~189 € IVA incl.","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":20.1,"a":5.2,"k":"af"},"det":"100% de aluminio CNC pulido y chorreado; knob; trasera 32.6 mm."},
-{"b":"KPrepublic","m":"BM40 RGB Hotswap (PCB ortolineal)","lay":"40","keys":47,"size":"40","mat":"abs","matN":"sin carcasa (solo PCB; carcasa Planck aparte)","fin":"n/a","col":[["PCB negro","#1d1e21"]],"mount":"tray mount (en carcasas tipo Planck)","plates":["latón","fibra de carbono"],"hs":"hotswap (tipo de pin no especificado)","leds":null,"flex":false,"conn":"cable","bat":"n/a","knob":false,"screen":false,"rgb":"per-key","fw":"QMK/VIA","ang":null,"kg":null,"front":null,"stab":{"inc":true,"brand":"BM40 2U (KPrepublic)","type":null,"lube":null},"foam":[],"price":48.0,"cur":"€","note":"OJO: KPrepublic vende el BM40 como PCB (44,90 USD; 46,90 con stab 2U), sin carcasa: RGB por tecla + 6 LEDs underglow, placa de latón o fibra de carbono aparte. Ortolineal 4x12 (47 teclas MIT); aquí se dibuja como un 40% normal.","src":["https://kprepublic.com/collections/bm40/products/bm40-rgb-40-hot-swap-custom-mechanical-keyboard-pcb-qmk-underglow-type-c-planck","https://kprepublic.com/collections/bm40","https://github.com/qmk/qmk_firmware/blob/master/keyboards/kprepublic/bm40hsrgb/readme.md"],"v":0,"px":0,"pb":"46,9 $ (KPrepublic/AliExpress, IVA incl. en UE)","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"b"},"det":"Es solo PCB ortolineal 40% (12x4) RGB hotswap; el aspecto depende de la carcasa que se elija."},
+{"b":"KPrepublic","m":"BM40 RGB Hotswap (PCB ortolineal)","lay":"40","keys":47,"size":"40","mat":"abs","matN":"sin carcasa (solo PCB; carcasa Planck aparte)","fin":"n/a","col":[["PCB negro","#1d1e21"]],"mount":"tray mount (en carcasas tipo Planck)","plates":["latón","fibra de carbono"],"hs":"hotswap (tipo de pin no especificado)","leds":null,"flex":false,"conn":"cable","bat":"n/a","knob":false,"screen":false,"rgb":"per-key","fw":"QMK/VIA","ang":null,"kg":null,"front":null,"stab":{"inc":true,"brand":"BM40 2U (KPrepublic)","type":null,"lube":null},"foam":[],"price":48.0,"cur":"€","note":"OJO: KPrepublic vende el BM40 como PCB (44,90 USD; 46,90 con stab 2U), sin carcasa: RGB por tecla + 6 LEDs underglow, placa de latón o fibra de carbono aparte. Ortolineal 4x12 (47 teclas MIT), con barra espaciadora de 2u.","src":["https://kprepublic.com/collections/bm40/products/bm40-rgb-40-hot-swap-custom-mechanical-keyboard-pcb-qmk-underglow-type-c-planck","https://kprepublic.com/collections/bm40","https://github.com/qmk/qmk_firmware/blob/master/keyboards/kprepublic/bm40hsrgb/readme.md"],"v":0,"px":0,"pb":"46,9 $ (KPrepublic/AliExpress, IVA incl. en UE)","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":"b"},"det":"Es solo PCB ortolineal 40% (12x4) RGB hotswap; el aspecto depende de la carcasa que se elija."},
 {"b":"Leobog","m":"Hi8","lay":"75+knob","keys":80,"size":"75k","mat":"alu","matN":"aluminium","fin":"aluminio anodizado","col":[["Negro","#1c1c1e"],["Morado","#6b4fa0"]],"mount":"gasket (juntas PORON)","plates":[],"hs":"5-pin","leds":"LEDs sur","flex":null,"conn":"tri-modo (cable, Bluetooth y 2,4 GHz)","bat":8000,"knob":true,"screen":false,"rgb":"per-key","fw":"software propio","ang":null,"kg":1.38,"front":null,"stab":{"inc":null,"brand":null,"type":null,"lube":null},"foam":["juntas PORON"],"price":86,"cur":"€","note":"Kit de aluminio barato con rueda y batería enorme, aunque Leobog da muy pocos datos técnicos (placa, estabilizadores y firmware sin confirmar).","src":["https://www.whatgeek.com/es/collections/keyboards-for-pc-mac/products/leobog-hi8-wireless-rgb-aluminum-diy-kit","https://keeb-finder.com/keyboards/compare/leobog-hi8-wireless-rgb-aluminum-diy-kit-vs-monka-a75-tri-mode-wireless-mechanical-keyboard-gaming-keyboard"],"v":1,"px":0,"pb":"79,99 $ en WhatGeek (sin IVA) ×0,889 +21% IVA; agotado en WhatGeek a fecha de consulta","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":0,"a":0,"scr":""},"det":"Carcasa de aluminio de 322×130×33 mm con rueda arriba a la derecha y receptor 2,4 GHz guardado en la parte trasera; sin datos fiables de badge ni peso trasero."},
 {"b":"MonsGeek","m":"M2 (QMK)","lay":"96","keys":98,"size":"98k","mat":"alu","matN":"aluminium","fin":"aluminio CNC anodizado","col":[["Negro","#1d1d1f"],["Plata","#c9cbcf"],["Morado","#7a5ca8"]],"mount":"gasket","plates":["PC","POM","FR4"],"hs":"5-pin","leds":"LEDs sur","flex":null,"conn":"cable","bat":"n/a","knob":false,"screen":false,"rgb":"per-key","fw":"QMK/VIA","ang":null,"kg":2.1,"front":null,"stab":{"inc":true,"brand":"Akko","type":"screw","lube":false},"foam":["espuma de placa","espuma de carcasa 3 mm","IXPE bajo switches","lámina aislante PET"],"price":155,"cur":"€","note":"El 1800 de aluminio más asequible con QMK/VIA, pesado y con estabilizadores de tornillo incluidos, pero solo con cable y pide Alt/Fn de 1,5u en la fila inferior.","src":["https://www.monsgeek.com/product/m2/","https://akkogear.de/en/products/monsgeek-m2-diy-kit"],"v":1,"px":1,"pb":"154,69 € IVA incl. en akkogear.de (Akko Alemania)","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"scr":""},"det":"Bloque de aluminio de 391×146×32,7 mm y unos 2,1 kg en barebone; sin peso trasero visible; PC de serie y POM/FR4 opcionales; trae teflón y cinta para mods."},
 {"b":"Qwertykeys","m":"Neo60 Core","lay":"60","keys":61,"size":"60","mat":"alu","matN":"aluminium","fin":"anodizado o pintura en spray","col":[["Negro","#1c1c1e"],["Plata","#c8cacd"],["Teal","#2f7f7f"],["Gris dorado","#9a8f74"],["Gris","#8a8d91"],["Rojo","#b32630"],["Blanco retro","#e9e4d6"],["Nebula","#3b3f6b"]],"mount":"gasket de PCB u O-ring (sin placa solo gasket)","plates":["fibra de carbono","aluminio","FR4","POM","PP"],"hs":"5-pin","leds":"sin LEDs","flex":false,"conn":"cable","bat":"n/a","knob":false,"screen":false,"rgb":"none","fw":"QMK/VIA","ang":8,"kg":1.5,"front":18.2,"stab":{"inc":true,"brand":"Qwertykeys NeoStab","type":"clip","lube":null},"foam":["lámina PE","espuma de PCB","Poron de carcasa"],"price":53,"cur":"€","note":"El 60% de aluminio unibody más barato con peso de acero, gasket y VIA; ideal como opción económica, aunque se fabrica bajo pedido (~12 semanas).","src":["https://divinikey.com/collections/keyboards/products/qwertykeys-neo60-core-keyboard","https://keeb-finder.com/keyboards/qwertykeys-neo60-core-keyboard"],"v":1,"px":0,"pb":"desde 49,50 $ en Divinikey (sin IVA) ×0,889 +21% IVA; configuraciones hasta ~70 $ (PCB tri-modo con 2×2200 mAh)","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"large","wf":"colored","t":0,"ind":"none","e":"auto","f":18.2,"a":8,"scr":""},"det":"Carcasa unibody de 292,9×108,8 mm con peso trasero de acero (pintado en negro/plata/dorado, PVD espejo o cobre); sin badge ni RGB; ANSI e ISO."},
@@ -1463,6 +1500,8 @@ function sanitize(o){
   if(!BASE_PROFILES.has(n.caseModel))n.caseModel="";
   n.themeName=String(n.themeName).slice(0,50);
   n.keyOv=cleanOv(o.keyOv);
+  // Builds guardados cuando los 60/65% dibujaban º en el sitio de Esc.
+  if(/^6[05]/.test(n.size)&&n.keyOv.grave){n.keyOv.esc=n.keyOv.esc||n.keyOv.grave;delete n.keyOv.grave}
   return n;
 }
 function cleanOv(src){
@@ -1479,25 +1518,29 @@ function isoPts(x,y,U,L,T,Rr,B){return [[L,T],[1.5*U-Rr,T],[1.5*U-Rr,2*U-B],[.25
 
 const RGB_PAL=["#ff2d55","#ff9f0a","#ffd60a","#30d158","#0ac8ff","#5e5ce6","#bf5af2","#ff2d55"],ROW_PAL=["#ffffff","#ff3b30","#ffa51f","#30d158","#0a84ff","#bf5af2"];
 function mixHex(a,b,t){const A=[0,2,4].map(i=>parseInt(hex6(a).slice(i,i+2),16)),B=[0,2,4].map(i=>parseInt(hex6(b).slice(i,i+2),16));return"#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")}
+function setBoard(keys,W,H){ // tamaño y filas reales (la columna izquierda marca la altura de cada fila)
+  KB_WH=[W,H];KB_ROWS=[...new Set(keys.filter(k=>!k.dev&&k.x<.01).map(k=>k.y))].sort((a,b)=>a-b).slice(0,ROW_PAL.length)}
+function rowAt(y){let best=0;KB_ROWS.forEach((r,i)=>{if(Math.abs(r-y)<Math.abs(KB_ROWS[best]-y)-.001)best=i});return best}
 function rgbAt(fx,fy){ // color de la luz en un punto del teclado (0..1)
   if(st.rgbMode==="solid")return"#"+hex6(st.rgbColor);
-  if(st.rgbMode==="rows")return ROW_PAL[Math.max(0,Math.min(ROW_PAL.length-1,Math.floor(fy*ROW_PAL.length)))];
+  if(st.rgbMode==="rows")return ROW_PAL[rowAt(fy*KB_WH[1]-.5)];
   const p=RGB_PAL,t=Math.max(0,Math.min(1,fx))*(p.length-1),i=Math.min(p.length-2,Math.floor(t));return mixHex(p[i],p[i+1],t-i);
 }
 function rgbCanvas(w,h){ // mapa de la luz (sirve para 2D y 3D)
   const cv=document.createElement("canvas");cv.width=w;cv.height=h;const c=cv.getContext("2d");
   if(st.rgbMode==="solid"){c.fillStyle=rgbAt(0,0);c.fillRect(0,0,w,h)}
-  else if(st.rgbMode==="rows"){const n=ROW_PAL.length;ROW_PAL.forEach((col,i)=>{c.fillStyle=col;c.fillRect(0,Math.floor(i*h/n),w,Math.ceil(h/n)+1)})}
+  else if(st.rgbMode==="rows")KB_ROWS.forEach((y,i)=>{const top=i?(KB_ROWS[i-1]+1+y)/2:0;c.fillStyle=ROW_PAL[i];c.fillRect(0,Math.floor(top/KB_WH[1]*h),w,h)})
   else{const g=c.createLinearGradient(0,0,w,0);RGB_PAL.forEach((col,i,a)=>g.addColorStop(i/(a.length-1),col));c.fillStyle=g;c.fillRect(0,0,w,h)}
   return cv;
 }
 function rgbKeyCanvas(keys,W,H,ppu){ // luz solo alrededor de cada tecla (como los LED reales), no una placa entera iluminada
   const cw=Math.round(W*ppu),ch=Math.round(H*ppu),cv=rgbCanvas(cw,ch),c=cv.getContext("2d");
+  if(st.rgbMode==="rows")for(const k of keys){if(k.dev)continue;c.fillStyle=rgbAt(0,(k.y+k.h/2)/H);c.fillRect(k.x*ppu,k.y*ppu,(k.iso?1.5:k.w)*ppu,k.h*ppu)}
   const q=5,m=document.createElement("canvas");m.width=Math.ceil(W*q);m.height=Math.ceil(H*q);const mc=m.getContext("2d");mc.fillStyle="#fff";
   for(const k of keys){if(k.dev)continue;const r=k.iso?[[k.x,k.y,1.5,1],[k.x+.25,k.y+1,1.25,1]]:[[k.x,k.y,k.w,k.h]];
     for(const [x,y,w,h] of r)mc.fillRect((x+.08)*q,(y+.08)*q,(w-.16)*q,(h-.16)*q)}
   c.globalCompositeOperation="destination-in";c.imageSmoothingEnabled=true;c.drawImage(m,0,0,cw,ch);return cv} // el escalado suaviza el borde
-let KB_WH=[15,5];
+let KB_WH=[15,5],KB_ROWS=[0,1,2,3,4];
 const PATTERNS={none:"Sin estampado",web:"Telaraña",marble:"Mármol / perla",glitch:"Glitch cyberpunk",circuit:"Circuito",stars:"Estrellas / galaxia",waves:"Olas",sakura:"Pétalos de sakura",camo:"Camuflaje",grid:"Rejilla retro",stripes:"Rayas diagonales"};
 function patCanvas(W,H,ppu){const P=st.pat;if(!P||P.id==="none")return null;const key=[P.id,P.col,W,H,ppu].join("|");if(patCanvas.k===key)return patCanvas.cv;
   const cw=Math.round(W*ppu),ch=Math.round(H*ppu),cv=document.createElement("canvas");cv.width=cw;cv.height=ch;const c=cv.getContext("2d");
@@ -1522,10 +1565,16 @@ function patCanvas(W,H,ppu){const P=st.pat;if(!P||P.id==="none")return null;cons
   else if(P.id==="grid"){c.lineWidth=Math.max(1,ppu*.03);for(let x=0;x<=cw;x+=ppu*.5){c.beginPath();c.moveTo(x,0);c.lineTo(x,ch);c.stroke()}for(let y=0;y<=ch;y+=ppu*.5){c.beginPath();c.moveTo(0,y);c.lineTo(cw,y);c.stroke()}}
   else if(P.id==="stripes"){c.lineWidth=ppu*.18;for(let x=-ch;x<cw+ch;x+=ppu*.55){c.beginPath();c.moveTo(x,ch);c.lineTo(x+ch,0);c.stroke()}}
   patCanvas.k=key;patCanvas.cv=cv;return cv}
+function readable(c,cap){ // aclara u oscurece el color del LED lo justo para que se lea sobre la tecla
+  if(contrast(c,cap)>=3)return c;
+  const to=contrast("#ffffff",cap)>=3?"#ffffff":"#101014";
+  for(let t=.1;t<1;t+=.1){const m=mixHex(c,to,t);if(contrast(m,cap)>=3)return m}
+  return to}
 function legColor(k,leg){ // leyendas retroiluminadas: con la luz encendida toman el color del LED
   if(st.legStyle!=="shine"||!st.rgb||st.view==="switches"||st.keyOv[k.id]?.metal)return leg; // la tecla metálica lleva la leyenda grabada, sin luz
   const fx=(k.x+(k.w||1)/2)/KB_WH[0],fy=(k.y+(k.h||1)/2)/KB_WH[1],c=rgbAt(fx,fy);
-  return lum(capColors(k).cap)>.6?shade(c,-.32):mixHex(c,"#ffffff",.3); // sobre keycaps claras la luz se ve como color saturado, no blanco
+  const cap=capColors(k).cap;
+  return readable(lum(cap)>.6?shade(c,-.32):mixHex(c,"#ffffff",.3),cap); // sobre keycaps claras la luz se ve como color saturado, no blanco
 }
 function gradAt(k){const g=st.grad,W=KB_WH[0],H=KB_WH[1],fx=(k.x+(k.w||1)/2)/W,fy=(k.y+(k.h||1)/2)/H;
   let t=g.dir==="v"?fy:g.dir==="d"?(fx*.7+fy*.3):g.dir==="c"?Math.min(1,Math.hypot(fx-.5,(fy-.5)*.6)*2.2):fx;t=Math.max(0,Math.min(1,t));
@@ -1597,7 +1646,7 @@ function drawFront(p,k,x,y,U,ix,iw,yTop,c){ // leyenda impresa en la cara fronta
     return
   }
   let s=L.t==="mod"?L.m:L.t==="sym"?(L.s?L.s+" "+L.b:L.b):L.t==="letter"?L.b:L.m;if(L.k)s+=" "+L.k;
-  let fs=7.2;const w=s.length*fs*.58;if(w>iw-2)fs=Math.max(5,fs*(iw-2)/w);
+  let fs=symbolLegend(s)?11:7.2;const w=s.length*fs*.58;if(w>iw-2)fs=Math.max(5,fs*(iw-2)/w);
   const t=txt(p,ix+iw/2,yb,s,fs,c,"middle",600);if(L.k||L.t==="kana")t.setAttribute("font-family",KFONT);
 }
 let CLIPN=0;
@@ -1617,6 +1666,7 @@ function drawArt2D(p,a,ix,iy,iw,ih){
 }
 function keyLegend(k){
   const ov=st.keyOv&&st.keyOv[k.id];
+  if(ov&&ov.txt==="💡")return{t:"icon",m:"bulb"};
   if(ov&&ov.txt){const t=ov.txt;return [...t].length<=3?{t:"art",m:t}:{t:"mod",m:t}}
   const L=stockLegend(k,legendFor(k.id,st.lang,st.std==="iso")),kn=st.kana!=="off"&&KANA[k.id];
   if(!L||!kn||L.t==="icon")return L;
@@ -1636,10 +1686,11 @@ function drawLegend(p,k,ix,iy,iw,ih,c){
   if(top&&(L.t==="letter"||L.t==="sym"||L.t==="mod")){ // arriba y centradas (típico de teclados gaming con LED norte)
     if(L.t==="letter")ltxt(p,cx,iy+14,L.b,13,c,"middle",600);
     else if(L.t==="sym"){if(L.s){ltxt(p,cx,iy+11,L.s,10,c,"middle");ltxt(p,cx,iy+22,L.b,10,c,"middle")}else ltxt(p,cx,iy+14,L.b,12,c,"middle")}
+    else if(symbolLegend(L.m))ltxt(p,cx,iy+14,L.m,14,c,"middle",600);
     else{let fs=8.5;const maxW=iw-pad*2,wd=L.m.length*fs*.58;if(wd>maxW)fs=Math.max(6,fs*maxW/wd);ltxt(p,cx,iy+11,L.m,fs,c,"middle")}
     alt(L.a);return}
   if(L.t==="arrow"){ltxt(p,cx,cy+5,L.m,14,c,"middle",600);return}
-  if(L.t==="art"){ltxt(p,cx,cy+7,L.m,Math.min(20,ih*.62),c,"middle",700);return}
+  if(L.t==="art"){ltxt(p,cx,cy+7,L.m,Math.min(20,ih*.62,iw*1.45/[...L.m].length),c,"middle",700);return}
   if(L.t==="letter"){
     if(ctr)ltxt(p,cx,cy+5,L.b,14,c,"middle",600);else ltxt(p,ix+pad,iy+14,L.b,13,c,"start",600);
     alt(L.a);return}
@@ -1648,6 +1699,7 @@ function drawLegend(p,k,ix,iy,iw,ih,c){
     else{if(L.s)ltxt(p,ix+pad,iy+12,L.s,11,c);ltxt(p,ix+pad,L.s?iy+ih-pad:iy+14,L.b,L.s?11:13,c)}
     alt(L.a);return}
   // modificador
+  if(symbolLegend(L.m)){ctr?ltxt(p,cx,cy+5,L.m,15,c,"middle",600):ltxt(p,ix+pad,iy+14,L.m,15,c,"start",600);return}
   let fs=9;const maxW=iw-pad*2,words=L.m.split(" ");let lines=[L.m];
   const wid=(s,f)=>s.length*f*.58;
   if(wid(L.m,fs)>maxW&&words.length>1)lines=[words[0],words.slice(1).join(" ")];
@@ -1694,8 +1746,9 @@ function drawSwitch(p,k,x,y,U){
 }
 /* pantallita y rueda */
 const SCREEN={img:store.get("keeblab-screenimg",null),el:null};
-function hasScreen(){const m=scrMode();return st.size==="75s"||st.size==="98s"||((st.size==="tkl"||st.size==="tklk")&&["fr","col","arrows"].includes(m))}
-function hasKnob(){return /k$/.test(st.size)}
+const viva=()=>st.size==="65"&&st.caseModel==="MelGeek Viva63 HE";
+function hasScreen(){const m=scrMode();return viva()||st.size==="75s"||st.size==="98s"||((st.size==="tkl"||st.size==="tklk")&&["fr","col","arrows"].includes(m))}
+function hasKnob(){return viva()||(/k$/.test(st.size)&&st.caseModel!=="MonsGeek M2 (QMK)")||(st.size==="100"&&st.caseModel==="Keychron Q6 Max (Barebone, knob)")}
 function screenImgEl(){if(!SCREEN.img)return null;if(!SCREEN.el){SCREEN.el=new Image();SCREEN.el.onload=()=>{render(true);if(K3.screenTex){drawScreen(K3.screenTex.cv);K3.screenTex.tx.needsUpdate=true;K3.dirty=true}};SCREEN.el.src=SCREEN.img}return SCREEN.el.complete&&SCREEN.el.naturalWidth?SCREEN.el:null}
 function drawScreen(cv){
   const c=cv.getContext("2d"),w=cv.width,h=cv.height,A=st.theme.accent;
@@ -1710,8 +1763,11 @@ function drawScreen(cv){
     const t=st.screen==="img"?"Sube una imagen":(st.name||"KeebLab");let fs=h*.34;c.font=`700 ${fs}px ${FONT}`;const tw=c.measureText(t).width;if(tw>w*.88){fs*=w*.88/tw;c.font=`700 ${fs}px ${FONT}`}
     c.textAlign="center";c.fillStyle=light;c.shadowColor=A;c.shadowBlur=h*.12;c.fillText(t,w/2,h*.56);c.shadowBlur=0;return}
   const d=new Date(),hh=String(d.getHours()).padStart(2,"0"),mm=String(d.getMinutes()).padStart(2,"0");
-  c.textAlign="center";c.fillStyle="#ffffff";c.font=`700 ${h*.42}px ${FONT}`;c.shadowColor=A;c.shadowBlur=h*.1;c.fillText(`${hh}:${mm}`,w/2,h*.6);c.shadowBlur=0;
-  c.font=`600 ${h*.13}px ${FONT}`;c.fillStyle=light;c.textAlign="left";c.fillText(d.toLocaleDateString(I18N.loc,{weekday:"short",day:"numeric",month:"short"}),w*.06,h*.2);
+  c.textAlign="center";c.fillStyle="#ffffff";const fit=(t,wt,size,max)=>{c.font=`${wt} ${size}px ${FONT}`;const m=c.measureText(t).width;if(m>max)c.font=`${wt} ${size*max/m}px ${FONT}`};
+  fit(`${hh}:${mm}`,700,h*.42,w*.86);c.shadowColor=A;c.shadowBlur=h*.1;c.fillText(`${hh}:${mm}`,w/2,h*.6);c.shadowBlur=0;
+  const day=d.toLocaleDateString(I18N.loc,{weekday:"short",day:"numeric",month:"short"}),narrow=w<h*1.4;c.fillStyle=light;
+  if(narrow){fit(day,600,h*.13,w*.84);c.fillText(day,w/2,h*.24);return} // sin sitio para la batería
+  fit(day,600,h*.13,w*.88-h*.34);c.textAlign="left";c.fillText(day,w*.06,h*.2);
   const bx=w*.94-h*.3,by=h*.09,bw=h*.26,bh2=h*.13;c.strokeStyle="#ffffff";c.lineWidth=Math.max(1,h*.018);c.strokeRect(bx,by,bw,bh2);c.fillStyle="#7dff9a";c.fillRect(bx+2,by+2,(bw-4)*.8,bh2-4);c.fillStyle="#ffffff";c.fillRect(bx+bw,by+bh2*.3,h*.025,bh2*.4);
 }
 function screenDataURL(wu,hu){const cv=document.createElement("canvas");cv.width=Math.round(wu*90);cv.height=Math.round(hu*90);drawScreen(cv);return cv.toDataURL("image/png")}
@@ -1743,7 +1799,7 @@ function drawDevice(p,k,x,y,U){
 }
 function renderKeyboard(){
   const svg=$("#kb");while(svg.firstChild)svg.removeChild(svg.firstChild);
-  const U=54,{keys,W,H}=buildLayout(st.size,st.std==="iso");KB_WH=[W,H];
+  const U=54,{keys,W,H}=buildLayout(st.size,st.std==="iso");setBoard(keys,W,H);
   const fl=st.floating,margins=boardMargins(st,W,H),pad=U*margins.pad,padB=U*margins.padB,padT=U*margins.padT,cw=W*U+pad*2,ch=H*U+padT+padB,sh=26;
   const wrH=st.wrist?U*1.75:0,wrG=U*.3,chT=ch+(st.wrist?wrG+wrH:0),tvTop=st.size==="98s"&&scrMode()==="top"?U*1.5:0;
   svg.setAttribute("viewBox",`-10 ${-6-tvTop} ${cw+20} ${chT+sh+6+tvTop}`);
@@ -2776,7 +2832,7 @@ function render(skipInputs,backgroundOnly=false){
   if(ev&&ev.type==="input"&&!render.inRaf)return renderSoon(skipInputs); // un solo render por fotograma mientras arrastras
   if(RS){cancelAnimationFrame(RS);RS=0;skipInputs=skipInputs&&RSskip;RSskip=true}
   let n;
-  if(st.mode==="3d"){const L=buildLayout(st.size,st.std==="iso");KB_WH=[L.W,L.H];n=keyCount(L.keys);render.kbStale=true} // el SVG está oculto: se dibuja al volver a 2D
+  if(st.mode==="3d"){const L=buildLayout(st.size,st.std==="iso");setBoard(L.keys,L.W,L.H);n=keyCount(L.keys);render.kbStale=true} // el SVG está oculto: se dibuja al volver a 2D
   else{n=renderKeyboard();render.kbStale=false}
   if(K3.cmp&&(st.mode!=="3d"||(!K3.cmp.ids?.includes("cur")&&K3.cmp.editor!==cmpEditorKey())))cmp3DExit();
   if(K3.cmp){
@@ -3258,7 +3314,7 @@ function updateCurrentPair(){
   C.editor=cmpEditorKey();cmpBanner()
 }
 function buildCompare(){
-  const C=K3.cmp,keep=st,wh=KB_WH,used=new Set(),pair=[];
+  const C=K3.cmp,keep=st,wh=KB_WH,rows=KB_ROWS,used=new Set(),pair=[];
   try{
     for(const state of [C.a,C.b]){
       st={...state,view:keep.view,bg:keep.bg};build3D();
@@ -3267,7 +3323,7 @@ function buildCompare(){
       K3.legUsed.forEach(x=>used.add(x));
       K3.scene.remove(group);K3.group=null
     }
-  }finally{st=keep;KB_WH=wh}
+  }finally{st=keep;KB_WH=wh;KB_ROWS=rows}
   K3.screenTex=null;K3.legUsed=used;K3.pair=pair;
   const P=K3.group=new THREE.Group();
   for(const [i,{group,dims:d,box}] of pair.entries()){
@@ -3443,11 +3499,11 @@ for(const c of "abcdefghijklmnopqrstuvwxyz")TS_CODE[c]="Key"+c.toUpperCase();
 const TS_KNOB=new Set(["AudioVolumeUp","AudioVolumeDown","AudioVolumeMute"]);
 const TS={on:false,size:"65",iso:true,lang:"es",keys:[],byCode:new Map(),S:{},held:new Map(),max:0,log:[],extra:new Set(),CH:40};
 function tsLabel(k){if(k.id==="knob")return["Rueda"];if(k.id==="screen")return["Pantalla"];if(k.id==="space")return["Espacio"];
-  const L=legendFor(k.id,TS.lang,TS.iso);if(!L)return[k.id];if(L.t==="sym")return L.s?[L.s,L.b]:[L.b];return[L.t==="mod"||L.t==="arrow"?L.m:L.b]}
+  const L=legendFor(k.id,TS.lang,TS.iso);if(!L)return[k.id.startsWith("extra")?"·":k.id];if(L.t==="sym")return L.s?[L.s,L.b]:[L.b];return[L.t==="mod"||L.t==="arrow"?L.m:L.b]}
 function tsName(k){const l=tsLabel(k);return l.length>1?l.join(" "):l[0]}
 function tsBuild(){
   const {keys,W,H}=buildLayout(TS.size,TS.iso);TS.keys=keys;TS.byCode=new Map();TS.S={};TS.held.clear();TS.max=0;TS.log=[];TS.extra.clear();
-  keys.forEach(k=>{TS.S[k.id]={n:0,ch:0,last:0,up:0,nd:k.id==="fn"||k.id==="screen"};const c=TS_CODE[k.id];if(c){if(!TS.byCode.has(c))TS.byCode.set(c,[]);TS.byCode.get(c).push(k.id)}});
+  keys.forEach(k=>{TS.S[k.id]={n:0,ch:0,last:0,up:0,nd:k.id==="fn"||k.id==="screen"||k.id.startsWith("extra")};const c=TS_CODE[k.id];if(c){if(!TS.byCode.has(c))TS.byCode.set(c,[]);TS.byCode.get(c).push(k.id)}});
   const U=54,P=10,svg=$("#tsKb");svg.setAttribute("viewBox",`0 0 ${W*U+2*P} ${H*U+2*P}`);svg.textContent="";
   const NS="http://www.w3.org/2000/svg",mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const q in a)e.setAttribute(q,a[q]);p.appendChild(e);return e};
   const df=mk("defs",{},svg),pt=mk("pattern",{id:"tsHatch",width:6,height:6,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},df);mk("rect",{width:6,height:6,fill:"#1d1a28"},pt);mk("rect",{width:3,height:6,fill:"#29253a"},pt);
@@ -3600,8 +3656,8 @@ function mobInit(){
     };
     h.onlostpointercapture=()=>{drag=null}
   }
-  $("#hint3d").textContent=COARSE.matches?(I18N.lang==="en"?"Pinch to zoom · Double tap for detail":"Pellizca para acercar · Doble toque para ver el detalle"):(I18N.lang==="en"?"Drag to orbit · Scroll over a part or double-click to zoom":"Arrastra para girar · Rueda o doble clic sobre una pieza para acercar");
-  [MOBQ,COARSE].forEach(q=>q.addEventListener?q.addEventListener("change",applyMob):q.addListener(applyMob));
+  const hint=()=>{$("#hint3d").textContent=COARSE.matches||isMobile()?(I18N.lang==="en"?"Pinch to zoom · Double tap for detail":"Pellizca para acercar · Doble toque para ver el detalle"):(I18N.lang==="en"?"Drag to orbit · Scroll over a part or double-click to zoom":"Arrastra para girar · Rueda o doble clic sobre una pieza para acercar")};
+  hint();[MOBQ,COARSE].forEach(q=>q.addEventListener?q.addEventListener("change",()=>{hint();applyMob()}):q.addListener(applyMob));
   window.addEventListener("orientationchange",()=>setTimeout(applyMob,200));
   applyMob()}
 

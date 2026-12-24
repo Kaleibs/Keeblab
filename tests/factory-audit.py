@@ -73,11 +73,44 @@ with sync_playwright() as pw:
         ["Attack Shark","X85",81,k=>k.some(x=>x.id==="end")&&!k.some(x=>x.id==="ralt")],
         ["Yunzii","B75 Pro",82,k=>k.some(x=>x.id==="end")&&!k.some(x=>x.id==="prtsc")],
         ["Yunzii","AL68",66,k=>k.some(x=>x.id==="esc")&&!k.some(x=>x.id==="grave")],
+        ["MelGeek","Viva63 HE",64,k=>k.some(x=>x.id==="up")&&k.some(x=>x.id==="knob")&&k.some(x=>x.id==="screen")],
+        ["8BitDo","Retro 108",108,k=>k.some(x=>x.id==="extra4")],
       ]){
         const s=presetState(idx(brand,name),0,DEFAULT);
         const {keys}=buildLayout(s.size,false,s);
         if(keyCount(keys)!==expected||!checks(keys))throw Error(name+" factory layout")
       }
+      for(const [name,expected,check] of [
+        ["Zuoya GMK81",81,k=>k.some(x=>x.id==="knob")],
+        ["MonsGeek M2 (QMK)",98,k=>!k.some(x=>x.id==="knob")],
+        ["MonsGeek M5W",108,k=>k.some(x=>x.id==="extra4")],
+        ["Keychron Q6 Max (Barebone, knob)",108,k=>k.find(x=>x.id==="knob").x<k.find(x=>x.id==="prtsc").x],
+        ["Keychron Q3 Pro (Barebone)",87,k=>k.find(x=>x.id==="knob").x<k.find(x=>x.id==="prtsc").x],
+        ["KPrepublic BM40 RGB Hotswap (PCB ortolineal)",47,k=>k.every(x=>x.w===1||x.id==="space")],
+        ["Leobog Hi75",81,()=>true],["Leobog Hi8",80,()=>true],
+      ]){
+        const s=kitState(KITS.findIndex(k=>k.b+" "+k.m===name),{...DEFAULT,std:"ansi"});
+        const {keys}=buildLayout(s.size,false,s);
+        if(keyCount(keys)!==expected||!check(keys))throw Error(name+" kit layout "+keyCount(keys))
+      }
+      // Every board starts with Esc, stays inside its plate and has readable backlit legends.
+      const boards=PRESETS.flatMap(([b,n,c],i)=>(c.vars?.length?c.vars:[null]).map((_,v)=>presetState(i,v,DEFAULT)))
+        .concat(KITS.map((_,i)=>kitState(i,DEFAULT)));
+      for(const s of boards)for(const iso of [false,true]){
+        const {keys,W,H}=buildLayout(s.size,iso,s),ids=keys.map(k=>k.id);
+        if(!ids.includes("esc")||(/^6[05]/.test(s.size)&&ids.includes("grave")))throw Error("Esc: "+s.name);
+        if(keys.some(k=>k.x<-.01||k.y<-.01||k.x+k.w>W+.01||k.y+k.h>H+.01))throw Error("Bounds: "+s.name);
+        withSt(s,()=>{setBoard(keys,W,H);
+          for(const k of keys){if(k.dev)continue;const {cap,leg}=capColors(k),c=legColor(k,leg);
+            if(c!==leg&&contrast(c,cap)<2.99)throw Error("Legend: "+s.name+" "+k.id)}})
+      }
+      // Fixed row lighting gives one colour to each physical row.
+      const asta=presetState(idx("Trust","GXT 865 Asta"),0,DEFAULT);
+      withSt(asta,()=>{const {keys,W,H}=buildLayout(asta.size,false);setBoard(keys,W,H);
+        ["esc","grave","tab","caps","lshift","lctrl"].forEach((id,i)=>{const k=keys.find(k=>k.id===id);
+          if(rgbAt(0,(k.y+.5)/H)!==ROW_PAL[i])throw Error("Row light "+id)})});
+      const old=sanitize({size:"65",keyOv:{grave:{cap:"#112233",leg:"#ffffff"}}});
+      if(old.keyOv.esc?.cap!=="#112233"||old.keyOv.grave)throw Error("Esc override migration");
       return {models:PRESETS.length,variants:inventory.length,firstPartyModels:FACTORY_VARIANT_REFS.size,inventory}
     }""")
     assert not errors, errors
