@@ -154,7 +154,7 @@ function iconMesh(name,size,col){
   m.scale.set(size,1,size);return m
 }
 function buildButton(g,k,w,d,y=0){
-  const col=k.col||(lum(st.caseColor)>.55?"#33353a":"#1b1c20"),r=k.round?Math.min(w,d)/2:Math.min(w,d)*.24,m=k.mat==="metal"?controlMetal(col,.34):controlPlastic(col,.4);
+  const col=buttonColor(k),r=k.round?Math.min(w,d)/2:Math.min(w,d)*.24,m=k.mat==="metal"?controlMetal(col,.34):controlPlastic(col,.4);
   const b=.022,h=k.rise||.075,A=cutPath(0,0,w,d,r),B=cutPath(0,0,w-2*b,d-2*b,Math.max(.01,r-b));
   controlPart(g,new THREE.ShapeGeometry(capShape(B),1).rotateX(-Math.PI/2),m,0,y+h,0);
   controlPart(g,bandGeometry(B,y+h,A,y+h-b),m);controlPart(g,bandGeometry(A,y+h-b,A,y-.08),m);
@@ -225,6 +225,10 @@ function mountControls(deck,d){
       }
     }
     deckTile(box,Object.fromEntries([..."LRTB"].map(s=>[s,t.out[s]||t.join[s]])),holes,well+bvt-.002,mat,root)
+  }
+  for(const k of keys)if(k.id==="stick"){ // palanca de puntero, a la altura de los capuchones
+    const own=new THREE.Group(),m=controlPlastic("#17181b",.75);own.position.set(X(k.x+k.w/2),0,Z(k.y+k.h/2));own.name="control-stick";root.add(own);
+    controlPart(own,new THREE.CylinderGeometry(.06,.07,.5,20),m,0,.2,0);controlPart(own,new THREE.CylinderGeometry(k.w*.42,k.w*.46,.09,28),m,0,.47,0)
   }
   for(const k of keys)if(k.dev&&k.margin){ // rodillo montado en el marco superior (BlackWidow V4 75%)
     const s=knobStyle(k),own=new THREE.Group(),w=k.w*.76,z=k.y-Math.min(.265,padT*.47);

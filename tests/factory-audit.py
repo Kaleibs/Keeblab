@@ -80,6 +80,19 @@ with sync_playwright() as pw:
         ["Gamakay","LK75",83,k=>at(k,"knob").w>=2],
         ["MelGeek","Viva63 HE",64,k=>k.some(x=>x.id==="up")&&k.some(x=>x.id==="knob")&&k.some(x=>x.id==="screen")],
         ["8BitDo","Retro 108",108,k=>k.some(x=>x.id==="extra4")],
+        ["Wobkey","Crush 80",88,k=>has(k,"f13")&&has(k,"leds")],
+        ["Lemokey","L3",91,k=>at(k,"knob").x<1&&has(k,"extra4")],
+        ["Lemokey","P1 Pro",81,k=>has(k,"knob")],
+        ["Keychron","Q3 HE",87,k=>at(k,"knob").x<at(k,"prtsc").x],
+        ["Keychron","Q65 Max",72,k=>at(k,"knob").x<1&&has(k,"macro4")],
+        ["NuPhy","Air60 V2",64,k=>at(k,"lshift").w===2&&has(k,"up")],
+        ["Lofree","Block 98",98,k=>k.filter(x=>x.id==="knob").length===2],
+        ["HHKB","Professional HYBRID Type-S",60,k=>at(k,"lctrl").y===2&&at(k,"grave").x===14&&!has(k,"caps")],
+        ["HHKB","Studio",60,k=>has(k,"stick")&&k.filter(x=>x.id==="btn").length===3],
+        ["Epomaker","TH40",44,k=>has(k,"space2")&&!has(k,"esc")],
+        ["Royal Kludge","S98",98,k=>has(k,"screen")&&has(k,"knob")],
+        ["AULA","F99",99,k=>at(k,"kp0").w===1],
+        ["Luminkey","Luminkey75 V2",81,k=>has(k,"knob")],
       ]){
         const s=presetState(idx(brand,name),0,DEFAULT);
         const {keys}=buildLayout(s.size,false,s);
@@ -99,6 +112,12 @@ with sync_playwright() as pw:
         ["Keychron Q6 Max (Barebone, knob)",108,k=>k.find(x=>x.id==="knob").x<k.find(x=>x.id==="prtsc").x],
         ["Keychron Q3 Pro (Barebone)",87,k=>k.find(x=>x.id==="knob").x<k.find(x=>x.id==="prtsc").x],
         ["KPrepublic BM40 RGB Hotswap (PCB ortolineal)",47,k=>k.every(x=>x.w===1||x.id==="space")],
+        ["KBDfans Athena75",80,k=>has(k,"screen")&&has(k,"btn")],
+        ["KBDfans Agar",60,k=>at(k,"lctrl").y===2],
+        ["MM Studio Class65 V3",71,k=>at(k,"f5").y===4&&at(k,"f5").x===0],
+        ["Qwertykeys Neo98",101,k=>at(k,"kp0").w===2&&has(k,"f13")],
+        ["Qwertykeys Neo70",71,k=>has(k,"ins")&&!has(k,"f1")],
+        ["CannonKeys Satisfaction75 R2",81,k=>at(k,"knob").y>at(k,"screen").y],
         ["Leobog Hi75",81,()=>true],["Leobog Hi8",80,()=>true],
       ]){
         const s=kitState(KITS.findIndex(k=>k.b+" "+k.m===name),{...DEFAULT,std:"ansi"});
@@ -110,7 +129,9 @@ with sync_playwright() as pw:
         .concat(KITS.map((_,i)=>kitState(i,DEFAULT)));
       for(const s of boards)for(const iso of [false,true]){
         const {keys,W,H}=buildLayout(s.size,iso,s),ids=keys.map(k=>k.id);
-        if(!ids.includes("esc")||(/^6[05]/.test(s.size)&&ids.includes("grave")))throw Error("Esc: "+s.name);
+        // The TH40 has no Esc key; HHKB layouts keep grave in the top right corner.
+        const grave=keys.find(k=>k.id==="grave");
+        if(ids.includes("esc")===(s.caseModel==="Epomaker TH40")||(/^6[05]/.test(s.size)&&grave&&grave.x<1))throw Error("Esc: "+s.name);
         if(keys.some(k=>k.x<-.01||k.y<-.01||k.x+k.w>W+.01||k.y+k.h>H+.01))throw Error("Bounds: "+s.name);
         const flat=keys.filter(k=>!k.on&&!k.iso&&!k.margin);
         for(const a of flat)for(const b of flat)if(a!==b&&(a.dev||b.dev)&&a.x+a.w>b.x+.01&&b.x+b.w>a.x+.01&&a.y+a.h>b.y+.01&&b.y+b.h>a.y+.01)
