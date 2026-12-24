@@ -411,11 +411,11 @@ html.mob aside{transition:transform .6s var(--e-out-expo),visibility .6s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 /* dónde comprar */
 .buy{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
-.buy summary{cursor:pointer;display:flex;align-items:baseline;gap:10px;list-style:none;user-select:none}
-.buy summary::-webkit-details-marker{display:none}
-.buy summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(-45deg);transition:transform .35s cubic-bezier(.22,1,.36,1);align-self:center}
-.buy[open] summary::before{transform:rotate(45deg)}
-.buy summary small{color:var(--mut);font-size:11px}
+.buy>summary{cursor:pointer;display:flex;align-items:baseline;gap:10px;list-style:none;user-select:none}
+.buy>summary::-webkit-details-marker{display:none}
+.buy>summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(-45deg);transition:transform .35s cubic-bezier(.22,1,.36,1);align-self:center}
+.buy[open]>summary::before{transform:rotate(45deg)}
+.buy>summary small{color:var(--mut);font-size:11px}
 .buyrows{display:grid;gap:6px;margin-top:10px}
 .buyr{display:grid;grid-template-columns:78px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:9px;background:color-mix(in srgb,var(--line) 35%,transparent)}
 .buyr small{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:1px}
@@ -427,6 +427,25 @@ html.mob aside{transition:transform .6s var(--e-out-expo),visibility .6s}
 .buyb.ali:hover{background:#e62e04;border-color:#e62e04;color:#fff}
 .buyl.sm{margin-top:6px}.buyl.sm .buyb{font-size:11px;padding:3px 8px}
 .buyk{margin-top:8px;font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}.buyk .buyl.sm{margin-top:0}
+/* configurar: driver, configurador web o VIA + JSON (paneles de marcas y kits, y ficha) */
+.drv{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px}
+.cfg>summary{flex-wrap:wrap}.cfg>summary>span:not(.tag){color:var(--mut);font-size:11px}
+.buy .drv{margin-top:10px;padding-top:0;border-top:0}
+.drvh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}.drvh>b{font-size:14px}.drvh>span:not(.tag){color:var(--mut)}
+.drvn{margin:6px 0 0;line-height:1.45}
+.drvl{display:grid;gap:6px;margin-top:9px}
+.buy .drvl{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.kitcard a.drvb,.drvb{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--line) 30%,transparent);color:var(--txt);text-decoration:none;transition:border-color .15s,background .15s}
+.drvb:hover{border-color:var(--acc);background:var(--sel)}
+.drvb:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.drvb .ico{flex:none;margin:0;color:var(--mut)}.drvb.web .ico{color:var(--acc)}
+.drvb>span:not(.tag){flex:1;min-width:0}.drvb b{display:block;font-weight:600;line-height:1.3}
+.drvb small{display:block;color:var(--mut);font-size:11.5px;overflow-wrap:anywhere}
+.drvb.other{border-style:dashed;background:none}.drvb.other b{color:var(--mut)}
+.drvhow{margin-top:9px}.drvhow summary{cursor:pointer;color:var(--mut)}.drvhow summary:hover{color:var(--txt)}
+.drvhow ol{margin:6px 0 0;padding-left:20px}.drvhow li{margin:3px 0}
+.drvf{margin:9px 0 0;color:var(--mut);font-size:11.5px;line-height:1.45}
+html.mob .drvb{min-height:44px}
 html.mob .buyr{grid-template-columns:1fr auto}html.mob .buyr small{grid-column:1/-1}
 /* personalizador de colores */
 .cpPrev{display:grid;gap:4px;padding:10px;border-radius:12px;background:linear-gradient(180deg,#1b1825,#0f0d16);border:1px solid var(--line);margin-bottom:10px}
