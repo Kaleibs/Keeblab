@@ -88,7 +88,7 @@ La interfaz funciona en móvil y escritorio. Usa **ES / EN** o añade `?lang=es`
 - **Configurar cada teclado**: los 118 teclados de serie y los 52 kits llevan un bloque «Configurar» con su configurador web, el driver o VIA con su archivo JSON, por versión y distribución (ISO/ANSI). Son enlaces a las páginas de los fabricantes que solo se abren al pulsarlos; si un modelo no lleva software o no se ha podido confirmar, se dice. Los datos están en `src/drivers.js`.
 - **Precios en euros** (nov. 2026, IVA incluido, tiendas de España/UE; "~" = estimado por serie): precio por switch y por el total que necesita el layout, teclados de marca, kits y juegos de stabs. La ficha calcula el **precio aproximado del build sin keycaps** (kit + switches + stabs si el kit no los trae, o el precio del teclado de serie).
 - **Modelos de stabs** con precio medio: Durock V2, TX AP (screw-in y clip-in), C³ Equalz V3, Owlab V3, WS V3.1, Gateron Ink, GMK, Zeal V2, Akko, Cherry clip-in y plate-mount, Everglide Panda V3, Gateron plate-mount V2.
-- **Pantallas en su sitio**: debajo de la rueda (Yunzii AL80), del tamaño de una tecla junto a las flechas (Ajazz AK820 Pro), rueda + pantalla (ROG Azoth), del tamaño de una tecla (AULA F75 Max), tele aparte encima (Epomaker RT100), TKL con pantalla (Apex Pro TKL, GMK87, QK80 MK2…).
+- **Pantallas en su sitio**: vertical en la columna derecha (Yunzii AL80, Chilkey ND75), del tamaño de una tecla junto a las flechas (Ajazz AK820 Pro), rueda + pantalla (ROG Azoth), del tamaño de una tecla (AULA F75 Max), tele aparte encima (Epomaker RT100), TKL con pantalla (Apex Pro TKL, GMK87, QK80 MK2…). Pantallas, ruedas, rodillos, botones, matrices de puntos y franjas táctiles van empotrados en la carcasa y siguen la forma y el acabado de cada modelo ([fuentes y dudas](docs/controles.md)).
 - **Interfaz para móvil**: se activa sola en móviles (pantalla estrecha o táctil pequeña, también en horizontal). Barra inferior con Marcas, Kits, Teclado, Carcasa, Switches, Keycaps y Artisans; cada una abre un panel deslizable desde abajo (se cierra con × o deslizando hacia abajo) y el teclado queda a la vista arriba para ver los cambios al momento y pintar teclas con el dedo.
 - **Resolución.** En Estudio el visor puede llegar a 2,75× y el renderizado para PNG a unos 24 Mpx, según la GPU y el tamaño de la ventana.
 - **Detalles realistas** (Carcasa → Detalles realistas): placa/badge (posición, acabado y texto propio), puerto USB-C, interruptores traseros, peso trasero (barra, placa, placa grande o cristal; espejo, cepillado, PVD o del color de la carcasa), LEDs de estado, bordes, altura frontal y ángulo reales. Los teclados de marca y los kits los cargan cuando están documentados. Los logos de marca no se reproducen.
@@ -164,6 +164,8 @@ Qué hace el nginx del compose:
 src/index.html     estructura de la página (marcas /*@...*/ donde se inyecta el resto)
 src/styles.css     estilos
 src/geometry.js    geometría y materiales de carga bajo demanda
+src/controls.js    pantallas, ruedas y botones de cada modelo, y su dibujo 2D
+src/controls3d.js  esas mismas piezas en 3D
 src/mechanics.js   switches, estabilizadores y cámara de detalle
 src/studio.js      materiales, iluminación y controles del visor
 src/viewer.js      cámara, zoom e iluminación

@@ -4,7 +4,7 @@ Valores del configurador al cargar cada combinación con la configuración prede
 
 | Modelo | Variante | Perfil | Material | Leyenda | Letras | Mods | Acento | Impresión | Layout | Teclas | Ancho | Fondo | Carcasa | Fuente |
 |---|---|---|---|---|---|---|---|---|---|---:|---:|---:|---|---|
-| Yunzii AL80 | Silver de serie | Cherry | PBT | corner | #f1f1f1 | #b9bcc0 | #b9bcc0 | print | ansi | 80 | 314.4 | 137.7 | Cotas | [Ficha](https://www.yunzii.com/products/yunzii-al80-qmk-via-aluminum-lcd-mechanical-keyboard) |
+| Yunzii AL80 | Silver de serie | Cherry | PBT | corner | #f1f1f1 | #b9bcc0 | #b9bcc0 | print | ansi | 79 | 314.4 | 137.7 | Cotas | [Ficha](https://www.yunzii.com/products/yunzii-al80-qmk-via-aluminum-lcd-mechanical-keyboard) |
 | Yunzii B75 Pro | Gris de serie | Cherry | PBT | corner | #e3e3e0 | #9a9c9f | #9a9c9f | print | ansi | 82 | 334.4 | 143.6 | Cotas | [Ficha](https://www.yunzii.com/products/yunzii-b75-pro-mechanical-keyboard) |
 | Glorious GMMK Pro | Black Slate prebuilt (keycaps blancas) | Cherry | PBT | corner | #f1f1f1 | #f1f1f1 | #f1f1f1 | print | ansi | 82 | 332.0 | 134.8 | Cotas | [Ficha](https://www.gloriousgaming.com/pages/guide-gmmkpro) |
 | Glorious GMMK 2 65% | Negro de serie | OEM | ABS | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 67 | 313.0 | 105.0 | Cotas | [Ficha](https://www.gloriousgaming.com/en-eu/pages/guide-gmmk2-65) |
@@ -54,7 +54,7 @@ Valores del configurador al cargar cada combinación con la configuración prede
 | Gamakay TK75 Pro | Blanco | Cherry | PBT | corner | #f3f3f1 | #c9b8e8 | #8fb3e3 | print | ansi | 81 | 318.0 | 140.0 | Cotas | [Ficha](https://www.youtube.com/watch?v=zm90bIdtX6g) |
 | Gamakay TK75 Pro | Negro | Cherry | PBT | corner | #2b2c30 | #1c1d20 | #8a8d93 | print | ansi | 81 | 318.0 | 140.0 | Cotas | [Ficha](https://www.youtube.com/watch?v=zm90bIdtX6g) |
 | Gamakay TK75 Pro | Rosa | Cherry | PBT | corner | #fbf4f5 | #f2c4cf | #e58aa4 | print | ansi | 81 | 318.0 | 140.0 | Cotas | [Ficha](https://www.youtube.com/watch?v=zm90bIdtX6g) |
-| Gamakay LK75 | Espacial de serie (aprox.) | MDA | PBT | corner | #2a2d3a | #454b62 | #e8743b | print | ansi | 83 | 327.3 | 143.8 | Plantilla | — |
+| Gamakay LK75 | Espacial de serie (aprox.) | MDA | PBT | corner | #2a2d3a | #454b62 | #e8743b | print | ansi | 83 | 352.0 | 148.6 | Plantilla | — |
 | Royal Kludge R75 | Blue | MDA | PBT | corner | #f1f0ec | #5c7aa6 | #3d4f6e | print | ansi | 81 | 323.1 | 142.0 | Cotas | [Ficha](https://rkgamingstore.com/collections/75-keyboards/products/r75-75-wired-gaming-keyboard) |
 | Royal Kludge R75 | Clay Green | MDA | PBT | corner | #f1f0ec | #9fae96 | #4d5c46 | print | ansi | 81 | 323.1 | 142.0 | Cotas | [Ficha](https://rkgamingstore.com/collections/75-keyboards/products/r75-75-wired-gaming-keyboard) |
 | AULA F75 Max | Negro side-printed | Cherry | PBT | front | #8a8c90 | #3a3b3f | #3a3b3f | shine | ansi | 80 | 327.7 | 143.2 | Cotas | [Ficha](https://www.aulastar.com/uploads/soft/20250611/1-250611111S4c8.pdf#page=3) |
@@ -65,7 +65,7 @@ Valores del configurador al cargar cada combinación con la configuración prede
 | Royal Kludge RK84 | Blanco de serie | OEM | ABS | corner | #eeeeec | #eeeeec | #eeeeec | shine | ansi | 84 | 315.0 | 125.0 | Cotas | [Ficha](https://rkgamingstore.com/collections/rk84/products/rk84-wired-mechanical-keyboard) |
 | Logitech G PRO X 60 | Negro de serie | OEM | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 61 | 290.0 | 103.0 | Cotas | [Ficha](https://support.logi.com/hc/en-ca/articles/21908428998935-Specification-Logitech-G-PRO-X-60-Lightspeed-Gaming-Keyboard-Tactile) |
 | Corsair K100 RGB | Negro de serie | OEM | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 104 | 470.0 | 166.0 | Cotas | [Ficha](https://fichastecnicas.pchmayoreo.com/840006621935-C.pdf#page=3) |
-| Razer Huntsman V3 Pro TKL | Negro de serie | OEM | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 86 | 363.0 | 139.0 | Cotas | [Ficha](https://dl.razerzone.com/master-guides/RazerSynapse3/HUNTSMANV3PROTENKEYLESS-00000679-es.pdf#page=7) |
+| Razer Huntsman V3 Pro TKL | Negro de serie | OEM | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 84 | 363.0 | 139.0 | Cotas | [Ficha](https://dl.razerzone.com/master-guides/RazerSynapse3/HUNTSMANV3PROTENKEYLESS-00000679-es.pdf#page=7) |
 | Glorious GMMK 3 Pro 75% | Negro de serie | OEM | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 80 | 338.0 | 152.0 | Cotas | [Ficha](https://www.gloriousgaming.com/en-eu/pages/guide-gmmk-3-pro) |
 | Leopold FC900R | Negro de serie | Cherry | PBT | corner | #1d1e21 | #1d1e21 | #1d1e21 | print | ansi | 104 | 440.0 | 140.0 | Cotas | [Ficha](https://watchmono.com/blog-entry-4841.html) |
 | Leopold FC750R | Negro de serie | Cherry | PBT | corner | #1d1e21 | #1d1e21 | #1d1e21 | print | ansi | 87 | 360.0 | 140.0 | Cotas | [Ficha](https://leopold-keyboard.com/) |
@@ -125,7 +125,7 @@ Valores del configurador al cargar cada combinación con la configuración prede
 | MonsGeek M3 V5 HE | Black Transparent de serie | Cherry | JEL | top | #2b2c30 | #2b2c30 | #2b2c30 | print | ansi | 87 | 366.0 | 146.0 | Cotas | [Ficha](https://www.thockking.com/collections/all/products/monsgeek-m3-v5-he-80-mechanical-keyboard) |
 | Glorious GMMK 3 HE 75% | Negro de serie | Cherry | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 80 | 338.0 | 152.0 | Cotas | [Ficha](https://www.gloriousgaming.com/en-eu/pages/guide-gmmk3-he) |
 | Glorious GMMK 3 Pro HE 75% | Plata de serie | Cherry | PBT | top | #e9e9ea | #9da1a8 | #2b2c30 | shine | ansi | 80 | 338.0 | 152.0 | Cotas | [Ficha](https://www.gloriousgaming.com/pages/guide-gmmk3-pro-he) |
-| Qwertykeys QK100 Mk2 | Retro de serie | Cherry | PBT | corner | #ece6d6 | #9da1a8 | #c8433d | print | ansi | 95 | 415.1 | 130.8 | Cotas | [Ficha](https://monacokeys.de/en/products/qk100-mk2-prebuilt-fullsize-mechanical-aluminium-keyboard) |
+| Qwertykeys QK100 Mk2 | Retro de serie | Cherry | PBT | corner | #ece6d6 | #9da1a8 | #c8433d | print | ansi | 100 | 415.1 | 130.8 | Cotas | [Ficha](https://monacokeys.de/en/products/qk100-mk2-prebuilt-fullsize-mechanical-aluminium-keyboard) |
 | Qwertykeys Neo75 | Negro de serie | Cherry | ABS | corner | #1d1e21 | #1d1e21 | #1d1e21 | print | ansi | 81 | 317.4 | 133.8 | Cotas | [Ficha](https://www.qwertykeys.com/collections/70-75-keyboard/products/neo75-custom-mechanical-keyboard) |
 | Wobkey Rainy 75 Standard | Blanco y gris de serie | Cherry | PBT | corner | #ecebe6 | #9da1a8 | #2b2c30 | print | ansi | 81 | 317.5 | 139.7 | Modelo previo | [Ficha](https://wiki.wobkey.com/en/Products/Rainy-75/Specs) |
 | Wobkey Rainy 75 Pro | Negro de serie | Cherry | PBT | corner | #1d1e21 | #1d1e21 | #1d1e21 | print | ansi | 81 | 317.5 | 139.7 | Modelo previo | [Ficha](https://wiki.wobkey.com/en/Products/Rainy-75/Specs) |
@@ -140,7 +140,7 @@ Valores del configurador al cargar cada combinación con la configuración prede
 | Redragon PENUMBRA K687 HE | Stock | OEM | PBT | top | #353943 | #202125 | #a82835 | shine | ansi | 81 | 334.0 | 140.0 | Modelo previo | [Ficha](https://redragonshop.com/products/penumbra-k687-he) |
 | Redragon NOVA K709 HE | Stock | OEM | POM | top | #373940 | #191b20 | #a52e37 | shine | ansi | 68 | 336.0 | 119.1 | Modelo previo | [Ficha](https://redragonshop.com/products/nova-k709-he-rapid-trigger-gaming-keyboard) |
 | Razer BlackWidow V4 Tenkeyless HyperSpeed | Stock | OEM | ABS | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 87 | 367.7 | 146.1 | Modelo previo | [Ficha](https://www.razer.com/es-es/gaming-keyboards/razer-blackwidow-v4-tenkeyless-hyperspeed) |
-| Razer Huntsman V3 Pro Low-profile TKL 8KHz | Stock | Low profile | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 86 | 357.0 | 133.9 | Modelo previo | [Ficha](https://www.razer.com/newsroom/product-news/huntsman-v3-pro-low-profile-tenkeyless-8khz) |
+| Razer Huntsman V3 Pro Low-profile TKL 8KHz | Stock | Low profile | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 84 | 357.0 | 133.9 | Modelo previo | [Ficha](https://www.razer.com/newsroom/product-news/huntsman-v3-pro-low-profile-tenkeyless-8khz) |
 | Logitech PRO X2 RAPID | Stock | OEM | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 84 | 363.2 | 143.0 | Modelo previo | [Ficha](https://support.logi.com/hc/es/articles/42543842856855-Specification-PRO-X2-RAPID) |
 | Logitech G515 RAPID TKL | Stock | Low profile | PBT | top | #1d1e21 | #1d1e21 | #1d1e21 | shine | ansi | 87 | 354.8 | 146.0 | Modelo previo | [Ficha](https://support.logi.com/hc/es/articles/33771224804375-Especificaciones-de-G515-RAPID) |
 | Yunzii AL75 Pro | Stock | Cherry | PBT | corner | #e6e9f1 | #778395 | #465774 | print | ansi | 80 | 314.5 | 137.7 | Modelo previo | [Ficha](https://www.yunzii.com/products/yunzii-al75-pro-cnc-aluminum-wireless-mechanical-keyboard) |

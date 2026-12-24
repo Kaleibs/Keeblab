@@ -44,7 +44,7 @@ function addBoards(){
   add("Logitech","PRO X2 RAPID",{
     size:"tklk",keys:84,price:230,look:{scr:"col",e:"chamfer",t:2},sw:stock("Gateron","KS20 · PRO X2 RAPID","HE",4,30),ks:"logi",
     keyOv:{esc:{cap:"#c4c7cc",leg:"#202226",txt:"G",metal:1,stock:1}},
-    info:t("Esc de aluminio con la G; pantalla OLED y rodillo en la columna derecha (el rodillo se representa con el control giratorio del editor).","Aluminium Esc with the G; OLED display and roller in the right-hand column (the editor approximates the roller with a dial).")
+    info:t("Esc de aluminio con la G; pantalla OLED y rodillo en la columna derecha.","Aluminium Esc with the G; OLED display and roller in the right-hand column.")
   },"label flip",["alu","top",3,1],{w:363.2,d:143.01,h:38.29,g:1075,hs:"he",poll:8000,soft:"G HUB",
     src:["https://support.logi.com/hc/es/articles/42543842856855-Specification-PRO-X2-RAPID","https://www.logitechg.com/en-eu/shop/p/pro-x2-rapid.920-014083"]},["E0m7X0uPVgo",t("Reseña","Review")]);
   add("Logitech","G515 RAPID TKL",{
