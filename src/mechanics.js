@@ -199,6 +199,7 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
     const add=(g,m,y,z=0,mv=0)=>inst(g,m,[[0,y,z]],!m.transparent,mv);
     if(sw&&mode==="full"){add(hole,dark,.003);K3.swInst.pop()}
     if(!detailed){
+      shell.roughness=.85; // casi tapado por la tecla: sin esto, una esquina del chaflán destella en blanco
       add(part("covered",.714,.714,.252),shell,0);
       add(part("post",.22,.215,.2),stem,.25,0,1);
       return

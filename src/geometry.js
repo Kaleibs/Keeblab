@@ -517,7 +517,7 @@ function typewriterRest(deck,cw,cd,padT,a,cmat){
   for(let i=0;i<5;i++)part(new THREE.CylinderGeometry(.045,.045,.02,8),dark,cw/2-2.9+i*.26,.585,1.08)
 }
 function buildModel(){
-  sculptLeft=250;try{return assembleModel()}finally{sculptLeft=Infinity}
+  sculptNow=false;try{return assembleModel()}finally{sculptNow=true}
 }
 function assembleModel(){
   if(!K3.ok)return;

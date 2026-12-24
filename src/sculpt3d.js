@@ -57,10 +57,10 @@ function sprinkle({dots,c},out){
 
 // Redes de superficie sobre una rejilla dispersa: primero se localizan los bloques que toca la superficie
 // y solo ahí se afina. out recibe posiciones, normales, color e índices.
-function carve(part,whole,reach,depth,fine,out){
+function* carve(part,whole,reach,depth,fine,out){
   const f=part.d,B=.05,nx=Math.ceil(2*reach/B),ny=Math.ceil(1.25/B),nz=Math.ceil(2*depth/B),ox=-nx*B/2,oy=-.2,oz=-nz*B/2,live=[];
   let x0=1e9,x1=-1,y0=1e9,y1=-1,z0=1e9,z1=-1;
-  for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+  for(let k=0;k<nz;k++,yield)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
     if(abs(f(ox+(i+.5)*B,oy+(j+.5)*B,oz+(k+.5)*B))>B*1.05)continue;
     live.push(i,j,k);x0=min(x0,i);x1=max(x1,i);y0=min(y0,j);y1=max(y1,j);z0=min(z0,k);z1=max(z1,k)
   }
@@ -69,11 +69,11 @@ function carve(part,whole,reach,depth,fine,out){
   const cells=live.length/3,n=part.n&&fine?part.n:max(3,min(fine?12:7,Math.round(sqrt((fine?(reach>1?26000:11000):3200)/cells)))),h=B/n;
   const W=(x1-x0+1)*n+1,H=(y1-y0+1)*n+1,D=(z1-z0+1)*n+1,WH=W*H,F=new Float32Array(WH*D).fill(NaN),id=new Int32Array(WH*D).fill(-1);
   const X=ox+x0*B,Y=oy+y0*B,Z=oz+z0*B;
-  for(let q=0;q<live.length;q+=3){const a=(live[q]-x0)*n,b=(live[q+1]-y0)*n,c=(live[q+2]-z0)*n;
+  for(let q=0;q<live.length;q+=3){if(q%48===0)yield;const a=(live[q]-x0)*n,b=(live[q+1]-y0)*n,c=(live[q+2]-z0)*n;
     for(let k=c;k<=c+n;k++)for(let j=b;j<=b+n;j++)for(let i=a,o=k*WH+j*W+a;i<=a+n;i++,o++)if(F[o]!==F[o])F[o]=f(X+i*h,Y+j*h,Z+k*h)}
   const {pos,nor,col,idx}=out,E=h*.6,tint=typeof part.c==="function"?part.c:null,flat=tint?null:pigment(part.c||"#ffffff"),wash=part.wash??.55;
   const V=[0,1,W,W+1,WH,WH+1,WH+W,WH+W+1];
-  for(let q=0;q<live.length;q+=3){const a=(live[q]-x0)*n,b=(live[q+1]-y0)*n,c=(live[q+2]-z0)*n;
+  for(let q=0;q<live.length;q+=3){if(q%48===0)yield;const a=(live[q]-x0)*n,b=(live[q+1]-y0)*n,c=(live[q+2]-z0)*n;
     for(let k=c;k<c+n;k++)for(let j=b;j<b+n;j++)for(let i=a;i<a+n;i++){
       const o=k*WH+j*W+i;let mask=0;for(let e=0;e<8;e++)if(F[o+V[e]]<0)mask|=1<<e;
       if(mask===0||mask===255)continue;
@@ -91,10 +91,11 @@ function carve(part,whole,reach,depth,fine,out){
     }}
   // Un cuadrado por cada arista que cruza la superficie.
   const quad=(a,b,c,d,flip)=>{if(a<0||b<0||c<0||d<0)return;flip?idx.push(a,c,b,a,d,c):idx.push(a,b,c,a,c,d)};
-  for(let k=1;k<D-1;k++)for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const o=k*WH+j*W+i,s=F[o];if(s!==s)continue;const neg=s<0;
+  yield;
+  for(let k=1;k<D-1;k++){if(k%8===0)yield;for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const o=k*WH+j*W+i,s=F[o];if(s!==s)continue;const neg=s<0;
     let t=F[o+1];if(t===t&&(t<0)!==neg)quad(id[o-W-WH],id[o-WH],id[o],id[o-W],!neg);
     t=F[o+W];if(t===t&&(t<0)!==neg)quad(id[o-1-WH],id[o-WH],id[o],id[o-1],neg);
-    t=F[o+WH];if(t===t&&(t<0)!==neg)quad(id[o-1-W],id[o-W],id[o],id[o-1],!neg)}
+    t=F[o+WH];if(t===t&&(t<0)!==neg)quad(id[o-1-W],id[o-W],id[o],id[o-1],!neg)}}
 }
 
 // Acabados. "base" toma el color de fondo que elige el usuario.
@@ -108,7 +109,7 @@ function sculptMaterial(kind,base,fine){
   if(kind==="glow")return new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false});
   if(kind==="jelly")return P({roughness:.12,transparent:true,opacity:.8,envMapIntensity:1.1,...coat(1,.04)});
   if(kind==="beam")return new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.26,depthWrite:false});
-  if(kind==="base")return P({color:base,roughness:.34,envMapIntensity:.7,...coat(.6,.2)});
+  if(kind==="base")return P({color:base,roughness:.5,envMapIntensity:.45,...coat(.25,.3)});
   const silk=kind==="silk",m=P({roughness:silk?.33:.62,metalness:silk?.28:0,envMapIntensity:silk?1.05:.5});
   if(!fine)return m;
   m.customProgramCacheKey=()=>"keeblab-print";
@@ -130,14 +131,15 @@ function sculptMaterial(kind,base,fine){
 
 const sculptCache=new Map();
 // Malla de una figura, separada por acabado. size: largo útil en teclas (solo cambia en las piezas anchas).
-function sculptGeometry(id,size,deep=1){
+// Es un generador: cada yield es un punto donde se puede devolver el control a la página.
+function* sculptSteps(id,size,deep=1){
   const fine=studioDetail(),key=[id,fine,size,deep].join("|");let set=sculptCache.get(key);
   if(set){sculptCache.delete(key);sculptCache.set(key,set);return set}
   const make=SCULPTS[id];if(!make)return null;
   const parts=make(size,deep),f=parts.filter(p=>p.d&&p.m!=="glow"&&p.m!=="beam").map(p=>p.d),wide=size>1.2;
   const floorY=parts.floor??0,whole=(x,y,z)=>{let d=y-floorY+.02;for(const g of f){const e=g(x,y,z);if(e<d)d=e}return d};
   const by=new Map();
-  for(const p of parts){const m=p.m||"paint";if(!by.has(m))by.set(m,{pos:[],nor:[],col:[],idx:[]});p.dots?sprinkle(p,by.get(m)):carve(p,whole,wide?size/2+.15:.6,Math.max(.6,deep/2+.15),fine,by.get(m))}
+  for(const p of parts){const m=p.m||"paint";if(!by.has(m))by.set(m,{pos:[],nor:[],col:[],idx:[]});if(p.dots)sprinkle(p,by.get(m));else yield* carve(p,whole,wide?size/2+.15:.6,Math.max(.6,deep/2+.15),fine,by.get(m))}
   set=[...by].map(([m,{pos,nor,col,idx}])=>{const g=new THREE.BufferGeometry();
     g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(nor,3));
     g.setAttribute("color",new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.userData.keep=1;return[m,g]});
@@ -145,35 +147,41 @@ function sculptGeometry(id,size,deep=1){
   if(sculptCache.size>72){const [old,gone]=sculptCache.entries().next().value;sculptCache.delete(old);gone.forEach(([,g])=>g.dispose())}
   return set
 }
-// Modelar una figura cuesta entre 0,05 y 0,5 s la primera vez. Al montar un teclado se hacen las que quepan en
-// un cuarto de segundo y el resto entra después, de una en una, para que la página no se quede parada.
+function sculptGeometry(id,size,deep=1){
+  const steps=sculptSteps(id,size,deep);let r;do r=steps.next();while(!r.done);return r.value
+}
+// Modelar una figura cuesta entre 0,05 y 1 s la primera vez. Al montar un teclado se hacen a ratos cortos entre
+// fotograma y fotograma, y cada una aparece al terminar.
 const sculptQueue=[];
-let sculptLeft=Infinity;
+let sculptNow=true;
 function sculptMesh(id,size,base,deep=1,dress){
-  const g=new THREE.Group();g.name="artisan-figure";
-  const fill=()=>{
-    const fine=studioDetail(),t0=performance.now();
-    for(const [kind,geo] of sculptGeometry(id,size,deep)||[]){
+  const g=new THREE.Group(),fine=studioDetail();g.name="artisan-figure";
+  const fill=set=>{
+    for(const [kind,geo] of set||[]){
       const m=new THREE.Mesh(geo,sculptMaterial(kind,base,fine));
       m.name="artisan-"+kind;m.castShadow=!["glow","jelly","beam"].includes(kind);m.receiveShadow=kind!=="glow";g.add(m)
     }
-    dress?.(g);sculptLeft-=performance.now()-t0
+    dress?.(g)
   };
-  if(sculptLeft>0||sculptCache.has([id,studioDetail(),size,deep].join("|")))fill();
-  else{sculptQueue.push({g,fill})}
+  if(sculptNow||sculptCache.has([id,fine,size,deep].join("|")))fill(sculptGeometry(id,size,deep));
+  else sculptQueue.push({g,fill,args:[id,size,deep]});
   return g
 }
-// Una figura pendiente por fotograma. Devuelve true si ha cambiado la escena.
-function sculptNext(){
-  let job;
-  while((job=sculptQueue.shift())){
-    let top=job.g;while(top.parent)top=top.parent;
-    if(top!==K3.scene)continue; // el teclado ya se cambió por otro
-    job.fill();lightSurfaces(job.g);job.g.updateMatrixWorld(true);K3.r.shadowMap.needsUpdate=true;return true
+// Avanza la figura pendiente durante unos milisegundos. Devuelve true si ha aparecido una.
+function sculptNext(ms=9){
+  const until=performance.now()+ms;
+  while(sculptQueue.length){
+    const job=sculptQueue[0];let top=job.g;while(top.parent)top=top.parent;
+    if(top!==K3.scene){sculptQueue.shift();continue} // el teclado ya se cambió por otro
+    job.steps??=sculptSteps(...job.args);
+    let r;do r=job.steps.next();while(!r.done&&performance.now()<until);
+    if(!r.done)return false;
+    sculptQueue.shift();job.fill(r.value);lightSurfaces(job.g);job.g.updateMatrixWorld(true);
+    K3.r.shadowMap.needsUpdate=true;return true
   }
   return false
 }
-function flushSculpts(){while(sculptNext());}
+function flushSculpts(){while(sculptQueue.length)sculptNext(1e4)}
 
 // Keycap de resina colada: más alta que el perfil elegido, paredes casi rectas y cara superior abombada.
 const resinCaps=new Map();
@@ -191,7 +199,7 @@ function resinMaterials(col){
     clearcoat:1,clearcoatRoughness:.04,ior:1.5,envMapIntensity:1.5,depthWrite:false});
   if(!FILM.on||!studioDetail())return{move};
   const still=new THREE.MeshPhysicalMaterial({color:0xffffff,transmission:1,thickness:.12,ior:1.42,roughness:.02,
-    attenuationColor:tint,attenuationDistance:.2,specularIntensity:.9,envMapIntensity:.6});
+    attenuationColor:tint,attenuationDistance:.24,specularIntensity:.9,envMapIntensity:.6});
   still.visible=false;
   const pair={move,still};(K3.glass??=new Set()).add(pair);move.addEventListener("dispose",()=>K3.glass.delete(pair));
   return pair

@@ -45,7 +45,12 @@ function filmChunks(){
     .replace("void main() {","uniform vec4 klPass;\nvoid main() {")
     .replace("#include <lights_fragment_begin>",()=>begin)
     .replace("#include <aomap_fragment>",()=>`#include <aomap_fragment>
-      if(klPass.x>.5){
+      if(klPass.x<.5){
+        // En movimiento no hay oclusión de verdad: las caras de lado reciben algo menos de cielo, como al afinar.
+        float klSide=mix(.66,1.,smoothstep(-.15,.75,inverseTransformDirection(normal,viewMatrix).y*klPass.y));
+        reflectedLight.directDiffuse=klSunD+(reflectedLight.directDiffuse-klSunD)*klSide;
+        reflectedLight.indirectDiffuse*=klSide;
+      }else{
         // Foco: solo la luz principal, con su sombra. Cielo: el resto de la luz, tapada por lo que haya
         // en una dirección al azar de la semiesfera. La media de muchas pasadas es la oclusión real.
         float klSun=klPass.w,klSky=0.,klRef=0.;
@@ -238,12 +243,13 @@ function filmBegin(){
 function settleScene(){
   if(!FILM.on||!FILM.scene||!K3.group||K3.auto||FILM.slow>8)return false;
   const max=filmSamples();
-  if(FILM.n>=max)return false;
+  if(FILM.n>=max&&FILM.shown>=1)return false;
+  if(K3.lowRes||sculptQueue.length){FILM.rest=0;return true} // esperar a la resolución completa y a que estén todas las figuras
   const now=performance.now(),dt=now-(FILM.at||0);FILM.at=now;
   if(!FILM.n){
     if(!FILM.rest){FILM.rest=now;return true}
     if(now-FILM.rest<130)return true; // no empezar entre dos pulsaciones seguidas
-    filmBegin();FILM.batch=1
+    filmBegin();FILM.batch=1;FILM.fade=null
   }else if(dt<24)FILM.batch=Math.min(6,FILM.batch+1);
   else if(dt>45){
     // Solo cuenta como equipo justo si ni una muestra por fotograma llega a tiempo.
@@ -252,8 +258,11 @@ function settleScene(){
   }
   for(let k=0;k<FILM.batch&&FILM.n<max;k++)filmSample(FILM.n++);
   // No enseñar la media hasta que haya bastantes muestras para que no se vea ruido.
-  const t=THREE.MathUtils.clamp((FILM.n/max-.35)/.65,0,1);
-  if(t>0){FILM.shown=t*t*(3-2*t);filmDevelop()}
+  // y repartir el fundido en ocho décimas aunque la gráfica acabe antes: sin salto al parar.
+  if(FILM.n<max*.35)return true;
+  FILM.fade??=now;
+  const t=Math.min((FILM.n/max-.35)/.65+.02,(now-FILM.fade)/800,1);
+  FILM.shown=Math.max(FILM.shown,t*t*(3-2*t));filmDevelop();
   return true
 }
 // Foto fija para el PNG: todas las muestras de golpe, con un tope de tiempo.

@@ -2667,6 +2667,9 @@ function loop3D(){ // solo dibuja cuando algo cambia (cámara, animación, giro 
   }
   if(stepAsm())need=true;
   if(stepPress())need=true;
+  if(K3.auto){ // la vuelta dura lo mismo en un monitor de 60 Hz que en uno de 165
+    const now=performance.now();K3.ctl.autoRotateSpeed=optics.speed*.006*Math.min(100,now-(K3.turned||now));K3.turned=now
+  }else K3.turned=0;
   if(need||K3.drag||K3.auto||K3.damping){
     K3.damping=K3.ctl.update();need=need||K3.damping
   }

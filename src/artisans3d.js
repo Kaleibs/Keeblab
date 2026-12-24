@@ -10,7 +10,9 @@ const SCULPTS=(()=>{
   const smile=(y,z,w,r=.008,drop=.03)=>cord([[-w,y,z-.006,r],[-w*.55,y-drop*.8,z,r],[0,y-drop,z+.003,r],[w*.55,y-drop*.8,z,r],[w,y,z-.006,r]],.004);
   // lecho de resina teñida: ocupa el fondo de la tecla y toma el color elegido
   let HALF=.43,DEEP=.43; // medio ancho y medio fondo del lecho: crecen con la tecla
-  const bed=(h=.17,amp=.02,f=5)=>P(bump(box(0,h/2-.02,0,HALF,h/2+.02,DEEP,.05),amp,(x,y,z)=>-fbm3(x*f+3,y*f,z*f)*1.6),
+  // Llega casi a las paredes y solo tiene relieve por arriba, como una capa ya curada.
+  const pour=(a,b,h,amp,f)=>bump(box(0,h/2+.004,0,a,h/2,b,.035),amp,(x,y,z)=>-fbm3(x*f+3,y*f,z*f)*1.3*clamp01((y-h+.05)/.05));
+  const bed=(h=.17,amp=.02,f=5)=>P(pour(HALF+.018,DEEP+.018,h+.02,amp,f),
     (x,y,z)=>mixed("#ffffff","#8b8b96",.5+fbm3(x*4+9,y*4,z*4)*1.5),"base",.5);
   // purpurina y burbujas: bolitas sueltas, sin pasar por el escultor
   const flake=(n,seed,y0,y1,R,r,c,m="metal",hx=R)=>{const dots=[];let s=seed;const q=()=>(s=s*16807%2147483647)/2147483647;
@@ -283,7 +285,7 @@ const SCULPTS=(()=>{
   for(const id of ["heart","hearts","moon","star","bolt","cross","sakura"]){const make=S[id];S[id]=(Q=1,D=1)=>{HALF=max(.43,Q/2-.07);DEEP=max(.43,D/2-.07);return make()}}
 
   /* ---------- piezas anchas (Q = largo en teclas) ---------- */
-  const wideBed=(Q,h=.16,amp=.02,f=4)=>P(bump(box(0,h/2-.02,0,Q/2,h/2+.02,.40,.05),amp,(x,y,z)=>-fbm3(x*f+3,y*f,z*f)*1.6),(x,y,z)=>mixed("#ffffff","#8b8b96",.5+fbm3(x*3+9,y*4,z*4)*1.5),"base",.5);
+  const wideBed=(Q,h=.16,amp=.02,f=4)=>P(pour(Q/2+.018,.448,h+.02,amp,f),(x,y,z)=>mixed("#ffffff","#8b8b96",.5+fbm3(x*3+9,y*4,z*4)*1.5),"base",.5);
   const blossom=(s,x,y,z,rx=30,rz=0)=>{const pet=(X,Y,Z)=>{const r=.235,t=clamp01(Z/r),W=.105*sqrt(max(0,sin(PI*min(1,.1+t*.86))));return max(max(hypot(X/max(W,.01),(Z-r*.55)/(r*.52))*.075-.075,abs(Y-.05*t*t-X*X*1.6)-.011)*.7,-(hypot(X,Z-r*1.07)-.036))};
     return turn(at(spin(pet,5),x,y,z,s),rx,0,rz,x,y,z)};
   const scatter=(n,seed,fn)=>{let s=seed;const q=()=>(s=s*16807%2147483647)/2147483647;return [...Array(n)].map((_,i)=>fn(q,i))};
@@ -341,7 +343,7 @@ const SCULPTS=(()=>{
         const fin=join(.01,egg(.44,.0,.0,.13,.10,.012),turn(egg(.42,.0,.05,.12,.014,.05),0,-24,0,.36,0,0),turn(egg(.42,.0,-.05,.12,.014,.05),0,24,0,.36,0,0),turn(egg(-.12,-.02,.14,.055,.01,.085),0,-28,0),turn(egg(-.12,-.02,-.14,.055,.01,.085),0,28,0),egg(-.0,.10,.0,.11,.055,.01));
         const T=f=>turn(at(f,cx,.33,cz,s),0,a,0,cx,.33,cz);return[T(b),T(fin),T(join(0,ball(-.29,.045,.062,.017),ball(-.29,.045,-.055,.017)))]};
     const mid=i=>-Q/2+Q*(i+.5)/n,all=[...Array(n)].map((_,i)=>fish(-Q/2+Q*(i+.5)/n,(i%2?-.06:.06),i%2?160:-14,min(1,.92))),patch=(x,y,z)=>{const v=fbm3(x*4.6+2,y*4.6,z*4.6+7);return v>.10?"#f0571c":v<-.33?"#1d1d22":"#fbf6ea"};
-    return [P(bump(box(0,.07,0,Q/2-.02,.09,.41,.05),.03,(x,y,z)=>-abs(noise3(x*8,y*8,z*8))),(x,y,z)=>mixed("#ffffff","#9aa6ae",.5+noise3(x*9,y*9,z*9)),"base",.9),P(strip(all.map((f,i)=>[mid(i),.6,f[0]])),patch,"gloss",.3),P(strip(all.map((f,i)=>[mid(i),.6,f[1]])),(x,y,z)=>mixed("#fff3e2","#f58a4e",.3+noise3(x*24,y*24,z*24)*.4),"gloss",.1),P(strip(all.map((f,i)=>[mid(i),.6,f[2]])),"#0c0c10","gloss",0),
+    return [P(bump(box(0,.083,0,Q/2+.018,.08,.448,.035),.03,(x,y,z)=>-abs(noise3(x*8,y*8,z*8))*clamp01((y-.11)/.05)),(x,y,z)=>mixed("#ffffff","#9aa6ae",.5+noise3(x*9,y*9,z*9)),"base",.9),P(strip(all.map((f,i)=>[mid(i),.6,f[0]])),patch,"gloss",.3),P(strip(all.map((f,i)=>[mid(i),.6,f[1]])),(x,y,z)=>mixed("#fff3e2","#f58a4e",.3+noise3(x*24,y*24,z*24)*.4),"gloss",.1),P(strip(all.map((f,i)=>[mid(i),.6,f[2]])),"#0c0c10","gloss",0),
       P(strip(scatter(Math.round(Q*1.4),15,(q)=>{const x=(q()-.5)*(Q-.4),z=(q()<.5?-1:1)*(.22+q()*.08);return[x,.09,cut(.003,drum(x,.47,z,.085,.006,.003),(X,Y,Z)=>max(abs(Z-z)-.012-(X-x)*.3,x-X))]})),"#4c9a50","paint",.3)]};
   return S
 })();
