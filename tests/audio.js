@@ -82,6 +82,32 @@
       }
     }
   }
+  // Barra espaciadora y Enter: cuerpo grave propio, nivel cercano al de una letra y un solo golpe.
+  const deep=x=>{
+    const k=1-Math.exp(-2*Math.PI*800/ctx.sampleRate);let a=0,b=0,sum=0;
+    for(const v of x){a+=k*(v-a);b+=k*(a-b);sum+=b*b}
+    return sum/power(x)
+  };
+  for(const sw of BASE_SW){
+    const s={...board,sw},name=sw.brand+" "+sw.name,letter=render(s,0,false),bar=render(s,"space",false),enter=render(s,"enterAnsi",false);
+    check(deep(bar)>.3&&(sw.type==="EC"||deep(bar)>deep(letter)),name+" space body "+deep(bar).toFixed(2));
+    check(deep(bar)>deep(enter),name+" space deeper than Enter");
+    for(const x of [bar,enter]){
+      const level=10*Math.log10(heardPower(x,ctx.sampleRate)/heardPower(letter,ctx.sampleRate));
+      check(level>-5&&level<8,name+" wide level "+level.toFixed(1));
+    }
+    check(diff(bar,keyBuffer(ctx,s,"space",false,1).getChannelData(0)),name+" identical spaces")
+  }
+  // El Enter del MX Brown y el espacio del MX Red traían el golpe fuerte 30-40 ms tarde.
+  const lag=(clip,rate)=>{
+    let main=0;for(let i=1;i<clip.length;i++)if(Math.abs(clip[i])>Math.abs(clip[main]))main=i;
+    return main/rate
+  };
+  const brown=keyAudio.pbt.get("MX Brown").p5,red=keyAudio.bank[9];
+  for(const [clip,rate] of [[brown,24000],[red,44100]]){
+    const tight=tightClip(alignedClip(clip,rate,false),rate,.01);
+    check(lag(clip,rate)>.025&&lag(tight,rate)<.016,"late strike "+lag(tight,rate))
+  }
   // Centinela: cambiar solo la toma de Enter no debe alterar otras teclas.
   const pack=keyAudio.packs.get(voiceOf(board.sw).pack);
   for(const up of [false,true]){
