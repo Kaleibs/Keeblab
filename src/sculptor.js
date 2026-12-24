@@ -1,0 +1,124 @@
+// Escultor de artisans. build.mjs junta este archivo y artisans3d.js en una función sin dependencias, sculptor(),
+// que corre igual en la página y en hilos aparte (ver sculpt3d.js).
+// Cada figura es un campo de distancias (volúmenes que se funden, se restan y se
+// repiten) que se convierte en malla al usarla por primera vez. Así las formas son redondas y continuas,
+// como una pieza modelada, y el código ocupa mucho menos que las mallas.
+// Unidades: 1 = una tecla (19,05 mm). Y hacia arriba, Z hacia quien escribe, origen en la cara superior.
+const {hypot,abs,min,max,sin,cos,sqrt,PI,floor,atan2}=Math;
+const clamp01=v=>v<0?0:v>1?1:v;
+const SDF={
+  ball:(cx,cy,cz,r)=>(x,y,z)=>hypot(x-cx,y-cy,z-cz)-r,
+  egg:(cx,cy,cz,a,b,c)=>(x,y,z)=>{x-=cx;y-=cy;z-=cz;const k=hypot(x/a,y/b,z/c);return k<1e-4?-min(a,b,c):k*(k-1)/hypot(x/a/a,y/b/b,z/c/c)},
+  // cápsula con dos radios
+  rod:([ax,ay,az],[bx,by,bz],r,q=r)=>{const dx=bx-ax,dy=by-ay,dz=bz-az,l=dx*dx+dy*dy+dz*dz||1e-9;
+    return(x,y,z)=>{x-=ax;y-=ay;z-=az;const t=clamp01((x*dx+y*dy+z*dz)/l);return hypot(x-dx*t,y-dy*t,z-dz*t)-r-(q-r)*t}},
+  box:(cx,cy,cz,a,b,c,r=.01)=>{a-=r;b-=r;c-=r;return(x,y,z)=>{x=abs(x-cx)-a;y=abs(y-cy)-b;z=abs(z-cz)-c;
+    return hypot(max(x,0),max(y,0),max(z,0))+min(max(x,y,z),0)-r}},
+  // cilindro vertical de canto redondeado; q: radio arriba (tronco de cono)
+  drum:(cx,cy,cz,r,h,e=.01,q=r)=>(x,y,z)=>{y-=cy;const t=clamp01(y/h*.5+.5),a=hypot(x-cx,z-cz)-(r+(q-r)*t)+e,b=abs(y)-h+e;
+    return (hypot(max(a,0),max(b,0))+min(max(a,b),0)-e)*(1/hypot(1,(q-r)/(2*h)))},
+  ring:(cx,cy,cz,R,r)=>(x,y,z)=>hypot(hypot(x-cx,z-cz)-R,y-cy)-r,
+  // cordón: cadena de cápsulas fundidas [x,y,z,radio]
+  cord:(pts,k=.01)=>SDF.join(k,...pts.slice(1).map((b,i)=>SDF.rod(pts[i],b,pts[i][3],b[3]))),
+  join:(k,...f)=>{const n=f.length;return(x,y,z)=>{let d=f[0](x,y,z);for(let i=1;i<n;i++){const e=f[i](x,y,z);
+    if(k>0){const h=max(k-abs(d-e),0)/k;d=min(d,e)-h*h*k*.25}else if(e<d)d=e}return d}},
+  cut:(k,a,...f)=>(x,y,z)=>{let d=a(x,y,z);for(const g of f){const e=-g(x,y,z);if(k>0){const h=max(k-abs(d-e),0)/k;d=max(d,e)+h*h*k*.25}else if(e>d)d=e}return d},
+  both:(k,a,b)=>(x,y,z)=>{const d=a(x,y,z),e=b(x,y,z),h=k>0?max(k-abs(d-e),0)/k:0;return max(d,e)+h*h*k*.25},
+  twin:f=>(x,y,z)=>f(abs(x),y,z), // simetría izquierda-derecha
+  at:(f,dx,dy,dz,s=1)=>(x,y,z)=>f((x-dx)/s,(y-dy)/s,(z-dz)/s)*s,
+  // gira la figura (grados) alrededor de un punto: primero Z, luego X, luego Y
+  turn:(f,rx,ry,rz,px=0,py=0,pz=0)=>{const q=PI/180,a=cos(rx*q),A=sin(rx*q),b=cos(ry*q),B=sin(ry*q),c=cos(rz*q),C=sin(rz*q);
+    return(x,y,z)=>{x-=px;y-=py;z-=pz;let t=x*b-z*B;z=x*B+z*b;x=t;t=y*a+z*A;z=z*a-y*A;y=t;t=x*c+y*C;y=y*c-x*C;x=t;return f(x+px,y+py,z+pz)}},
+  // n copias alrededor del eje vertical
+  spin:(f,n,off=0)=>(x,y,z)=>{const s=2*PI/n,a=atan2(x,z)-off,b=a-s*floor(a/s+.5),r=hypot(x,z);return f(r*sin(b),y,r*cos(b))},
+  bump:(f,amp,g)=>(x,y,z)=>{const d=f(x,y,z);return abs(d)<amp*4+.03?d+amp*g(x,y,z):d},
+  // muchas piezas repartidas a lo largo de X [centro, medio ancho, volumen]: solo se miran las cercanas
+  strip:list=>{const bins=new Map();for(const [x,w,f] of list)for(let i=floor((x-w-.2)*8);i<=floor((x+w+.2)*8);i++)bins.has(i)?bins.get(i).push(f):bins.set(i,[f]);
+    return(x,y,z)=>{let d=.19;const b=bins.get(floor(x*8));if(b)for(const f of b){const e=f(x,y,z);if(e<d)d=e}return d}},
+  shell:(f,t)=>(x,y,z)=>abs(f(x,y,z))-t
+};
+const NOISE=(()=>{const g=new Float32Array(4096);let s=77;for(let i=0;i<4096;i++){s=s*16807%2147483647;g[i]=s/2147483647*2-1}return g})();
+function noise3(x,y,z){
+  const X=floor(x),Y=floor(y),Z=floor(z);let u=x-X,v=y-Y,w=z-Z;u=u*u*(3-2*u);v=v*v*(3-2*v);w=w*w*(3-2*w);
+  const h=(i,j,k)=>NOISE[(i&15)|(j&15)<<4|(k&15)<<8],m=(a,b,t)=>a+(b-a)*t;
+  return m(m(m(h(X,Y,Z),h(X+1,Y,Z),u),m(h(X,Y+1,Z),h(X+1,Y+1,Z),u),v),m(m(h(X,Y,Z+1),h(X+1,Y,Z+1),u),m(h(X,Y+1,Z+1),h(X+1,Y+1,Z+1),u),v),w)
+}
+const fbm3=(x,y,z)=>noise3(x,y,z)*.6+noise3(x*2.1,y*2.1,z*2.1)*.28+noise3(x*4.3,y*4.3,z*4.3)*.12;
+
+const PIGMENT=new Map();
+const rgb=hex=>{const v=parseInt(hex.length===4?hex.slice(1).replace(/./g,"$&$&"):hex.slice(1),16);return[v>>16,v>>8&255,v&255]};
+function pigment(hex){let c=PIGMENT.get(hex);if(!c)PIGMENT.set(hex,c=rgb(hex).map(v=>(v/=255)<.04045?v*.0773993808:((v+.055)/1.055)**2.4));return c}
+function mixHex(a,b,t){const A=rgb(a),B=rgb(b);return "#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")}
+
+// Bolita de 6 caras subdividida una vez: suficiente para la purpurina.
+function sprinkle({dots,c},out){
+  const {pos,nor,col,idx,bake}=out,C=pigment(c),n=6;
+  for(const [x,y,z,r] of dots){const b=pos.length/3;
+    for(let j=0;j<=4;j++)for(let i=0;i<n;i++){const v=j/4*PI,u=i/n*2*PI,a=sin(v)*cos(u),e=cos(v),d=sin(v)*sin(u);
+      pos.push(x+a*r,y+e*r,z+d*r);nor.push(a,e,d);col.push(...C);bake.push(1,.6,0)}
+    for(let j=0;j<4;j++)for(let i=0;i<n;i++){const p=b+j*n+i,q=b+j*n+(i+1)%n;idx.push(p,q,p+n,q,q+n,p+n)}}
+}
+
+// Redes de superficie sobre una rejilla dispersa: primero se localizan los bloques que toca la superficie
+// y solo ahí se afina. out recibe posiciones, normales, color e índices.
+function* carve(part,whole,reach,depth,fine,out){
+  const f=part.d,B=.05,nx=Math.ceil(2*reach/B),ny=Math.ceil(1.25/B),nz=Math.ceil(2*depth/B),ox=-nx*B/2,oy=-.2,oz=-nz*B/2,live=[];
+  let x0=1e9,x1=-1,y0=1e9,y1=-1,z0=1e9,z1=-1;
+  for(let k=0;k<nz;k++,yield)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+    if(abs(f(ox+(i+.5)*B,oy+(j+.5)*B,oz+(k+.5)*B))>B*1.05)continue;
+    live.push(i,j,k);x0=min(x0,i);x1=max(x1,i);y0=min(y0,j);y1=max(y1,j);z0=min(z0,k);z1=max(z1,k)
+  }
+  if(!live.length)return;
+  // Piezas pequeñas (ojos, botones) con más detalle; las grandes, con un tope de vértices.
+  const cells=live.length/3,n=part.n&&fine?part.n:max(3,min(fine?(cells<90?20:12):7,Math.round(sqrt((fine?(reach>1?30000:15000):3200)/cells)))),h=B/n;
+  const W=(x1-x0+1)*n+1,H=(y1-y0+1)*n+1,D=(z1-z0+1)*n+1,WH=W*H,F=new Float32Array(WH*D).fill(NaN),id=new Int32Array(WH*D).fill(-1);
+  const X=ox+x0*B,Y=oy+y0*B,Z=oz+z0*B;
+  for(let q=0;q<live.length;q+=3){if(q%48===0)yield;const a=(live[q]-x0)*n,b=(live[q+1]-y0)*n,c=(live[q+2]-z0)*n;
+    for(let k=c;k<=c+n;k++)for(let j=b;j<=b+n;j++)for(let i=a,o=k*WH+j*W+a;i<=a+n;i++,o++)if(F[o]!==F[o])F[o]=f(X+i*h,Y+j*h,Z+k*h)}
+  const {pos,nor,col,idx,bake}=out,E=max(h*.6,.006),tint=typeof part.c==="function"?part.c:null,flat=tint?null:pigment(part.c||"#ffffff"),wash=part.wash??.55;
+  const V=[0,1,W,W+1,WH,WH+1,WH+W,WH+W+1];
+  for(let q=0;q<live.length;q+=3){if(q%48===0)yield;const a=(live[q]-x0)*n,b=(live[q+1]-y0)*n,c=(live[q+2]-z0)*n;
+    for(let k=c;k<c+n;k++)for(let j=b;j<b+n;j++)for(let i=a;i<a+n;i++){
+      const o=k*WH+j*W+i;let mask=0;for(let e=0;e<8;e++)if(F[o+V[e]]<0)mask|=1<<e;
+      if(mask===0||mask===255)continue;
+      let sx=0,sy=0,sz=0,m=0;
+      for(let e=0;e<8;e++)for(let ax=1;ax<8;ax<<=1){if(e&ax)continue;const g=e|ax,p=F[o+V[e]],r=F[o+V[g]];if((p<0)===(r<0))continue;
+        const t=p/(p-r);sx+=(e&1)+(ax===1?t:0);sy+=(e>>1&1)+(ax===2?t:0);sz+=(e>>2&1)+(ax===4?t:0);m++}
+      let x=X+(i+sx/m)*h,y=Y+(j+sy/m)*h,z=Z+(k+sz/m)*h;
+      const a1=f(x+E,y,z),a0=f(x-E,y,z),b1=f(x,y+E,z),b0=f(x,y-E,z),c1=f(x,y,z+E),c0=f(x,y,z-E),mid=f(x,y,z);
+      let gx=a1-a0,gy=b1-b0,gz=c1-c0,l=hypot(gx,gy,gz)||1;gx/=l;gy/=l;gz/=l;
+      const s=max(-h,min(h,mid));x-=gx*s;y-=gy*s;z-=gz*s;
+      // Oclusión horneada: cuánto espacio libre hay delante de cada punto. En las pintadas a mano hace de aguada.
+      let ao=1;for(const r of [.022,.06,.13])ao-=max(0,r-min(whole(x+gx*r,y+gy*r,z+gz*r),r))/r*(r<.03?.26:.24);
+      ao=max(.12,ao);
+      // Para el acabado: hueco (tapa reflejos), grosor (lo fino deja pasar luz) y curvatura (cantos y surcos).
+      let thin=0;for(const r of [.03,.075,.15])thin+=(1-clamp01(-f(x-gx*r,y-gy*r,z-gz*r)/r))/3;
+      bake.push(ao,thin,max(-1,min(1,(a1+a0+b1+b0+c1+c0-6*mid)/(E*E)*.014-.06)));
+      ao=1-(1-ao)*wash;
+      const C=tint?pigment(tint(x,y,z,gx,gy,gz)):flat;
+      id[o]=pos.length/3;pos.push(x,y,z);nor.push(gx,gy,gz);col.push(C[0]*ao,C[1]*ao,C[2]*ao)
+    }}
+  // Un cuadrado por cada arista que cruza la superficie.
+  const quad=(a,b,c,d,flip)=>{if(a<0||b<0||c<0||d<0)return;flip?idx.push(a,c,b,a,d,c):idx.push(a,b,c,a,c,d)};
+  yield;
+  for(let k=1;k<D-1;k++){if(k%8===0)yield;for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const o=k*WH+j*W+i,s=F[o];if(s!==s)continue;const neg=s<0;
+    let t=F[o+1];if(t===t&&(t<0)!==neg)quad(id[o-W-WH],id[o-WH],id[o],id[o-W],!neg);
+    t=F[o+W];if(t===t&&(t<0)!==neg)quad(id[o-1-WH],id[o-WH],id[o],id[o-1],neg);
+    t=F[o+WH];if(t===t&&(t<0)!==neg)quad(id[o-1-W],id[o-W],id[o],id[o-1],!neg)}}
+}
+
+// Esculpe una figura y devuelve sus mallas, una por acabado, como arrays listos para la gráfica.
+// size: largo útil en teclas (solo cambia en las piezas anchas). Es un generador: cada yield es un punto
+// donde se puede devolver el control a la página.
+function* steps(id,size,deep,fine){
+  const make=SCULPTS[id];if(!make)return null;
+  const parts=make(size,deep),f=parts.filter(p=>p.d&&!["glow","beam","glass"].includes(p.m)).map(p=>p.d),wide=size>1.2;
+  const whole=(x,y,z)=>{let d=y+.02;for(const g of f){const e=g(x,y,z);if(e<d)d=e}return d};
+  const by=new Map();
+  for(const p of parts){
+    const m=p.m||"paint";if(!by.has(m))by.set(m,{pos:[],nor:[],col:[],idx:[],bake:[]});
+    if(p.dots)sprinkle(p,by.get(m));else yield* carve(p,whole,wide?size/2+.15:.6,Math.max(.6,deep/2+.15),fine,by.get(m))
+  }
+  return [...by].map(([kind,o])=>({kind,pos:new Float32Array(o.pos),nor:new Float32Array(o.nor),col:new Float32Array(o.col),
+    idx:new Uint32Array(o.idx),bake:new Int8Array(o.bake.map(v=>Math.round(v*127)))}))
+}

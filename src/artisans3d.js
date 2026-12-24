@@ -5,15 +5,34 @@ const SCULPTS=(()=>{
   const P=(d,c,m="paint",wash,n)=>({d,c,m,wash,n}),L=(d,c,n)=>P(d,c,"pla",undefined,n),K=(d,c,n)=>P(d,c,"silk",undefined,n);
   const soft=(d,w=.007)=>clamp01(.5-d/(2*w)); // 1 dentro, 0 fuera: borde de pintura sin dientes
   const mixed=(a,b,t)=>t<=0?a:t>=1?b:mixHex(a,b,Math.round(t*12)/12);
-  // ojos brillantes con su reflejo
-  const eyes=(x,y,z,r,c="#121014")=>[P(twin(ball(x,y,z,r)),c,"gloss",.2),P(join(0,ball(x-r*.35,y+r*.42,z+r*.72,r*.34),ball(-x-r*.35,y+r*.42,z+r*.72,r*.34)),"#ffffff","gloss",0)];
+  // Ojo de cristal pintado: pupila, iris que se aclara abajo y dos reflejos, todo en la propia esfera.
+  const eyes=(x,y,z,r,c="#121014",iris)=>{const glow=iris||mixHex(c,"#8a6a58",.55);
+    return [P(twin(ball(x,y,z,r)),(X,Y,Z)=>{const u=(X-(X<0?-x:x))/r,v=(Y-y)/r,w=(Z-z)/r;
+      if(hypot(u+.34,v-.46,w-.80)<.33||hypot(u-.36,v+.30,w-.86)<.14)return "#ffffff";
+      return mixed(c,glow,clamp01((-v-.02)*1.5)*soft(hypot(u,v+.12)-.80,.1)*soft(.40-hypot(u,v-.08),.1))},"gloss",.12)]};
+  // Mechones finos que salen del centro de la cara hacia fuera.
+  const hair=(cx,cy,cz)=>(x,y,z)=>{x-=cx;y-=cy;z-=cz;const q=hypot(x,y)+.012,r=hypot(q,z);x/=q;y/=q;
+    return noise3(x*8,y*8,z/r*4+r*3)*.55+noise3(x*19+5,y*19,z/r*7)*.6};
   const smile=(y,z,w,r=.008,drop=.03)=>cord([[-w,y,z-.006,r],[-w*.55,y-drop*.8,z,r],[0,y-drop,z+.003,r],[w*.55,y-drop*.8,z,r],[w,y,z-.006,r]],.004);
   // lecho de resina teñida: ocupa el fondo de la tecla y toma el color elegido
   let HALF=.43,DEEP=.43; // medio ancho y medio fondo del lecho: crecen con la tecla
   // Llega casi a las paredes y solo tiene relieve por arriba, como una capa ya curada.
   const pour=(a,b,h,amp,f)=>bump(box(0,h/2+.004,0,a,h/2,b,.035),amp,(x,y,z)=>-fbm3(x*f+3,y*f,z*f)*1.3*clamp01((y-h+.05)/.05));
-  const bed=(h=.17,amp=.02,f=5)=>P(pour(HALF+.018,DEEP+.018,h+.02,amp,f),
-    (x,y,z)=>mixed("#ffffff","#8b8b96",.5+fbm3(x*4+9,y*4,z*4)*1.5),"base",.5);
+  // Fondos con escena: nubes, piedras, cristales o agua, recortados por las paredes de la tecla.
+  const floorOf=(kind,seed=7)=>{
+    const a=HALF+.018,b=DEEP+.018,wall=box(0,.2,0,a,.24,b,.03);let s=seed;const q=()=>(s=s*16807%2147483647)/2147483647;
+    const n=Math.round(15*(a/.448)*(b/.448)),spot=()=>[(q()*2-1)*a*.95,(q()*2-1)*b*.95];
+    let f,tone=(x,y,z)=>mixed("#ffffff","#7d7d8a",.4+fbm3(x*5+9,y*5,z*5)*1.2+(.20-y)*2.2);
+    if(kind==="cloud")f=bump(join(.035,box(0,.08,0,a,.09,b,.02),...[...Array(n)].map(()=>{const [x,z]=spot();return egg(x,.15+q()*.035,z,.10+q()*.05,.065+q()*.03,.09+q()*.05)})),.007,(x,y,z)=>-fbm3(x*13,y*13,z*13));
+    else if(kind==="rock")f=bump(join(.006,box(0,.07,0,a,.08,b,.01),...[...Array(n+6)].map(()=>{const [x,z]=spot(),r=.05+q()*.065;return turn(box(x,.145,z,r,r*(.5+q()*.3),r*(.7+q()*.3),r*.32),q()*36-18,q()*180,q()*36-18,x,.145,z)})),.006,(x,y,z)=>fbm3(x*24,y*24,z*24));
+    else if(kind==="crystal"){
+      const shard=(x,z,r,h,t,o)=>{const e=turn((X,Y,Z)=>{X-=x;Z-=z;let d=-9;for(let i=0;i<3;i++){const c=cos(i*PI/3+o),k=sin(i*PI/3+o);d=max(d,abs(X*c+Z*k))}return max(d-r,(d*1.25+Y-h)*.62)},t[0],0,t[1],x,0,z);return e};
+      f=join(0,bump(box(0,.07,0,a,.085,b,.01),.012,(x,y,z)=>-fbm3(x*12,y*12,z*12)),...[...Array(n+8)].map(()=>{const [x,z]=spot(),far=clamp01(hypot(x/a,z/b));return shard(x,z,.034+q()*.034,.20+q()*.07+far*.17*q(),[z*50+q()*20-10,-x*50+q()*20-10],q()*3)}));
+      tone=(x,y,z)=>mixed("#8d8d98","#ffffff",(y-.13)*6+noise3(x*17,y*3,z*17)*.4)}
+    else{ // agua con ondas alrededor de la flor
+      f=bump(box(0,.085,0,a,.095,b,.012),.007,(x,y,z)=>{const r=hypot(x,z-.02);return y>.1?-sin(r*62-1)*Math.exp(-r*3.2)*1.3-noise3(x*9,2,z*9)*.7:0});
+      tone=(x,y,z)=>mixed("#ffffff","#6f7f8c",.35+noise3(x*7,2,z*7)*.8+(.13-y)*5)}
+    return P(both(.01,f,wall),tone,"base",.9)};
   // purpurina y burbujas: bolitas sueltas, sin pasar por el escultor
   const flake=(n,seed,y0,y1,R,r,c,m="metal",hx=R)=>{const dots=[];let s=seed;const q=()=>(s=s*16807%2147483647)/2147483647;
     for(let i=0;i<n;i++)dots.push([(q()*2-1)*hx,y0+q()*(y1-y0),(q()*2-1)*R,r*(.6+q()*.7)]);return{dots,c,m}};
@@ -39,34 +58,59 @@ const SCULPTS=(()=>{
     return [P(bump(cut(.035,head,...holes),.006,(x,y,z)=>fbm3(x*14,y*14,z*14)),bone,"paint",1),P(teeth,(x,y,z)=>mixed("#efe6d2","#a98d62",max(0,.09-y)*6),"paint",1),
       P(twin(ball(.116,.285,.205,.019)),"#a45cff","glow",0)]};
   S.cat=()=>{
-    const fur=(x,y,z,nx,ny,nz)=>{const s=sin(abs(x)*52+y*8)>.35&&y>.33&&abs(x)<.17&&z>-.1;const side=abs(x)>.2&&sin(y*62)>.3;
-      return nz>.1&&y<.25&&abs(x)<.17?"#fff3e2":s||side?"#c96a1e":"#f0a04c"};
-    const ear=turn(both(.02,rod([.17,.36,-.02],[.225,.60,-.03],.125,.012),box(.2,.45,-.045,.2,.3,.075,.03)),0,0,0);
-    const head=join(.05,egg(0,.255,0,.325,.25,.285),twin(ear),twin(egg(.07,.17,.235,.095,.07,.07)));
-    return [P(head,fur,"paint",.8),P(twin(both(.01,rod([.175,.38,.035],[.215,.53,.02],.075,.01),box(.2,.45,.05,.2,.3,.05,.02))),"#f6a9a0"),
-      ...eyes(.128,.275,.247,.05,"#1b2a12"),P(twin(ring(0,0,0,0,0)),"#fff"),P(egg(0,.205,.302,.026,.018,.018),"#d9606c","gloss",.2),
-      P(join(.004,cord([[0,.195,.305,.006],[0,.168,.305,.006]]),twin(cord([[0,.168,.305,.006],[.03,.15,.303,.006],[.06,.16,.292,.006]]))),"#5b2f1e"),
-      P(twin(join(0,rod([.13,.185,.265],[.33,.21,.21],.0055,.003),rod([.13,.165,.265],[.33,.155,.22],.0055,.003))),"#ffffff")].filter((_,i)=>i!==4)};
+    const E=[.125,.285,.235,.056],fur=(x,y,z,nx,ny,nz)=>{
+      const e=hypot(abs(x)-E[0],y-E[1],z-E[2]);if(e<.074)return "#3a1f12";
+      const j=noise3(x*30,y*30,z*30)*.05,a=abs(x)+j,muz=hypot(a*.9,(y-.17)*1.15,z-.27);
+      const s=sin(a*50+y*7)>.25&&y>.37&&a<.19&&z>-.15||a>.2&&sin(y*58+a*14)>.25,t=.5+noise3(x*46,y*46,z*20)*.8;
+      return muz<.155||y<.07?mixed("#fff6e6","#ead2b0",t*.6):s?mixed("#b4551a","#8c3a10",t):mixed("#f0a045","#d67f2a",t)};
+    const ear=turn(cut(.012,both(.015,rod([.17,.38,-.03],[.235,.625,-.045],.125,.012),box(.2,.45,-.055,.2,.3,.07,.03)),both(.01,rod([.18,.38,.03],[.226,.555,.02],.074,.01),box(.2,.45,.03,.2,.3,.05,.02))),0,-10,0);
+    const head=join(.05,egg(0,.265,-.02,.315,.245,.27),twin(ear),twin(egg(.062,.175,.235,.082,.062,.075)),egg(0,.12,.21,.07,.045,.06),twin(egg(.22,.17,.11,.10,.08,.12)),twin(egg(.12,.36,.18,.07,.035,.06)));
+    const paws=join(.03,twin(egg(.15,.035,.285,.082,.058,.095)),egg(0,.10,-.05,.27,.13,.25));
+    const toes=twin(join(0,...[-.027,.027].map(q=>rod([.15+q,.02,.40],[.15+q,.085,.345],.007))));
+    const socket=twin(ball(E[0],E[1],E[2]+.008,E[3]+.004)),hairs=hair(0,.22,.25);
+    return [P(bump(cut(.012,join(.04,head,paws),socket,toes,(x,y)=>y+.012),.0065,(x,y,z)=>hairs(x,y,z)*clamp01((hypot(x,y-.17)-.10)*7)),fur,"paint",.9),
+      P(twin(both(.01,rod([.178,.39,.012],[.224,.56,-.004],.062,.01),box(.2,.45,.012,.2,.3,.032,.02))),(x,y,z)=>mixed("#eda59c","#b9635f",(.5-y)*4),"paint",.6),
+      ...eyes(...E,"#10140a","#9ccb3d"),P(join(.012,egg(0,.222,.302,.032,.018,.018),rod([0,.215,.308],[0,.2,.31],.012,.006)),"#c9505e","gloss",.3),
+      P(join(.004,rod([0,.2,.31],[0,.168,.312],.0055),twin(cord([[0,.168,.312,.0055],[.032,.15,.314,.0055],[.066,.158,.302,.0045]]))),"#5b2f1e"),
+      P(twin(join(0,...[[.215,.02],[.19,-.005],[.168,-.035]].map(([y,d])=>cord([[.10,y-.01,.295,.0045],[.24,y+d*.6,.275,.0035],[.37,y+d-.02,.2,.0015]])))),"#fffaf0","gloss",0)]};
   S.ghost=()=>{
-    const body=cut(.03,join(.06,egg(0,.33,0,.27,.27,.25),(x,y,z)=>{const a=atan2(x,z),r=.265+.03*sin(a*7)*clamp01((.3-y)*4)+.05*clamp01((.22-y)*3);
-      return max(hypot(x,z)-r,abs(y-.16)-.19)*.7}),(x,y,z)=>y+.015+.0*x);
-    return [P(join(.03,body,twin(rod([.24,.26,.1],[.33,.31,.17],.055,.035))),(x,y)=>mixed("#ffffff","#cfc4ea",(.28-y)*2.4),"paint",.7),
-      P(twin(egg(.095,.37,.225,.04,.055,.03)),"#1c1730","gloss",.1),P(egg(0,.275,.258,.032,.04,.022),"#1c1730","gloss",.1),
-      P(join(0,ball(.108,.392,.25,.013),ball(-.082,.392,.25,.013)),"#ffffff","gloss",0),P(twin(egg(.165,.30,.215,.034,.02,.02)),"#ffb2cd","paint",.1)]};
-  S.slime=()=>{
-    const drop=join(.10,egg(0,.17,0,.345,.33,.335),cord([[0,.42,0,.075],[.015,.53,0,.04],[.05,.59,0,.016]],.03));
-    const c=cut(.01,drop,(x,y)=>y+.01);
-    return [P(c,(x,y)=>mixed("#23b894","#8bf3d8",y*1.7),"gloss",.35),P(at(c,0,0,0,1.0),"#5de8c4","jelly",0),
-      ...eyes(.115,.235,.312,.04),P(smile(.195,.337,.045,.0085,.028),"#0e3b30","gloss",.1),
-      P(turn(egg(-.13,.40,.17,.055,.03,.02),20,0,25,-.13,.40,.17),"#ffffff","gloss",0),P(twin(egg(.2,.18,.275,.035,.02,.02)),"#ff9ab5","paint",.1)].filter((_,i)=>i!==1)};
-  S.shroom=()=>{
-    const cap=cut(.02,join(.02,egg(0,.355,0,.325,.27,.325),ring(0,.345,0,.285,.045)),egg(0,.26,0,.26,.075,.26),(x,y)=>y-.292);
-    const spots=[[0,.60,.02,.085],[.2,.50,.13,.065],[-.21,.49,.14,.07],[.02,.42,.29,.055],[.25,.44,-.12,.06],[-.24,.45,-.13,.06],[0,.5,-.24,.065],[-.31,.35,.06,.045],[.29,.34,.14,.04]];
-    const near=(x,y,z)=>min(...spots.map(([a,b,c,r])=>hypot(x-a,y-b-.025,z-c)-r));
-    return [P(cap,(x,y,z,nx,ny)=>ny<-.35?"#f3dfc4":mixed(mixed("#d8241f","#9c1016",(.42-y)*3),"#fff7ea",soft(near(x,y,z))),"gloss",.7),
-      P(join(.05,rod([0,-.02,0],[0,.26,0],.15,.115),ring(0,.0,0,.12,.05)),(x,y)=>mixed("#f7ead1","#d3b88e",(.12-y)*4),"paint",.8),
-      P(shell(both(.01,(x,y,z)=>hypot(x,(y-.22)*1.6,z)-.17,(x,y)=>abs(y-.2)-.02),.008),"#f7ead1","paint",.9),
-      ...eyes(.052,.165,.127,.022),P(smile(.128,.142,.022,.005,.012),"#5a2b22")]};
+    // una sábana de verdad: pliegues que nacen en la cabeza y se abren abajo
+    const fold=(x,y,z)=>{const a=atan2(x,z),d=clamp01((.40-y)*2.6);return d*(.032*sin(a*7+.6)+.018*sin(a*12+y*9)+.01*sin(a*23+2))};
+    const cloth=(x,y,z)=>{const t=clamp01((.44-y)/.44),r=.215+.10*t*t+fold(x,y,z),top=hypot(x/.98,(y-.40)*1.05,z/.96)-.222;
+      return (y>.40?top:hypot(x,z)-r)*.62};
+    const hem=(x,y,z)=>.012+.022*sin(atan2(x,z)*7+.6+PI)-y,body=both(.012,join(.05,cloth,twin(rod([.2,.29,.09],[.325,.315,.17],.062,.034)),rod([0,.55,-.01],[.035,.66,-.05],.10,.022)),hem);
+    const E=[.086,.385,.192],hole=twin(egg(E[0],E[1],E[2]+.02,.046,.062,.06)),mouth=egg(0,.275,.235,.034,.042,.05);
+    return [P(cut(.014,body,hole,mouth),(x,y,z)=>min(hole(x,y,z),mouth(x,y,z))<.004?"#171022":mixed("#fbf8f2","#aaa2cc",(.30-y)*1.2-fold(x,y,z)*9),"paint",1),
+      P(join(0,twin(egg(E[0],E[1],E[2]-.012,.043,.058,.03)),egg(0,.275,.208,.03,.038,.02)),"#0d0914","gloss",.1),
+      P(twin(ball(E[0]-.004,E[1]+.012,E[2]+.012,.0125)),"#ffd27a","glow",0),
+      // farolillo de papel en la mano
+      P(egg(.325,.17,.21,.052,.062,.052),(x,y)=>abs(y-.17)<.044?mixed("#fff0a8","#ff9a2e",abs(y-.17)*17):"#3a2418","glow",0),P(join(0,drum(.325,.232,.21,.026,.008,.003),drum(.325,.108,.21,.026,.008,.003),turn(ring(.325,.262,.21,.026,.0045),90,0,0,.325,.262,.21)),"#4a3020","paint",.6)]};
+  S.slime=()=>{ // moco de mazmorra: se ha tragado una llave y gotea por los lados de la tecla
+    const drip=(x,z,y,r)=>cord([[x*.8,.05,z*.8,r*1.3],[x,.0,z,r],[x*1.1,y,z*1.1,r*1.12]],.03);
+    const blob=join(.07,egg(-.02,.17,-.03,.29,.24,.27),egg(.09,.27,-.05,.17,.17,.16),egg(0,.02,.0,.35,.055,.34),drip(.15,.345,-.12,.042),drip(-.17,.345,-.055,.036),drip(.36,.05,-.10,.036),drip(-.355,.12,-.05,.032));
+    const pit=(x,y,z)=>min(...[[-.19,.27,.13,.03],[.17,.14,.21,.022],[-.05,.38,.10,.018],[.22,.33,.04,.02]].map(([a,b,c,r])=>hypot(x-a,y-b,z-c)-r));
+    const lid=(x,y,z,r)=>both(.004,ball(x,y,z,r*1.12),(X,Y,Z)=>y+r*.22-Y+(Z-z)*.12);
+    return [P(cut(.012,blob,pit),(x,y,z)=>mixed("#2c8f3f","#b9ee5c",y*2.3+noise3(x*5,y*5,z*5)*.35),"jelly",.6),
+      P(turn(join(0,ring(-.1,.17,.02,.05,.013),rod([-.05,.17,.02],[.10,.17,.02],.013),box(.085,.17,.05,.011,.012,.03,.003),box(.05,.17,.045,.011,.012,.024,.003)),62,18,12,0,.17,.04),"#d9a63a","metal",.4),
+      P(join(0,ball(-.16,.36,.17,.068),ball(.055,.45,.12,.052)),(x,y,z)=>{const L=x<-.05,u=L?(x+.16)/.068:(x-.055)/.052,v=L?(y-.36)/.068:(y-.45)/.052,w=L?(z-.17)/.068:(z-.12)/.052;
+        return hypot(u+.3,v-.4,w-.85)<.24?"#ffffff":hypot((u-.08)*1.9,v+.08)<.62&&w>0?"#14100a":hypot(u-.05,v+.08)<.66&&w>0?"#e79a22":"#f7f3dc"},"gloss",.15),
+      P(join(0,lid(-.16,.36,.17,.068),lid(.055,.45,.12,.052)),"#4f9f3a","gloss",.4),
+      P(cord([[-.13,.215,.255,.009],[-.04,.185,.29,.010],[.08,.20,.268,.010],[.14,.245,.225,.008]],.005),"#1f5a22","gloss",0),
+      P(join(0,rod([-.045,.19,.285],[-.043,.225,.285],.013,.003),rod([.075,.205,.268],[.074,.236,.266],.012,.003)),"#fbf6df","gloss",0)]};
+  S.shroom=()=>{ // amanita: láminas debajo del sombrero, anillo colgando y verrugas en relieve
+    const cap=(x,y,z)=>{const a=atan2(x,z),R=.335+.012*sin(a*3+1)+.008*sin(a*7);return cut(.012,(X,Y,Z)=>(hypot(X/R,(Y-.355)/.255,Z/R)-1)*.235,(X,Y,Z)=>(hypot(X/(R-.02),(Y-.325)/.115,Z/(R-.02))-1)*.11,(X,Y)=>Y-.315)(x,y,z)};
+    const wart=[],q=(i,k)=>NOISE[(i*37+k*101)&4095];
+    for(let i=0;i<30;i++){const t=(i+.6)/30,a=i*2.4,h=1-t*.93,r=sqrt(1-h*h);wart.push([sin(a)*r*.327,.355+h*.25,cos(a)*r*.327,.024+.022*abs(q(i,1))+.012*h])}
+    const near=(x,y,z)=>{let d=9;for(const [a,b,c,r] of wart)d=min(d,hypot(x-a,y-b,z-c)-r);return d};
+    const gills=spin(box(0,.335,.17,.0045,.055,.145,.003),44);
+    const stem=join(.03,bump(join(.05,rod([.012,-.01,0],[0,.36,0],.098,.068),egg(.01,.0,0,.145,.075,.145)),.006,(x,y,z)=>noise3(atan2(x,z)*7,y*8,2)),ring(.012,.045,0,.118,.014),ring(.012,.082,0,.106,.011));
+    const skirt=(x,y,z)=>{const a=atan2(x,z),r=hypot(x,z),t=clamp01((.262-y)/.07);return max(abs(r-.075-.055*t-.008*sin(a*9)*t)-.0075,abs(y-.227)-.036)*.7};
+    const leaf=(x,z,a,s)=>turn(at((X,Y,Z)=>max(abs(Y-.03*sin(Z*9+1))-.007,hypot(X/(.055*sqrt(max(.03,sin(PI*min(1,.08+clamp01((Z+.12)/.24)*.9))))),Z/.12)*.05-.05)*.7,x,.02,z,s),0,a,0,x,.02,z);
+    return [P(cap,(x,y,z,nx,ny)=>ny<-.25?"#f2e3c4":mixed(mixed("#d92a18","#8d0d10",(.44-y)*3.2+fbm3(x*7,y*7,z*7)*.4),"#e8571f",clamp01((y-.54)*5)),"gloss",.8),
+      P(both(.006,(x,y,z)=>near(x,y,z)+.007*noise3(x*60,y*60,z*60),(x,y,z)=>-cap(x,y,z)-.004),(x,y,z)=>mixed("#fffaf0","#d9c8a4",.3+noise3(x*50,y*50,z*50)*.7),"paint",.9),
+      P(both(.003,gills,(x,y,z)=>hypot(x,z)-.31),"#efdcb8","paint",1),P(stem,(x,y,z)=>mixed("#f6ecd6","#a98c60",(.10-y)*4+noise3(x*30,y*9,z*30)*.35),"paint",1),P(skirt,"#f3e6c9","paint",1),
+      P(bump(egg(0,-.02,.0,.30,.055,.30),.022,(x,y,z)=>-abs(noise3(x*26,y*26,z*26))-.4*noise3(x*60,y*60,z*60)),(x,y,z)=>mixed("#6f9a35","#28471a",.45+noise3(x*28,y*28,z*28)),"paint",1),
+      P(join(0,leaf(.2,.2,40,1),leaf(-.22,.13,-70,.85)),(x,y,z)=>x>0?mixed("#c9742a","#8a3c14",.4+noise3(x*20,y,z*20)):mixed("#d9a13a","#93591a",.4+noise3(x*20,y,z*20)),"paint",.8)]};
   S.rose=()=>{
     // capullo en espiral y tres coronas de pétalos abiertos
     const bud=(x,y,z)=>{const r=hypot(x,z),a=atan2(x,z),t=(r-.012-a*.0088)/.055,w=abs(t-floor(t+.5))*.055,top=.44-.9*r*r-.03*sin(a*3+r*30);
@@ -76,27 +120,35 @@ const SCULPTS=(()=>{
     return [P(bud,red,"paint",1,7),P(crown(5,.30,.17,.24,.16,.3),red,"paint",1,7),P(crown(5,.345,.19,.15,.105,.93),red,"paint",1,7),P(crown(6,.375,.17,.05,.06,.1),red,"paint",1,7),
       P(at(spin(petal(.42,.10,.012,-.01),5,.5),0,.02,0),(x,y,z)=>mixed("#2f6b34","#17401d",.3+fbm3(x*12,y*9,z*12)),"paint",1)]};
   S.paw=()=>{
-    const fur=join(.06,egg(0,.17,-.02,.30,.21,.29),twin(egg(.225,.20,.10,.10,.115,.115)),twin(egg(.085,.27,.18,.095,.105,.115)));
-    const hair=bump(fur,.007,(x,y,z)=>noise3(x*36,y*14,z*36));
-    const pad="#f08aa0";
-    // almohadillas mirando hacia quien escribe
-    return [P(cut(.02,hair,(x,y)=>y+.01),(x,y,z)=>mixed("#fff8ef","#e6cdb1",.25+(.12-y)*2+fbm3(x*8,y*8,z*8)*.6),"paint",.75),
-      P(join(.05,egg(0,.135,.272,.10,.072,.05),twin(egg(.075,.10,.258,.06,.05,.05))),pad,"gloss",.35),
-      P(join(0,twin(egg(.238,.225,.205,.047,.056,.034)),twin(egg(.088,.31,.283,.047,.057,.036))),pad,"gloss",.35)]};
+    const pads=[[.225,.245,.185,.05,.062,.036],[.083,.335,.262,.05,.066,.038]];
+    const base=join(.05,egg(0,.18,-.04,.285,.21,.27),twin(egg(.215,.215,.10,.095,.115,.10)),twin(egg(.083,.295,.17,.092,.115,.105)),egg(0,.13,.2,.15,.11,.09));
+    const tuft=(x,y,z)=>{return noise3(x*48,y*9+z*5,z*26)*.75+noise3(x*90,y*17,z*50)*.35};
+    const main=join(.035,egg(0,.115,.275,.075,.058,.045),twin(egg(.07,.09,.262,.056,.048,.042)),egg(0,.155,.262,.05,.04,.035));
+    const claw=join(0,...[-1,1].flatMap(q=>pads.map(([x,y,z,,h])=>cord([[x*q,y+h*.8,z+.01,.016],[x*q,y+h+.022,z+.045,.010],[x*q,y+h+.02,z+.075,.002]],.004))));
+    return [P(cut(.012,bump(base,.012,tuft),(x,y)=>y+.01),(x,y,z)=>mixed("#fffaf2","#c9a883",.12+(.13-y)*2.4+noise3(x*40,y*9,z*40)*.45),"paint",.95),
+      P(bump(join(0,main,...pads.map(p=>twin(egg(...p)))),.0025,(x,y,z)=>noise3(x*70,y*70,z*70)),(x,y,z)=>mixed("#ee8d9d","#c65d74",.35+noise3(x*13,y*13,z*13)*.8),"gloss",.6),P(claw,(x,y,z)=>mixed("#f4e6d2","#c59c86",(.3-z)*6),"gloss",.3)]};
   S.bat=()=>{
-    const w=(x,y,z)=>{x=abs(x);const u=clamp01((x-.08)/.30),top=.36+.13*sin(u*PI*.9),low=.17+.07*abs(sin(u*PI*3))+.12*u,zz=-.05+.10*u;
-      return max(abs(z-zz)-.016,x-.40+.25*max(0,.3-y),y-top,low-y)*.6};
-    const body=join(.05,egg(0,.20,0,.155,.18,.14),egg(0,.36,.035,.165,.145,.14),twin(rod([.095,.45,.02],[.135,.61,.01],.065,.008)));
-    return [P(bump(body,.005,(x,y,z)=>noise3(x*40,y*16,z*40)),(x,y,z)=>z>.09&&y<.27?"#6b5488":"#33254a","paint",.9),P(join(0,w,twin(join(0,...[[.38,.50],[.36,.32],[.26,.22]].map(([a,b])=>rod([.1,.36,-.02],[a,b,.04],.016,.009))))),(x,y)=>mixed("#2a1d3f","#5c3f86",(y-.2)*2),"paint",.9),
-      P(twin(rod([.1,.47,.05],[.128,.56,.035],.034,.008)),"#d98ab0"),...eyes(.068,.375,.158,.035,"#30060f"),
-      P(twin(rod([.032,.302,.172],[.032,.268,.178],.013,.002)),"#ffffff","gloss",0),P(egg(0,.335,.178,.016,.011,.012),"#d98ab0","gloss",.1)]};
-  S.demon=()=>{
-    const head=join(.05,egg(0,.27,0,.29,.25,.26),twin(rod([.28,.29,0],[.41,.37,-.03],.055,.012)),twin(egg(.12,.345,.2,.09,.04,.06)));
-    const horn=twin(bump(cord([[.15,.44,.03,.07],[.23,.55,.05,.053],[.25,.66,.10,.03],[.225,.73,.15,.008]],.03),.006,(x,y)=>sin(y*95)));
-    return [P(cut(.02,head,twin(egg(.115,.285,.24,.066,.05,.06))),(x,y,z)=>mixed("#c4162e","#5b0713",.2+(.2-y)*1.6+fbm3(x*8,y*8,z*8)*.5),"paint",1),
-      P(horn,(x,y)=>mixed("#2a2022","#d9c5a4",(y-.45)*3.6),"paint",1),P(twin(ball(.115,.283,.218,.041)),"#ffb51e","gloss",0),P(twin(egg(.112,.283,.252,.009,.03,.012)),"#1a0505","gloss",0),
-      P(both(.01,box(0,.145,.23,.12,.03,.05,.02),egg(0,.2,0,.26,.2,.27)),"#1c0508"),P(twin(join(0,rod([.085,.17,.255],[.085,.115,.27],.018,.003),rod([.03,.12,.262],[.03,.155,.268],.013,.003))),"#fff3da","gloss",.1),
-      P(egg(0,.225,.262,.03,.02,.02),"#7d0c1c")]};
+    const lob=u=>.10*abs(sin(u*PI*3)),w=(x,y,z)=>{x=abs(x);const u=clamp01((x-.08)/.34),top=.40+.15*sin(u*PI*.85),low=.13+lob(u)+.16*u,zz=-.07+.14*u*u;return max(abs(z-zz)-.011-.004*sin(u*PI*6),x-.42,y-top,low-y)*.55};
+    const arm=twin(join(.006,cord([[.09,.40,-.05,.026],[.20,.54,-.055,.02],[.40,.555,.06,.012],[.42,.60,.07,.004]],.01),...[[.415,.32,.06],[.30,.155,.0],[.19,.135,-.04]].map(([a,b,c])=>cord([[.21,.535,-.045,.015],[(.21+a)/2+.02,(.535+b)/2+.02,(c-.045)/2+.004,.010],[a,b,c,.005]],.004))));
+    const E=[.07,.385,.152,.042],body=join(.045,egg(0,.18,0,.15,.175,.135),egg(0,.36,.03,.17,.15,.145),egg(0,.315,.155,.062,.045,.05),twin(cut(.008,both(.01,rod([.10,.46,.01],[.165,.665,-.01],.078,.01),box(.13,.57,.0,.2,.2,.04,.02)),rod([.108,.47,.055],[.158,.62,.035],.045,.008))));
+    const feet=twin(join(0,...[-.03,0,.03].map(q=>cord([[.07+q*.4,.03,.10,.018],[.07+q,.012,.165,.014],[.07+q*1.15,-.004,.195,.005]],.004))));
+    return [P(bump(cut(.008,body,twin(ball(E[0],E[1],E[2]+.008,E[3]+.003))),.009,(x,y,z)=>noise3(x*42,y*11,z*42)*.8+noise3(x*80,y*22,z*80)*.3),(x,y,z)=>{const e=hypot(abs(x)-E[0],y-E[1],z-E[2])<.055;return e?"#120a18":mixed(z>.07&&y<.25?"#8a6fa6":"#4a3660","#1d1428",.35+noise3(x*42,y*11,z*42)*.55)},"paint",.9),
+      P(w,(x,y,z)=>mixed("#5d2c55","#1c0f22",.4+noise3(x*13,y*13,1)*.6+(.3-y)),"paint",.8),P(arm,"#2b1c38","paint",.9),P(feet,"#2b1c38","paint",1),
+      ...eyes(...E,"#16040a","#d8452f"),P(join(.006,twin(egg(.016,.335,.205,.016,.013,.012)),ball(0,.345,.2,.014)),"#c77f9f","gloss",.5),
+      P(twin(rod([.027,.298,.19],[.028,.262,.196],.0105,.002)),"#fffbe9","gloss",.1),P(cord([[-.05,.302,.182,.004],[0,.293,.205,.0045],[.05,.302,.182,.004]],.003),"#0e0713")]};
+  S.demon=()=>{ // máscara de oni: ceño, arrugas, colmillos y boca abierta
+    const brow=twin(cord([[.022,.355,.262,.034],[.10,.40,.255,.042],[.20,.445,.17,.03]],.02));
+    const face=join(.035,egg(0,.28,-.02,.285,.27,.255),brow,twin(egg(.175,.24,.17,.075,.06,.07)),join(.02,egg(0,.275,.255,.042,.05,.045),twin(egg(.04,.25,.25,.03,.026,.03))),egg(0,.07,.18,.12,.075,.09),twin(rod([.27,.30,-.02],[.40,.42,-.09],.06,.01)));
+    const mouth=(x,y,z)=>max(hypot(x/.155,(y-.145-x*x*1.1)/.048)*.048-.048,.12-z),sock=twin(egg(.105,.33,.235,.06,.036,.05));
+    const line=twin(join(0,cord([[.055,.225,.27,.006],[.11,.21,.25,.009],[.165,.15,.2,.006]],.005),cord([[.05,.43,.235,.005],[.10,.47,.2,.008],[.16,.49,.13,.005]],.005),cord([[.03,.475,.222,.004],[.08,.515,.17,.007],[.13,.53,.1,.004]],.005)));
+    const head=cut(.012,face,mouth,sock,line,(x,y)=>y+.012);
+    const horn=twin(bump(cord([[.13,.48,.03,.066],[.20,.59,.05,.052],[.235,.69,.09,.032],[.225,.775,.13,.007]],.03),.005,(x,y,z)=>sin(y*120+noise3(x*20,y*20,z*20)*2)));
+    return [P(head,(x,y,z)=>max(-9,mouth(x,y,z))<.004&&z>.12?"#2a0508":mixed("#cf1f26","#5a0710",.18+(.2-y)*1.4+fbm3(x*9,y*9,z*9)*.7),"paint",1),
+      P(horn,(x,y,z)=>mixed("#241a1a","#e7d5af",(y-.52)*4+noise3(x*30,y*8,z*30)*.3),"paint",1),
+      P(twin(ball(.105,.325,.205,.046)),(x,y,z)=>{const u=abs(x)-.103,v=y-.325;return abs(u)<.007&&abs(v)<.03?"#140404":hypot(u,v)<.03?mixed("#ffe14a","#ff7a12",hypot(u,v)*34):"#f2d9b0"},"gloss",.3),
+      P(join(0,twin(cord([[.112,.118,.232,.021],[.125,.175,.262,.017],[.122,.235,.272,.003]],.006)),twin(rod([.05,.19,.25],[.05,.142,.262],.016,.005)),twin(rod([.017,.19,.256],[.017,.158,.264],.014,.008)),twin(rod([.03,.105,.25],[.03,.135,.26],.014,.008)),twin(rod([.07,.108,.245],[.07,.14,.255],.014,.006))),(x,y)=>mixed("#fff4d8","#b98f56",abs(y-.15)*-6+.35),"gloss",.6),
+      P(twin(cord([[.03,.395,.292,.014],[.10,.44,.285,.02],[.205,.50,.19,.006]],.01)),"#17110f","paint",.9),
+      P(join(.01,...[...Array(13)].map((_,i)=>{const a=(i/12-.5)*2.6;return rod([sin(a)*.2,.05,cos(a)*.17-.02],[sin(a)*.27,-.0,cos(a)*.24-.02],.04,.012)})),"#17110f","paint",1)]};
   S.dragon=()=>{
     const head=join(.07,egg(0,.32,-.06,.21,.18,.2),egg(0,.23,.16,.135,.095,.18),twin(egg(.12,.40,.06,.07,.05,.09)),rod([0,.22,-.12],[0,-.02,-.2],.19,.24));
     const scales=(x,y,z)=>{const u=x*26+floor(y*26)*.5,v=y*26;return z>.2?0:-hypot(u-floor(u)-.5,v-floor(v)-.5)*.9+.3};
@@ -110,10 +162,10 @@ const SCULPTS=(()=>{
   S.fairy=()=>{
     const w=(cx,cy,a,b,r)=>turn(egg(cx,cy,-.06,a,b,.014),0,0,r,cx,cy,-.06);
     return [P(twin(join(.01,w(.20,.42,.15,.10,-35),w(.17,.21,.11,.075,30))),"#cdeaff","jelly",0),
-      P(twin(join(0,rod([.05,.32,-.045],[.3,.52,-.045],.007,.003),rod([.05,.3,-.045],[.33,.42,-.045],.007,.003),rod([.05,.27,-.045],[.26,.15,-.045],.007,.003))),"#e9c9ff","metal",0),
+      P(twin(join(0,...[[.20,.42,.15,.10,-35],[.17,.21,.11,.075,30]].flatMap(([cx,cy,a,b,r])=>[-.62,-.2,.2,.62].map(k=>turn(rod([cx-a*.95,cy,-.046],[cx+a*.93*sqrt(1-k*k),cy+b*k*.93,-.046],.0045,.002),0,0,r,cx,cy,-.06))))),"#8f7fd0","paint",0),
       P(join(.02,(x,y,z)=>(hypot(x,z)-.05-.13*clamp01((.27-y)*4)-.012*sin(atan2(x,z)*8)*clamp01((.24-y)*6))*.6+max(0,y-.32)+max(0,-y)),(x,y)=>mixed("#b06be6","#f3b3ea",(.2-y)*5),"paint",.8),
       P(join(.02,ball(0,.43,.0,.098),rod([0,.27,0],[0,.35,0],.045,.03),twin(rod([.045,.30,.01],[.13,.2,.1],.024,.018))),"#ffd9c0","paint",.5),
-      P(join(.03,cut(.02,ball(0,.45,-.015,.115),box(0,.40,.11,.075,.07,.07,.03)),ball(0,.575,-.02,.05),twin(egg(.09,.40,-.02,.035,.085,.05))),(x,y,z)=>mixed("#ffd772","#c98a2b",.3+noise3(x*30,y*12,z*30)*.5),"paint",.8),
+      P(bump(join(.03,cut(.02,ball(0,.45,-.015,.115),box(0,.40,.11,.075,.07,.07,.03)),ball(0,.575,-.02,.05),twin(egg(.09,.40,-.02,.035,.085,.05))),.007,(x,y,z)=>noise3(x*48,y*9,z*48)),(x,y,z)=>mixed("#ffd772","#c98a2b",.3+noise3(x*30,y*12,z*30)*.5),"paint",.8),
       ...eyes(.036,.425,.092,.0165),P(at(star5(.05,.022,.02),.135,.27,.13),"#ffd447","metal",0),P(rod([.13,.2,.1],[.135,.25,.128],.007,.007),"#d5a83c","metal",0)]};
   S.angel=()=>{
     const feather=(x,y,z)=>{x=abs(x);const d=join(.02,...[[.36,.56,.05],[.385,.44,.05],[.355,.33,.045],[.29,.24,.04],[.21,.18,.035]].map(([a,b,r],i)=>
@@ -123,28 +175,138 @@ const SCULPTS=(()=>{
       P(tilt(ring(0,.62,.02,.115,.018),-14,.62,.02),"#f0c044","metal",.2),P(rod([0,.05,0],[0,-.03,0],.07,.12),"#ffffff","paint",.6)]};
 
   /* ---------- dentro de resina transparente ---------- */
-  S.heart=()=>[bed(),P(tilt(at(heart(0,0,0,.27,.66),0,.335,.02),38,.335,.02),(x,y,z)=>mixed("#f2305c","#a90c33",.4-(y-.3)*1.5),"gloss",.3),flake(26,5,.18,.5,.32,.0085,"#ffe2ea")];
-  S.hearts=()=>[bed(),P(tilt(at(heart(0,0,0,.15,.66),-.145,.36,-.02),38,.36,-.02),"#ff5c9b","gloss",.3),P(tilt(at(heart(0,0,0,.175,.66),.13,.29,.10),38,.29,.1),"#a673ff","gloss",.3),
+  S.heart=()=>[floorOf("cloud"),P(tilt(at(heart(0,0,0,.27,.66),0,.335,.02),38,.335,.02),(x,y,z)=>mixed("#f2305c","#a90c33",.4-(y-.3)*1.5),"gloss",.3),flake(26,5,.18,.5,.32,.0085,"#ffe2ea")];
+  S.hearts=()=>[floorOf("crystal",31),P(tilt(at(heart(0,0,0,.15,.66),-.145,.36,-.02),38,.36,-.02),"#ff5c9b","gloss",.3),P(tilt(at(heart(0,0,0,.175,.66),.13,.29,.10),38,.29,.1),"#a673ff","gloss",.3),
     P(tilt(at(heart(0,0,0,.10,.66),-.12,.235,.2),38,.235,.2),"#ffc4da","gloss",.3),flake(30,8,.18,.52,.33,.0085,"#ffd9f2")];
-  S.moon=()=>[bed(.19,.045,4),P(tilt(cut(.02,egg(-.02,.36,0,.205,.205,.075),egg(.085,.405,.0,.17,.17,.16)),32,.36),(x,y,z)=>mixed("#ffe9a6","#d9ae52",.45+fbm3(x*11,y*11,z*11)*1.3),"paint",.6),
+  S.moon=()=>[floorOf("cloud",77),P(tilt(cut(.02,egg(-.02,.36,0,.205,.205,.075),egg(.085,.405,.0,.17,.17,.16)),32,.36),(x,y,z)=>mixed("#ffe9a6","#d9ae52",.45+fbm3(x*11,y*11,z*11)*1.3),"paint",.6),
     P(tilt(join(0,at(star5(.055,.024,.02),.14,.42,.0),at(star5(.034,.015,.014),.21,.29,.03),at(star5(.03,.013,.012),.06,.33,.02)),32,.36),"#fff3c4","metal",0),flake(46,21,.2,.55,.34,.0065,"#ffffff","gloss")];
-  S.star=()=>[bed(.17,.03),P(tilt(at(star5(.25,.115,.085),0,.33,0),36,.33),(x,y,z,nx,ny)=>nx>0?"#ffc21f":"#ffe07a","gloss",.2),flake(40,31,.18,.54,.34,.008,"#ffe9a8")];
+  S.star=()=>[floorOf("crystal",5),P(tilt(at(star5(.25,.115,.085),0,.33,0),36,.33),(x,y,z,nx,ny)=>nx>0?"#ffc21f":"#ffe07a","gloss",.2),flake(40,31,.18,.54,.34,.008,"#ffe9a8")];
   S.bolt=()=>{const pt=[[.07,.26],[-.13,-.04],[-.015,-.04],[-.075,-.27],[.135,.06],[.02,.06]];
     const poly=(x,y,z)=>{let d=1e9,s=1;for(let i=0,j=5;i<6;j=i++){const [ax,ay]=pt[i],[bx,by]=pt[j],ex=bx-ax,ey=by-ay,wx=x-ax,wy=y-ay,t=clamp01((wx*ex+wy*ey)/(ex*ex+ey*ey));
       d=min(d,hypot(wx-ex*t,wy-ey*t));const a=y>=ay,b=y<by,c=ex*wy>ey*wx;if(a&&b&&c||!a&&!b&&!c)s=-s}
       d*=s;return hypot(max(d,0),max(abs(z)-.032,0))+min(max(d,abs(z)-.032),0)-.014};
-    return [bed(.17,.035,5),P(tilt(at(poly,0,.345,0),34,.345),(x,y)=>mixed("#ffd21c","#ff9d00",(.34-y)*3),"gloss",.25),flake(26,13,.18,.5,.33,.007,"#aee9ff","glow")]};
+    return [floorOf("rock",9),P(tilt(at(poly,0,.345,0),34,.345),(x,y)=>mixed("#ffd21c","#ff9d00",(.34-y)*3),"gloss",.25),flake(26,13,.18,.5,.33,.007,"#aee9ff","glow")]};
   S.cross=()=>{const arm=(x,y,z)=>{const a=abs(y+.04),b=abs(x);const v=max(b-.036-.03*clamp01((a-.13)*9),a-.235,abs(z)-.028),h=max(abs(y-.05)-.034-.03*clamp01((b-.09)*9),b-.155,abs(z)-.028);return min(v,h)*.75-.006};
-    return [bed(.17,.03),P(tilt(at(arm,0,.35,0),34,.35),(x,y,z)=>mixed("#f2eef8","#a79ec0",.35+fbm3(x*16,y*16,z*16)*1.2),"metal",.9),P(tilt(ball(0,.40,.036,.034),34,.35),"#8a3cf0","gloss",0),
+    return [floorOf("rock",21),P(tilt(at(arm,0,.35,0),34,.35),(x,y,z)=>mixed("#ffffff","#cfc6e2",.3+fbm3(x*16,y*16,z*16)*1.2),"metal",.7),P(tilt(ball(0,.40,.036,.034),34,.35),"#8a3cf0","gloss",0),
       P(tilt(at(turn(ring(0,0,0,.078,.012),90,0,0),0,.40,0),34,.35),"#c9a45a","metal",.6),flake(22,17,.18,.5,.33,.007,"#cdb8ff")]};
   S.sakura=()=>{const pet=(x,y,z)=>{const r=.235,t=clamp01(z/r),notch=hypot(x,z-r*1.07)-.036,W=.105*sqrt(max(0,sin(PI*min(1,.1+t*.86))));
       return max(max(hypot(x/max(W,.01),(z-r*.55)/(r*.52))*.075-.075,abs(y-.05*t*t-x*x*1.6)-.009)*.7,-notch)};
     const one=(s,dx,dy,dz,rx,rz)=>turn(at(spin(pet,5),dx,dy,dz,s),rx,0,rz,dx,dy,dz);
     const pink=(cx,cy,cz)=>(x,y,z)=>mixed("#f0709c","#ffe3ec",hypot(x-cx,y-cy,z-cz)*5.4);
-    return [bed(.16,.03),P(one(1.06,0,.33,.02,34,0),pink(0,.33,.02),"paint",.5),P(one(.5,.23,.24,.21,30,-12),pink(.23,.24,.21),"paint",.4),P(one(.42,-.25,.26,.19,28,14),pink(-.25,.26,.19),"paint",.4),
+    return [floorOf("water"),P(one(1.06,0,.33,.02,34,0),pink(0,.33,.02),"paint",.5),P(one(.5,.23,.24,.21,30,-12),pink(.23,.24,.21),"paint",.4),P(one(.42,-.25,.26,.19,28,14),pink(-.25,.26,.19),"paint",.4),
       P(turn(at(spin(rod([0,.01,0],[0,.045,.055],.005,.0045),9),0,.335,.02),34,0,0,0,.33,.02),"#fff0b8"),P(turn(at(spin(ball(0,.05,.06,.0125),9),0,.335,.02),34,0,0,0,.33,.02),"#f5b62d","gloss",0),flake(20,41,.18,.5,.33,.007,"#ffd4e2")]};
 
   /* ---------- figuritas impresas en 3D ---------- */
+  /* ---------- mascotas y objetos propios ---------- */
+  S.sheep=()=>{ // Nimba, la ovejita nube
+    const q=(i,k)=>NOISE[(i*53+k*97)&4095],puffs=[...Array(46)].map((_,i)=>{const h=1-(i+.5)/46*1.55,r=sqrt(max(0,1-h*h)),a=i*2.4;return egg(sin(a)*r*.255,.255+h*.175,cos(a)*r*.245-.03,.072+.016*q(i,1),.066,.072)});
+    const E=[.075,.265,.283,.034],face=join(.03,egg(0,.255,.20,.145,.13,.10),egg(0,.205,.255,.075,.055,.05));
+    const horn=twin(bump(cord([...Array(9)].map((_,i)=>{const a=-.4+i*.62,r=.082*(1-i*.085);return[.235+i*.006,.33+sin(a)*r,.09+cos(a)*r,.035*(1-i*.095)]}),.008),.003,(x,y,z)=>sin(atan2(y-.33,z-.09)*22)));
+    return [P(bump(join(.022,egg(0,.25,-.03,.23,.18,.21),...puffs),.004,(x,y,z)=>noise3(x*50,y*50,z*50)),(x,y,z)=>mixed("#ffffff","#b9c4ee",(.30-y)*1.6+noise3(x*6,y*6,z*6)*.3),"paint",1),
+      P(cut(.006,join(.02,face,twin(turn(egg(.185,.275,.17,.075,.026,.045),0,0,-24,.13,.29,.17))),twin(ball(E[0],E[1],E[2]+.008,E[3]+.002))),(x,y,z)=>hypot(abs(x)-.115,(y-.222)*1.2)<.03&&z>.2?"#f2a2bd":mixed("#6d5f94","#4a3f6c",(.27-y)*4),"paint",.7),
+      P(horn,(x,y,z)=>mixed("#f3dfae","#b98c4c",.4+sin(atan2(y-.33,z-.09)*22)*.4),"paint",.9),...eyes(...E,"#120e1e","#8fb4ff"),P(egg(0,.222,.304,.019,.012,.012),"#2a2140","gloss",.2),P(smile(.196,.302,.026,.0045,.012),"#2a2140"),
+      P(at(star5(.046,.021,.016),0,.355,.262),"#ffd84f","metal",0),P(twin(join(.01,rod([.12,.07,.12],[.125,.0,.13],.04,.036))),"#4a3f6c","paint",1),
+      P(join(.004,ring(0,.148,.19,.062,.006),ball(0,.128,.262,.024)),"#e0ae3c","metal",.3)]};
+  S.moth=()=>{ // Vesper, la polilla de luto
+    const wing=(cx,cy,a,b,r)=>(x,y,z)=>{const c=cos(r),k=sin(r),X=abs(x)-cx,Y=y-cy,u=X*c+Y*k,v=Y*c-X*k,n=atan2(v/b,u/a),R=1+.05*sin(n*9)-.10*max(0,cos(n*2+1.2));return max((hypot(u/a,v/b)-R)*b*.75,abs(z+.07-.16*max(0,abs(x)-.08)-.003*cos(n*16))-.010)};
+    const up=wing(.235,.44,.235,.165,.50),low=wing(.185,.20,.165,.13,-.45),W=join(.004,up,low);
+    const paint=(x,y,z)=>{const X=abs(x),m=hypot(X-.29,y-.49),n=hypot(X-.312,y-.507),e=hypot(X-.21,y-.18);if(m<.068&&n>.056)return "#ffe9ac";if(n<.017)return "#ffe9ac";if(e<.046&&e>.028)return "#f0bccd";if(e<.014)return "#ffe9ac";
+      const vein=abs(sin(atan2(y-.33,X-.05)*11));const edge=max(up(x,y,z),low(x,y,z)-0)>-.024&&min(up(x,y,z),low(x,y,z))>-.026;return edge?mixed("#caa6b8","#7a5568",.5+noise3(x*60,y*60,1)):vein<.13?"#24101f":mixed("#a2375f","#3c1a3a",hypot(X-.1,y-.33)*2.6-.1+noise3(x*22,y*22,1)*.3)};
+    const E=[.068,.42,.108,.041],body=join(.03,egg(0,.385,.0,.125,.115,.11),egg(0,.16,-.01,.082,.16,.08));
+    const ruff=bump(join(.02,ring(0,.285,.015,.075,.06),egg(0,.27,.05,.10,.06,.075)),.017,(x,y,z)=>noise3(atan2(x,z)*15,y*11,2)+.5*noise3(atan2(x,z)*33,y*20,4));
+    const ant=twin(join(.003,cord([[.045,.48,.04,.010],[.10,.58,.06,.008],[.185,.645,.10,.004]],.003),...[.25,.42,.58,.74,.88].flatMap(t=>[-1,1].map(k=>{const x=.045+.14*t,y=.48+.165*sqrt(t),z=.04+.06*t,l=.055*(1.1-t*.6);return rod([x,y,z],[x+k*l*.75,y+(k<0?l*.8:-l*.1)+.012,z+.01],.0055,.0025)}))));
+    return [P(W,paint,"paint",.6,11),P(bump(body,.006,(x,y,z)=>noise3(x*46,y*16,z*46)+(y<.25?sin(y*85)*.8:0)),(x,y,z)=>hypot(abs(x)-E[0],y-E[1],z-E[2])<.052?"#170c17":mixed("#57405f","#251629",.4+noise3(x*40,y*14,z*40)*.6),"paint",.9),
+      P(ruff,(x,y,z)=>mixed("#fff4e4","#bfa9a6",.25+(.28-y)*4+noise3(atan2(x,z)*15,y*11,2)*.5),"paint",1),...eyes(...E,"#0d0610","#b14a72"),P(ant,"#d9b98a","paint",.6),
+      P(smile(.368,.112,.022,.0045,.012),"#170c17"),P(twin(egg(.10,.378,.083,.02,.012,.012)),"#c06a86","paint",.2),P(join(0,turn(heart(0,.25,.128,.05,.5),0,0,0)),"#b3122f","gloss",.1),P(ring(0,.283,.03,.108,.005),"#d5a83c","metal",.2),
+      P(twin(join(0,rod([.03,.05,.03],[.05,-.01,.07],.012,.009),rod([.06,.2,.06],[.10,.15,.12],.012,.008))),"#251629")]};
+  S.raven=()=>{ // Don Grajo, cuervo con chistera
+    const fe=(x,y,z)=>{const u=x*16+floor(y*17+z*4)*.5,v=y*17+z*4,a=u-floor(u)-.5,b=v-floor(v);return .5-hypot(a*1.2,b-.9)*.9};
+    const E=[.092,.375,.142,.036],body=join(.05,egg(0,.18,-.03,.20,.185,.20),egg(0,.36,.03,.155,.135,.145),rod([0,.15,-.18],[0,.09,-.38],.085,.03),twin(egg(.185,.19,-.05,.05,.15,.17)));
+    const beak=join(.008,cord([[0,.345,.15,.045],[0,.338,.215,.031],[0,.315,.268,.015],[0,.295,.283,.004]],.01),rod([0,.312,.15],[0,.298,.24],.028,.007));
+    const hat=turn(join(0,drum(.02,.49,.0,.158,.012,.008),drum(.02,.595,.0,.092,.105,.01,.108),ring(.02,.49,.0,.150,.013)),-9,0,-11,.02,.49,0);
+    return [P(cut(.008,bump(body,.011,(x,y,z)=>fe(abs(x),y,z)),(x,y)=>y+.012,twin(ball(E[0],E[1],E[2]+.006,E[3]+.002))),(x,y,z,nx)=>mixed(mixed("#2b3350","#0f1120",.35+fe(abs(x),y,z)*.5),"#5a3f86",clamp01(abs(nx)*.55*fe(abs(x),y,z)*1.8)),"paint",.9),
+      P(beak,(x,y,z)=>mixed("#4d4a52","#1d1b21",(.35-y)*9+noise3(x*30,y*30,z*12)*.4),"gloss",.6),...eyes(...E,"#0b0709","#f2b134"),P(hat,(x,y,z)=>mixed("#2a2430","#17131c",.5+noise3(x*40,y*40,z*40)),"paint",.9),
+      P(turn(drum(.02,.522,0,.0985,.020,.004,.0995),-9,0,-11,.02,.49,0),"#8f1f3a","paint",.5),P(at(join(.006,spin(turn(egg(0,.008,.018,.018,.007,.019),-24,0,0),5),ball(0,.013,0,.011)),.105,.535,.075,1.15),"#e8c7d2","paint",1),
+      P(join(0,turn(ring(E[0],E[1],E[2]+.035,.047,.0055),84,0,0,E[0],E[1],E[2]+.035),cord([[.135,.36,.16,.003],[.165,.27,.165,.003],[.13,.2,.18,.003]],.002)),"#dcae48","metal",.2),
+      P(join(.006,twin(rod([.0,.245,.19],[.062,.262,.19],.012,.028)),ball(0,.247,.198,.016)),"#8f1f3a","paint",.8),P(twin(join(.004,...[-.035,0,.035].map(k=>cord([[.075,.09,.08,.017],[.075,.014,.125,.014],[.075+k,.002,.205,.007]],.006)))),"#6b5a4c","paint",1)]};
+  S.teddy=()=>{ // Retal, el osito remendado
+    const plush=(x,y,z)=>noise3(x*55,y*55,z*55)*.7+noise3(x*110,y*110,z*110)*.4;
+    const f=join(.03,egg(0,.40,.02,.195,.165,.17),twin(egg(.155,.52,.0,.066,.066,.04)),egg(0,.355,.165,.085,.066,.06),egg(0,.15,-.01,.165,.165,.14),twin(rod([.13,.24,.03],[.225,.12,.13],.056,.06)),twin(rod([.09,.06,.06],[.145,.035,.22],.07,.075)));
+    const seam=join(0,(x,y,z)=>max(hypot(x,0)-.004,.02-z,y-.565),(x,y,z)=>max(abs(y-.40+.35*x)-.004,.02-z,.04-x));
+    const st=[...Array(5)].map((_,i)=>[0,.06+i*.045]).concat([[0,.475],[0,.515]]),mend=join(0,...st.map(([x,y])=>{const z=y>.4?.17-.6*(y-.45)*1.1:.135+.02*sin(y*12);return rod([-.02,y,z],[.02,y+.008,z],.0058)}));
+    const button=(x,y,z,r)=>cut(.002,turn(join(.002,drum(x,y,z,r,.009,.004),ring(x,y+.007,z,r*.86,.0055)),74,x<0?-20:20,0,x,y,z),...[-1,1].map(k=>ball(x+k*r*.24,y,z+.012,r*.13)));
+    return [P(cut(.006,bump(f,.007,plush),seam,(x,y)=>y+.012),(x,y,z)=>{const p=max(abs(x+.085)-.052,abs(y-.17)-.05)<0&&z>0;if(p)return (floor(x*70)+floor(y*70))&1?"#7b3a52":"#c98a9c";if(hypot(x/1.2,y-.355)<.075&&z>.14||hypot(abs(x)-.155,y-.52)<.04&&z>.0)return mixed("#d8c6b4","#a08c80",.4+plush(x,y,z)*.5);return mixed("#8d7f92","#54475c",.4+plush(x,y,z)*.6+(.2-y)*.8)},"paint",1),
+      P(mend,"#f0dfc8","paint",.4),P(button(-.078,.425,.178,.040),"#1b1720","gloss",.7),P(button(.080,.425,.176,.046),"#c23a52","gloss",.7),P(join(0,rod([-.090,.425,.192],[-.066,.425,.192],.004),rod([.068,.425,.192],[.092,.425,.192],.004)),"#f0dfc8"),
+      P(join(.01,egg(0,.385,.226,.027,.019,.014)),"#1b1720","gloss",.2),P(join(.002,rod([0,.372,.23],[0,.345,.228],.0042),smile(.345,.226,.032,.0042,.013)),"#1b1720"),
+      P(join(0,cord([[-.075,.245,.135,.012],[0,.235,.165,.012],[.075,.245,.135,.012]],.004),twin(turn(egg(.045,.238,.175,.045,.03,.016),0,0,14,0,.238,.175)),ball(0,.238,.182,.017)),(x,y,z)=>mixed("#2d2436","#14101a",.4+noise3(x*30,y*30,z*30)*.6),"paint",.8),
+      P(join(0,rod([-.215,.165,.10],[-.255,.15,.15],.006),...[0,1,2].map(i=>rod([-.20+i*.012,.10+i*.022,.185],[-.245-i*.004,.115+i*.022,.182],.0055))),"#f0dfc8")]};
+  S.potion=()=>{ // matraz de alquimista
+    const glass=join(.05,ball(0,.225,0,.228),rod([0,.40,0],[0,.55,0],.068,.062)),lip=ring(0,.575,0,.066,.018);
+    const liquid=both(.006,ball(0,.225,0,.202),(x,y,z)=>y-.30-.012*sin(x*22+z*9)),bub=[[.06,.27,.12,.026],[-.08,.22,.14,.019],[.11,.17,.11,.015],[-.03,.30,.10,.022],[.02,.14,.17,.012],[-.12,.29,.05,.02],[.0,.335,.05,.017],[.05,.36,-.02,.012]];
+    return [P(join(0,shell(cut(.004,glass,(x,y)=>.56-y>0?9:-9),.008),lip),"#f2fbff","glass",0),P(liquid,(x,y,z)=>mixed("#ff62b8","#6a1bd0",(.27-y)*3.6+fbm3(x*8,y*8,z*8)*.8),"gloss",.1),
+      P(join(0,...bub.map(b=>ball(...b))),"#ffd3ee","gloss",0),P(bump(drum(0,.615,0,.050,.055,.012,.060),.006,(x,y,z)=>-abs(noise3(x*50,y*50,z*50))),(x,y,z)=>mixed("#c99a62","#8b6134",.4+noise3(x*45,y*45,z*45)),"paint",1),
+      P(join(.004,ring(0,.43,0,.073,.011),ring(0,.448,0,.072,.011),cord([[.05,.435,.055,.009],[.09,.37,.13,.008],[.085,.32,.18,.007]],.004)),(x,y,z)=>mixed("#c8a878","#7c5d36",.5+.5*sin((x+y*2+z)*240)),"paint",1),
+      P(turn(box(.085,.255,.215,.052,.062,.006,.004),-4,20,-8,.085,.255,.215),(x,y,z)=>{const u=x-.085,v=y-.255,h=hypot(abs(u)-.013,v-.008);return h<.016||(abs(u)+abs(v+.008)<.030&&v<.004)?"#9c1f3c":mixed("#f4e2b8","#c39f64",.3+noise3(x*40,y*40,1)*.8+max(abs(u)/.052,abs(v)/.062)*.3)},"paint",.8),
+      P(join(.01,ring(0,.018,0,.16,.028),drum(0,.0,0,.17,.022,.008)),(x,y,z)=>mixed("#6d4a2c","#3d2817",.4+noise3(x*8,y*40,z*30)),"paint",1)]};
+  const chestBody=(open)=>{const wood=(x,y,z)=>{const p=abs((x*7.5+.5)-floor(x*7.5+.5)-.5);return -clamp01((p-.43)*14)*.9-abs(noise3(x*40,y*6,z*6))*.35},lid=(x,y,z)=>max(hypot((z+.0)/.19,(y-.0)/.155)*.155-.155,-y,abs(x)-.285)*.85;
+    const lidAt=f=>turn(at(f,0,.265,-.0),-open,0,0,0,.265,-.19),band=x=>twin(box(x,.125,0,.026,.146,.203,.006));
+    const inner=(x,y,z)=>max(hypot(z/.155,y/.12)*.12-.12,-y-.02,abs(x)-.25);
+    return{wood:join(0,cut(.004,bump(box(0,.125,0,.285,.14,.19,.012),.006,wood),box(0,.20,0,.252,.11,.157,.01)),lidAt(cut(.004,bump(lid,.006,wood),inner))),
+      iron:join(0,cut(.003,join(0,band(.225),twin(box(.276,.125,.181,.016,.146,.016,.005))),box(0,.20,0,.252,.12,.157,.01)),lidAt(cut(.003,(x,y,z)=>max(hypot(z/.203,y/.168)*.168-.168,-y,abs(abs(x)-.225)-.026)*.85,inner)),lidAt(cut(.003,(x,y,z)=>max(hypot(z/.2,y/.165)*.165-.165,abs(y-.012)-.014,abs(x)-.293)*.85,inner)),...[-1,1].flatMap(k=>[.05,.21].map(y=>ball(.225*k,y,.204,.011)))),
+      tone:(x,y,z)=>mixed("#a8683a","#53301a",.35+noise3(x*30,y*5,z*5)*.6+(NOISE[floor(x*7.5+9.5)*31&4095])*.25)}};
+  S.chest=()=>{ // cofre abierto con monedas, gema y pergamino
+    const c=chestBody(62),q=(i,k)=>NOISE[(i*41+k*89)&4095],coin=[...Array(34)].map((_,i)=>{const x=q(i,1)*.22,z=q(i,2)*.125,y=.20+.075*(1-abs(x)/.25)*(1-abs(z)/.2)+.02*q(i,3);return turn(drum(x,y,z,.043,.0075,.003),q(i,4)*48,0,q(i,5)*48,x,y,z)});
+    const fallen=[[.16,.008,.30,8],[.05,.008,.33,0],[.21,.02,.27,32]].map(([x,y,z,a])=>turn(drum(x,y,z,.043,.0075,.003),a,0,a*.6,x,y,z));
+    const gem=(x,y,z)=>{let d=-9;for(let i=0;i<8;i++){const a=i*PI/4;d=max(d,(x*cos(a)+z*sin(a))*.80+abs(y+.008)*.62-.045)}return max(d,y-.022)};
+    return [P(c.wood,c.tone,"paint",1),P(c.iron,(x,y,z)=>mixed("#c79a4a","#6d4d22",.35+noise3(x*30,y*30,z*30)*.9),"metal",1),P(join(0,box(0,.175,0,.24,.03,.15,.01),...coin,...fallen),(x,y,z)=>mixed("#ffd552","#c98d1e",.35+noise3(x*30,y*30,z*30)),"metal",.8),
+      P(turn(at(gem,.10,.305,.07,1.25),24,0,-16,.10,.305,.07),(x,y,z,nx,ny,nz)=>mixed("#38e0a0","#067a55",.5-ny*.4+nx*.3),"gloss",.2),P(turn(at(gem,-.13,.30,.075,1.0),30,0,20,-.13,.30,.075),(x,y,z,nx,ny)=>mixed("#ff5a78","#9b0f36",.5-ny*.4+nx*.3),"gloss",.2),
+      P(join(.002,box(0,.225,.205,.036,.045,.010,.006)),(x,y)=>hypot(x,y-.235)<.010||abs(x)<.005&&y<.235&&y>.205?"#120c08":"#d9ae58","metal",.7)]};
+  S.golem=()=>{ // Musgo, el gólem de las ruinas
+    const rough=(f,a=.012)=>bump(f,a,(x,y,z)=>fbm3(x*15,y*15,z*15)*1.5+.35*noise3(x*46,y*46,z*46));
+    const block=(x,y,z,a,b,c,rx,ry,rz)=>turn(box(x,y,z,a,b,c,.03),rx,ry,rz,x,y,z);
+    const E=[.068,.445,.128],body=join(.006,block(0,.215,-.02,.155,.115,.12,4,6,0),block(0,.43,.0,.145,.10,.125,-4,-5,3),block(.245,.28,.02,.075,.075,.075,10,20,12),block(-.245,.285,.0,.08,.072,.08,-8,-15,-10),block(.275,.115,.09,.07,.085,.07,-8,12,-6),block(-.275,.12,.08,.074,.085,.075,10,-8,6),block(.095,.055,.05,.072,.065,.09,0,8,0),block(-.095,.055,.05,.074,.065,.09,0,-6,0));
+    const slot=join(.006,twin(box(E[0],E[1],E[2],.034,.020,.05,.008)),box(0,.385,.135,.06,.008,.03,.003));
+    const rune=join(0,rod([0,.27,.112],[0,.165,.118],.0085),rod([0,.27,.112],[.042,.235,.115],.0085),rod([.042,.235,.115],[0,.205,.116],.0085),rod([-.036,.165,.118],[.036,.165,.118],.0085));
+    const crack=(x,y,z)=>abs(noise3(x*6+3,y*6,z*6))*.11+.0015-.007*clamp01(noise3(x*3,y*3+5,z*3)*2.2),stone=rough(cut(.004,body,slot,at(rune,0,0,-.004,1.0),(x,y)=>y+.012));
+    const moss=bump(both(.012,at(body,0,-.012,0),(x,y,z)=>.42-y-.16*fbm3(x*7,2,z*7)*1.6+(abs(x)>.17?-.12+(y<.3?.10:0):0)+max(0,.5-y)*.0),.016,(x,y,z)=>-abs(noise3(x*34,y*34,z*34))-.4*noise3(x*70,y*70,z*70));
+    void crack;
+    return [P(stone,(x,y,z)=>mixed("#a9a698","#5d5c58",.42+fbm3(x*8,y*8,z*8)*1.1+(.2-y)*.7),"paint",1),P(both(.01,at(moss,0,.010,0),(x,y,z)=>.50-y+.09*noise3(x*9,1,z*9)),(x,y,z)=>mixed("#7fa83a","#35561f",.45+noise3(x*30,y*30,z*30)),"paint",1),
+      P(twin(box(E[0],E[1],E[2]-.026,.032,.019,.02,.006)),"#7dfff0","glow",0),P(at(rune,0,0,-.006,1),"#7dfff0","glow",0),
+      P(join(.004,cord([[.05,.52,.0,.007],[.055,.60,.01,.006],[.04,.645,.02,.005]],.003),turn(egg(.09,.585,.015,.038,.007,.02),0,0,28,.055,.585,.015)),"#4f8a35","paint",.6),P(at(join(.002,spin(turn(egg(0,.004,.026,.018,.006,.022),-28,0,0),5)),.04,.65,.022,1.15),"#ffd9ec","paint",.5),P(ball(.04,.659,.022,.013),"#ffc531","gloss",0)]};
+
+  S.pr_arcade=()=>{ // recreativa de salón
+    const side=(x,y,z)=>max(y-.70,-y,-z-.17,z-(y<.27?.17:y<.34?.17+(y-.27)*.5:y<.56?.205-(y-.34)*.62:.115+(y>.60?.06:0)))*.75;
+    const cab=(x,y,z)=>max(side(x,y,z)+(abs(x)<.155?.022:0),abs(x)-.185),scr=turn(box(0,.445,.115,.130,.098,.012,.006),-31.5,0,0,0,.445,.115);
+    const px=(x,y)=>{const i=floor((x+.13)/.0217),j=floor((y-.35)/.0217);return[i,j]};
+    return [L(cut(.003,cab,scr,box(0,.655,.16,.15,.032,.03,.003)),(x,y,z)=>abs(x)>.155?(sin((y+z*.8)*26)>.55?"#ffb52e":"#2e2a78"):y<.27?"#25225f":"#1b1a26"),
+      P(turn(box(0,.445,.105,.128,.096,.010,.005),-31.5,0,0,0,.445,.115),(x,y)=>{const [i,j]=px(x,y);const ship=j===1&&abs(i-5.5)<1.6||j===2&&abs(i-5.5)<.6,foe=j>4&&j<8&&(i+j)%3===0&&i>1&&i<10,shot=i===5&&j===4;return ship?"#5dffb0":foe?(j&1?"#ff5fa8":"#ffd84f"):shot?"#ffffff":"#141a4a"},"glow",0,14),
+      P(box(0,.655,.135,.148,.030,.012,.004),(x,y)=>abs(y-.655)<.012&&sin(x*95)>-.3?"#ff4f86":"#ffe9b0","glow",0),L(turn(box(0,.302,.215,.158,.012,.052,.006),14,0,0,0,.302,.215),"#3a3a46"),
+      P(join(.004,rod([-.085,.31,.215],[-.085,.365,.222],.008),ball(-.085,.378,.224,.023)),"#e33b3b","gloss",.2),P(ball(.02,.318,.215,.0165),"#ffcf3a","gloss",.2),P(ball(.066,.316,.225,.0165),"#3fc7ff","gloss",.2),P(ball(.112,.318,.215,.0165),"#67e06c","gloss",.2),
+      L(join(0,box(-.05,.14,.172,.028,.045,.008,.004),box(.05,.14,.172,.028,.045,.008,.004)),"#8d8f9c")]};
+  S.pr_sword=()=>{ // espada clavada en la roca
+    const sw=f=>turn(f,-6,14,7,0,.2,0),stone=bump(join(.02,egg(0,.09,0,.29,.15,.25),box(-.13,.07,.12,.12,.09,.10,.03),box(.15,.06,.05,.13,.10,.12,.04),box(.02,.13,-.09,.13,.11,.10,.04)),.016,(x,y,z)=>fbm3(x*11,y*11,z*11)*1.7);
+    const blade=(x,y,z)=>max(abs(x)*.42+abs(z)*.95-.026,abs(x)-.048,y-.60,.12-y)*.85;
+    return [L(cut(.006,stone,(x,y)=>y+.012),(x,y,z,nx,ny)=>ny>.45&&noise3(x*13,2,z*13)>-.05?"#7fae4a":mixed("#9b9da1","#6d6f75",.5+noise3(x*14,y*14,z*14))),K(sw(cut(.002,blade,box(0,.4,.028,.007,.17,.010,.004))),(x,y)=>"#cfd8e2"),
+      K(sw(join(.008,cord([[-.135,.63,0,.018],[-.07,.605,0,.021],[0,.60,0,.028],[.07,.605,0,.021],[.135,.63,0,.018]],.008),ball(0,.795,0,.032))),"#e8b23a"),L(sw(bump(rod([0,.62,0],[0,.77,0],.021),.004,(x,y,z)=>sin(y*170+atan2(x,z)))),"#5a2f7a"),P(sw(twin(ball(0,.602,.024,.017))),"#ff3f66","gloss",.1)]};
+  S.pr_voxel=()=>{ // corazón de píxeles hecho con cubos
+    const map=[".XX.XX.","XWXXXXD","XXXXXXD","XXXXXXD",".XXXXD.","..XXD..","...D..."],u=.082,cells=[];map.forEach((r,j)=>[...r].forEach((c,i)=>c!=="."&&cells.push([(i-3)*u,.075+(6-j)*u,c])));
+    const f=join(0,...cells.map(([x,y])=>box(x,y,0,u*.485,u*.485,.085,.007))),at0=q=>turn(q,-12,0,0,0,.05,0);
+    return [L(at0(f),(x,y,z)=>{const Y=.05+(y-.05)*cos(.21)+z*sin(.21),i=Math.round(x/u+3),j=6-Math.round((Y-.075)/u),c=map[j]?.[i];return c==="W"?"#ffe3e8":c==="D"?"#a3173a":"#ef2f4f"}),L(cut(.003,box(0,.012,.0,.20,.035,.13,.012),box(0,.05,.125,.2,.012,.012,.002)),"#2d2a38")]};
+  S.pr_stick=()=>[L(join(.004,cut(.004,box(0,.09,0,.31,.095,.235,.03),box(0,.193,0,.285,.008,.21,.02))),(x,y)=>y>.17?"#2b2e3a":"#e24b3a"),L(join(.01,drum(-.13,.195,.0,.066,.014,.008),drum(-.13,.215,.0,.036,.018,.008)),"#15161c"),K(rod([-.13,.2,0],[-.112,.40,.015],.0175,.015),"#c9ced8"),P(ball(-.110,.445,.018,.070),"#1fb7ff","gloss",.2),
+    ...[[.06,.075,"#ffd23f"],[.155,.035,"#59d86b"],[.06,-.055,"#ff5fa2"],[.155,-.095,"#a57bff"]].map(([x,z,c])=>K(join(.003,drum(x,.200,z,.041,.012,.004),drum(x,.215,z,.031,.016,.010)),c)),
+    L(cord([[-.05,.06,-.23,.018],[-.03,.05,-.32,.018],[.10,.03,-.34,.017],[.24,.02,-.32,.016]],.01),"#15161c"),L(twin(join(0,drum(.24,-.004,.17,.035,.014,.004),drum(.24,-.004,-.17,.035,.014,.004))),"#15161c")];
+  S.pr_mimic=()=>{ // cofre trampa
+    const c=chestBody(40),tooth=(x,y,z,h,k)=>rod([x,y,z],[x*1.02,y+h,z+k],.022,.003);
+    const T=join(0,...[-.20,-.12,-.04,.04,.12,.20].flatMap((x,i)=>[tooth(x,.255,.165,.075+.02*(i&1),.0),turn(tooth(x+.035,.275,.165,-.075,.0),-40,0,0,0,.265,-.19)]).slice(0,-1));
+    return [L(c.wood,(x,y,z)=>mixed("#9c5f34","#6b3d20",.5+noise3(x*26,y*4,z*4))),K(c.iron,"#d6a743"),L(box(0,.20,0,.245,.04,.15,.01),"#3a0f1c"),L(T,"#fff4dc"),
+      K(join(.02,cord([[0,.23,.0,.075],[.01,.265,.15,.078],[.03,.20,.25,.072],[.05,.08,.285,.062],[.07,.025,.36,.045]],.05)),(x,y,z)=>abs(x-.02-z*.1)<.008?"#b42f5c":"#ef5f8d"),
+      P(turn(twin(ball(.10,.335,.055,.052)),-14,0,0,0,.3,0),(x,y,z)=>{const u=(abs(x)-.10)/.052,v=y-.335,w=z;return hypot(u*2.6,(v+.0)/.052)<.85&&w>.02?"#17100a":"#ffd93f"},"gloss",.1)]};
+  S.pr_redpanda=()=>{ // panda rojo dormido en rosca
+    const tail=[...Array(11)].map((_,i)=>{const a=-1.9+i*.36;return[sin(a)*.27,.085,cos(a)*.245,.060+.028*sin(i/10*PI)]}),ang=(x,z)=>atan2(x,z);
+    const f=cut(.01,join(.05,egg(0,.17,-.05,.265,.175,.22),egg(-.08,.225,.13,.165,.13,.13),twin(egg(.0,-9,0,.01,.01,.01)),egg(-.215,.335,.09,.05,.055,.03),egg(.045,.345,.09,.05,.055,.03)),(x,y)=>y+.012);
+    return [L(f,(x,y,z)=>{const u=x+.08,v=y-.225;if(hypot(u*.9,v+.045,(z-.25)*.8)<.062)return "#fff3e4";if(z>.13&&hypot(abs(u)-.085,v-.055)<.036)return "#fff3e4";if(z>.13&&hypot(abs(u)-.125,v+.02)<.036)return "#fff3e4";if(y>.33&&z>.10)return "#fff3e4";return y<.06?"#4a241c":"#c4532a"}),
+      L(join(.02,cord(tail,.02)),(x,y,z)=>sin(ang(x,z)*9)>.1?"#e9a064":"#a83f20"),P(join(0,turn(ring(0,0,0,.0,.0),0,0,0),...[-1,1].map(k=>cord([[-.08+k*.045,.238,.255,.006],[-.08+k*.072,.226,.250,.007],[-.08+k*.10,.238,.232,.006]],.003))),"#24110d","gloss",.1),
+      P(egg(-.08,.208,.268,.02,.014,.014),"#24110d","gloss",.1),L(join(.01,egg(-.17,.045,.235,.055,.045,.07),egg(.03,.045,.255,.055,.045,.07)),"#4a241c")]};
   S.pr_duck=()=>{
     const body=join(.07,egg(0,.17,-.03,.25,.18,.30),rod([0,.18,-.24],[0,.33,-.36],.10,.03),twin(egg(.225,.20,-.05,.06,.10,.17)));
     return [L(cut(.01,join(.05,body,ball(0,.43,.09,.175)),(x,y)=>y+.012),"#ffcb1f"),L(join(.03,egg(0,.405,.265,.085,.026,.085),egg(0,.385,.25,.065,.02,.07)),"#ff7a1c"),...eyes(.085,.47,.222,.027)]};

@@ -111,7 +111,7 @@
  counts.artisans=0;
  const spots=new Set();
  for(const art of ARTISANS.filter(a=>!a.print)){
-   if(!SCULPTS[art.id])throw Error("no figure "+art.id);
+   if(!sculptGeometry(art.id,1,1).length)throw Error("no figure "+art.id);
    if(!["resin","paint","pla"].includes(art.k))throw Error("kind "+art.id);
    for(const [x,y,w,h] of ART_SHEET.at.get(art.id)){
      if(x<0||y<0||x+w>ART_SHEET.w||y+h>ART_SHEET.h||spots.has(x+","+y))throw Error("photo "+art.id);

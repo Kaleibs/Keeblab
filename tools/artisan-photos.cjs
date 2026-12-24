@@ -4,14 +4,14 @@
 const {chromium}=require("playwright"),fs=require("fs"),path=require("path");
 const root=path.join(__dirname,"..");
 (async()=>{
-  const browser=await chromium.launch({args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]});
+  const open=()=>chromium.launch({args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]});
   const only=process.argv[2]?.split(","); // ids sueltos: solo se repiten esas fotos
-  const count=4,parts=await Promise.all([...Array(count)].map(async(_,part)=>{
-    const page=await browser.newPage({viewport:{width:900,height:600},reducedMotion:"reduce"});
+  const count=4,parts=await Promise.all([...Array(count)].map(async(_,part)=>{ // un navegador por parte: las pestañas de uno solo se turnan
+    const browser=await open(),page=await browser.newPage({viewport:{width:900,height:600},reducedMotion:"reduce"});
     page.on("pageerror",e=>{throw e});
     await page.addInitScript(()=>localStorage.setItem("keeblab-quality",'"studio"'));
     await page.goto("file://"+path.join(root,"index.html")+"?hq");
-    return page.evaluate(async([part,count,only])=>{
+    const shots=await page.evaluate(async([part,count,only])=>{
       document.querySelector('[data-wz="editor"]')?.click();
       st.rgb=false;st.mode="3d";render();
       await new Promise(done=>{const t=setInterval(()=>{if(K3.ok&&K3.group&&!K3.pending){clearInterval(t);done()}},50)});
@@ -40,9 +40,10 @@ const root=path.join(__dirname,"..");
         K3.scene.remove(g)
       }
       return out
-    },[part,count,only])
+    },[part,count,only]);
+    await browser.close();return shots
   }));
-  const page=await browser.newPage(),file=path.join(root,"src/artisans.webp");
+  const browser=await open(),page=await browser.newPage(),file=path.join(root,"src/artisans.webp");
   await page.goto("file://"+path.join(root,"index.html"));
   const url=await page.evaluate(async([list,old])=>{
     const cv=document.createElement("canvas");cv.width=ART_SHEET.w;cv.height=ART_SHEET.h;const q=cv.getContext("2d");

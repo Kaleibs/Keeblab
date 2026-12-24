@@ -29,7 +29,9 @@ const appSource=["i18n","optics","viewer","bases","studio","switch-guide","audio
 const enJson=JSON.stringify(JSON.parse(rd("./src/i18n-en.json")));   // traducción inglesa, compacta
 const three=[rd("./vendor/three.min.js"),          // ya viene minificado: no se toca
   await min(rd("./vendor/OrbitControls.js"),"js"),
-  await min(["chassis","mechanics","render3d","sculpt3d","artisans3d","geometry","controls3d"].map(f=>rd("./src/"+f+".js")).join("\n"),"js")].join("\n;");
+  // el escultor va en una sola función cerrada, para poder copiarla a otros hilos
+  await min("function sculptor(){\n"+rd("./src/sculptor.js")+rd("./src/artisans3d.js")+"\nreturn{steps}}\n"+
+    ["chassis","mechanics","render3d","sculpt3d","geometry","controls3d"].map(f=>rd("./src/"+f+".js")).join("\n"),"js")].join("\n;");
 const tpl=rd("./src/index.html").replace("/*@CREDITS*/",()=>rd("./vendor/audio/LICENSE.txt"));
 // Combine the per-material recordings without changing the PCM prefix or the generic bank.
 const slots={},chunks=[];
