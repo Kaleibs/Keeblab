@@ -127,6 +127,12 @@
     return { press: strip(res.press), release: strip(res.release) }
   };
   rig.band = (name, lo, hi, which = "press") => { const m = rig.m.get(name)[which]; return bandOf(m.P, m.sr, lo, hi) };
+  // Diferencia entre los espectros de dos pulsaciones, cada uno con energía 1: 0 es el mismo sonido y 1, nada en común.
+  rig.diff = (a, b) => {
+    const [P, Q] = [a, b].map(n => rig.m.get(n).press.P), sum = X => X.reduce((s, v, i) => i ? s + v : 0, 0), p = sum(P), q = sum(Q);
+    let d = 0; for (let i = 1; i < P.length; i++) d += Math.abs(P[i] / p - Q[i] / q);
+    return d / 2
+  };
   // Energía 1,8-4 kHz entre 4 y 30 ms después del inicio: el traqueteo del cable del estabilizador.
   rig.rattle = name => {
     const m = rig.m.get(name).press, y = new Float32Array(m.mono.length);
