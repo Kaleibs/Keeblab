@@ -19,8 +19,8 @@ Las carcasas de 97 modelos usan medidas de referencia. Otros 10 conservan ajuste
 | Yunzii AL71 Silver | Weikav EG75 White / Orange |
 |---|---|
 | ![AL71](docs/al71-pass2.jpg) | ![EG75](docs/eg75-pass2.jpg) |
-| Pudding con RGB · [ver sin luz](docs/off-pass2.jpg) | Artisan de resina y esmalte |
-| ![Pudding](docs/pudding-pass2.jpg) | ![Luna, Sakura y Gatito](docs/art-pass2.jpg) |
+| Pudding con RGB · [ver sin luz](docs/off-pass2.jpg) | Artisans en resina, pintados a mano e impresos en 3D |
+| ![Pudding](docs/pudding-pass2.jpg) | ![Artisans](docs/artisans.jpg) |
 
 Escucha [seis switches en el mismo montaje](vendor/audio/Studio-ASA.wav) o [compara la muestra Cherry PBT con la simulación](vendor/audio/Cherry-PBT-AB.wav). En cada grupo suenan primero la pulsación y el retorno del banco y luego los del simulador. Los niveles están igualados para comparar el timbre.
 

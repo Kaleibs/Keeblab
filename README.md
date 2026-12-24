@@ -19,8 +19,8 @@ Design a mechanical keyboard in 2D, inspect it in 3D and compare two builds befo
 | Yunzii AL71 Silver | Weikav EG75 White / Orange |
 |---|---|
 | ![AL71](docs/al71-pass2.jpg) | ![EG75](docs/eg75-pass2.jpg) |
-| Pudding with RGB · [lights off](docs/off-pass2.jpg) | Resin and enamel artisans |
-| ![Pudding](docs/pudding-pass2.jpg) | ![Moon, Sakura and Cat](docs/art-pass2.jpg) |
+| Pudding with RGB · [lights off](docs/off-pass2.jpg) | Sculpted artisans: resin, hand painted and 3D printed |
+| ![Pudding](docs/pudding-pass2.jpg) | ![Artisans](docs/artisans.jpg) |
 
 Listen to [six switches in the same build](vendor/audio/Studio-ASA.wav) or [compare the Cherry PBT samples with the simulation](vendor/audio/Cherry-PBT-AB.wav). Each group plays the recorded press and release followed by their simulated counterparts. Levels are matched for timbre comparisons.
 
