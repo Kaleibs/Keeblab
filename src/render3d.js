@@ -190,8 +190,39 @@ function filmDevelop(){
 // La refracción obliga a dibujar la escena dos veces: solo se usa con la imagen quieta. Al moverse, la resina
 // es una transparencia normal y el fundido del afinado pasa de una a otra.
 function clearGlass(refract){K3.glass?.forEach(g=>{g.still.visible=refract;g.move.visible=!refract})}
+// Compila a la vez los shaders de una escena recién montada, sin parar la página. three.js pregunta por los uniformes
+// nada más enlazar y eso obliga a esperar: aquí se responde "ninguno" y se leen de verdad cuando la gráfica acaba.
+const warm={list:null,group:null,since:0};
+function warmShaders(){
+  warm.group=K3.group;
+  const r=K3.r,gl=r.getContext(),ext=gl.getExtension("KHR_parallel_shader_compile");
+  if(!ext||warm.list||r.debug.checkShaderErrors)return;
+  sculptSwatches();
+  const ask=gl.getProgramParameter,blind=new Set();
+  gl.getProgramParameter=function(p,k){
+    if(k===gl.ACTIVE_UNIFORMS&&!ask.call(gl,p,ext.COMPLETION_STATUS_KHR)){blind.add(p);return 0}
+    return ask.call(gl,p,k)
+  };
+  if(FILM.on){filmResize(4);r.setRenderTarget(FILM.scene)}
+  try{r.compile(K3.scene,K3.cam)}finally{delete gl.getProgramParameter;r.setRenderTarget(null)}
+  if(blind.size){warm.list=r.info.programs.filter(p=>blind.has(p.program));warm.ext=ext;warm.since=performance.now()}
+}
+// true cuando ya se puede dibujar. wait: terminar ahora mismo, aunque haya que esperar a la gráfica.
+function shadersReady(wait){
+  if(!warm.list)return true;
+  const r=K3.r,gl=r.getContext(),list=warm.list;
+  if(!wait&&performance.now()-warm.since<6000&&!list.every(p=>!p.program||gl.getProgramParameter(p.program,warm.ext.COMPLETION_STATUS_KHR)))return false;
+  warm.list=null;
+  for(const p of list)if(p.program){const Uniforms=p.getUniforms().constructor,real=new Uniforms(gl,p.program);p.getUniforms=()=>real}
+  K3.scene.traverse(o=>[].concat(o.material||[]).forEach(m=>{
+    const own=r.properties.get(m),p=own.currentProgram;
+    if(p&&list.includes(p))own.uniformsList=p.getUniforms().constructor.seqWithValue(p.getUniforms().seq,own.uniforms)
+  }));
+  return true
+}
 // Una pasada: lo que se ve mientras la cámara o una tecla se mueven.
 function drawScene(){
+  shadersReady(true);
   if(!FILM.on){K3.r.render(K3.scene,K3.cam);return}
   clearGlass(false);
   if(FILM.n)K3.r.shadowMap.needsUpdate=true; // el mapa de sombras era el de una muestra

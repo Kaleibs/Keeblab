@@ -72,7 +72,7 @@ const SCULPTS=(()=>{
       P(twin(both(.01,rod([.178,.39,.012],[.224,.56,-.004],.062,.01),box(.2,.45,.012,.2,.3,.032,.02))),(x,y,z)=>mixed("#eda59c","#b9635f",(.5-y)*4),"paint",.6),
       ...eyes(...E,"#10140a","#9ccb3d"),P(join(.012,egg(0,.222,.302,.032,.018,.018),rod([0,.215,.308],[0,.2,.31],.012,.006)),"#c9505e","gloss",.3),
       P(join(.004,rod([0,.2,.31],[0,.168,.312],.0055),twin(cord([[0,.168,.312,.0055],[.032,.15,.314,.0055],[.066,.158,.302,.0045]]))),"#5b2f1e"),
-      P(twin(join(0,...[[.215,.02],[.19,-.005],[.168,-.035]].map(([y,d])=>cord([[.10,y-.01,.295,.0045],[.24,y+d*.6,.275,.0035],[.37,y+d-.02,.2,.0015]])))),"#fffaf0","gloss",0)]};
+      P(twin(join(0,...[[.215,.02],[.19,-.005],[.168,-.035]].map(([y,d])=>cord([[.10,y-.01,.295,.0062],[.24,y+d*.6,.275,.0055],[.36,y+d-.02,.2,.0038]])))),"#fffaf0","gloss",0)]};
   S.ghost=()=>{
     // una sábana de verdad: pliegues que nacen en la cabeza y se abren abajo
     const fold=(x,y,z)=>{const a=atan2(x,z),d=clamp01((.40-y)*2.6);return d*(.032*sin(a*7+.6)+.018*sin(a*12+y*9)+.01*sin(a*23+2))};
@@ -211,7 +211,7 @@ const SCULPTS=(()=>{
     const wing=(cx,cy,a,b,r)=>(x,y,z)=>{const c=cos(r),k=sin(r),X=abs(x)-cx,Y=y-cy,u=X*c+Y*k,v=Y*c-X*k,n=atan2(v/b,u/a),R=1+.05*sin(n*9)-.10*max(0,cos(n*2+1.2));return max((hypot(u/a,v/b)-R)*b*.75,abs(z+.07-.16*max(0,abs(x)-.08)-.003*cos(n*16))-.010)};
     const up=wing(.235,.44,.235,.165,.50),low=wing(.185,.20,.165,.13,-.45),W=join(.004,up,low);
     const paint=(x,y,z)=>{const X=abs(x),m=hypot(X-.29,y-.49),n=hypot(X-.312,y-.507),e=hypot(X-.21,y-.18);if(m<.068&&n>.056)return "#ffe9ac";if(n<.017)return "#ffe9ac";if(e<.046&&e>.028)return "#f0bccd";if(e<.014)return "#ffe9ac";
-      const vein=abs(sin(atan2(y-.33,X-.05)*11));const edge=max(up(x,y,z),low(x,y,z)-0)>-.024&&min(up(x,y,z),low(x,y,z))>-.026;return edge?mixed("#caa6b8","#7a5568",.5+noise3(x*60,y*60,1)):vein<.13?"#24101f":mixed("#a2375f","#3c1a3a",hypot(X-.1,y-.33)*2.6-.1+noise3(x*22,y*22,1)*.3)};
+      const vein=abs(sin(atan2(y-.33,X-.05)*11));const edge=max(up(x,y,z),low(x,y,z)-0)>-.024&&min(up(x,y,z),low(x,y,z))>-.026;return edge?mixed("#caa6b8","#7a5568",.35):vein<.07?"#5a2140":mixed("#c04a74","#4a1f45",hypot(X-.1,y-.33)*2.9-.15)};
     const E=[.068,.42,.108,.041],body=join(.03,egg(0,.385,.0,.125,.115,.11),egg(0,.16,-.01,.082,.16,.08));
     const ruff=bump(join(.02,ring(0,.285,.015,.075,.06),egg(0,.27,.05,.10,.06,.075)),.017,(x,y,z)=>noise3(atan2(x,z)*15,y*11,2)+.5*noise3(atan2(x,z)*33,y*20,4));
     const ant=twin(join(.003,cord([[.045,.48,.04,.010],[.10,.58,.06,.008],[.185,.645,.10,.004]],.003),...[.25,.42,.58,.74,.88].flatMap(t=>[-1,1].map(k=>{const x=.045+.14*t,y=.48+.165*sqrt(t),z=.04+.06*t,l=.055*(1.1-t*.6);return rod([x,y,z],[x+k*l*.75,y+(k<0?l*.8:-l*.1)+.012,z+.01],.0055,.0025)}))));
@@ -243,7 +243,7 @@ const SCULPTS=(()=>{
   S.potion=()=>{ // matraz de alquimista
     const glass=join(.05,ball(0,.225,0,.228),rod([0,.40,0],[0,.55,0],.068,.062)),lip=ring(0,.575,0,.066,.018);
     const liquid=both(.006,ball(0,.225,0,.202),(x,y,z)=>y-.30-.012*sin(x*22+z*9)),bub=[[.06,.27,.12,.026],[-.08,.22,.14,.019],[.11,.17,.11,.015],[-.03,.30,.10,.022],[.02,.14,.17,.012],[-.12,.29,.05,.02],[.0,.335,.05,.017],[.05,.36,-.02,.012]];
-    return [P(join(0,shell(cut(.004,glass,(x,y)=>.56-y>0?9:-9),.008),lip),"#f2fbff","glass",0),P(liquid,(x,y,z)=>mixed("#ff62b8","#6a1bd0",(.27-y)*3.6+fbm3(x*8,y*8,z*8)*.8),"gloss",.1),
+    return [P(join(0,shell(cut(.004,glass,(x,y)=>.56-y>0?9:-9),.014),lip),"#f2fbff","glass",0),P(liquid,(x,y,z)=>mixed("#ff62b8","#6a1bd0",(.27-y)*3.6+fbm3(x*8,y*8,z*8)*.8),"gloss",.1),
       P(join(0,...bub.map(b=>ball(...b))),"#ffd3ee","gloss",0),P(bump(drum(0,.615,0,.050,.055,.012,.060),.006,(x,y,z)=>-abs(noise3(x*50,y*50,z*50))),(x,y,z)=>mixed("#c99a62","#8b6134",.4+noise3(x*45,y*45,z*45)),"paint",1),
       P(join(.004,ring(0,.43,0,.073,.011),ring(0,.448,0,.072,.011),cord([[.05,.435,.055,.009],[.09,.37,.13,.008],[.085,.32,.18,.007]],.004)),(x,y,z)=>mixed("#c8a878","#7c5d36",.5+.5*sin((x+y*2+z)*240)),"paint",1),
       P(turn(box(.085,.255,.215,.052,.062,.006,.004),-4,20,-8,.085,.255,.215),(x,y,z)=>{const u=x-.085,v=y-.255,h=hypot(abs(u)-.013,v-.008);return h<.016||(abs(u)+abs(v+.008)<.030&&v<.004)?"#9c1f3c":mixed("#f4e2b8","#c39f64",.3+noise3(x*40,y*40,1)*.8+max(abs(u)/.052,abs(v)/.062)*.3)},"paint",.8),

@@ -2665,6 +2665,8 @@ function loop3D(){ // solo dibuja cuando algo cambia (cámara, animación, giro 
     a.s+=Math.max(0,now-a.frame-50);
     a.frame=now;
   }
+  if(K3.group&&K3.group!==warm.group)warmShaders();
+  if(!shadersReady())return;
   if(stepAsm())need=true;
   if(stepPress())need=true;
   if(K3.auto){ // la vuelta dura lo mismo en un monitor de 60 Hz que en uno de 165

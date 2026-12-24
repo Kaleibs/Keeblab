@@ -20,12 +20,12 @@ function sculptMaterial(kind,base,fine){
   if(kind==="beam")return new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.26,depthWrite:false});
   const m=P(kind==="paint"?{roughness:.52,envMapIntensity:.6,...coat(.22,.38)}
     :kind==="gloss"?{roughness:.2,envMapIntensity:.9,...coat(1,.06)}
-    :kind==="metal"?{roughness:.3,metalness:.94,envMapIntensity:1.25}
+    :kind==="metal"?{roughness:.36,metalness:.88,envMapIntensity:1.15,...coat(.001,.5)}
     :kind==="jelly"?{roughness:.12,transparent:true,opacity:.8,envMapIntensity:1.1,...coat(1,.04)}
     :kind==="glass"?{roughness:.05,transparent:true,opacity:.2,depthWrite:false,envMapIntensity:1.8,...coat(1,.03)}
     :kind==="base"?{color:mixHex(base,"#ffffff",.13),roughness:.5,envMapIntensity:.45,...coat(.25,.3)}
     :kind==="cast"?{color:base,roughness:.3,envMapIntensity:.75,...coat(.8,.1)}
-    :kind==="silk"?{roughness:.33,metalness:.28,envMapIntensity:1.05}:{roughness:.6,envMapIntensity:.5});
+    :kind==="silk"?{roughness:.33,metalness:.28,envMapIntensity:1.05,...coat(.001,.5)}:{roughness:.6,envMapIntensity:.5,...coat(.001,.5)});
   m.shadowSide=THREE.DoubleSide; // sin esto la luz se cuela por debajo de la figura y dibuja un borde blanco
   if(!fine)return m;
   const [through,relief,smudge,mottle,worn]=SCULPT_LOOK[kind],print=kind==="pla"||kind==="silk",cast=kind==="cast";
@@ -66,7 +66,7 @@ function sculptMaterial(kind,base,fine){
       .replace("vec3 totalDiffuse =",`{
         // Lo hundido no refleja el estudio, y lo fino se enciende por dentro con el color de la pieza.
         float klShut=clamp(vBake.x*1.5-.32,0.,1.);klShut*=klShut;
-        klShut*=smoothstep(-.6,.05,inverseTransformDirection(normal,viewMatrix).y); // debajo está el teclado, no el estudio
+        klShut*=smoothstep(-.35,.35,inverseTransformDirection(normal,viewMatrix).y); // debajo está el teclado, no el estudio
         reflectedLight.indirectSpecular*=klShut;reflectedLight.directSpecular*=mix(.12,1.,klShut);
         #ifdef USE_CLEARCOAT
           clearcoatSpecular*=klShut;
@@ -128,6 +128,18 @@ function sculptMesh(id,size,base,deep=1,dress){
   else sculptQueue.push({g,fill,key,args:[id,size,deep,fine]});
   return g
 }
+// Una muestra oculta de cada acabado, para que sus shaders se compilen con el teclado y no al aparecer la figura.
+function sculptSwatches(){
+  const fine=studioDetail();
+  if(!sculptQueue.length||K3.swatches?.fine===fine)return;
+  if(K3.swatches){K3.scene.remove(K3.swatches);dispose3D(K3.swatches)}
+  const g=K3.swatches=new THREE.Group(),tri=new THREE.BufferGeometry();g.fine=fine;g.visible=false;
+  for(const [name,n] of [["position",3],["normal",3],["color",3],["bake",3]])tri.setAttribute(name,new THREE.BufferAttribute(new Float32Array(9),n));
+  for(const kind of ["paint","gloss","metal","jelly","glass","base","pla","silk","glow"]){
+    const m=new THREE.Mesh(tri,sculptMaterial(kind,"#ffffff",fine));m.receiveShadow=kind!=="glow";g.add(m)
+  }
+  K3.scene.add(g);lightSurfaces(g)
+}
 function showSculpt(job){
   sculptQueue.splice(sculptQueue.indexOf(job),1);job.fill(sculptCache.get(job.key));lightSurfaces(job.g);job.g.updateMatrixWorld(true);
   K3.r.shadowMap.needsUpdate=true;return true
@@ -166,12 +178,23 @@ function resinCap(k){
   cg.geo.userData.keep=1;resinCaps.set(key,cg);return cg
 }
 function resinMaterials(col){
-  const tint=new THREE.Color(mixHex(col,"#ffffff",.5));
-  const move=new THREE.MeshPhysicalMaterial({color:new THREE.Color(mixHex(col,"#8a94a0",.5)),transparent:true,opacity:.13,roughness:.07,
-    clearcoat:1,clearcoatRoughness:.04,ior:1.5,envMapIntensity:1.5,depthWrite:false});
+  const tint=new THREE.Color(mixHex(col,"#ffffff",.62));
+  // Al mirar una pared de lado la luz cruza más resina: gana color y reflejo, y el bloque se ve macizo.
+  const body=(mat,name)=>{mat.customProgramCacheKey=()=>"keeblab-resin-"+name;return mat};
+  const move=body(new THREE.MeshPhysicalMaterial({color:new THREE.Color(mixHex(col,"#a9b4c2",.45)),transparent:true,opacity:.15,roughness:.07,
+    clearcoat:1,clearcoatRoughness:.04,ior:1.5,envMapIntensity:1.5,depthWrite:false}),"move");
+  move.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace("#include <output_fragment>",`
+    float klRim=1.-abs(dot(normal,normalize(vViewPosition)));
+    diffuseColor.a=mix(diffuseColor.a,.62,klRim*klRim*klRim);
+    #include <output_fragment>`)};
   if(!FILM.on||!studioDetail())return{move};
-  const still=new THREE.MeshPhysicalMaterial({color:0xffffff,transmission:1,thickness:.12,ior:1.42,roughness:.02,
-    attenuationColor:tint,attenuationDistance:.24,specularIntensity:.9,envMapIntensity:.6});
+  const still=body(new THREE.MeshPhysicalMaterial({color:0xffffff,transmission:1,thickness:.15,ior:1.45,roughness:.02,
+    attenuationColor:tint,attenuationDistance:.75,specularIntensity:1,envMapIntensity:.95}),"still");
+  still.onBeforeCompile=s=>{s.uniforms.uTint={value:new THREE.Color(mixHex(col,"#a9b4c2",.45))};
+    s.fragmentShader="uniform vec3 uTint;\n"+s.fragmentShader.replace("#include <output_fragment>",`
+    float klRim=1.-abs(dot(normal,normalize(vViewPosition)));
+    outgoingLight=mix(outgoingLight,(reflectedLight.indirectDiffuse+reflectedLight.directDiffuse)*uTint+outgoingLight*.35,.62*klRim*klRim*klRim);
+    #include <output_fragment>`)};
   still.visible=false;
   const pair={move,still};(K3.glass??=new Set()).add(pair);move.addEventListener("dispose",()=>K3.glass.delete(pair));
   return pair
@@ -193,7 +216,7 @@ function artisanKey(k,art,cap,cg,led){
     m.name="artisan-resin";m.renderOrder=3;m.castShadow=m.receiveShadow=false;
     if(still){const q=new THREE.Mesh(box.geo,[still,still]);q.name="artisan-glass";q.castShadow=q.receiveShadow=false;m.add(q)}
     resinEdges(box).forEach((geo,i)=>{
-      const q=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:mixHex(cap,"#ffffff",.78),transparent:true,opacity:i?.16:.3,depthWrite:false}));
+      const q=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:mixHex(cap,"#ffffff",.78),transparent:true,opacity:i?.10:.17,depthWrite:false}));
       q.renderOrder=4;q.name="artisan-edge";m.add(q)});
     // El LED de debajo tiñe la resina del fondo.
     const lit=led&&(g=>g.children.forEach(q=>{if(q.name==="artisan-base"){q.material.emissive=new THREE.Color(led);q.material.emissiveIntensity=.035}}));
