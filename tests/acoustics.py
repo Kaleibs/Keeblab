@@ -122,7 +122,16 @@ def run(page, url, quick=False, log=print):
     takes = [rig.press("a", f"take {i}")["press"] for i in range(5)]
     spread = max(t["rms"] for t in takes) - min(t["rms"] for t in takes)
     check(spread < 3, f"take spread {spread:.2f}")
-    check(len({round(t["centroid"]) for t in takes}) == 5, "identical takes")
+    # ¿Son tomas distintas? La aplicación varía además el tono al azar (±0,4 %), y esa variación puede
+    # igualar las cifras de dos tomas. Con el azar fijo, la misma toma da 0 y dos distintas, más de 0,02.
+    page.evaluate("() => { window.__random = Math.random; Math.random = () => .5 }")
+    try:
+        for i in range(5):
+            rig.press("a", f"fixed {i}")
+    finally:
+        page.evaluate("() => { Math.random = window.__random }")
+    nearest = min(rig.diff(f"fixed {i}", f"fixed {j}") for i in range(5) for j in range(i))
+    check(nearest > .01, f"identical takes {nearest:.4f}")
     # Con el ratón: un clic en la keycap también la hunde y suena como la del teclado.
     rig.set(BOARD, keys=("space", "a"))
     for key in ("a", "space"):

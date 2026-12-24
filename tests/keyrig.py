@@ -92,6 +92,9 @@ class Rig:
     def band(self, name, lo, hi, which="press"):
         return self.page.evaluate("([n,l,h,w])=>__rig.band(n,l,h,w)", [name, lo, hi, which])
 
+    def diff(self, a, b):
+        return self.page.evaluate("([a,b])=>__rig.diff(a,b)", [a, b])
+
     def rattle(self, name):
         return self.page.evaluate("n=>__rig.rattle(n)", name)
 
