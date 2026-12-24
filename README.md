@@ -87,7 +87,7 @@ The app works on phones and desktops. Select **ES / EN** or use `?lang=es` or `?
 - **52 barebone kits** with all their data (layout, material and finish, colors, mounting, plates, PCB, connectivity and battery, firmware, angle and weight, stabs, foams and approximate price, with links to the sources). "Build this kit" changes the case, layout, color and stabs and keeps your switches and keycaps.
 - **Set up each keyboard**: all 118 stock keyboards and 52 kits have a "Set up" block with their web configurator, driver, or VIA with its JSON file, by version and layout (ISO/ANSI). These are links to the manufacturers' pages that only open when clicked; if a model has no software or could not be confirmed, it says so. The data lives in `src/drivers.js`.
 - **Prices in euros** (Nov 2026, VAT included, Spanish/EU stores; "~" = estimated from the series): price per switch and for the total the layout needs, brand keyboards, kits and stab sets. The spec sheet works out the **approximate build price without keycaps**.
-- **Screens where they belong**: under the knob (Yunzii AL80), key-sized next to the arrows (Ajazz AK820 Pro), knob + screen (ROG Azoth), a separate TV on top (Epomaker RT100), TKL with a screen (Apex Pro TKL, GMK87, QK80 MK2…).
+- **Screens where they belong**: vertical in the right-hand column (Yunzii AL80, Chilkey ND75), key-sized next to the arrows (Ajazz AK820 Pro), knob + screen (ROG Azoth), a separate TV on top (Epomaker RT100), TKL with a screen (Apex Pro TKL, GMK87, QK80 MK2…). Screens, knobs, rollers, buttons, dot matrices and touch strips sit recessed in the case and follow each model's shape and finish ([sources and open questions, in Spanish](docs/controles.md)).
 - **Mobile interface**: switches on automatically on phones. A bottom bar with Brands, Kits, Keyboard, Case, Switches, Keycaps and Artisans; each opens a sheet that slides up from the bottom, and the keyboard stays visible at the top so you can see changes instantly and paint keys with your finger.
 - **Resolution.** Studio can render at up to 2.75× for the viewer and about 24 MP for PNG exports, depending on the GPU and window size.
 - **Realistic details** (Case → Realistic details): badge, USB-C port, rear switches, rear weight, status LEDs, edges, real front height and angle. Brand logos are not reproduced.
@@ -159,6 +159,8 @@ What the nginx in the compose file does:
 src/index.html     page structure (/*@...*/ markers where the rest is injected)
 src/styles.css     styles
 src/geometry.js    on-demand geometry and materials
+src/controls.js    each model's screens, knobs and buttons, and their 2D drawing
+src/controls3d.js  the same parts in 3D
 src/mechanics.js   switches, stabilizers and close-up view
 src/studio.js      finishes and quality settings
 src/viewer.js      point zoom, camera and lighting controls

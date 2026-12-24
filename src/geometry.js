@@ -286,15 +286,6 @@ function legendTexture(k,top,leg,cg,art){
   const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=Math.min(16,K3.r.capabilities.getMaxAnisotropy());
   return tx;
 }
-function knobTextures(){ // relieve del moleteado y cepillado circular de la tapa (compartidos)
-  if(K3.knobTex)return K3.knobTex;
-  const a=document.createElement("canvas");a.width=1024;a.height=8;const c=a.getContext("2d");
-  for(let i=0;i<1024;i++){const v=128+100*Math.sin(i/1024*Math.PI*2*120);c.fillStyle=`rgb(${v},${v},${v})`;c.fillRect(i,0,1,8)}
-  const knurl=new THREE.CanvasTexture(a);knurl.wrapS=THREE.RepeatWrapping;
-  const b=document.createElement("canvas");b.width=b.height=256;const d=b.getContext("2d");d.fillStyle="#c9ccd2";d.fillRect(0,0,256,256);
-  for(let r2=4;r2<128;r2+=1.2){const tone=137+Math.round(98*Math.sin(r2*17));d.strokeStyle=`rgba(${tone},${tone},${tone},.19)`;d.beginPath();d.arc(128,128,r2,0,Math.PI*2);d.stroke()}
-  const brushed=new THREE.CanvasTexture(b);brushed.encoding=THREE.sRGBEncoding;
-  knurl.userData.keep=brushed.userData.keep=1;return(K3.knobTex={knurl,brushed})}
 function frontLegend(k,cg,col,glow){ // plano pegado a la cara frontal de la keycap con la leyenda
   const L=keyLegend(k);if(!L||!cg.front)return null;const F=cg.front;
   let s2=L.t==="mod"?L.m:L.t==="sym"?(L.s?L.s+" "+L.b:L.b):L.t==="letter"?L.b:L.m;if(!s2)return null;if(L.k)s2+=" "+L.k;
@@ -555,12 +546,13 @@ function buildBodyFx(G,deck,d){const B=bodyOf(),fx=B.fx||[];if(!fx.length)return
       const j=new THREE.Mesh(new THREE.TorusGeometry(.28,.05,12,40),pol);j.position.copy(cv.getPointAt(.18));j.lookAt(cv.getPointAt(.24));G.add(j); // articulación
       const toe=new THREE.Mesh(new THREE.ConeGeometry(.07,.16,16),pol);toe.position.copy(P[3]).add(new THREE.Vector3(0,.04,0));toe.rotation.x=Math.PI;G.add(toe)}}
   if(has("dials")){ // diales giratorios (modo y volumen) arriba a la izquierda y LED rojo de encendido (8BitDo)
-    const z=DZ(-cd/2+padT*.48),kn=knobTextures(),dm=new THREE.MeshStandardMaterial({color:new THREE.Color(shade(st.caseColor,-.42)),roughness:.5,bumpMap:kn.knurl,bumpScale:.006});
-    [[.75,.36],[1.85,.36]].forEach(([x,r])=>{const g=new THREE.Group(),c=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.04,.24,64),dm);c.position.y=.12;c.castShadow=true;g.add(c);
-      const cap=new THREE.Mesh(new THREE.CylinderGeometry(r*.8,r*.8,.012,48),new THREE.MeshStandardMaterial({color:new THREE.Color(shade(st.caseColor,-.3)),roughness:.35}));cap.position.y=.246;g.add(cap);
-      const mk=new THREE.Mesh(new THREE.BoxGeometry(.04,.01,r*.6),new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:.4}));mk.position.set(0,.255,-r*.45);mk.rotation.y=x>1?-.8:.6;g.add(mk);
-      g.position.set(X(x),bvt,z);deck.add(g)});
-    for(let i=0;i<3;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.1,.3),new THREE.MeshStandardMaterial({color:new THREE.Color(shade(st.caseColor,-.35)),roughness:.45}));b.position.set(X(2.9+i*.68),bvt+.05,z);b.castShadow=true;deck.add(b)}
+    const z=DZ(-cd/2+padT*.48),mark=new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:.4});
+    for(const x of [.75,1.85]){
+      const g=new THREE.Group();g.position.set(X(x),bvt,z);deck.add(g);contactRing(g,.36,.4);
+      buildDial(g,{...KNOB_BASE,r:.36,h:.24,grip:"flute",col:shade(st.caseColor,-.42),mat:"plastic"},.02);
+      const mk=new THREE.Mesh(new THREE.BoxGeometry(.04,.008,.2),mark);mk.position.set(Math.sin(x>1?.8:-.6)*.18,.244,-Math.cos(x>1?.8:-.6)*.18);mk.rotation.y=x>1?-.8:.6;g.add(mk)
+    }
+    for(let i=0;i<3;i++){const b=new THREE.Group();b.position.set(X(2.9+i*.68),bvt,z);deck.add(b);buildButton(b,{col:shade(st.caseColor,-.35),rise:.09},.5,.3)}
     const led=new THREE.Mesh(new THREE.SphereGeometry(.075,20,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:0xff2a2a,toneMapped:false}));led.position.set(X(W-.45),bvt,z);deck.add(led);
     const ring=new THREE.Mesh(new THREE.TorusGeometry(.1,.018,8,28).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:0x3a3b3f,roughness:.4,metalness:.3}));ring.position.set(X(W-.45),bvt+.005,z);deck.add(ring)}
   if(has("sideCuts")){ // ventanas mecanizadas en los raíles laterales (IQUNIX EZ)
@@ -695,7 +687,7 @@ function buildModel(){
       if(splitRows==="short80")rib(12.54,5.29,.53,.9);
       if(splitRows==="short80"||splitRows==="plain81")rib(13.79,0,1.29,1);
       if(splitRows==="dial80")rib(13.79,0,1.29,1);
-      if(splitRows==="dial81"||splitRows==="lcd80")rib(13.79,0,.17,1);
+      if(splitRows==="dial81")rib(13.79,0,.17,1);
       if(splitRows==="knob81")rib(13.79,0,.91,1);
       if(W>16.2)rib(16.16,1.19,W-16.16,H-1.19)
     }else{
@@ -761,15 +753,6 @@ function buildModel(){
       if(!clearResin&&shell!=="JEL")m.castShadow=true;m.receiveShadow=true;m.userData.kid=k.id;deck.add(m);
     }
   }
-  if(st.media){ // botones multimedia y rueda de volumen moleteada
-    const zt=(-cd/2+padT*.45-zF)/Math.cos(a),xr=cw/2-pad-.55,dk=new THREE.MeshStandardMaterial({color:lum(st.caseColor)>.55?0x2a2b2f:0x101012,roughness:.45,metalness:.2});
-    const ft=bvt+.01; // la tapa del marco queda un pelín por encima del plano de las teclas (bisel)
-    for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.44,.13,.26),dk);b.position.set(xr-.95-i*.62,ft+.03,zt);b.castShadow=true;deck.add(b)}
-    const r=.27,cyl=new THREE.CylinderGeometry(r,r,.62,72,1),pp=cyl.attributes.position;
-    for(let i=0;i<pp.count;i++){const x=pp.getX(i),z=pp.getZ(i),rr=Math.hypot(x,z);if(rr>r*.99){const f=Math.cos(Math.atan2(z,x)*36)>0?1:.94;pp.setX(i,x*f);pp.setZ(i,z*f)}}
-    cyl.computeVertexNormals();cyl.rotateZ(Math.PI/2);
-    const roll=new THREE.Mesh(cyl,new THREE.MeshStandardMaterial({color:0x8a8e95,metalness:.9,roughness:.3,envMapIntensity:1}));roll.position.set(xr,ft+.06,zt);roll.castShadow=true;deck.add(roll);
-    const slot=new THREE.Mesh(new THREE.BoxGeometry(.72,.02,.62),new THREE.MeshStandardMaterial({color:0x050506,roughness:.9}));slot.position.set(xr,ft+.004,zt);deck.add(slot)}
   if(st.sideLight&&bodyOf().seam!=="halo"){for(const sg of[-1,1]){const col=st.rgb?rgbAt(sg>0?1:0,.5):"#d9dce2";
     const occupied=LK.u===(sg<0?"sl":"sr");
     const start=occupied?Math.max(-cd*.31,-cd/2+1.52+LK.t*.51):-cd*.31,end=cd*.31;
@@ -785,55 +768,13 @@ function buildModel(){
   buildBodyFx(G,deck,{cw,cd,pad,padT,hF,backH,bvs,bvt,zF,a,keys,well,W,split,tanA});
   if(st.size==="98s"&&scrMode()==="top"){const tv=new THREE.Group(),z=-cd/2+.12,y0=hF+(zF-z)*tanA;
     const body=new THREE.Mesh(new THREE.BoxGeometry(2.7,1.65,.7),new THREE.MeshStandardMaterial({color:0x5a3d2b,roughness:.55}));body.position.y=.82;body.castShadow=true;tv.add(body);
-    const cv=document.createElement("canvas");cv.width=440;cv.height=260;drawScreen(cv);const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;K3.tvTex={tx,cv};
+    const cv=screenCanvas(2.2,1.3,{...SCREEN_BASE,edge:.04},220);drawScreen(cv);const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;tv.userData.screen={tx,cv};
     const scr=new THREE.Mesh(new THREE.PlaneGeometry(2.25,1.3),new THREE.MeshBasicMaterial({map:tx,toneMapped:false}));scr.position.set(0,.84,.352);tv.add(scr);
-    tv.position.set(-cw/2+pad+1.6,y0,z);G.add(tv)}
-  K3.screenTex=null;
-  for(const k of keys){if(!k.dev)continue;
-    const cx=-cw/2+pad+k.x+k.w/2,cz=-cd/2+padT+k.y+k.h/2,g=new THREE.Group();g.position.set(cx,bvt,(cz-zF)/Math.cos(a));deck.add(g);
-    { // la carcasa cubre el hueco de la rueda/pantalla: sale de la tapa, como en los teclados de verdad
-      const eL=k.x<=.01?.14:.03,eR=k.x+k.w>=W-.01?.14:.03,eT=k.y<=.01?.14:.03,eB=k.y+k.h>=H-.01?.14:.03;
-      const fill=new THREE.Mesh(new THREE.BoxGeometry(k.w+eL+eR,well+bvt,k.h+eT+eB),cmat);fill.position.set(cx+(eR-eL)/2,(bvt-well)/2,(cz+(eB-eT)/2-zF)/Math.cos(a));fill.receiveShadow=true;deck.add(fill)}
-    if(k.id==="screen"){
-      const bw=k.w-.1,bd=k.h-.14,bh=.3;
-      const bez=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),new THREE.MeshStandardMaterial({color:0x0b0b0e,roughness:.35,metalness:.2}));bez.position.y=bh/2;bez.castShadow=true;g.add(bez);
-      const cv=document.createElement("canvas");cv.width=Math.round((bw-.12)*220);cv.height=Math.round((bd-.12)*220);drawScreen(cv);
-      const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;K3.screenTex={tx,cv};
-      const scr=new THREE.Mesh(new THREE.PlaneGeometry(bw-.12,bd-.12).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:tx,toneMapped:false}));scr.position.y=bh+.002;g.add(scr);
-      const glass=new THREE.Mesh(new THREE.PlaneGeometry(bw-.04,bd-.04).rotateX(-Math.PI/2),new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.08,roughness:.05,clearcoat:1,envMapIntensity:1}));glass.position.y=bh+.006;g.add(glass);
-    }else if(k.roller){
-      // BlackWidow V4 75%. Horizontal media roller and two separate low buttons.
-      g.name="media-roller";
-      const dark=new THREE.MeshStandardMaterial({color:0x242528,metalness:.18,roughness:.48});
-      const ink=new THREE.MeshStandardMaterial({color:0xbfc4c8,roughness:.65});
-      g.scale.x=k.w/2;
-      const rollerZ=-.5-Math.min(.265,padT*.47);
-      for(const x of [-.45,.45]){
-        const geo=new THREE.ExtrudeGeometry(rrShape(.61,.61,.304),{depth:.075,bevelSize:.02,bevelThickness:.018,bevelSegments:2,curveSegments:4});
-        const key=new THREE.Mesh(geo.rotateX(-Math.PI/2),dark);
-        key.position.set(x,.023,.07);key.castShadow=true;g.add(key);
-        const symbol=x<-.4?new THREE.CircleGeometry(.098,3):new THREE.PlaneGeometry(.105,.09);
-        const icon=new THREE.Mesh(symbol.rotateX(-Math.PI/2),ink);
-        icon.position.set(x,.118,.07);g.add(icon)
-      }
-      const recess=new THREE.Mesh(new THREE.BoxGeometry(1.54,.03,.54),dark);
-      recess.position.set(0,.015,rollerZ);g.add(recess);
-      const drum=new THREE.Mesh(new THREE.CylinderGeometry(.216,.216,1.37,32).rotateZ(Math.PI/2),
-        new THREE.MeshStandardMaterial({color:0x48494d,metalness:.68,roughness:.32,bumpMap:knobTextures().knurl,bumpScale:.018}));
-      drum.position.set(0,.036,rollerZ);drum.castShadow=true;g.add(drum)
-    }else{
-      // rueda mecanizada: cuerpo liso con moleteado fino (solo relieve, sin dientes), chaflán pulido y tapa cepillada en círculos
-      const mc=new THREE.Color(lum(st.caseColor)<.18?"#9fa3aa":shade(st.caseColor,.1)),r=.36,hK=.5;
-      const kn=knobTextures();
-      const side=new THREE.Mesh(new THREE.CylinderGeometry(r,r,hK-.04,128,1,true),new THREE.MeshStandardMaterial({color:mc,metalness:1,roughness:.36,bumpMap:kn.knurl,bumpScale:.005,envMapIntensity:.9}));
-      side.position.y=.02+(hK-.04)/2;side.castShadow=true;g.add(side);
-      const prof=[[r,0],[r,.004],[r-.04,.04],[0,.04]].map(([x,y])=>new THREE.Vector2(x,y)); // chaflán pulido continuo con el cuerpo
-      const ch=new THREE.Mesh(new THREE.LatheGeometry(prof,128),new THREE.MeshStandardMaterial({color:mc,metalness:1,roughness:.12,envMapIntensity:1.1}));ch.position.y=.02+hK-.04;g.add(ch);
-      const top=new THREE.Mesh(new THREE.CircleGeometry(r-.04,96).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:mc,metalness:1,roughness:.28,map:kn.brushed,envMapIntensity:.9}));top.position.y=.02+hK+.001;g.add(top);
-      const mark=new THREE.Mesh(new THREE.BoxGeometry(.028,.006,.11),new THREE.MeshStandardMaterial({color:0x2a2b2f,roughness:.5}));mark.position.set(0,.02+hK+.004,-r*.55);g.add(mark);
-      const ring=new THREE.Mesh(new THREE.TorusGeometry(r+.012,.012,10,96).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:0x0c0c0e,roughness:.6}));ring.position.y=.012;g.add(ring); // junta oscura en la base
-    }
-  }
+    tv.position.set(-cw/2+pad+1.6,y0,z);tv.name="tv";G.add(tv)}
+  if(st.media)mountStrip(deck,{W,cw,cd,pad,padT,a,zF,bvt});
+  mountSideControls(G,{cw,cd,hF,bvs});
+  mountControls(deck,{keys,W,H,cw,cd,pad,padT,a,zF,bvt,well,cmat,cut,trans});
+  K3.screenTex=K3.screenTex||G.getObjectByName("tv")?.userData.screen||null;
   indexMechanisms();
   const sizeKey=st.size+st.std;K3.dims={w:cw,d:cd,h:hF+cd*tanA+.9};G.updateMatrixWorld(true);
   const nb=new THREE.Box3().setFromObject(G),ob=K3.box;
@@ -851,11 +792,11 @@ function buildModel(){
 }
 
 
-// Displays and media controls have their own offsets, not keycap rows.
+// Only the main block defines sculpted rows. Displays, media controls and offset arrows sit between them.
 function capRows(keys){
-  return [...new Set(keys.filter(k=>!k.dev).map(k=>k.y))].sort((a,b)=>a-b)
+  return [...new Set(keys.filter(k=>!k.dev&&k.x<12).map(k=>k.y))].sort((a,b)=>a-b)
 }
 function sculptedRow(y,ys,splitRows){
   if(st.size==="65"&&st.caseModel==="Yunzii AL71 (68%)")return Math.min(5,1+Math.floor(y));
-  return rainy75(st)||splitRows?Math.min(5,Math.round(y)):Math.max(0,5-(ys.length-1-ys.indexOf(y)))
+  return rainy75(st)||splitRows?Math.min(5,Math.round(y)):Math.max(0,5-(ys.length-1-ys.reduce((best,v,i)=>Math.abs(v-y)<Math.abs(ys[best]-y)?i:best,0)))
 }
