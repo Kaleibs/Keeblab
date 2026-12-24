@@ -811,7 +811,7 @@ function wideBody(data,sr,kind,at,{up,silent,tune,damp,lift,random}){
   const dry=power(data);
   if(!dry)return;
   // Cada pulsación cae en un punto algo distinto de la barra: cambia la mezcla de modos.
-  const spot=random()-.5,detune=1+(random()-.5)*.032,base=hz*tune*detune*(up?1.3:1);
+  const spot=random()-.5,detune=1+(random()-.5)*.02,base=hz*tune*detune*(up?1.3:1);
   const wet=new Float32Array(data.length),first=Math.max(0,Math.round(at*sr)),rise=sr*(silent?.0016:.0007);
   for(const [ratio,weight,fall] of [[1,1,1],[1.88,.74+spot*.3,.72],[2.93,.42-spot*.24,.5],[4.4,.2,.34]]){
     const w=2*Math.PI*base*ratio/sr,k=Math.exp(-1/(sr*ms*.001*fall*damp*(up?.6:1)));
@@ -882,8 +882,9 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
   const spring=Math.pow(Math.max(30,p.force)/50,.38);
   const lubed=build.lube==="hand"?.82:build.lube==="factory"?.93:1;
   const amp=raw?.87:(up?(p.silent?.26:.34)*spring*lubed:.76)*strength*(p.silent?.42:1)*(p.clicky&&!up?1.15:1);
-  // Variación sutil entre tomas: ±0,5 dB y unas décimas de milisegundo.
-  const vary=raw?1:1+(random()-.5)*.12,jitter=raw?0:(random()-.5)*.0003;
+  // Variación sutil entre tomas: ±0,5 dB y unas décimas de ms. Las anchas ya varían de timbre (wideBody):
+  // mover en ellas los contactos del cable respecto a la toma los cancelaba en unas pulsaciones y no en otras.
+  const vary=raw?1:1+(random()-.5)*(wide?.04:.12),jitter=raw||wide?0:(random()-.5)*.0003;
   // Same switch, cap material and key. Keep a parallel path for the recorded
   // attack and return so the simulated case does not mask their transients.
   const matched=!raw&&pbt&&(!wide||slot!=null)&&
@@ -913,14 +914,14 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     }
   }
   // Golpe corto: ruido filtrado por un resonador. Sin senos sostenidos ni pitidos.
-  function hit(at,hz,decay,gain,noise){
+  function hit(at,hz,decay,gain,noise,rand=random){
     const first=Math.max(0,Math.round(sr*(at+jitter)));if(first>=data.length)return;
     const r=Math.exp(-1/(decay*sr)),w=2*Math.PI*Math.min(hz,sr*.45)/sr,a=2*r*Math.cos(w),b=r*r;
     const burst=Math.max(6,Math.round(sr*.0005)),n=Math.min(data.length-first,Math.ceil(decay*sr*7)+burst);
     const tone=new Float32Array(n),grit=new Float32Array(n);
     let y1=0,y2=0,low=0,peak=0;
     for(let k=0;k<n;k++){
-      const e=k<burst?(random()*2-1)*(1-k/burst):0;
+      const e=k<burst?(rand()*2-1)*(1-k/burst):0;
       low+=(e-low)*(p.silent?.19:.74);
       const y=e+a*y1-b*y2;y2=y1;y1=y;tone[k]=y;grit[k]=low;
       peak=Math.max(peak,Math.abs(y))
@@ -1014,18 +1015,20 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
       const [,body,gap,,units]=wide;
       // El cuerpo de la keycap ancha se añade al final (wideBody); aquí van el cable y sus apoyos.
       const dry=!build.stabLube,tick=(dry?(state.stab==="plate"?.075:.06):.014)*(up?.74:1);
+      // El estabilizador es siempre el mismo: sus contactos no cambian entre las variantes de la tecla.
+      const cable=studioRandom(p.hash+(up?201:0)+zone*389);
       // Los apoyos del cable son contactos metálicos: su brillo depende poco del tamaño.
-      hit(impact+.0004,1740*Math.sqrt(body)*pitch,.003,tick,1.2);
-      hit(impact+gap*(up?.0007:.001),2210*Math.sqrt(body)*pitch,.0036,tick*.77,1.35);
+      hit(impact+.0004,1740*Math.sqrt(body)*pitch,.003,tick,1.2,cable);
+      hit(impact+gap*(up?.0007:.001),2210*Math.sqrt(body)*pitch,.0036,tick*.77,1.35,cable);
       // Cable sin lubricar: un segundo contacto tras el rebote, mayor cuanto más larga es la tecla.
       // La toma de la tecla grande ya trae el cable de su teclado. Lubricado, ese traqueteo
-      // (1,8-4 kHz después del tope) se atenúa unos 8 dB.
+      // (1,8-4 kHz después del tope) se atenúa unos 12 dB.
       if(!dry&&clip){
         const rattle=bandpass(data,sr,2700,.9),from=Math.round(sr*(impact+.0025));
-        for(let i=from;i<data.length;i++)data[i]-=.6*rattle[i]*Math.min(1,(i-from)/(sr*.0015))
+        for(let i=from;i<data.length;i++)data[i]-=.75*rattle[i]*Math.min(1,(i-from)/(sr*.0015))
       }
-      if(dry)for(const [at,g,hz] of [[2.4,.8,2900],[4.1,.5,3350],[5.6,.3,2700]])
-        hit(impact+gap*at*.001*(up?.8:1),hz*pitch,.0022,tick*g*Math.min(1.6,units/2.5),1.5)
+      if(dry)for(const [at,g,hz] of [[2.4,1.1,2900],[4.1,.7,3350],[5.6,.4,2700]])
+        hit(impact+gap*at*.001*(up?.8:1),hz*pitch,.0022,tick*g*Math.min(1.6,units/2.5),1.5,cable)
       // Una keycap más ancha mueve más aire por debajo de 400 Hz. Un pistón pequeño radia
       // una potencia proporcional al cuadrado de su superficie (+6 dB por cada doble) y la
       // tecla más pesada baja algo más despacio: se toman +4,5 dB por doble de superficie,

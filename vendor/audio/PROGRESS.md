@@ -230,5 +230,6 @@ Las tomas del banco están grabadas muy cerca del switch: el espacio salía casi
 - `tightClip`: acorta el hueco cuando el golpe fuerte llegaba 20–40 ms después del primer roce (espacio del MX Red y del Box Navy, Enter y Retroceso del MX Brown PBT, varios retornos). No altera la velocidad.
 - `heardPower`: acerca, sin igualarlos, el nivel de las teclas grandes, los retornos y las tomas Cherry. Los retornos modelados (Green, Apex, Lavender) estaban unos 10 dB por debajo de los grabados. Conserva fuerza, lubricación y tipo de switch.
 - El espacio, el Enter y las demás teclas grandes alternan cuatro variantes; antes sonaban siempre idénticas.
+- Los contactos del cable del estabilizador no cambian entre esas variantes: al variar, a veces se cancelaban con la toma y un Enter en seco apenas se distinguía de uno lubricado. En seco el traqueteo es algo mayor y, lubricado, algo menor.
 - Pruebas nuevas en [audio.js](../../tests/audio.js) para los 197 switches: cuerpo grave del espacio, más grave que el Enter, nivel frente a una letra, variación y golpe único.
 - Son ajustes hechos con medidas, no con una escucha humana ni contra una grabación de cada teclado.
