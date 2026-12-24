@@ -25,13 +25,11 @@ const kb=n=>(n/1024).toFixed(0)+" KB";
 // piezas (una sola vez: se usan en las dos versiones)
 const css=await min(rd("./src/styles.css"),"css");
 // la capa de idioma va delante de la app (la app ya usa T() e I18N al arrancar)
-const appSource=["i18n","optics","viewer","bases","studio","switch-guide","audio","fit","listen","boards-2026","drivers","controls","app"].map(f=>rd("./src/"+f+".js")).join("\n");
+const appSource=["i18n","optics","viewer","bases","studio","switch-guide","audio","fit","listen","boards-2026","drivers","controls","artisans","app"].map(f=>rd("./src/"+f+".js")).join("\n");
 const enJson=JSON.stringify(JSON.parse(rd("./src/i18n-en.json")));   // traducción inglesa, compacta
 const three=[rd("./vendor/three.min.js"),          // ya viene minificado: no se toca
   await min(rd("./vendor/OrbitControls.js"),"js"),
-
-  await min(rd("./vendor/SVGLoader.js"),"js"),
-  await min(["chassis","mechanics","geometry","controls3d"].map(f=>rd("./src/"+f+".js")).join("\n"),"js")].join("\n;");
+  await min(["chassis","mechanics","render3d","sculpt3d","artisans3d","geometry","controls3d"].map(f=>rd("./src/"+f+".js")).join("\n"),"js")].join("\n;");
 const tpl=rd("./src/index.html").replace("/*@CREDITS*/",()=>rd("./vendor/audio/LICENSE.txt"));
 // Combine the per-material recordings without changing the PCM prefix or the generic bank.
 const slots={},chunks=[];
@@ -56,7 +54,7 @@ lengthPBT.writeUInt32LE(pbt.length);
 const strikes=Buffer.concat([readFileSync(out("./vendor/audio/cherry.pcm")),
   readFileSync(out("./vendor/audio/switches.bin")),pbt,lengthPBT]);
 const card=name=>readFileSync(out("./src/"+name+".webp"));
-const withCards=url=>tpl.replace("/*@PRE*/",()=>url("sakura")).replace("/*@PARTS*/",()=>url("parts"));
+const withCards=url=>tpl.replace("/*@PRE*/",()=>url("sakura")).replace("/*@PARTS*/",()=>url("parts")).replace("/*@ARTS*/",()=>url("artisans"));
 // tipografías incluidas (OFL): en el archivo único van en base64; en dist/ como woff2 con hash y precarga
 // (subset latín + español con pyftsubset y pesos recortados con fonttools varLib.instancer: ver vendor/fonts/README.txt)
 const FONTS=[["Geist","geist","400 700",1],["Bricolage Grotesque","bricolage-grotesque","500 700",1],["Geist Mono","geist-mono","400 600",0]];

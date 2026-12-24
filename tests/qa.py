@@ -405,6 +405,42 @@ with sync_playwright() as playwright:
         expect(page.locator("#kb")).to_be_visible()
         expect(page.locator("#three canvas")).to_have_count(0)
     page.close()
+    # Revelado completo (?hq lo fuerza sin GPU): resina con refracción, figura impresa, afinado y vuelta al movimiento.
+    page = browser.new_page(viewport={"width": 760, "height": 520}, reduced_motion="reduce")
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.add_init_script('localStorage.setItem("keeblab-quality",JSON.stringify("studio"))')
+    page.goto(url + "?hq&debug")
+    page.evaluate("""() => {
+        wzClose();
+        for (const [id, art] of [["d","heart"],["f","pr_duck"],["g","cat"],["space","katana"]])
+            st.keyOv[id] = {cap: artById(art).base, leg: "#ffffff", art};
+        st.mode = "3d"; render()
+    }""")
+    page.wait_for_function("K3.ok && K3.group && !K3.pending", timeout=90000)
+    film = page.evaluate("""() => {
+        finishAssembly(); cancelAnimationFrame(K3.raf); K3.raf = -1;
+        K3.r.setPixelRatio(1); K3.r.setSize(240, 150, false); K3.sun.shadow.mapSize.set(512, 512); K3.sun.shadow.map?.dispose(); K3.sun.shadow.map = null;
+        const px = () => {
+            const cv = document.createElement("canvas"); cv.width = 240; cv.height = 150;
+            const c = cv.getContext("2d"); c.drawImage(K3.r.domElement, 0, 0);
+            const d = c.getImageData(0, 0, 240, 150).data; let sum = 0, seen = 0;
+            for (let i = 0; i < d.length; i += 4) if (d[i+3] > 200) { sum += (d[i] + d[i+1] + d[i+2]) / 3; seen++ }
+            return [seen, sum / Math.max(1, seen)]
+        };
+        drawScene(); const moving = px();
+        filmBegin(); while (FILM.n < 12) filmSample(FILM.n++);
+        FILM.shown = 1; filmDevelop(); const still = px();
+        const pass = FILM_PASS[0], kinds = new Set(); K3.group.traverse(o => { if (o.name.startsWith("artisan-")) kinds.add(o.name) });
+        drawScene();
+        return {on: FILM.on, moving, still, pass, reset: FILM.n, kinds: [...kinds], gl: K3.r.getContext().getError()}
+    }""")
+    assert film["on"] and film["gl"] == 0 and film["pass"] == 0 and film["reset"] == 0, film
+    assert {"artisan-resin", "artisan-pla", "artisan-paint"} <= set(film["kinds"]), film
+    # Al quedarse quieta, la imagen gana sombras pero no cambia de exposición.
+    assert film["moving"][0] > 5000 and film["still"][0] > 5000 and abs(film["moving"][1] - film["still"][1]) < 45, film
+    print(f"{path}: revelado HDR y artisans OK", film["moving"], film["still"], flush=True)
+    page.close()
     # Acústica: Playwright pulsa teclas (y hace clic) en la vista 3D y se graba lo que suena.
     # dist/ compila el mismo motor: allí basta la versión rápida.
     sys.path.insert(0, str(pathlib.Path(__file__).parent))

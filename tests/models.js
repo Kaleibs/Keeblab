@@ -109,18 +109,27 @@
  const carbon=presetState(PRESETS.findIndex(p=>p[1]==="5075 V5 TMR"),0,DEFAULT);
  if(carbon.capMat!=="ABS"||carbon.legendPos!=="front"||buildOf(carbon).plate!=="alu")throw Error("TMR stock");
  counts.artisans=0;
+ const spots=new Set();
  for(const art of ARTISANS.filter(a=>!a.print)){
-   const wide=!!art.vb,group=new THREE.Group(),key={id:wide?"space":"d",w:wide?6.25:1,h:1};
-   addArt3D(group,art,cachedCap(key,wide?5:3),true);
-   let count=0;
+   if(!SCULPTS[art.id])throw Error("no figure "+art.id);
+   if(!["resin","paint","pla"].includes(art.k))throw Error("kind "+art.id);
+   for(const [x,y,w,h] of ART_SHEET.at.get(art.id)){
+     if(x<0||y<0||x+w>ART_SHEET.w||y+h>ART_SHEET.h||spots.has(x+","+y))throw Error("photo "+art.id);
+     spots.add(x+","+y)
+   }
+   const key={id:art.wide?"space":"d",w:art.wide?2.25:1,h:1},group=artisanKey(key,art,art.base,cachedCap(key,3),"#ff0000");
+   const figure=group.getObjectByName("artisan-figure");
+   if(!figure?.children.length||!!group.isMesh!==true)throw Error("empty "+art.id);
+   if((group.name==="artisan-resin")!==(art.k==="resin"))throw Error("shell "+art.id);
    group.traverse(o=>{
      if(!o.geometry)return;
-     count++;
      for(const attr of ["position","normal"])if(!o.geometry.attributes[attr].array.every(Number.isFinite))
        throw Error("artisan "+art.id+" "+attr)
    });
-   if(!count)throw Error("empty "+art.id);
-   if(["moon","star","sakura"].includes(art.id)&&!group.getObjectByName("artisan-jewel"))throw Error("inlay "+art.id);
+   // La figura cabe en su tecla: no choca con las vecinas ni queda flotando.
+   group.updateMatrixWorld(true);
+   const box=new THREE.Box3().setFromObject(figure);
+   if(box.max.x>key.w/2+.06||box.min.x<-key.w/2-.06||box.max.z>.56||box.min.z<-.56||box.max.y>1.5)throw Error("size "+art.id+" "+JSON.stringify(box));
    dispose3D(group);counts.artisans++
  }
  withSt(presetState(PRESETS.findIndex(p=>p[1]==="RS7 V3"),0,DEFAULT),()=>{

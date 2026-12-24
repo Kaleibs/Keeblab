@@ -4,7 +4,7 @@
 
 Design a mechanical keyboard in 2D, inspect it in 3D and compare two builds before buying parts. Start with a budget, pick a prebuilt keyboard or put together a custom build.
 
-**118 prebuilt keyboards · 140 variants · 52 kits · 197 switches · 32 artisan designs**
+**118 prebuilt keyboards · 140 variants · 52 kits · 197 switches · 61 artisan designs**
 
 ## What changed on 21 December 2026
 
@@ -95,7 +95,7 @@ The app works on phones and desktops. Select **ES / EN** or use `?lang=es` or `?
 - Optional **RGB** in rainbow, per row or a single color; with an acrylic or polycarbonate case you can see the switches, plate, PCB and LED strip inside.
 - **Legends**: in the corner, top-centered, centered or on the front face; printed or backlit. PBT (matte) or ABS (glossy) keycaps.
 - **Keycap sets**: GMK-style sets (colors approximate), basics, 44 AliExpress-style sets (original designs, no logos or characters), **My sets** saved in the browser, and **set from a photo** (upload or paste a photo and click on its colors). Plus hand-made **gradients and patterns**, pudding and jelly materials and the MOA profile.
-- **Artisans**: 21 1u designs and 11 long ones for the spacebar, shifts, Enter or Backspace, placed with the brush and sculpted in resin in 3D, plus **resin artisans** with the design encapsulated inside and a selectable resin color. You can also upload a photo of your own artisan.
+- **Artisans** (61): 29 **3D-printed figures** with visible layer lines (rubber duck, capybara, flexi dragon, axolotl, calibration boat, moai, D20, ramen bowl, Christmas tree…), 12 hand-painted pieces that sit on the keycap, 7 in clear resin and 9 long resin scenes for the spacebar, shifts, Enter or Backspace, plus 4 designs printed on the cap. Every figure is a sculpted volume. In Studio quality the resin refracts what is inside it. You choose the resin or keycap color, and 2D, the picker and the PNG use photos of the same models. You can also upload a photo of your own artisan.
 - **Single-keycap brush**: paint specific keys with their own color or legend, in 2D or 3D.
 - **Profiles with real measurements** per row (Cherry, OEM, SA, MT3, KAT, XDA, DSA; OSA, KSA and MDA approximated), with a side view in the panel.
 - **3D mode**: auto-framing, Front/Side/Top/3/4 views, auto-rotate, press keys with the mouse or your real keyboard, and "Export PNG" with the spec sheet. It only redraws when something changes.
@@ -164,6 +164,10 @@ src/controls3d.js  the same parts in 3D
 src/mechanics.js   switches, stabilizers and close-up view
 src/studio.js      finishes and quality settings
 src/viewer.js      point zoom, camera and lighting controls
+src/render3d.js    HDR pipeline, LED glow and progressive refinement
+src/sculpt3d.js    turns distance fields into artisan meshes and keycaps
+src/artisans3d.js  the artisan figures
+src/artisans.js    artisan catalogue and 2D drawing
 src/chassis.js     sockets, sliders, feet and custom underside weights
 src/bases.js       catalogue base profiles and model-specific details
 src/*.webp         viewer previews for the wizard
@@ -171,7 +175,7 @@ src/audio.js       sample playback and synthesis using Web Audio
 src/app.js         main app logic (data, 2D, 3D, wizard, tester…)
 src/i18n.js        language switch and English translation of the interface
 src/i18n-en.json   Spanish → English dictionary (supports {} templates)
-vendor/            three.js r147 plus its OrbitControls, RoomEnvironment and SVGLoader extras (MIT)
+vendor/            three.js r147 plus its OrbitControls and RoomEnvironment extras (MIT)
 vendor/audio/      sample bank and MIT license
 vendor/fonts/      Geist, Geist Mono and Bricolage Grotesque fonts, subset to Latin (OFL, see README.txt)
 build.mjs          minifies with esbuild and generates both versions

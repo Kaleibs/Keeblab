@@ -328,7 +328,7 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
         <div class="artname" id="artName"></div>
         <div class="row" id="artBgRow" style="margin-top:8px;justify-content:flex-start;gap:10px">
           <input type="color" id="artBg" style="flex:none" aria-label="Color de fondo del artisan">
-          <span class="hint" style="margin:0;flex:1">Fondo de resina (cambia también los que ya has puesto)</span>
+          <span class="hint" id="artBgTx" style="margin:0;flex:1">Fondo de resina (cambia también los que ya has puesto)</span>
           <button class="btn" id="artBgX" style="flex:none;width:auto" title="Volver al color original" aria-label="Volver al color original"><svg class="ico" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button>
         </div>
         <label class="btn upl" style="margin-top:8px;width:100%">+ Artisan desde una foto tuya<input type="file" id="artFile" accept="image/*" hidden></label>
@@ -438,10 +438,10 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <div class="wz" id="wz" hidden role="dialog" aria-modal="true" aria-labelledby="wzT">
   <div class="box">
     <button class="x" id="wzX" aria-label="Cerrar">×</button>
-    <div id="wzBody" data-pre="/*@PRE*/" data-parts="/*@PARTS*/"></div>
+    <div id="wzBody" data-pre="/*@PRE*/" data-parts="/*@PARTS*/" data-arts="/*@ARTS*/"></div>
   </div>
 </div>
-<!-- three.js r147 + OrbitControls + RoomEnvironment + SVGLoader (MIT, https://threejs.org): van como texto y solo se compilan al abrir el 3D -->
+<!-- three.js r147 + OrbitControls + RoomEnvironment (MIT, https://threejs.org): van como texto y solo se compilan al abrir el 3D -->
 <!-- /*@CREDITS*/ -->
 <script type="application/octet-stream" id="strikes" data-src="/*@SOUND*/">/*@PCM*/</script>
 <script type="text/plain" id="vendor3d">/*@THREE*/

@@ -27,7 +27,7 @@ function roundPoly(poly,r,m,ne){
 }
 const rectPoly=(w,d,cz=0)=>[[w/2,-d/2+cz],[w/2,d/2+cz],[-w/2,d/2+cz],[-w/2,-d/2+cz]];
 // niveles de la pared de la keycap (de abajo arriba): más niveles = canto superior redondeado y suave
-const CAP_FX=[0,.18,.42,.66,.79,.855,.902,.95,.98,1],CAP_FY=[0,.2,.46,.7,.84,.91,.957,.985,.997,1],CAP_AO=[.10,.19,.34,.54,.73,.84,.93,.97,.99,1];
+const CAP_FX=[0,.18,.42,.66,.79,.855,.902,.95,.98,1],CAP_FY=[0,.2,.46,.7,.84,.91,.957,.985,.997,1],CAP_AO=[.2,.33,.5,.68,.82,.9,.95,.98,1,1];
 // malla de keycap: paredes desde la base hasta la cara superior + cara superior con dish (cilíndrico o esférico)
 function buildCap(bot,top,c,H,tilt,dish,cyl,space=false){
   const N=bot.length,pos=[],uv=[],idx=[];
@@ -122,94 +122,6 @@ function puddingWall(cap,led){
   };
   return mat
 }
-/* artisans en 3D: resina esculpida encima de la keycap.
-   - cada capa rellena sale de la superficie de la tecla (nada flota) y las de encima sobresalen un poco más
-   - los trazos (bigotes, nervios de alas, bocas) son cordones redondos que siguen el dibujo
-   - los brillos semitransparentes se pintan encima como barniz
-   - todo sigue la inclinación de la fila (perfiles esculpidos) y el hueco del dish */
-const ART3=new Map();
-function artShapes(a){
-  if(ART3.has(a.id))return ART3.get(a.id);
-  const ld=new THREE.SVGLoader(),ctx=document.createElement("canvas").getContext("2d");
-  const out=a.L.map(([d,c,o])=>{
-    let kind=!/Z/i.test(d)?"stroke":o?"gloss":"fill";
-    if(kind==="fill"&&c.toLowerCase()===String(a.base).toLowerCase())kind="inlay";
-    const data=ld.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}" fill-rule="evenodd"/></svg>`);
-    const p2=new Path2D(d),pts=[];data.paths.forEach(q=>q.subPaths.forEach(sp=>pts.push(sp.getPoints(24))));
-    const inside=(x,y)=>ctx.isPointInPath(p2,x,y,"evenodd");
-    return{kind,c,d,o:o||1,shapes:kind==="stroke"?null:data.paths.flatMap(q=>THREE.SVGLoader.createShapes(q)),pts,inside}});
-  ART3.set(a.id,out);return out;
-}
-// Pulido de resina: celdas de esmalte con borde de metal, sin inflar cada
-// dibujo sobre una cuadrícula. Se conservan las perforaciones del vector.
-function addArt3D(mesh,a,cg,inside){
-  const [vw,vh]=a.vb||[100,100],rot=!!a.vb&&cg.topD>cg.topW*1.2,TW=rot?cg.topD:cg.topW,TD=rot?cg.topW:cg.topD,sc=Math.min(TW/vw,TD/vh)*(inside?.86:.94),L=artShapes(a);
-  const G0=new THREE.Group();G0.position.set(cg.c[0],inside?cg.topY*.57:cg.topY,cg.c[1]);G0.rotation.x=(cg.tilt||0)*(inside?.55:1);mesh.add(G0); // dentro: la figura queda encapsulada a media altura
-  const G=new THREE.Group();if(rot)G.rotation.y=Math.PI/2;G0.add(G);
-  const dishD=inside?0:(cg.dishD||0),hw=TW/2,hd=TD/2;
-  const capAt=(x,y)=>{const lx=(x-vw/2)*sc/hw,lz=(y-vh/2)*sc/hd;return dishD*Math.min(1,cg.cyl?lx*lx:lx*lx+lz*lz)}; // altura de la cara de la tecla bajo el punto
-  let nFill=0;
-  const detailed=studioDetail(),base=inside?.046:dishD+.038,step=.008,tops=[];
-  const resin=c=>detailed?new THREE.MeshPhysicalMaterial({
-    color:c,roughness:.24,clearcoat:.85,clearcoatRoughness:.14,ior:1.48,envMapIntensity:1.05
-  }):new THREE.MeshStandardMaterial({color:c,roughness:.28,envMapIntensity:.85});
-  const edge=new THREE.MeshStandardMaterial({color:lum(a.base)<.32?0xe1b876:0xb88a63,metalness:.8,roughness:.28,envMapIntensity:1.35});
-  const hAt=(x,y,upto)=>{
-    let h=null;
-    for(let j=0;j<upto;j++)if(L[j].kind==="fill"&&L[j].inside(x,y))h=Math.max(h??0,tops[j]);
-    return h
-  };
-  L.forEach((ly,i)=>{
-    if(ly.kind==="fill"){
-      const hTop=tops[i]=base+step*nFill++;
-      const bt=.003/sc,bs=.0038/sc;
-      const geo=new THREE.ExtrudeGeometry(ly.shapes,{depth:(hTop+.005)/sc-2*bt,
-        bevelEnabled:true,bevelThickness:bt,bevelSize:bs,bevelSegments:detailed?3:1,curveSegments:detailed?20:10});
-      geo.rotateX(Math.PI/2);geo.scale(sc,sc,sc);geo.translate(-vw/2*sc,hTop-bt*sc,-vh/2*sc);
-      const mat=resin(ly.c),m=new THREE.Mesh(geo,detailed?[mat,edge]:mat);
-      m.castShadow=!inside;m.receiveShadow=true;m.renderOrder=2;G.add(m);
-      return}
-    // puntos de apoyo: encima de la capa que tenga debajo o, si no hay ninguna, sobre la propia tecla
-    const sup=(x,y)=>{const h=hAt(x,y,i);return h==null?capAt(x,y):h};
-    if(ly.kind==="stroke"){
-      const r=.71*sc;
-      ly.pts.forEach(pp=>{if(pp.length<2)return;// Include intermediate supports even on straight SVG segments.
-        const points=[pp[0]];
-        for(let j=1;j<pp.length;j++){
-          const count=Math.ceil(pp[j].distanceTo(pp[j-1])/(detailed?3:6));
-          for(let t=1;t<=count;t++)points.push(pp[j-1].clone().lerp(pp[j],t/count))
-        }
-        if(points.length<2)return;
-        const v=points.map(q=>new THREE.Vector3((q.x-vw/2)*sc,sup(q.x,q.y)+r*.26,(q.y-vh/2)*sc));
-        const curve=new THREE.CatmullRomCurve3(v,false,"centripetal",.2);
-        const tg=new THREE.TubeGeometry(curve,Math.max(8,v.length*2),r,detailed?8:5,false);
-        const m=new THREE.Mesh(tg,resin(ly.c));m.castShadow=true;G.add(m);
-        for(const e of[v[0],v[v.length-1]]){const cap=new THREE.Mesh(new THREE.SphereGeometry(r,detailed?10:6,detailed?6:4),m.material);cap.position.copy(e);G.add(cap)}});
-      return}
-    // brillo / barniz semitransparente encima
-    const geo=new THREE.ShapeGeometry(ly.shapes,24);geo.rotateX(Math.PI/2);geo.scale(sc,sc,sc);
-    const pos=geo.attributes.position;
-    for(let q=0;q<pos.count;q++){const x=pos.getX(q)/sc,y=pos.getZ(q)/sc;pos.setXYZ(q,(x-vw/2)*sc,sup(x,y)+.0035,(y-vh/2)*sc)}
-    geo.computeVertexNormals();
-    const m=new THREE.Mesh(geo,ly.kind==="inlay"?new THREE.MeshStandardMaterial({color:new THREE.Color(ly.c),roughness:.55,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2})
-      :new THREE.MeshPhysicalMaterial({color:new THREE.Color(ly.c),transparent:true,opacity:ly.o*.85,roughness:.12,clearcoat:1,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));
-    G.add(m)});
-  // Low relief stone set into the centre of the enamel. Flat normals keep
-  // each facet visible without refraction, a cube camera or a texture.
-  const stone={sakura:[50,50,5.6,0xffcb71],star:[50,52,7,0xfff2bb],moon:[78,26,3.8,0xbce9ff]}[a.id];
-  if(stone){
-    const [x,y,r,c]=stone,h=hAt(x,y,L.length)??0;
-    const gem=new THREE.CylinderGeometry(.49*r*sc,r*sc,.55*r*sc,8,1);
-    const jewel=new THREE.Mesh(gem,new THREE.MeshStandardMaterial({color:c,
-      flatShading:true,metalness:.37,roughness:.14,envMapIntensity:1.55}));
-    jewel.name="artisan-jewel";jewel.position.set((x-vw/2)*sc,h+.24*r*sc,(y-vh/2)*sc);
-    G.add(jewel);
-    if(detailed){
-      const rim=new THREE.Mesh(new THREE.TorusGeometry(r*sc,r*sc*.11,5,16),edge);
-      rim.rotation.x=Math.PI/2;rim.position.set(jewel.position.x,h,jewel.position.z);G.add(rim)
-    }
-  }
-}
 /* las texturas de las leyendas se guardan entre reconstrucciones: cambiar el color de la carcasa, el peso o el fondo no las vuelve a dibujar
    (es lo más caro de cada reconstrucción). Se reconocen por todo lo que cambia su dibujo; las menos usadas se liberan. */
 const LEGC=new Map();
@@ -244,10 +156,6 @@ function legendTexture(k,top,leg,cg,art){
     }
     c.restore()
   }
-  if(art&&!art.img&&!art.print){ // resina: el color tiene profundidad, más claro en el centro y más denso en los bordes
-    const g2=c.createRadialGradient(cw*.45,ch*.4,Math.min(cw,ch)*.08,cw/2,ch/2,Math.max(cw,ch)*.75);g2.addColorStop(0,shade(top,.16));g2.addColorStop(.6,top);g2.addColorStop(1,shade(top,-.22));c.fillStyle=g2;c.fillRect(0,0,cw,ch);
-    let sd=(k.id.length*7919)%2147483647||1;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
-    for(let i=0;i<cw*ch/900;i++){c.fillStyle=`rgba(255,255,255,${.05+rnd()*.16})`;const r=.6+rnd()*1.3;c.beginPath();c.arc(rnd()*cw,rnd()*ch,r,0,7);c.fill()}}
   if(!art&&top!=="#000000"&&st.pat.id!=="none"){const PP=128,pc=patCanvas(KB_WH[0],KB_WH[1],PP);if(pc){const w2=k.iso?1.5:k.w,h2=k.iso?2:k.h;c.globalAlpha=st.pat.op;c.drawImage(pc,k.x*PP,k.y*PP,w2*PP,h2*PP,0,0,cw,ch);c.globalAlpha=1}}
   if(art&&art.print){const [vw,vh]=art.vb||[100,100],ah=k.iso?Math.round(cg.isoTopD*PX):ch,sc=Math.min(cw/vw,ah/vh)*.9;
     c.save();c.translate((cw-vw*sc)/2,(ah-vh*sc)/2);c.scale(sc,sc);c.lineCap="round";c.lineJoin="round";
@@ -362,13 +270,24 @@ function plateAOdraw(keys,w,d,cw,cd,pad,padT,W,H,col,PX){
 /* superficie de mesa en 3D (madera, alfombrilla, mármol…): textura procedural que recibe sombras y se funde con el fondo */
 function deskTexture(kind){const random=studioRandom(731),N=1024,cv=document.createElement("canvas");cv.width=cv.height=N;const c=cv.getContext("2d"),R=(a,b)=>a+random()*(b-a);
   const noise=(amt,alpha)=>{const im=c.getImageData(0,0,N,N),d=im.data;for(let i=0;i<d.length;i+=4){const n=(random()-.5)*amt;d[i]+=n;d[i+1]+=n;d[i+2]+=n;if(alpha)d[i+3]=255}c.putImageData(im,0,0)};
-  if(kind==="wood"||kind==="walnut"){const base=kind==="wood"?["#8a5f3c","#7a5232","#94683f","#6f4a2d"]:["#3d2719","#33200f","#47301f","#2c1b10"];const pw=N/4;
-    for(let p=0;p<4;p++){c.fillStyle=base[p%base.length];c.fillRect(p*pw,0,pw,N);c.save();c.beginPath();c.rect(p*pw,0,pw,N);c.clip();
-      for(let i=0;i<70;i++){const x=p*pw+R(0,pw),w=R(.6,3.2);c.strokeStyle=`rgba(${kind==="wood"?"40,22,8":"10,5,2"},${R(.05,.22)})`;c.lineWidth=w;c.beginPath();c.moveTo(x,0);
-        for(let y=0;y<=N;y+=32)c.lineTo(x+Math.sin(y/R(60,140)+i)*R(2,7),y);c.stroke()}
-      if(random()<.7){const ky=R(100,N-100),kx=p*pw+R(20,pw-20);for(let r=26;r>2;r-=4){c.strokeStyle=`rgba(30,15,5,${.08})`;c.lineWidth=2;c.beginPath();c.ellipse(kx,ky,r*.55,r*1.6,0,0,Math.PI*2);c.stroke()}}
-      c.restore();c.fillStyle="rgba(0,0,0,.35)";c.fillRect(p*pw,0,2,N)}
-    noise(14)}
+  if(kind==="wood"||kind==="walnut"){
+    // Tablones con anillos deformados por ruido, fibra fina y poros: nada de líneas dibujadas a mano.
+    const T=256,grid=new Float32Array(T*T);for(let i=0;i<grid.length;i++)grid[i]=random();
+    const at=(x,y,o,per)=>{x+=o;const fx=Math.floor(x),fy=Math.floor(y),u=x-fx,v=y-fy,a=u*u*(3-2*u),b=v*v*(3-2*v),X=fx&255,Y=((fy%per+o)&255)*T,X1=(fx+1)&255,Y1=(((fy+1)%per+o)&255)*T; // per: se repite sin costura a lo largo
+      return (grid[Y+X]*(1-a)+grid[Y+X1]*a)*(1-b)+(grid[Y1+X]*(1-a)+grid[Y1+X1]*a)*b};
+    const dark=kind==="wood"?[96,60,34]:[38,23,15],pale=kind==="wood"?[178,126,80]:[96,63,42],im=c.createImageData(N,N),d=im.data,pw=N/4;
+    const planks=[0,1,2,3].map(()=>({o:Math.floor(random()*200),cx:R(-.4,1.4),tone:R(-.09,.09),cut:R(0,N)}));
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+      const n=x/pw|0,p=planks[n],u=(x-n*pw)/pw,v=y/N,o=p.o+((y+p.cut)%N>N*.62?57:0);
+      const warp=at(u*1.6,v*3,o,3)+.32*at(u*4,v*7,o,7),r=Math.abs(u-p.cx)*5.6+warp*1.9;
+      const ring=r*2.4-Math.floor(r*2.4),late=ring*ring*ring*(1-Math.max(0,(ring-.93)/.07)); // la madera tardía oscurece de golpe
+      const fibre=at(u*110,v*14,o,14),fine=at(u*230,v*40,o+9,40),pore=Math.max(0,at(u*170,v*52,o+31,52)-.80)*3.2;
+      let t=.72-.34*late+.24*(fibre-.5)+.13*(fine-.5)-.42*pore+.26*(at(u*1.5,v*4,o+5,4)-.5)+p.tone;
+      const seam=Math.min(x-n*pw,(n+1)*pw-1-x),joint=Math.abs((y+p.cut)%N-N*.62);
+      if(seam<1.5||joint<1.5)t-=.5;else if(seam<4||joint<4)t-=.08;
+      t=Math.max(0,Math.min(1,t));const q=(y*N+x)*4;
+      for(let k=0;k<3;k++)d[q+k]=dark[k]+(pale[k]-dark[k])*t;d[q+3]=255}
+    c.putImageData(im,0,0)}
   else if(kind==="mat"){c.fillStyle="#1c1d20";c.fillRect(0,0,N,N);noise(18);for(let i=0;i<N;i+=3){c.fillStyle=`rgba(255,255,255,${R(0,.025)})`;c.fillRect(0,i,N,1)}}
   else if(kind==="felt"){
     c.fillStyle="#2f5a42";c.fillRect(0,0,N,N);noise(26);
@@ -399,7 +318,7 @@ function updateDesk(){if(!K3.ok)return;const kind=(BGS[st.bg]||[])[3]||"",key=ki
     if(relief){m.material.bumpMap=map;m.material.bumpScale=relief}
   }
   lightSurfaces(m);
-  m.rotation.x=-Math.PI/2;m.position.y=-.004;m.renderOrder=-3;K3.scene.add(m);K3.desk=m;K3.r.shadowMap.needsUpdate=true;K3.dirty=true}
+  m.receiveShadow=true;m.rotation.x=-Math.PI/2;m.position.y=-.004;m.renderOrder=-3;K3.scene.add(m);K3.desk=m;K3.r.shadowMap.needsUpdate=true;K3.dirty=true}
 function loadArtImg(a){ // imagen de un artisan propio como elemento <img> (cacheado)
   if(!a||!a.img)return a;if(!loadArtImg.c)loadArtImg.c=new Map();
   let im=loadArtImg.c.get(a.id);if(!im){im=new Image();im.src=a.img;loadArtImg.c.set(a.id,im);im.onload=()=>schedule3D()}
@@ -656,7 +575,7 @@ function buildModel(){
   if(st.rgb&&!sw){ // brillo RGB bajo las teclas (se ve entre keycaps y a través de carcasas translúcidas)
     const gt=new THREE.CanvasTexture(rgbKeyCanvas(keys,W,H,40));gt.encoding=THREE.sRGBEncoding;
     const glow=new THREE.Mesh(new THREE.PlaneGeometry(W,H).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:gt,transparent:true,opacity:trans?.82:.61,toneMapped:false,depthWrite:false}));
-    glow.position.set(0,-well+.012,zc);deck.add(glow);
+    glow.material.userData.led=1.7;glow.position.set(0,-well+.012,zc);deck.add(glow);
     if(trans){ // tira LED alrededor del PCB: se ve a través de las paredes
       const lm=new THREE.MeshBasicMaterial({map:rgbTexture(),toneMapped:false});
       [[W+.16,.09,.035,0,(H+.16)/2],[W+.16,.09,.035,0,-(H+.16)/2],[.035,.09,H+.16,(W+.16)/2,0],[.035,.09,H+.16,-(W+.16)/2,0]].forEach(([w,h,d,x,z])=>{
@@ -703,12 +622,21 @@ function buildModel(){
     for(const k of keys){
       if(k.dev)continue;
       const cg=cachedCap(k,rowOf(k.y)),{cap,leg}=capColors(k),ov=st.keyOv[k.id],art=ov&&loadArtImg(artById(ov.art));
+      const made=art&&!art.img&&!art.print; // pieza esculpida: resina, pintada a mano o impresa en 3D
+      const place=m=>{
+        // ninguna tecla real queda perfectamente alineada: holgura del stem de ±0,1 mm y ±0,2°
+        const cx=-cw/2+pad+k.x+(k.iso?.75:k.w/2),cz=-cd/2+padT+k.y+(k.iso?1:k.h/2);
+        let hsh=0;for(const ch of k.id)hsh=(hsh*31+ch.charCodeAt(0))|0;const rr=n=>((Math.sin(hsh*12.9898+n*78.233)*43758.5453)%1+1)%1-.5;
+        m.rotation.y=rr(1)*.007;m.rotation.z=rr(2)*.005;m.rotation.x=rr(3)*.004;
+        m.position.set(cx+rr(4)*.006,-well+.33+rr(5)*.004,(cz-zF)/Math.cos(a)+rr(6)*.006);
+        m.userData.kid=k.id;deck.add(m)
+      };
+      if(made){place(artisanKey(k,art,cap,cg,st.rgb?rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H):null));continue}
       const lc=art?leg:legColor(k,leg),tx=legendTextureC(k,cap,lc,cg,art),abs=st.capMat==="ABS";
-      const resinKey=art&&!art.print,clearResin=resinKey&&!art.img; // los artisans de diseño: resina transparente con el dibujo dentro
-      let top=clearResin?new THREE.MeshPhysicalMaterial({color:new THREE.Color(mixHex(cap,"#ffffff",.45)),transparent:true,opacity:.24,roughness:.105,clearcoat:1,clearcoatRoughness:.09,ior:1.52,specularIntensity:1,envMapIntensity:1.7,depthWrite:false}) // resina transparente: deja ver el interior y brilla en los cantos
-        :resinKey?new THREE.MeshPhysicalMaterial({map:tx,roughness:.1,clearcoat:1,clearcoatRoughness:.03,ior:1.5,specularIntensity:1,envMapIntensity:.95,vertexColors:true}) // artisan: keycap entera de resina pulida
+      const resinKey=art&&!art.print; // foto propia: keycap entera de resina pulida
+      let top=resinKey?new THREE.MeshPhysicalMaterial({map:tx,roughness:.1,clearcoat:1,clearcoatRoughness:.03,ior:1.5,specularIntensity:1,envMapIntensity:.95,vertexColors:true})
         :capFinish(abs,{map:tx});
-      let sideOverride=clearResin?top:resinKey?new THREE.MeshPhysicalMaterial({color:new THREE.Color(shade(cap,-.1)),roughness:.1,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:.95,vertexColors:true}):null;
+      let sideOverride=resinKey?new THREE.MeshPhysicalMaterial({color:new THREE.Color(shade(cap,-.1)),roughness:.1,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:.95,vertexColors:true}):null;
       const shell=capShell(k);
       if(!resinKey&&!ov?.metal&&(shell==="PUD"||shell==="JEL")){
         const led=st.rgb?new THREE.Color(rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H)):null;
@@ -734,23 +662,8 @@ function buildModel(){
       const side=sideM.get(sk);
       const m=new THREE.Mesh(cg.geo,[top,sideOverride||side]);
       if(!art&&["f","j","kp5"].includes(k.id))addHomingBar(m,cg,cap);
-      if(clearResin){m.renderOrder=3;m.castShadow=false;
-        let sd=0;for(const ch of k.id)sd=(sd*31+ch.charCodeAt(0))%9973;
-        const H0=cg.topY,bw=k.iso?1.2:k.w-.07,bd=k.iso?.9:k.h-.07,tw=cg.topW,td=k.iso?cg.isoTopD:cg.topD,cz0=k.iso?-.45:0,cx0=k.iso?.12:0;
-        const cms=(studioDetail()?[0,1,2]:[0,1]).map(j=>{const t=new THREE.CanvasTexture(resinCloud(cap,sd+1+j*97,k.iso?1.25:k.w,k.iso?1:k.h));t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
-          return new THREE.MeshStandardMaterial({map:t,transparent:true,opacity:j?.55:.9,depthWrite:false,side:THREE.DoubleSide,roughness:.3,envMapIntensity:.5})});
-        // humo en muchas capas finas a distintas alturas: volumen continuo (como la resina vertida en varias tandas)
-        (studioDetail()?[.06,.19,.32,.41]:[.12,.34]).forEach((t,i)=>{const w=bw+(tw-bw)*t,d=bd+(td-bd)*t,pl=new THREE.Mesh(new THREE.PlaneGeometry(w*.95,d*.95).rotateX(-Math.PI/2),cms[i%cms.length]);
-          pl.position.set(cx0,H0*t,cz0+(cg.c[1]-cz0)*t);pl.rotation.y=i%2?Math.PI:0;pl.renderOrder=1;m.add(pl)});
-        addArt3D(m,art,cg,true)}
-      else if(art&&!art.img&&!art.print)addArt3D(m,art,cg);
       if(!art&&st.legendPos==="front"){const fl2=frontLegend(k,cg,lc,lc!==leg&&lum(lc)>lum(cap));if(fl2)m.add(fl2)}
-      const cx=-cw/2+pad+k.x+(k.iso?.75:k.w/2),cz=-cd/2+padT+k.y+(k.iso?1:k.h/2);
-      { // ninguna tecla real queda perfectamente alineada: holgura del stem de ±0,1 mm y ±0,2°
-        let hsh=0;for(const ch of k.id)hsh=(hsh*31+ch.charCodeAt(0))|0;const rr=n=>((Math.sin(hsh*12.9898+n*78.233)*43758.5453)%1+1)%1-.5;
-        m.rotation.y=rr(1)*.007;m.rotation.z=rr(2)*.005;m.rotation.x=rr(3)*.004;
-        m.position.set(cx+rr(4)*.006,-well+.33+rr(5)*.004,(cz-zF)/Math.cos(a)+rr(6)*.006)}
-      if(!clearResin&&shell!=="JEL")m.castShadow=true;m.receiveShadow=true;m.userData.kid=k.id;deck.add(m);
+      m.castShadow=shell!=="JEL";m.receiveShadow=true;place(m)
     }
   }
   if(st.sideLight&&bodyOf().seam!=="halo"){for(const sg of[-1,1]){const col=st.rgb?rgbAt(sg>0?1:0,.5):"#d9dce2";
@@ -769,7 +682,7 @@ function buildModel(){
   if(st.size==="98s"&&scrMode()==="top"){const tv=new THREE.Group(),z=-cd/2+.12,y0=hF+(zF-z)*tanA;
     const body=new THREE.Mesh(new THREE.BoxGeometry(2.7,1.65,.7),new THREE.MeshStandardMaterial({color:0x5a3d2b,roughness:.55}));body.position.y=.82;body.castShadow=true;tv.add(body);
     const cv=screenCanvas(2.2,1.3,{...SCREEN_BASE,edge:.04},220);drawScreen(cv);const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;tv.userData.screen={tx,cv};
-    const scr=new THREE.Mesh(new THREE.PlaneGeometry(2.25,1.3),new THREE.MeshBasicMaterial({map:tx,toneMapped:false}));scr.position.set(0,.84,.352);tv.add(scr);
+    const scr=new THREE.Mesh(new THREE.PlaneGeometry(2.25,1.3),new THREE.MeshBasicMaterial({map:tx,toneMapped:false}));scr.material.userData.led=1.3;scr.position.set(0,.84,.352);tv.add(scr);
     tv.position.set(-cw/2+pad+1.6,y0,z);tv.name="tv";G.add(tv)}
   if(st.media)mountStrip(deck,{W,cw,cd,pad,padT,a,zF,bvt});
   mountSideControls(G,{cw,cd,hF,bvs});

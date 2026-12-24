@@ -91,7 +91,7 @@ with sync_playwright() as p:
     leg=pg.evaluate("()=>{build3D();emptyTrash();const n=LEGC.size;st.caseColor='#123456';build3D();emptyTrash();return [n,LEGC.size]}")
     check("leyendas_reutilizadas",leg[0]==leg[1],leg)
     check("materiales_3d",True,pg.evaluate("""()=>{let n=0;for(const material of Object.keys(MATERIALS))for(const view of ['caps','switches'])for(const rgb of [true,false]){Object.assign(st,{material,view,rgb});build3D();n++}st.view='caps';return n}"""))
-    check("artisans_3d",True,pg.evaluate("""()=>{st.size='100';st.std='iso';st.keyOv={};const one=ARTISANS.filter(a=>!a.vb),wide=ARTISANS.filter(a=>a.vb);
+    check("artisans_3d",True,pg.evaluate("""()=>{st.size='100';st.std='iso';st.keyOv={};const one=ARTISANS.filter(a=>!a.wide),wide=ARTISANS.filter(a=>a.wide);
       const ks=buildLayout('100',true).keys.filter(k=>!k.dev&&k.w===1&&k.h===1);one.forEach((a,i)=>st.keyOv[ks[i%ks.length].id]={cap:a.base,leg:'#fff',art:a.id});
       const wk=['space','lshift','rshift','bksp','enter','tab','caps','kpplus','kp0'];wide.forEach((a,i)=>st.keyOv[wk[i%wk.length]]={cap:a.base,leg:'#fff',art:a.id});build3D();
       let m=0;K3.group.traverse(o=>{if(o.isMesh)m++});return m}"""))

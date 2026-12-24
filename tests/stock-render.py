@@ -81,11 +81,11 @@ with sync_playwright() as pw:
                 st.keyOv[id]={art,cap:artById(art).base,leg:'#fff'};
               render()
             }""")
-            page.wait_for_function('!K3.pending&&!K3.asm&&!K3.anim&&K3.group.getObjectByName("artisan-jewel")',timeout=30000)
+            page.wait_for_function('!K3.pending&&!K3.asm&&!K3.anim&&K3.group.getObjectByName("artisan-resin")',timeout=30000)
             assert page.evaluate("""()=>{
               let n=0;
               K3.group.traverse(o=>{if(o.material?.[1]?.name==='pudding-diffuser')n++});
-              K3.r.render(K3.scene,K3.cam);
+              drawScene();
               return n>30&&K3.r.getContext().getError()===0
             }""")
         page.evaluate('loadStrikes()')
