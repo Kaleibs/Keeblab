@@ -794,7 +794,8 @@ function buildModel(){
 
 // Only the main block defines sculpted rows. Displays, media controls and offset arrows sit between them.
 function capRows(keys){
-  return [...new Set(keys.filter(k=>!k.dev&&k.x<12).map(k=>k.y))].sort((a,b)=>a-b)
+  // Las teclas de macro (extra) pueden ir desalineadas en su columna: no cuentan como filas.
+  return [...new Set(keys.filter(k=>!k.dev&&k.x<12&&!/^extra/.test(k.id)).map(k=>k.y))].sort((a,b)=>a-b)
 }
 function sculptedRow(y,ys,splitRows){
   if(st.size==="65"&&st.caseModel==="Yunzii AL71 (68%)")return Math.min(5,1+Math.floor(y));

@@ -133,7 +133,7 @@ const COMMUNITY_LAYOUTS=new Map(Object.entries({
   "98s Royal Kludge S98":t=>{
     R(t.k,0,0,[["esc"],.95,...t.f(1),.45,...t.f(5),.4,...t.f(9),.2,["del"]]);alpha4(t.k,0,1.25,t.iso,1.75);t.column(15,1.25,"home","pgup","pgdn");
     R(t.k,4.45,14.05,[["up"]]);R(t.k,5.25,0,BOT_65);R(t.k,5.45,13.05,t.arrows);pad4(t.k,16.4,1.25);
-    t.k.push(dev("leds",1,0,.95,1,{n:3}),dev("screen",16.4,0,2.75,1),dev("knob",19.3,0,1.1,1),...lid([0,1,20.4,.25],[16.05,1.25,.35,5.2]));return t.done(20.4,6.45)
+    t.k.push(dev("leds",1,0,.95,1,{n:3}),dev("screen",16.4,0,2.75,1),dev("knob",19.3,0,1.1,1),...lid([0,1,20.4,.25],[16.05,1.25,.34,5.2]));return t.done(20.4,6.45)
   },
   "98k Qwertykeys Neo98":neo98,
   "60 NuPhy Air60 V2":t=>{
