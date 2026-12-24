@@ -52,7 +52,8 @@ function setShadowSize(){
 }
 function studioPixelRatio(w,h){
   const high=studioDetail(),dpr=window.devicePixelRatio||1;
-  const ideal=high?Math.max(2,Math.min(LOWMEM?2:2.75,dpr*1.32)):Math.min(1.4,dpr);
+  // El revelado ya limpia los bordes (MSAA y muestras subpíxel): no hace falta dibujar tan grande.
+  const ideal=high&&FILM.on?Math.max(1.5,Math.min(LOWMEM?1.75:2.25,dpr*1.1)):high?Math.max(2,Math.min(LOWMEM?2:2.75,dpr*1.32)):Math.min(1.4,dpr);
   const max=K3.r.capabilities.maxTextureSize;
   return Math.min(ideal,Math.sqrt((high?(LOWMEM?5e6:14e6):2.4e6)/(w*h)),max/w,max/h);
 }

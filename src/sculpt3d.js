@@ -145,14 +145,35 @@ function sculptGeometry(id,size,deep=1){
   if(sculptCache.size>72){const [old,gone]=sculptCache.entries().next().value;sculptCache.delete(old);gone.forEach(([,g])=>g.dispose())}
   return set
 }
-function sculptMesh(id,size,base,deep=1){
-  const g=new THREE.Group(),fine=studioDetail();g.name="artisan-figure";
-  for(const [kind,geo] of sculptGeometry(id,size,deep)||[]){
-    const m=new THREE.Mesh(geo,sculptMaterial(kind,base,fine));
-    m.name="artisan-"+kind;m.castShadow=!["glow","jelly","beam"].includes(kind);m.receiveShadow=kind!=="glow";g.add(m)
-  }
+// Modelar una figura cuesta entre 0,05 y 0,5 s la primera vez. Al montar un teclado se hacen las que quepan en
+// un cuarto de segundo y el resto entra después, de una en una, para que la página no se quede parada.
+const sculptQueue=[];
+let sculptLeft=Infinity;
+function sculptMesh(id,size,base,deep=1,dress){
+  const g=new THREE.Group();g.name="artisan-figure";
+  const fill=()=>{
+    const fine=studioDetail(),t0=performance.now();
+    for(const [kind,geo] of sculptGeometry(id,size,deep)||[]){
+      const m=new THREE.Mesh(geo,sculptMaterial(kind,base,fine));
+      m.name="artisan-"+kind;m.castShadow=!["glow","jelly","beam"].includes(kind);m.receiveShadow=kind!=="glow";g.add(m)
+    }
+    dress?.(g);sculptLeft-=performance.now()-t0
+  };
+  if(sculptLeft>0||sculptCache.has([id,studioDetail(),size,deep].join("|")))fill();
+  else{sculptQueue.push({g,fill})}
   return g
 }
+// Una figura pendiente por fotograma. Devuelve true si ha cambiado la escena.
+function sculptNext(){
+  let job;
+  while((job=sculptQueue.shift())){
+    let top=job.g;while(top.parent)top=top.parent;
+    if(top!==K3.scene)continue; // el teclado ya se cambió por otro
+    job.fill();lightSurfaces(job.g);job.g.updateMatrixWorld(true);K3.r.shadowMap.needsUpdate=true;return true
+  }
+  return false
+}
+function flushSculpts(){while(sculptNext());}
 
 // Keycap de resina colada: más alta que el perfil elegido, paredes casi rectas y cara superior abombada.
 const resinCaps=new Map();
@@ -164,26 +185,41 @@ function resinCap(k){
   cg=buildCap(roundPoly(at(g),.08,seg,n),roundPoly(at(g+.065),.13,seg,n),k.iso?[.12,-.3]:[0,0],.655,0,-.035,false);
   cg.geo.userData.keep=1;resinCaps.set(key,cg);return cg
 }
-function resinMaterial(col){
-  const tint=new THREE.Color(mixHex(col,"#ffffff",.62));
-  // En Estudio la luz se refracta de verdad; en Ligero, transparencia normal.
-  return FILM.on&&studioDetail()
-    ?new THREE.MeshPhysicalMaterial({color:0xffffff,transmission:1,thickness:.12,ior:1.42,roughness:.02,
-      attenuationColor:tint,attenuationDistance:1.1,specularIntensity:1,envMapIntensity:1})
-    :new THREE.MeshPhysicalMaterial({color:tint,transparent:true,opacity:.17,roughness:.06,clearcoat:1,clearcoatRoughness:.04,
-      ior:1.5,envMapIntensity:1.6,depthWrite:false})
+function resinMaterials(col){
+  const tint=new THREE.Color(mixHex(col,"#ffffff",.5));
+  const move=new THREE.MeshPhysicalMaterial({color:new THREE.Color(mixHex(col,"#8a94a0",.5)),transparent:true,opacity:.13,roughness:.07,
+    clearcoat:1,clearcoatRoughness:.04,ior:1.5,envMapIntensity:1.5,depthWrite:false});
+  if(!FILM.on||!studioDetail())return{move};
+  const still=new THREE.MeshPhysicalMaterial({color:0xffffff,transmission:1,thickness:.12,ior:1.42,roughness:.02,
+    attenuationColor:tint,attenuationDistance:.2,specularIntensity:.9,envMapIntensity:.6});
+  still.visible=false;
+  const pair={move,still};(K3.glass??=new Set()).add(pair);move.addEventListener("dispose",()=>K3.glass.delete(pair));
+  return pair
+}
+// Arista pulida: un hilo de luz por el borde superior y por el de abajo, que es lo que dibuja el bloque de resina.
+function resinEdges(cg){
+  if(cg.edges)return cg.edges;
+  const P=cg.geo.attributes.position,line=(from,n,y)=>{const pts=[];for(let i=0;i<n;i++)pts.push(new THREE.Vector3(P.getX(from+i),P.getY(from+i)+y,P.getZ(from+i)));return pts};
+  const N=cg.rim,fine=studioDetail();
+  cg.edges=[line((CAP_FX.length-3)*N,N,.002),line(0,N,.004)].map((pts,i)=>{
+    const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),pts.length,i?.007:.0085,fine?5:3,true);g.userData.keep=1;return g});
+  return cg.edges
 }
 // Tecla completa de un artisan esculpido: keycap y figura, lista para colocar en su sitio.
 function artisanKey(k,art,cap,cg,led){
   const w=k.iso?1.25:k.w,h=k.iso?2:k.h,cx=k.iso?.125:0;
   if(art.k==="resin"){
-    const shell=resinMaterial(cap),m=new THREE.Mesh(resinCap(k).geo,[shell,shell]),tall=art.wide&&h>w;
+    const {move,still}=resinMaterials(cap),box=resinCap(k),m=new THREE.Mesh(box.geo,[move,move]),tall=art.wide&&h>w;
     m.name="artisan-resin";m.renderOrder=3;m.castShadow=m.receiveShadow=false;
-    const f=art.wide?sculptMesh(art.id,Math.max(1.2,(tall?h:w)-.14),cap):sculptMesh(art.id,w,cap,h);
+    if(still){const q=new THREE.Mesh(box.geo,[still,still]);q.name="artisan-glass";q.castShadow=q.receiveShadow=false;m.add(q)}
+    resinEdges(box).forEach((geo,i)=>{
+      const q=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:mixHex(cap,"#ffffff",.78),transparent:true,opacity:i?.16:.3,depthWrite:false}));
+      q.renderOrder=4;q.name="artisan-edge";m.add(q)});
+    // El LED de debajo tiñe la resina del fondo.
+    const lit=led&&(g=>g.children.forEach(q=>{if(q.name==="artisan-base"){q.material.emissive=new THREE.Color(led);q.material.emissiveIntensity=.035}}));
+    const f=art.wide?sculptMesh(art.id,Math.max(1.2,(tall?h:w)-.14),cap,1,lit):sculptMesh(art.id,w,cap,h,lit);
     if(tall)f.rotation.y=Math.PI/2;
     f.position.x=cx;m.add(f);
-    // El LED de debajo tiñe la resina del fondo.
-    if(led)f.children.forEach(q=>{if(q.name==="artisan-base"){q.material.emissive=new THREE.Color(led);q.material.emissiveIntensity=.035}});
     return m
   }
   let top,side;

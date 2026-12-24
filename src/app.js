@@ -2115,7 +2115,7 @@ function buildStaticUI(){
     return
   }
   if(!hasScreen()||st.screen!=="clock")return;if(st.mode==="3d"&&K3.screenTex){drawScreen(K3.screenTex.cv);K3.screenTex.tx.needsUpdate=true;K3.dirty=true}else if(st.mode!=="3d")renderKeyboard()},30000);
-  $("#autoRot").addEventListener("click",()=>{K3.auto=!K3.auto;if(K3.ctl){K3.ctl.autoRotate=K3.auto;K3.dirty=true}$("#autoRot").setAttribute("aria-pressed",String(K3.auto))});
+  $("#autoRot").addEventListener("click",()=>{K3.auto=!K3.auto;if(K3.ctl){K3.ctl.autoRotate=K3.auto;if(K3.auto)orbitRoom();K3.dirty=true}$("#autoRot").setAttribute("aria-pressed",String(K3.auto))});
   document.querySelectorAll("[data-cam]").forEach(b=>b.addEventListener("click",()=>camTo(b.dataset.cam)));
   $("#material").innerHTML=Object.entries(MATERIALS).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join("");
   $("#material").addEventListener("change",e=>{st.material=e.target.value;render()});
@@ -2670,13 +2670,14 @@ function loop3D(){ // solo dibuja cuando algo cambia (cámara, animación, giro 
   if(need||K3.drag||K3.auto||K3.damping){
     K3.damping=K3.ctl.update();need=need||K3.damping
   }
+  if(!K3.asm&&!K3.drag&&sculptNext())need=true;
   if(need){K3.dirty=false;drawScene();adaptRes();emptyTrash()}
   else{K3.lastF=0;settleScene()}
 }
 function adaptRes(){ // mide el ritmo real de fotogramas mientras hay movimiento
   const now=performance.now();if(!K3.lastF){K3.lastF=now;return}const dt=now-K3.lastF;K3.lastF=now;if(dt>250&&!K3.drag&&!K3.anim&&!K3.asm)return;
   K3.ft=K3.ft?K3.ft*.8+Math.min(dt,100)*.2:Math.min(dt,100);
-  if(!K3.lowRes&&K3.ft>27&&K3.basePR>1.05&&(K3.drag||K3.anim||K3.asm)){K3.lowRes=true;K3.r.setPixelRatio(Math.max(1,K3.basePR*.55));K3.dirty=true}
+  if(!K3.lowRes&&K3.ft>(FILM.on?19:27)&&K3.basePR>1.05&&(K3.drag||K3.anim||K3.asm||K3.auto)){K3.lowRes=true;K3.r.setPixelRatio(Math.max(1,K3.basePR*.55));K3.dirty=true}
   clearTimeout(K3.hiT);K3.hiT=setTimeout(restoreRes,300)}
 function restoreRes(){if(K3.lowRes&&!K3.drag){K3.lowRes=false;K3.ft=0;K3.r.setPixelRatio(K3.basePR);K3.r.shadowMap.needsUpdate=true;K3.dirty=true}}
 function emptyTrash(){if(K3.trash&&K3.trash.length){const t=K3.trash;K3.trash=[];t.forEach(dispose3D);const u=K3.legUsed||new Set();LEGC.forEach((tx,k)=>{if(!u.has(k))tx.dispose()})}}
@@ -2701,6 +2702,13 @@ function fitDist(dir,t){ // ajuste exacto con perspectiva: todas las esquinas de
     let mx=0;for(const q of pts){const v=q.clone().project(c);mx=Math.max(mx,Math.abs(v.x),Math.abs(v.y))}
     const r=mx/(K3.cmp?(K3.lh<380?.69:.79):.93);if(Math.abs(r-1)<.004)break;d*=1+(r-1)*.85}
   return d;
+}
+// Antes de girar solo, se aleja lo justo para que ninguna esquina se salga en toda la vuelta.
+function orbitRoom(){
+  if(!K3.autoFrame||!K3.box)return;
+  const t=K3.ctl.target.clone(),v=K3.cam.position.clone().sub(t),d=v.length(),flat=Math.hypot(v.x,v.z)/d,dir=v.clone().normalize();
+  let far=0;for(let i=0;i<12;i++){const a=i*Math.PI/6;far=Math.max(far,fitDist(new THREE.Vector3(Math.sin(a)*flat,dir.y,Math.cos(a)*flat),t))}
+  if(far>d*1.01)K3.anim={t:0,s:performance.now(),p0:K3.cam.position.clone(),p1:t.clone().addScaledVector(dir,far),t0:t,t1:t.clone()}
 }
 function camTo(view){if(!K3.ok)return;K3.view=view;const cs=$("#camSel");if(cs&&cs.value!==view&&VIEWS[view])cs.value=view;K3.autoFrame=true;K3.anim={t:0,s:performance.now(),p0:K3.cam.position.clone(),p1:camPos(view),t0:K3.ctl.target.clone(),t1:camTarget()};K3.dirty=true}
 function dispose3D(o){o.traverse(m=>{if(m.isInstancedMesh)m.dispose();if(m.geometry&&!m.geometry.userData.keep)m.geometry.dispose();const ms=Array.isArray(m.material)?m.material:(m.material?[m.material]:[]);ms.forEach(x=>{for(const t of[x.map,x.emissiveMap,x.alphaMap])if(t&&!(t.userData&&t.userData.keep))t.dispose();x.dispose()})})}

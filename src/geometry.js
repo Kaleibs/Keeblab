@@ -59,7 +59,7 @@ function buildCap(bot,top,c,H,tilt,dish,cyl,space=false){
     v.fromBufferAttribute(normals,wall).add(w.fromBufferAttribute(normals,face)).normalize();
     normals.setXYZ(wall,v.x,v.y,v.z);normals.setXYZ(face,v.x,v.y,v.z)
   }
-  return{geo:g,topY:yTop(c[0],c[1],0),topW:x1-x0,topD:z1-z0,c,
+  return{geo:g,rim:N,topY:yTop(c[0],c[1],0),topW:x1-x0,topD:z1-z0,c,
     surface:(x,z)=>yTop(c[0]+x,c[1]+z,Math.hypot(x/hw,z/hd))};
 }
 function capGeo(k,row){
@@ -517,6 +517,9 @@ function typewriterRest(deck,cw,cd,padT,a,cmat){
   for(let i=0;i<5;i++)part(new THREE.CylinderGeometry(.045,.045,.02,8),dark,cw/2-2.9+i*.26,.585,1.08)
 }
 function buildModel(){
+  sculptLeft=250;try{return assembleModel()}finally{sculptLeft=Infinity}
+}
+function assembleModel(){
   if(!K3.ok)return;
   // la escena anterior se libera después de dibujar la nueva: así los shaders compilados se reutilizan en vez de recompilarse en cada cambio
   if(K3.group){K3.scene.remove(K3.group);(K3.trash=K3.trash||[]).push(K3.group)}

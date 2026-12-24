@@ -419,7 +419,7 @@ with sync_playwright() as playwright:
     }""")
     page.wait_for_function("K3.ok && K3.group && !K3.pending", timeout=90000)
     film = page.evaluate("""() => {
-        finishAssembly(); cancelAnimationFrame(K3.raf); K3.raf = -1;
+        finishAssembly(); flushSculpts(); cancelAnimationFrame(K3.raf); K3.raf = -1;
         K3.r.setPixelRatio(1); K3.r.setSize(240, 150, false); K3.sun.shadow.mapSize.set(512, 512); K3.sun.shadow.map?.dispose(); K3.sun.shadow.map = null;
         const px = () => {
             const cv = document.createElement("canvas"); cv.width = 240; cv.height = 150;
@@ -431,11 +431,14 @@ with sync_playwright() as playwright:
         drawScene(); const moving = px();
         filmBegin(); while (FILM.n < 12) filmSample(FILM.n++);
         FILM.shown = 1; filmDevelop(); const still = px();
+        const glass = [...K3.glass].map(g => g.still.visible && !g.move.visible);
         const pass = FILM_PASS[0], kinds = new Set(); K3.group.traverse(o => { if (o.name.startsWith("artisan-")) kinds.add(o.name) });
         drawScene();
-        return {on: FILM.on, moving, still, pass, reset: FILM.n, kinds: [...kinds], gl: K3.r.getContext().getError()}
+        const calm = [...K3.glass].every(g => !g.still.visible && g.move.visible);
+        return {glass, calm, on: FILM.on, moving, still, pass, reset: FILM.n, kinds: [...kinds], gl: K3.r.getContext().getError()}
     }""")
     assert film["on"] and film["gl"] == 0 and film["pass"] == 0 and film["reset"] == 0, film
+    assert film["calm"] and len(film["glass"]) == 2 and all(film["glass"]), film
     assert {"artisan-resin", "artisan-pla", "artisan-paint"} <= set(film["kinds"]), film
     # Al quedarse quieta, la imagen gana sombras pero no cambia de exposición.
     assert film["moving"][0] > 5000 and film["still"][0] > 5000 and abs(film["moving"][1] - film["still"][1]) < 45, film

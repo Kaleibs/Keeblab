@@ -109,7 +109,8 @@ function initFilm(){
       for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){
         vec3 c=max(texture2D(tScene,vAt+vec2(float(x),float(y))*px*1.33).rgb,vec3(0.));
         float peak=max(c.r,max(c.g,c.b)),k=1./(1.+peak); // un punto suelto muy brillante no parpadea
-        sum+=c*smoothstep(1.8,4.,peak)*k;w+=k;
+        float tint=1.-min(c.r,min(c.g,c.b))/max(peak,.001); // los LED tienen color; un reflejo blanco en el metal apenas resplandece
+        sum+=c*min(1.,4./max(peak,.001))*smoothstep(1.8,4.,peak)*mix(.22,1.,smoothstep(.08,.5,tint))*k;w+=k; // un reflejo quemado no inunda lo de al lado
       }
       gl_FragColor=vec4(sum/w*gain,1.);
     }`,{tScene:{value:null},px:{value:new THREE.Vector2()},gain:{value:1}});
@@ -154,15 +155,15 @@ function filmResize(samples){
     glowA:filmTarget(q(w/4),q(h/4),half),glowB:filmTarget(q(w/4),q(h/4),half),
     haloA:filmTarget(q(w/14),q(h/14),half),haloB:filmTarget(q(w/14),q(h/14),half)})
 }
-function filmFree(){for(const k of ["scene","total","keep","glowA","glowB","haloA","haloB"]){FILM[k]?.dispose();FILM[k]=null}FILM.w=0}
+function filmFree(){for(const k of ["scene","tap","total","keep","glowA","glowB","haloA","haloB"]){FILM[k]?.dispose();FILM[k]=null}FILM.w=0}
 function filmQuad(material,target,clear=true){
   const r=K3.r,auto=r.autoClear,shadows=r.shadowMap.needsUpdate;
   FILM.quad.material=material;r.shadowMap.needsUpdate=false;r.setRenderTarget(target);r.autoClear=clear;
   r.render(FILM.stage,FILM.eye);r.autoClear=auto;r.shadowMap.needsUpdate=shadows
 }
-function filmScene(){
+function filmScene(target=FILM.scene){
   const r=K3.r,curve=r.toneMapping;
-  r.toneMapping=THREE.NoToneMapping;r.setRenderTarget(FILM.scene);r.render(K3.scene,K3.cam);
+  r.toneMapping=THREE.NoToneMapping;r.setRenderTarget(target);r.render(K3.scene,K3.cam);
   r.toneMapping=curve
 }
 function filmGlow(){
@@ -181,9 +182,13 @@ function filmDevelop(){
   u.settled.value=FILM.shown;u.count.value=Math.max(1,FILM.n);u.exposure.value=K3.r.toneMappingExposure;
   filmQuad(FILM.develop,null)
 }
+// La refracción obliga a dibujar la escena dos veces: solo se usa con la imagen quieta. Al moverse, la resina
+// es una transparencia normal y el fundido del afinado pasa de una a otra.
+function clearGlass(refract){K3.glass?.forEach(g=>{g.still.visible=refract;g.move.visible=!refract})}
 // Una pasada: lo que se ve mientras la cámara o una tecla se mueven.
 function drawScene(){
   if(!FILM.on){K3.r.render(K3.scene,K3.cam);return}
+  clearGlass(false);
   if(FILM.n)K3.r.shadowMap.needsUpdate=true; // el mapa de sombras era el de una muestra
   FILM.n=FILM.shown=FILM.rest=FILM.slow=0;FILM.still=null;
   filmResize(4);FILM_PASS[0]=0;filmScene();filmGlow();filmDevelop()
@@ -214,13 +219,15 @@ function filmSample(i){
   }
   P[8]+=(radical(i,2)*2-1)*1.1/FILM.w-P[0]*dx/focus;
   P[9]+=(radical(i,3)*2-1)*1.1/FILM.h-P[5]*dy/focus;
-  r.shadowMap.needsUpdate=true;filmScene();
+  r.shadowMap.needsUpdate=true;filmScene(FILM.tap);
   P[8]=p8;P[9]=p9;cam.position.copy(keep.cam);cam.updateMatrixWorld();
   sun.position.copy(keep.p);sun.shadow.radius=keep.radius;FILM_PASS[0]=0;
   K3.softShadows?.forEach(m=>m.uniforms.uReal.value=0);
-  FILM.add.uniforms.tScene.value=FILM.scene.texture;filmQuad(FILM.add,FILM.total,false)
+  FILM.add.uniforms.tScene.value=FILM.tap.texture;filmQuad(FILM.add,FILM.total,false)
 }
 function filmBegin(){
+  clearGlass(true);
+  FILM.tap??=filmTarget(FILM.w,FILM.h,THREE.HalfFloatType,0,true); // sin MSAA: el subpíxel de cada muestra ya limpia los bordes
   FILM.total??=filmTarget(FILM.w,FILM.h,FILM.w*FILM.h>9e6?THREE.HalfFloatType:FILM.sum);
   // La escena se reutiliza en cada muestra: guardar antes la pasada normal para fundirla con el resultado.
   FILM.keep??=filmTarget(FILM.w,FILM.h,THREE.HalfFloatType);
@@ -229,17 +236,21 @@ function filmBegin(){
 }
 // Se llama en cada fotograma sin cambios. Devuelve true mientras quede algo por afinar.
 function settleScene(){
-  if(!FILM.on||!FILM.scene||!K3.group||K3.auto||FILM.slow>4)return false;
+  if(!FILM.on||!FILM.scene||!K3.group||K3.auto||FILM.slow>8)return false;
   const max=filmSamples();
   if(FILM.n>=max)return false;
   const now=performance.now(),dt=now-(FILM.at||0);FILM.at=now;
   if(!FILM.n){
     if(!FILM.rest){FILM.rest=now;return true}
     if(now-FILM.rest<130)return true; // no empezar entre dos pulsaciones seguidas
-    filmBegin();FILM.first=null
-  }else if(dt>150)FILM.slow++; // equipo justo: se queda con la pasada normal
-  const batch=dt<22?6:3;
-  for(let k=0;k<batch&&FILM.n<max;k++)filmSample(FILM.n++);
+    filmBegin();FILM.batch=1
+  }else if(dt<24)FILM.batch=Math.min(6,FILM.batch+1);
+  else if(dt>45){
+    // Solo cuenta como equipo justo si ni una muestra por fotograma llega a tiempo.
+    if(FILM.batch===1&&dt>180&&FILM.n>4)FILM.slow++;
+    FILM.batch=Math.max(1,FILM.batch>>1)
+  }
+  for(let k=0;k<FILM.batch&&FILM.n<max;k++)filmSample(FILM.n++);
   // No enseñar la media hasta que haya bastantes muestras para que no se vea ruido.
   const t=THREE.MathUtils.clamp((FILM.n/max-.35)/.65,0,1);
   if(t>0){FILM.shown=t*t*(3-2*t);filmDevelop()}
@@ -247,7 +258,8 @@ function settleScene(){
 }
 // Foto fija para el PNG: todas las muestras de golpe, con un tope de tiempo.
 function drawStill(){
-  if(!FILM.on){drawScene();return}
+  if(!FILM.on){flushSculpts();drawScene();return}
+  flushSculpts();
   const {x,y}=K3.r.getDrawingBufferSize(FILM.size),gl=K3.r.getContext(),px=new Uint8Array(4),max=filmSamples()*1.5;
   filmResize(x*y>9e6?0:4);FILM_PASS[0]=0;filmScene();filmGlow();filmBegin();FILM.n=0;
   const t0=performance.now();
