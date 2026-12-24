@@ -54,8 +54,9 @@ async function check(url) {
 }
 
 // Un dominio cada vez, sin prisa, para no molestar a nadie.
-const hosts = new Map(), out = [];
-for (const url of urls.keys()) { const h = new URL(url).host; hosts.set(h, [...hosts.get(h) || [], url]) }
+// archive.org bloquea las comprobaciones automáticas: sus copias se cuentan, pero hay que abrirlas a mano.
+const hosts = new Map(), out = [], archived = [...urls.keys()].filter(u => u.startsWith("https://web.archive.org/"));
+for (const url of urls.keys()) if (!archived.includes(url)) { const h = new URL(url).host; hosts.set(h, [...hosts.get(h) || [], url]) }
 const queue = [...hosts.values()].sort((a, b) => b.length - a.length);
 await Promise.all(Array.from({ length: 24 }, async () => {
   for (let list; (list = queue.shift());) for (const url of list) { out.push(await check(url)); await sleep(350) }
@@ -66,7 +67,7 @@ fs.writeFileSync(file, JSON.stringify(out));
 const route = u => new URL(u).pathname.replace(/\/$/, ""), line = (...x) => console.log(x.filter(Boolean).join(" | "));
 const home = o => o.final && route(o.url) && /^(\/[a-z]{2}(-[a-z]{2})?)?$/i.test(route(o.final)); // muchas tiendas mandan a la portada lo que ya no venden
 const bad = out.filter(o => o.error || o.status !== 200 || o.gone || home(o) || o.json === "JSON inválido");
-console.log(`${out.length} enlaces, ${bad.length} por revisar. Detalle: ${file}`);
+console.log(`${out.length} enlaces, ${bad.length} por revisar (403 y 429 suelen ser protección contra bots). ${archived.length} copias de archive.org sin comprobar. Detalle: ${file}`);
 console.log("\nPOR REVISAR");
 for (const o of bad) line(o.error || o.status, o.gone && "página no encontrada", home(o) && "manda a la portada", o.url, o.final && "va a " + o.final, o.title, o.where.slice(0, 3).join(", "));
 console.log("\nREDIRIGEN A OTRA PÁGINA");
