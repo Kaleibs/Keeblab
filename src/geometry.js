@@ -268,16 +268,16 @@ function legendTexture(k,top,leg,cg,art){
     else if(L.t==="kana")kput(L.m,cx,cy+PX*.12,PX*.34,"center");
     else if(top&&L.t==="letter"){put(L.b,cx,pad+PX*.26,PX*.27,"center",600);alt(L.a)}
     else if(top&&L.t==="sym"){if(L.s){put(L.s,cx,pad+PX*.2,PX*.2,"center");put(L.b,cx,pad+PX*.43,PX*.2,"center")}else put(L.b,cx,pad+PX*.26,PX*.26,"center");alt(L.a)}
-    else if(top&&L.t==="mod"){let fs=PX*.16;c.font=font(fs);const w=c.measureText(L.m).width;if(w>cw-2*pad)fs=Math.max(PX*.1,fs*(cw-2*pad)/w);put(L.m,cx,pad+fs*1.1,fs,"center")}
+    else if(top&&L.t==="mod"){let fs=PX*(symbolLegend(L.m)?.28:.16);c.font=font(fs);const w=c.measureText(L.m).width;if(w>cw-2*pad)fs=Math.max(PX*.1,fs*(cw-2*pad)/w);put(L.m,cx,pad+fs*1.1,fs,"center")}
     else if(L.t==="arrow")put(L.m,cx,cy+PX*.11,PX*.32,"center",600);
-    else if(L.t==="art")put(L.m,cx,cy+PX*.16,PX*.46,"center",700);
+    else if(L.t==="art"){c.font=font(PX*.46,700);const w=c.measureText(L.m).width;put(L.m,cx,cy+PX*.16,PX*.46*Math.min(1,(cw-pad)/w),"center",700)}
     else if(L.t==="letter"){if(ctr)put(L.b,cx,cy+PX*.1,PX*.3,"center",600);else put(L.b,pad,pad+PX*.24,PX*.28,"left",600);alt(L.a)}
     else if(L.t==="sym"){
       if(ctr){if(L.s){put(L.s,cx,cy-PX*.03,PX*.22,"center");put(L.b,cx,cy+PX*.24,PX*.22,"center")}else put(L.b,cx,cy+PX*.1,PX*.28,"center")}
       else{if(L.s){put(L.s,pad,pad+PX*.2,PX*.22);put(L.b,pad,ah-pad,PX*.22)}else put(L.b,pad,pad+PX*.24,PX*.28)}
       alt(L.a)}
     else{
-      let fs=PX*.17;const maxW=cw-2*pad,words=L.m.split(" ");c.font=font(fs);let lines=[L.m];
+      let fs=PX*(symbolLegend(L.m)?.3:.17);const maxW=cw-2*pad,words=L.m.split(" ");c.font=font(fs);let lines=[L.m];
       if(c.measureText(L.m).width>maxW&&words.length>1)lines=[words[0],words.slice(1).join(" ")];
       const lw=Math.max(...lines.map(s=>c.measureText(s).width));if(lw>maxW)fs=Math.max(PX*.11,fs*maxW/lw);
       lines.forEach((s,i)=>{if(ctr)put(s,cx,cy+fs*.35+(i-(lines.length-1)/2)*fs*1.25,fs,"center");else put(s,pad,pad+fs+i*fs*1.25,fs)});
@@ -299,7 +299,7 @@ function frontLegend(k,cg,col,glow){ // plano pegado a la cara frontal de la key
   const L=keyLegend(k);if(!L||!cg.front)return null;const F=cg.front;
   let s2=L.t==="mod"?L.m:L.t==="sym"?(L.s?L.s+" "+L.b:L.b):L.t==="letter"?L.b:L.m;if(!s2)return null;if(L.k)s2+=" "+L.k;
   const len=Math.hypot(F.yt,F.zb-F.zt),PX=320,cv=document.createElement("canvas");cv.width=Math.max(32,Math.round(F.w*PX));cv.height=Math.max(16,Math.round(len*PX));
-  const c=cv.getContext("2d"),FF=(L.k||L.t==="kana")?KFONT:legFont();let fs=cv.height*.36;c.font=`700 ${fs}px ${FF}`;const tw=c.measureText(s2).width;if(tw>cv.width*.8){fs*=cv.width*.8/tw;c.font=`700 ${fs}px ${FF}`}
+  const c=cv.getContext("2d"),FF=(L.k||L.t==="kana")?KFONT:legFont();let fs=cv.height*(symbolLegend(s2)?.6:.36);c.font=`700 ${fs}px ${FF}`;const tw=c.measureText(s2).width;if(tw>cv.width*.8){fs*=cv.width*.8/tw;c.font=`700 ${fs}px ${FF}`}
   c.textAlign="center";c.textBaseline="middle";c.fillStyle=col;
   if(L.t==="icon"){
     const d=LEG_ICONS[L.m];if(!d)return null;
@@ -612,7 +612,7 @@ function buildModel(){
   const G0=new THREE.Group();K3.group=G0;K3.scene.add(G0);K3.legUsed=new Set();K3.swInst=[];K3.stabG=[];K3.press&&K3.press.clear();
   const G=new THREE.Group();G.position.y=.07;G0.add(G);
   const {keys,W,H}=buildLayout(st.size,st.std==="iso");
-  KB_WH=[W,H];const LK=st.look||DEFAULT.look,fl=st.floating,{pad,padT,padB}=boardMargins(st,W,H),cw=W+2*pad,cd=H+padT+padB,hF=LK.f?Math.max(.6,Math.min(1.6,LK.f/19.05)):(fl?.7:.9),tanA=Math.tan((LK.a||6)*Math.PI/180),zF=cd/2,well=fl?.03:.36;
+  setBoard(keys,W,H);const LK=st.look||DEFAULT.look,fl=st.floating,{pad,padT,padB}=boardMargins(st,W,H),cw=W+2*pad,cd=H+padT+padB,hF=LK.f?Math.max(.6,Math.min(1.6,LK.f/19.05)):(fl?.7:.9),tanA=Math.tan((LK.a||6)*Math.PI/180),zF=cd/2,well=fl?.03:.36;
   const first=K3.size===undefined;K3.size=cw;
   {const sc=K3.sun.shadow.camera,m=Math.hypot(cw,cd)/2+1.1;Object.assign(sc,{left:-m,right:m,top:m,bottom:-m});sc.updateProjectionMatrix()}
   G0.add(contactShadow(cw+.12,cd+.12,.32,st.sideLight&&st.rgb));
@@ -735,7 +735,7 @@ function buildModel(){
       const metal=ov&&ov.metal;
       if(metal){top=new THREE.MeshPhysicalMaterial({map:tx,metalness:.9,roughness:.26,clearcoat:.4,clearcoatRoughness:.3,envMapIntensity:1.35});
         sideOverride=new THREE.MeshStandardMaterial({color:new THREE.Color(shade(cap,-.08)),metalness:.92,roughness:.3,envMapIntensity:1.25})}
-      if(!metal&&!art&&lc!==leg&&lum(cap)<=.6){top.emissive=new THREE.Color(0xffffff);top.emissiveMap=legendTextureC(k,"#000000",lc,cg,null);top.emissiveIntensity=.9}
+      if(!metal&&!art&&lc!==leg&&lum(lc)>lum(cap)){top.emissive=new THREE.Color(0xffffff);top.emissiveMap=legendTextureC(k,"#000000",lc,cg,null);top.emissiveIntensity=.9}
       const led=st.rgb&&studioDetail()?rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H):null;
       const sk=cap+"|"+abs+"|"+led;
       if(!sideOverride&&!sideM.has(sk))sideM.set(sk,capFinish(abs,{color:new THREE.Color(shade(cap,-.045))},led?new THREE.Color(led):null));
@@ -752,7 +752,7 @@ function buildModel(){
           pl.position.set(cx0,H0*t,cz0+(cg.c[1]-cz0)*t);pl.rotation.y=i%2?Math.PI:0;pl.renderOrder=1;m.add(pl)});
         addArt3D(m,art,cg,true)}
       else if(art&&!art.img&&!art.print)addArt3D(m,art,cg);
-      if(!art&&st.legendPos==="front"){const fl2=frontLegend(k,cg,lc,lc!==leg&&lum(cap)<=.6);if(fl2)m.add(fl2)}
+      if(!art&&st.legendPos==="front"){const fl2=frontLegend(k,cg,lc,lc!==leg&&lum(lc)>lum(cap));if(fl2)m.add(fl2)}
       const cx=-cw/2+pad+k.x+(k.iso?.75:k.w/2),cz=-cd/2+padT+k.y+(k.iso?1:k.h/2);
       { // ninguna tecla real queda perfectamente alineada: holgura del stem de ±0,1 mm y ±0,2°
         let hsh=0;for(const ch of k.id)hsh=(hsh*31+ch.charCodeAt(0))|0;const rr=n=>((Math.sin(hsh*12.9898+n*78.233)*43758.5453)%1+1)%1-.5;
