@@ -1,22 +1,24 @@
 // Manufacturer data in SPECS. Colours, pricing and rear geometry are estimates.
 // Mechanical response is kept separate from commercial specifications.
 const NEW_BOARDS=new Map();
+const bi=(es,en)=>I18N.lang==="en"?en:es;
+// Registra un teclado de serie en todas las tablas: catálogo, distribución, base, construcción, ficha y vídeo.
+function addStockBoard(brand,name,config,base,build,spec,video){
+  const key=brand+" "+name,{keys,layout,look,colour,price,sw,...extra}=config;
+  const cfg={...GAME,capMat:"PBT",std:"ansi",price,priceX:0,material:"abs",
+    caseColor:colour||"#191b20",sw,theme:TH_GAME,themeName:bi("De serie","Stock"),
+    look:{...DEFAULT.look,w:"none",b:"none",u:"left",e:"round",...look},...extra};
+  PRESETS.push([brand,name,cfg]);
+  NEW_BOARDS.set(key,{keys,size:cfg.size,layout});
+  BASE_PROFILES.set(key,base+" approx");
+  BOARD_BUILD.set(key,[...build,"e"]);
+  SPECS[key]={conn:"cable",...spec};
+  if(video)BOARD_VIDEOS.set(key,video)
+}
 function addBoards(){
-  const en=I18N.lang==="en",t=(a,b)=>en?b:a;
+  const t=bi,add=addStockBoard;
   const stock=(brand,name,type,travel,force=null,stem="#d5ddf3")=>
     ({...SWX(brand,name,type),stock:1,travel,force,stem});
-  function add(brand,name,config,base,build,spec,video){
-    const key=brand+" "+name,{keys,layout,look,colour,price,sw,...extra}=config;
-    const cfg={...GAME,capMat:"PBT",std:"ansi",price,priceX:0,material:"abs",
-      caseColor:colour||"#191b20",sw,theme:TH_GAME,themeName:t("De serie","Stock"),
-      look:{...DEFAULT.look,w:"none",b:"none",u:"left",e:"round",...look},...extra};
-    PRESETS.push([brand,name,cfg]);
-    NEW_BOARDS.set(key,{keys,size:cfg.size,layout});
-    BASE_PROFILES.set(key,base+" approx");
-    BOARD_BUILD.set(key,[...build,"e"]);
-    SPECS[key]={conn:"cable",...spec};
-    if(video)BOARD_VIDEOS.set(key,video)
-  }
   add("Redragon","PENUMBRA K687 HE",{
     keys:81,size:"75k",layout:"knob81",price:85,material:"alu",colour:"#444951",
     sw:stock("Redragon","K687 HE","HE",3.4,null,"#d63c48"),ks:"gaming",

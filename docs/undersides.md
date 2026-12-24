@@ -140,3 +140,5 @@ El motor adapta las proporciones al layout de KeebLab. La posición de los torni
 ## Switches
 
 El visor distingue la cubierta de nailon opaca, el policarbonato transparente, el guardapolvo de tipo BOX y el mecanismo magnético. Para los detalles del molde se consultaron [Gateron Oil King](https://www.theremingoat.com/blog/gateron-oil-king-switch-review), [Kailh BOX White](https://www.thockking.com/products/kailh-box-white-clicky-switches), [Cherry MX2A Red](https://www.thockking.com/products/cherry-mx2a-red-linear-switches) y [Glorious Fox](https://www.ask-corp.jp/products/glorious/custom-keyboard/keyswitches/fox-switches.html). Los componentes se generan en Three.js y comparten geometrías según su familia.
+
+Los 38 teclados y 18 bases de `src/boards-community.js` llevan una base aproximada: se elige la familia más parecida, sin comparar grabados ni tornillos con una foto de la parte inferior.

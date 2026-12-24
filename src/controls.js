@@ -6,7 +6,7 @@
 //         face: spun (torneada), dish (cóncava), screen (pantalla redonda) · gap: separación vista entre la rueda y la carcasa
 // screen  mount: flush (cristal a ras de la tapa), bezel (módulo con marco), key (módulo a la altura de las teclas)
 //         px: tft u oled · r: radio de las esquinas · ar: proporción de la zona activa dentro del cristal · frame, bezel: color y grosor del marco
-// Las piezas auxiliares (plate, btn, matrix, leds, touch, blank) se colocan en measuredLayout.
+// Las piezas auxiliares (plate, btn, matrix, leds, touch, blank, stick) se colocan en measuredLayout.
 const KNOB_BASE={t:"dial",r:.46,h:.46,grip:"fine",col:"",mat:"metal",face:"spun",gap:0};
 const SCREEN_BASE={mount:"flush",px:"tft",r:.09,ar:0,edge:.055,bezel:.075};
 const K70=[...["profile","sun","lock"].map((icon,i)=>({t:"btn",icon,x:.35+i*.62,w:.46,h:.3})),...["stop","prev","play","next"].map((icon,i)=>({t:"btn",icon,x:-3.95+i*.6,w:.46,h:.3})),{t:"btn",icon:"mute",x:-1.38,w:.4,h:.3},{t:"roller",x:-.52,w:.86}];
@@ -35,7 +35,15 @@ const CONTROLS=new Map([
   ["SteelSeries Apex Pro TKL",{knob:{t:"roller",w:.62,d:.4,col:"metal"},screen:{px:"oled",r:.05}}],
   ["MelGeek Viva63 HE",{knob:{r:.58,h:.5,col:"#34363c",grip:"knurl"},screen:{px:"oled",r:.08}}],
   ["IQUNIX EZ80",{screen:{r:.12}}],
-  ...["Q1 Pro","Q1 HE","Q2","V1 (con rueda)","Q1 Max (Barebone)","Q2 Pro (Barebone)","V1 Max (Barebone)","Q3 Pro (Barebone)","Q5 Max (Barebone, knob)","Q6 Max (Barebone, knob)"].map(m=>["Keychron "+m,KEYCHRON])
+  ...["Q1 Pro","Q1 HE","Q2","V1 (con rueda)","Q1 Max (Barebone)","Q2 Pro (Barebone)","V1 Max (Barebone)","Q3 Pro (Barebone)","Q5 Max (Barebone, knob)","Q6 Max (Barebone, knob)","Q65 Max","Q3 HE"].map(m=>["Keychron "+m,KEYCHRON]),
+  ["Lemokey P1 Pro",KEYCHRON],["Lemokey L3",KEYCHRON],
+  ["NuPhy Air75 V3",{knob:{r:.42,h:.3,col:"#e5532d",grip:"knurl"}}],
+  ["NuPhy Kick75",{knob:{r:.42,h:.4,col:"#d8352c",mat:"plastic",grip:"flute"}}],
+  ["Lofree Block 98",{knob:{r:.5,h:.42,col:"#e2801f",mat:"plastic",grip:"flute"}}],
+  ["Luminkey Luminkey75 V2",{knob:{t:"roller",w:.9,d:.5,col:"#232427",grip:"ripple"}}],
+  ["Epomaker RT82",{screen:{mount:"bezel",r:.1}}],["Royal Kludge M75",{screen:{px:"oled",r:.07}}],["Royal Kludge S98",{screen:{r:.08}}],["Womier SK80",{screen:{r:.08}}],
+  ["KBDfans Athena75",{screen:{mount:"bezel",frame:"#c9a35a",r:.08}}],["Meletrix Zoom75",{screen:{r:.07}}],
+  ["CannonKeys Satisfaction75 R2",{knob:{r:.42,h:.5,col:"#c9a35a",grip:"smooth"},screen:{px:"oled",r:.05}}]
 ]);
 function controlsOf(s=st){
   const own=CONTROLS.get(s.caseModel);
@@ -63,7 +71,7 @@ function controlTiles(keys,W,H){
   const rects=[];
   for(const k of keys)if(!k.dev)rects.push(...(k.iso?[[k.x,k.y,1.5,1],[k.x+.25,k.y+1,1.25,1]]:[[k.x,k.y,k.w,k.h]]));
   const e=.03,hits=b=>rects.some(([x,y,w,h])=>x<b.x1-e&&x+w>b.x0+e&&y<b.y1-e&&y+h>b.y0+e);
-  const tiles=keys.filter(k=>k.dev&&!k.margin).map(k=>({x0:k.x,x1:k.x+k.w,y0:k.y,y1:k.y+k.h,items:[k]}));
+  const tiles=keys.filter(k=>k.dev&&!k.margin&&k.id!=="stick").map(k=>({x0:k.x,x1:k.x+k.w,y0:k.y,y1:k.y+k.h,items:[k]}));
   for(let i=0;i<tiles.length;i++)for(let j=i+1;j<tiles.length;j++){
     const a=tiles[i],b=tiles[j],u={x0:Math.min(a.x0,b.x0),x1:Math.max(a.x1,b.x1),y0:Math.min(a.y0,b.y0),y1:Math.max(a.y1,b.y1)};
     if(hits(u))continue;
@@ -192,8 +200,9 @@ function drawIcon(p,name,cx,cy,size,color){
   if(name==="ring")el("circle",{cx,cy,r:size*.9,fill:"none",stroke:color,"stroke-width":size*.32},p);
   else if(CONTROL_ICONS[name])el("path",{d:CONTROL_ICONS[name],transform:`translate(${cx} ${cy}) scale(${size})`,fill:color},p)
 }
+const buttonColor=k=>k.col==="case"?plateColor(k):k.col||(lum(st.caseColor)>.55?"#33353a":"#1b1c20");
 function drawButton(p,cx,cy,w,h,k){
-  const col=k.col||(lum(st.caseColor)>.55?"#33353a":"#1b1c20"),r=k.round?Math.min(w,h)/2:Math.min(w,h)*.24;
+  const col=buttonColor(k),r=k.round?Math.min(w,h)/2:Math.min(w,h)*.24;
   el("rect",{x:cx-w/2-1.6,y:cy-h/2-1.2,width:w+3.2,height:h+3.2,rx:r+1.4,fill:"#000",opacity:.5},p);
   el("rect",{x:cx-w/2,y:cy-h/2,width:w,height:h,rx:r,fill:col,stroke:shade(col,.28),"stroke-width":.8},p);
   el("rect",{x:cx-w/2,y:cy-h/2,width:w,height:h,rx:r,fill:"url(#capGloss)"},p);
@@ -227,6 +236,10 @@ function drawDevice(p,k,x,y,U){
   const w=k.w*U,h=k.h*U,cy=y+h/2;let cx=x+w/2;
   if(k.id==="btn"){drawButton(p,cx,cy,w*.8,h*.8,k);return}
   if(k.id==="blank")return;
+  if(k.id==="stick"){ // palanca de puntero: asoma entre los capuchones
+    el("circle",{cx,cy:cy+1.5,r:w/2+1.6,fill:"#000",opacity:.45},p);el("circle",{cx,cy,r:w/2,fill:"#17181b",stroke:"#4a4d54","stroke-width":1},p);
+    el("circle",{cx,cy,r:w*.24,fill:"none",stroke:"#6b6f78","stroke-width":.9,opacity:.7},p);return
+  }
   if(k.id==="matrix"){
     el("rect",{x:x+w*.04,y:y+h*.04,width:w*.92,height:h*.92,rx:4,fill:"#08090b",stroke:shade(st.caseColor,-.4),"stroke-width":1},p);
     dotMatrix(k,(u,v,on)=>el("circle",{cx:x+w*(.12+.76*u),cy:y+h*(.12+.76*v),r:1.15,fill:on&&st.screen!=="off"?k.col||"#f4f6ff":"#25272c"},p));return
