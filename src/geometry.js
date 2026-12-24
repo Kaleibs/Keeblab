@@ -73,10 +73,10 @@ function capGeo(k,row){
       return [side*((k.w-1)/2+Math.cos(t)*r),side*Math.sin(t)*r]
     });
     const depth=.024,angle=tilt*.3;
-    const cg=buildCap(ring(.463),ring(.411),[0,0],.46,angle,depth,false,k.id==="space");
+    const cg=buildCap(ring(.463),ring(.411),[0,0],.46,angle,depth,false,isSpace(k.id));
     // Keep front legends usable when the user changes their position.
     const front={xc:0,zb:.463,zt:.411,yt:.46-Math.tan(angle)*.411,w:k.w-.44,wb:k.w-.38,wt:k.w-.5};
-    return Object.assign(cg,{round:true,front,isoTopD:0,tilt:angle,dishD:k.id==="space"?0:depth,cyl:false})
+    return Object.assign(cg,{round:true,front,isoTopD:0,tilt:angle,dishD:isSpace(k.id)?0:depth,cyl:false})
   }
   let bot,top,c,isoTopD=0;
   if(k.iso){
@@ -86,9 +86,9 @@ function capGeo(k,row){
     const R2=(ix,ib,fr)=>[[k.w/2-ix,-k.h/2+ib],[k.w/2-ix,k.h/2-fr],[-k.w/2+ix,k.h/2-fr],[-k.w/2+ix,-k.h/2+ib]];
     bot=roundPoly(R2(g,g,g),P.rb,segments,ne);top=roundPoly(R2(g+P.ix,g+P.ib,g+P.fr),P.rt,segments,ne);c=[0,(P.ib-P.fr)/2];
   }
-  const cg=buildCap(bot,top,c,H,tilt,dish,P.cyl&&!k.iso&&k.h<2,k.id==="space");cg.isoTopD=isoTopD;cg.tilt=tilt;cg.dishD=k.id==="space"?0:dish;cg.cyl=P.cyl&&!k.iso&&k.h<2;
+  const cg=buildCap(bot,top,c,H,tilt,dish,P.cyl&&!k.iso&&k.h<2,isSpace(k.id));cg.isoTopD=isoTopD;cg.tilt=tilt;cg.dishD=isSpace(k.id)?0:dish;cg.cyl=P.cyl&&!k.iso&&k.h<2;
   { // geometría de la cara frontal (para las leyendas impresas en el frontal)
-    const zb=(k.iso?1:k.h/2)-g,zt=zb-P.fr,yt=H+Math.tan(tilt)*(c[1]-zt)-(k.id==="space"?0:(P.cyl&&!k.iso&&k.h<2)?dish:0);
+    const zb=(k.iso?1:k.h/2)-g,zt=zb-P.fr,yt=H+Math.tan(tilt)*(c[1]-zt)-(isSpace(k.id)?0:(P.cyl&&!k.iso&&k.h<2)?dish:0);
     const wb=(k.iso?1.25:k.w)-2*g,wt=wb-2*P.ix;cg.front={xc:k.iso?.125:0,zb,zt,yt,w:(wb+wt)/2,wb,wt}}
   return cg;
 }
