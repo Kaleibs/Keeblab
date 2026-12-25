@@ -9,6 +9,9 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+Everglide Oreo and Crystal Purple: built-in Mechvibes sound packs by Hải Nguyễn, obtained from the
+clackety npm package (https://www.npmjs.com/package/clackety) and edited for playback. MIT / CC BY 4.0.
+
 Standalone audio assets under GPL-3.0, processed for playback:
 Razer Green (BlackWidow Elite) by Akira via sahaj-b/wayvibes, Apex Pro TKL V2 by Akira via
 nathan-fiscaletti/keyboardsounds and Akko Lavenders via LeanBitLab/LeanType-SoundPacks (Monkeytype).

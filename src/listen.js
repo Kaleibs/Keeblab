@@ -91,7 +91,7 @@ function acousticPanel(parent,a,b){
       const buffer=ctx.createBuffer(1,stride*(order.length-1)+pair[0].buffer.length,ctx.sampleRate);
       order.forEach((side,i)=>buffer.copyToChannel(pair[side].buffer.getChannelData(0),0,i*stride));
       const node=audition.node=ctx.createBufferSource();
-      node.buffer=buffer;node.connect(ctx.destination);
+      node.buffer=buffer;updateSpace();node.connect(keyAudio.out);
       const highlight=side=>{
         cards.forEach((c,i)=>c.card.classList.toggle("playing",side===i));
         status.textContent=t("Suena ","Playing ")+(side?"B":"A")

@@ -106,8 +106,14 @@ const PROFILES={};for(const k in PROF3){const q=PROF3[k];PROFILES[k]={n:q.n,l:q.
 const BGS=[["Morado noche","#1f1633","#0b0910"],["Grafito","#202226","#121315"],["Estudio claro","#f1f0ec","#d9d7d1","studio"],["Escritorio madera","#7a5538","#4a3220","wood"],["Noche neón","#2a1b4a","#0f1a3a"],["Arena","#e8dcc6","#c9b896"],["Verde mesa","#2f4a3a","#1b2b22","felt"],["Alfombrilla negra","#26272a","#0d0d0f","mat"],["Mármol blanco","#ecebe8","#c8c5bf","marble"],["Escritorio nogal oscuro","#3a2518","#1c120b","walnut"]];
 const TYPES={L:"Lineal",T:"Táctil",C:"Clicky",SL:"Silencioso lineal",ST:"Silencioso táctil",HE:"Magnético (HE)",AO:"Óptico analógico",EC:"Capacitivo (EC)"};
 const TYPE_FILTERS=[["all","Todos"],["L","Lineal"],["T","Táctil"],["C","Clicky"],["S","Silencioso"],["HE","Magnético / analógico"],["EC","Capacitivo"]];
-const HOUSING={k:"#1d1d1f",c:"clear",m:"#ebe8e1",s:"#3b3d42",w:"#f4f4f4",p:"#a596d4",y:"#f0e3b5",pk:"#f5c6d6",g:"#a7d8c5",b:"#9ec5ea",br:"#7a5a46"};
-const HOUSING_N={k:"Negra",c:"Transparente",m:"Lechosa",s:"Ahumada",w:"Blanca",p:"Morada",y:"Crema",pk:"Rosa",g:"Verde",b:"Azul",br:"Marrón"};
+const HOUSING={k:"#1d1d1f",c:"clear",m:"#ebe8e1",s:"#3b3d42",w:"#f4f4f4",p:"#a596d4",y:"#f0e3b5",pk:"#f5c6d6",g:"#a7d8c5",b:"#9ec5ea",br:"#7a5a46",...HOUSING_2026};
+const HOUSING_N={k:"Negra",c:"Transparente",m:"Lechosa",s:"Ahumada",w:"Blanca",p:"Morada",y:"Crema",pk:"Rosa",g:"Verde",b:"Azul",br:"Marrón",...HOUSING_N_2026};
+// "tapa/base" o un solo color. Una carcasa "clear:#color" es transparente y teñida.
+const housingOk=code=>typeof code==="string"&&code.length<8&&code.split("/").length<3&&code.split("/").every(k=>Object.hasOwn(HOUSING,k));
+function housingLook(code){
+  const [top,bottom]=(housingOk(code)?code:"k").split("/").map(k=>HOUSING[k]),clear=top.startsWith("clear"),tint=clear?top.slice(6):"";
+  return {hc:clear?"clear":top,clear,tint,base:bottom?bottom.replace(/^clear:?/,"")||"#d4e3ef":""}
+}
 
 /* [marca, modelo, tipo, actuación gf, recorrido mm, pre-recorrido mm, color stem, carcasa, fondo gf, verificado(1/0), nota]
    verificado=1: datos comprobados con ficha del fabricante o tienda especializada (oct 2026); 0: valores orientativos */
@@ -312,8 +318,8 @@ const SW_RAW=[
 ];
 const toSw=r=>({brand:r[0],name:r[1],type:r[2],force:r[3],travel:r[4],pre:r[5],stem:r[6],housing:r[7],bottom:r[8]??null,v:r[9]?1:0,note:r[10]||""});
 const SW_PRICE=[[0.42,0],[0.42,0],[0.42,0],[0.42,0],[0.6,0],[0.6,0],[0.6,0],[0.55,0],[0.55,0],[0.5,0],[0.41,1],[0.41,1],[0.41,1],[0.41,1],[0.41,1],[0.25,0],[0.25,0],[0.25,0],[0.25,0],[0.25,0],[0.25,0],[0.25,0],[0.27,0],[0.3,0],[0.3,0],[0.3,0],[0.3,0],[0.27,0],[0.36,1],[0.62,1],[0.68,0],[0.68,0],[0.28,0],[0.36,1],[0.36,1],[0.28,0],[0.35,0],[0.35,0],[0.75,0],[0.4,1],[0.47,1],[0.31,0],[0.31,0],[0.3,0],[0.3,0],[0.3,0],[0.33,0],[0.4,0],[0.35,0],[0.28,0],[0.28,0],[0.28,0],[0.28,0],[0.28,0],[0.28,0],[0.6,0],[0.32,1],[0.32,0],[0.32,0],[0.32,0],[0.32,0],[0.32,0],[0.32,0],[0.24,1],[0.28,0],[0.15,0],[0.15,0],[0.15,0],[0.55,0],[0.37,1],[0.3,1],[0.6,0],[0.6,0],[0.45,1],[0.55,0],[0.55,0],[0.6,0],[1,0],[1,0],[1.2,0],[1.2,0],[0.8,0],[1.25,0],[0.75,0],[0.75,0],[0.5,1],[0.4,0],[0.4,0],[0.4,0],[0.33,1],[0.45,1],[0.4,0],[0.27,1],[0.63,1],[0.45,1],[0.55,0],[0.55,0],[0.67,1],[0.67,0],[0.85,0],[0.85,0],[0.38,1],[0.38,1],[0.38,1],[0.38,1],[1.5,0],[0.5,0],[0.5,0],[0.5,0],[0.36,1],[0.41,1],[0.33,1],[0.5,1],[0.36,1],[0.4,0],[0.4,0],[0.4,0],[0.4,0],[0.4,0],[0.4,0],[0.35,0],[0.37,1],[0.37,1],[0.45,0],[0.45,0],[0.52,0],[0.75,0],[0.38,0],[0.38,0],[0.38,0],[0.32,1],[0.37,1],[0.39,1],[0.39,1],[0.6,1],[0.5,1],[0.37,1],[0.66,1],[0.95,0],[0.26,1],[0.26,1],[0.26,0],[0.24,0],[0.26,0],[0.29,1],[0.29,1],[0.37,1],[0.3,0],[0.35,0],[0.33,0],[0.35,1],[0.35,0],[0.33,0],[0.44,0],[0.38,1],[0.35,0],[0.38,1],[0.38,0],[0.4,0],[0.48,0],[0.48,0],[0.3,0],[0.28,0],[0.46,0],[0.42,0],[0.6,0],[0.52,0],[0.31,0],[0.39,1],[0.45,1],[0.36,0],[0.3,0],[0.35,0],[0.35,0],[0.31,1],[0.15,0],[0.15,0],[0.15,0],[0.15,0],[0.15,0],[0.15,0],[0.15,0],[0.2,1],[0.26,1],[0.24,0],[0.24,0],[0.45,0],[0.26,0],[0.35,0],[0.35,0],[0.35,0],[0.6,0],[0.6,0],[0.7,0],[0.25,0],[0.5,0],[0.3,0]]; // [€/ud, 1=precio real de tienda · 0=estimado por serie] (oct 2026)
-const BASE_SW=SW_RAW.map((r,i)=>Object.assign(toSw(r),{eur:SW_PRICE[i][0],ex:SW_PRICE[i][1]}));
-const STAB_EUR={screw:17.95,clip:9.9,plate:11.0}; // juego completo 4×2u + 1×6,25u (screw: Durock V2 real; clip/plate estimados)
+const BASE_SW=SW_RAW.map((r,i)=>Object.assign(toSw(r),{eur:SW_PRICE[i][0],ex:SW_PRICE[i][1]})).concat(SW_2026.map(r=>Object.assign(toSw(r),{eur:r[11],ex:0})));
+const STAB_EUR={screw:17.95,clip:9.9,plate:11.0,...STAB_EUR_2026}; // juego completo 4×2u + 1×6,25u (screw: Durock V2 real; clip/plate estimados)
 const USD_EUR=0.889;
 const NF2=new Intl.NumberFormat(I18N.loc,{minimumFractionDigits:2,maximumFractionDigits:2}),NF0=new Intl.NumberFormat(I18N.loc,{maximumFractionDigits:0});
 const fmtE=x=>x==null?"—":(x<10?NF2.format(Math.round(x*100)/100):NF0.format(Math.round(x)))+" €";
@@ -1350,8 +1356,9 @@ const KITS=[{"b":"Zuoya","m":"GMK67 (V2 VIA)","lay":"65+knob","keys":67,"size":"
 const STABS={
   screw:{n:"Atornillados al PCB (screw-in)",c:"Atornillados",d:"Se fijan al PCB con un tornillo por lado desde abajo. Son los más firmes y los que menos traquetean; para cambiarlos hay que abrir el teclado y sacar el PCB. Ej.: Durock V2, Everglide, TX o Cherry screw-in."},
   clip:{n:"Clip-in al PCB (snap-in)",c:"Clip-in",d:"Entran a presión en los mismos agujeros del PCB, sin tornillos. Se montan en un momento pero pueden moverse algo más que los atornillados. Ej.: Cherry clip-in o NeoStabs."},
-  plate:{n:"De placa (plate-mounted)",c:"De placa",d:"Se enganchan a la placa, no al PCB. Muy típicos en kits económicos y gasket: se cambian sin sacar el PCB, pero suelen tener más juego y ruido si no van bien lubricados. No sirven en montajes sin placa."}};
-const STAB_PROD=[{"id":"durock_v2","n":"Durock V2 Screw-in (Clear/White/Smokey)","t":"screw","eur":18.95,"ex":1,"lube":false,"note":"El clásico de referencia: sonido limpio y poco ruido de cable una vez lubricado; set 4x2u + 1x6.25u."},{"id":"tx_ap_screw","n":"TX AP Screw-in (Rev.4)","t":"screw","eur":19.4,"ex":0,"lube":false,"note":"AP = 'Almost Perfect': tolerancias muy ajustadas, casi sin wobble ni rattle; base kit 4x2u + 6.25u + 7u ($18)."},{"id":"c3_equalz_v3","n":"C³ Equalz V3 Screw-in","t":"screw","eur":16.1,"ex":0,"lube":false,"note":"Muy buena relación calidad-precio, incluye kit de tuning 'Soulmate' con almohadillas para el holee mod; 4x2u + 6.25u + 7u ($15)."},{"id":"owlab_v3","n":"Owlab Owlstab V3 Screw-in","t":"screw","eur":22.6,"ex":0,"lube":false,"note":"Todo POM con cables 'Liquidmetal' que recuperan la forma; muy suaves y estables; 4x2u + 6.25u o 7u (Ozo, 19,50 GBP)."},{"id":"ws_v31","n":"Wuque Studio WS Stabs V3.1 Screw-in","t":"screw","eur":12.95,"ex":1,"lube":false,"note":"Llevan silicona integrada en el stem y carcasa de TPE, por eso suenan apagados y 'thocky'; set regular 4x2u."},{"id":"gateron_ink","n":"Gateron Ink Screw-in","t":"screw","eur":34.95,"ex":1,"lube":false,"note":"Carcasa del mismo material que los switches Box Ink Black V2 y cables bañados en oro; gama premium; 4x2u + 6.25u + 7u."},{"id":"gmk_screw","n":"GMK Screw-in (PCB)","t":"screw","eur":20.4,"ex":0,"lube":false,"note":"Estabilizadores tipo Cherry de calidad sólida y sobrios, vienen desmontados; 4x2u + 6.25u ($19)."},{"id":"zeal_v2","n":"Zeal Transparent Gold-Plated Screw-in V2","t":"screw","eur":24.2,"ex":0,"lube":false,"note":"Un clásico 'endgame' de toda la vida: carcasa transparente y cables bañados en oro; 4x2u + 6.25u ($22,50)."},{"id":"akko_screw","n":"Akko Screw-in","t":"screw","eur":17.84,"ex":1,"lube":false,"note":"Opción económica con cables bañados en oro y almohadilla de teflón; trae de sobra para teclado completo (9x2u + 6.25u + 7u), sin arandelas."},{"id":"cherry_clip","n":"Cherry Clip-in (PCB)","t":"clip","eur":10.8,"ex":0,"lube":false,"note":"El estándar original de encaje a presión en PCB: barato y fiable pero hay que lubricarlo para quitar el traqueteo; 4x2u + 6.25u + cable 7u ($10)."},{"id":"tx_ap_clip","n":"TX AP Clip-in (Rev.4)","t":"clip","eur":17.5,"ex":0,"lube":false,"note":"La versión clip-in de los 'Almost Perfect' para PCBs sin agujero de tornillo; kit TKL 4x2u + 6.25u + 7u (15 GBP)."},{"id":"everglide_panda_v3","n":"Everglide Panda V3 Plate-mount","t":"plate","eur":11.95,"ex":1,"lube":false,"note":"Los plate-mount baratos más populares, buen sonido tras lubricarlos; set 4x2u + 6.25u."},{"id":"gateron_plate_v2","n":"Gateron Plate-mount V2","t":"plate","eur":12.95,"ex":1,"lube":true,"note":"Vienen lubricados de fábrica (según color), listos para montar en placa; versión Silver para switches de recorrido corto."},{"id":"durock_v3","n":"Durock V3 Screw-in","t":"screw","eur":50.6,"ex":0,"lube":false,"note":"Tercera generación de Durock con diseño patentado; el precio es del kit para teclado completo (54,99 $ en Newegg)."},{"id":"typeplus_yikb","n":"Arctic-Fox TYPEPLUS × YIKB Screw-in","t":"screw","eur":53.4,"ex":0,"lube":false,"note":"Kit atornillado de gama alta (57,99 $ en Newegg, agotado en la consulta)."},{"id":"gateron_silver_screw","n":"Gateron Silver Screw-in","t":"screw","eur":33.3,"ex":0,"lube":false,"note":"Estabilizadores atornillados de Gateron, versión Silver (36,19 $ en Newegg)."},{"id":"cherry_plate_gold","n":"Cherry Plate-mount Gold-Plated","t":"plate","eur":20.2,"ex":0,"lube":false,"note":"Cherry auténticos con cables bañados en oro para montar en placa; 4x2u + 6.25u o 7u ($18,75 en Zeal)."}]; // precios medios en € (oct. 2026), juego para 60–75%
+  plate:{n:"De placa (plate-mounted)",c:"De placa",d:"Se enganchan a la placa, no al PCB. Muy típicos en kits económicos y gasket: se cambian sin sacar el PCB, pero suelen tener más juego y ruido si no van bien lubricados. No sirven en montajes sin placa."},
+  ...STABS_2026};
+const STAB_PROD=[{"id":"durock_v2","n":"Durock V2 Screw-in (Clear/White/Smokey)","t":"screw","eur":18.95,"ex":1,"lube":false,"note":"El clásico de referencia: sonido limpio y poco ruido de cable una vez lubricado; set 4x2u + 1x6.25u."},{"id":"tx_ap_screw","n":"TX AP Screw-in (Rev.4)","t":"screw","eur":19.4,"ex":0,"lube":false,"note":"AP = 'Almost Perfect': tolerancias muy ajustadas, casi sin wobble ni rattle; base kit 4x2u + 6.25u + 7u ($18)."},{"id":"c3_equalz_v3","n":"C³ Equalz V3 Screw-in","t":"screw","eur":16.1,"ex":0,"lube":false,"note":"Muy buena relación calidad-precio, incluye kit de tuning 'Soulmate' con almohadillas para el holee mod; 4x2u + 6.25u + 7u ($15)."},{"id":"owlab_v3","n":"Owlab Owlstab V3 Screw-in","t":"screw","eur":22.6,"ex":0,"lube":false,"note":"Todo POM con cables 'Liquidmetal' que recuperan la forma; muy suaves y estables; 4x2u + 6.25u o 7u (Ozo, 19,50 GBP)."},{"id":"ws_v31","n":"Wuque Studio WS Stabs V3.1 Screw-in","t":"screw","eur":12.95,"ex":1,"lube":false,"note":"Llevan silicona integrada en el stem y carcasa de TPE, por eso suenan apagados y 'thocky'; set regular 4x2u."},{"id":"gateron_ink","n":"Gateron Ink Screw-in","t":"screw","eur":34.95,"ex":1,"lube":false,"note":"Carcasa del mismo material que los switches Box Ink Black V2 y cables bañados en oro; gama premium; 4x2u + 6.25u + 7u."},{"id":"gmk_screw","n":"GMK Screw-in (PCB)","t":"screw","eur":20.4,"ex":0,"lube":false,"note":"Estabilizadores tipo Cherry de calidad sólida y sobrios, vienen desmontados; 4x2u + 6.25u ($19)."},{"id":"zeal_v2","n":"Zeal Transparent Gold-Plated Screw-in V2","t":"screw","eur":24.2,"ex":0,"lube":false,"note":"Un clásico 'endgame' de toda la vida: carcasa transparente y cables bañados en oro; 4x2u + 6.25u ($22,50)."},{"id":"akko_screw","n":"Akko Screw-in","t":"screw","eur":17.84,"ex":1,"lube":false,"note":"Opción económica con cables bañados en oro y almohadilla de teflón; trae de sobra para teclado completo (9x2u + 6.25u + 7u), sin arandelas."},{"id":"cherry_clip","n":"Cherry Clip-in (PCB)","t":"clip","eur":10.8,"ex":0,"lube":false,"note":"El estándar original de encaje a presión en PCB: barato y fiable pero hay que lubricarlo para quitar el traqueteo; 4x2u + 6.25u + cable 7u ($10)."},{"id":"tx_ap_clip","n":"TX AP Clip-in (Rev.4)","t":"clip","eur":17.5,"ex":0,"lube":false,"note":"La versión clip-in de los 'Almost Perfect' para PCBs sin agujero de tornillo; kit TKL 4x2u + 6.25u + 7u (15 GBP)."},{"id":"everglide_panda_v3","n":"Everglide Panda V3 Plate-mount","t":"plate","eur":11.95,"ex":1,"lube":false,"note":"Los plate-mount baratos más populares, buen sonido tras lubricarlos; set 4x2u + 6.25u."},{"id":"gateron_plate_v2","n":"Gateron Plate-mount V2","t":"plate","eur":12.95,"ex":1,"lube":true,"note":"Vienen lubricados de fábrica (según color), listos para montar en placa; versión Silver para switches de recorrido corto."},{"id":"durock_v3","n":"Durock V3 Screw-in","t":"screw","eur":50.6,"ex":0,"lube":false,"note":"Tercera generación de Durock con diseño patentado; el precio es del kit para teclado completo (54,99 $ en Newegg)."},{"id":"typeplus_yikb","n":"Arctic-Fox TYPEPLUS × YIKB Screw-in","t":"screw","eur":53.4,"ex":0,"lube":false,"note":"Kit atornillado de gama alta (57,99 $ en Newegg, agotado en la consulta)."},{"id":"gateron_silver_screw","n":"Gateron Silver Screw-in","t":"screw","eur":33.3,"ex":0,"lube":false,"note":"Estabilizadores atornillados de Gateron, versión Silver (36,19 $ en Newegg)."},{"id":"cherry_plate_gold","n":"Cherry Plate-mount Gold-Plated","t":"plate","eur":20.2,"ex":0,"lube":false,"note":"Cherry auténticos con cables bañados en oro para montar en placa; 4x2u + 6.25u o 7u ($18,75 en Zeal)."},...STAB_PROD_2026]; // precios medios en € (oct. 2026), juego para 60–75%
 const stabProd=()=>STAB_PROD.find(p=>p.id===st.stabModel&&p.t===st.stab)||null;
 function hasStab(k){return !k.dev&&(k.w>=2||k.h>=2)}
 function stabOffset(k){return k.w>=7?3:k.w>=6?2.625:.625}
@@ -1485,7 +1492,7 @@ function sanitize(o){
    n.kcPrice=Number(n.kcPrice)>0&&Number(n.kcPrice)<300?Number(n.kcPrice):0}
   if(!["wave","rows","solid"].includes(n.rgbMode))n.rgbMode="wave";
   n.rgbColor="#"+hex6(n.rgbColor);
-  if(!["screw","clip","plate"].includes(n.stab))n.stab="screw";
+  if(!Object.hasOwn(STABS,n.stab))n.stab="screw";
   n.stabModel=STAB_PROD.some(p=>p.id===n.stabModel&&p.t===n.stab)?n.stabModel:"";
   // Construcción acústica: vacío = de serie.
   if(!["","steel","alu","brass","cf","fr4","pc","pp","pom","none"].includes(n.acPlate))n.acPlate="";
@@ -1507,7 +1514,7 @@ function sanitize(o){
   if(!(Number.isInteger(n.bg)&&n.bg>=0&&n.bg<BGS.length))n.bg=0;
   n.caseColor="#"+hex6(n.caseColor);
   n.theme=Object.fromEntries(Object.keys(DEFAULT.theme).map(c=>[c,"#"+hex6(n.theme[c]||DEFAULT.theme[c])]));
-  const s=n.sw||{};n.sw={brand:String(s.brand||"?").slice(0,40),name:String(s.name||"?").slice(0,60),type:Object.prototype.hasOwnProperty.call(TYPES,s.type)?s.type:"L",force:s.force==null?null:(Number(s.force)||null),travel:Number(s.travel)||0,pre:s.pre==null?null:Number(s.pre),stem:"#"+hex6(s.stem),housing:Object.prototype.hasOwnProperty.call(HOUSING,s.housing)?s.housing:"k",bottom:s.bottom==null?null:(Number(s.bottom)||null),v:s.v?1:0,note:String(s.note||"").slice(0,60),eur:Number(s.eur)>0&&Number(s.eur)<20?Number(s.eur):null,ex:s.ex?1:0};
+  const s=n.sw||{};n.sw={brand:String(s.brand||"?").slice(0,40),name:String(s.name||"?").slice(0,60),type:Object.prototype.hasOwnProperty.call(TYPES,s.type)?s.type:"L",force:s.force==null?null:(Number(s.force)||null),travel:Number(s.travel)||0,pre:s.pre==null?null:Number(s.pre),stem:"#"+hex6(s.stem),housing:housingOk(s.housing)?s.housing:"k",bottom:s.bottom==null?null:(Number(s.bottom)||null),v:s.v?1:0,note:String(s.note||"").slice(0,60),eur:Number(s.eur)>0&&Number(s.eur)<20?Number(s.eur):null,ex:s.ex?1:0};
   if(s.stock===1)n.sw.stock=1;
   n.retail=Number(n.retail)>0&&Number(n.retail)<2000?Number(n.retail):0;n.retailKey=String(n.retailKey).slice(0,80);
   n.name=String(n.name).slice(0,60);
@@ -1747,24 +1754,37 @@ function drawSwitch(p,k,x,y,U){
     p=el("g",{"data-part":"stabs"},p);
     const off=stabOffset(k)*U,v=k.h>=2;
     for(const sg of[-1,1]){const sx=v?cx:cx+sg*off,sy=v?cy+sg*off:cy;
+      if(st.stab==="costar"){ // sin caja: inserto de la keycap y clip de placa que sujeta el alambre
+        el("rect",{x:sx-(v?9:4),y:sy-(v?4:9),width:v?18:8,height:v?8:18,rx:1,fill:"#17181b"},p);
+        el("rect",{x:sx-(v?5:3),y:sy-(v?3:5),width:v?10:6,height:v?6:10,rx:1.2,fill:"#e9e9ec"},p);
+        el("path",{d:`M${sx-2.2} ${sy}H${sx+2.2}M${sx} ${sy-2.2}V${sy+2.2}`,stroke:"#9aa0a8","stroke-width":.9},p);
+        const ox=v?sx+9:sx-sg*9,oy=v?sy-sg*9:sy+9;
+        el("rect",{x:ox-(v?2.5:4),y:oy-(v?4:2.5),width:v?5:8,height:v?8:5,rx:1,fill:"#3e4148",stroke:"#7d828a","stroke-width":.7},p);
+        continue}
       el("rect",{x:sx-(v?10:6.5),y:sy-(v?6.5:10),width:v?20:13,height:v?13:20,rx:1.5,fill:"#26282c"},p);
       el("rect",{x:sx-(v?8:5),y:sy-(v?5:8),width:v?16:10,height:v?10:16,rx:2,fill:"#1d1d21",stroke:"#3a3a40","stroke-width":.8},p);
       el("rect",{x:sx-3,y:sy-3,width:6,height:6,rx:1,fill:"#e9e9ec"},p);el("path",{d:`M${sx-2.2} ${sy}H${sx+2.2}M${sx} ${sy-2.2}V${sy+2.2}`,stroke:"#9aa0a8","stroke-width":.9},p);
       if(st.stab==="screw"){const tx=v?sx+12:sx,ty=v?sy:sy-13;el("circle",{cx:tx,cy:ty,r:2.6,fill:"#c9ccd2",stroke:"#55585e","stroke-width":.6},p);el("line",{x1:tx-1.6,y1:ty,x2:tx+1.6,y2:ty,stroke:"#55585e","stroke-width":.7},p)}
-      else if(st.stab==="plate"){el("rect",{x:sx-(v?9:5.5),y:sy-(v?5.5:9),width:v?18:11,height:v?11:18,rx:2,fill:"none",stroke:"#c9ccd2","stroke-width":.8,"stroke-dasharray":"2 1.5"},p)}}
+      else if(st.stab==="plate"){el("rect",{x:sx-(v?9:5.5),y:sy-(v?5.5:9),width:v?18:11,height:v?11:18,rx:2,fill:"none",stroke:"#c9ccd2","stroke-width":.8,"stroke-dasharray":"2 1.5"},p)}
+      else if(st.stab==="top"){ // cuña de bloqueo a la vista, por encima de la placa
+        const tx=v?sx+11:sx,ty=v?sy:sy-11.5;
+        el("rect",{x:tx-(v?2:5),y:ty-(v?5:2),width:v?4:10,height:v?10:4,rx:1,fill:"#e0b24a",stroke:"#6d5521","stroke-width":.6},p);
+        el("path",{d:v?`M${tx} ${ty-2.4}V${ty+2.4}`:`M${tx-2.4} ${ty}H${tx+2.4}`,stroke:"#6d5521","stroke-width":.8},p)}
+      else if(st.stab==="low")el("rect",{x:sx-(v?8:4.2),y:sy-(v?4.2:8),width:v?16:8.4,height:v?8.4:16,rx:1.5,fill:"none",stroke:"#8fb8d8","stroke-width":.9},p)}
     const wpath=v?`M${cx+2} ${cy-off}Q${cx+11} ${cy-off} ${cx+11} ${cy-off+6}V${cy+off-6}Q${cx+11} ${cy+off} ${cx+2} ${cy+off}`:`M${cx-off} ${cy+2}Q${cx-off} ${cy+11} ${cx-off+6} ${cy+11}H${cx+off-6}Q${cx+off} ${cy+11} ${cx+off} ${cy+2}`;
     el("path",{d:wpath,fill:"none",stroke:"#55585e","stroke-width":2.4,"stroke-linecap":"round"},p);el("path",{d:wpath,fill:"none",stroke:"#dfe2e6","stroke-width":1.3,"stroke-linecap":"round"},p);
     p=p.parentNode;
   }
   p=el("g",{"data-part":"switches"},p);
-  const hc=HOUSING[s.housing]||"#1d1d1f",clear=hc==="clear";
-  const fill=clear?"rgba(222,230,238,0.62)":hc,edge=clear?"rgba(255,255,255,0.9)":shade(hc,-.4);
+  const {hc,clear,tint,base}=housingLook(s.housing);
+  const fill=tint?tint+"b8":clear?"rgba(222,230,238,0.62)":hc,edge=clear?"rgba(255,255,255,0.9)":shade(hc,-.4);
   const hs=.8*U,c=4.5,h2=hs/2;
   // carcasa superior con esquinas achaflanadas y pestañas laterales
   el("polygon",{points:[[-h2+c,-h2],[h2-c,-h2],[h2,-h2+c],[h2,h2-c],[h2-c,h2],[-h2+c,h2],[-h2,h2-c],[-h2,-h2+c]].map(([a,b])=>(cx+a)+","+(cy+b)).join(" "),fill,stroke:edge,"stroke-width":1},p);
-  for(const sg of[-1,1])el("rect",{x:cx+sg*h2-(sg>0?2.2:0),y:cy-6,width:2.2,height:12,fill:shade(clear?"#c8d0d8":hc,-.35)},p);
+  for(const sg of[-1,1])el("rect",{x:cx+sg*h2-(sg>0?2.2:0),y:cy-6,width:2.2,height:12,fill:base?shade(base,-.12):shade(clear?tint||"#c8d0d8":hc,-.35)},p);
+  if(base)el("path",{d:`M${cx-h2+c} ${cy+h2-1.1}H${cx+h2-c}M${cx-h2+c} ${cy-h2+1.1}H${cx+h2-c}`,stroke:base,"stroke-width":2.2},p);
   const ts=.6*U;
-  el("rect",{x:cx-ts/2,y:cy-ts/2,width:ts,height:ts,rx:5,fill:clear?"rgba(255,255,255,0.32)":shade(hc,.1),stroke:clear?"rgba(255,255,255,0.7)":shade(hc,-.15),"stroke-width":.8},p);
+  el("rect",{x:cx-ts/2,y:cy-ts/2,width:ts,height:ts,rx:5,fill:tint?shade(tint,.12)+"cc":clear?"rgba(255,255,255,0.32)":shade(hc,.1),stroke:clear?"rgba(255,255,255,0.7)":shade(hc,-.15),"stroke-width":.8},p);
   el("rect",{x:cx-6,y:cy-ts/2+2.5,width:12,height:5,rx:1.2,fill:"rgba(0,0,0,0.42)"},p); // ventana LED
   if(clear)el("circle",{cx,cy,r:9.5,fill:"none",stroke:"#c9ccd2","stroke-width":1.2,"stroke-dasharray":"2.2 1.2",opacity:.85},p); // muelle a la vista
   // stem: columna + cruz
@@ -1938,7 +1958,7 @@ function buyItems(){
     else if(k==="ali")out.push(["Keycaps",cleanQ(st.themeName),cleanQ(st.themeName)+" keycaps"]);
     else out.push(["Keycaps","Parecidas a tu diseño",`keycaps ${st.capMat==="PUD"?"pudding":st.capMat==="JEL"?"jelly translucent":"PBT"} ${PROFILES[st.profile].n} ${st.std==="iso"?"ISO":"ANSI"}`]);
   }
-  const sp=stabProd();if(sp)out.push(["Stabs",sp.n,cleanQ(sp.n)+" stabilizers"]);else if(!st.kit&&!st.retail)out.push(["Stabs",STABS[st.stab].c,`stabilizers ${st.stab==="screw"?"screw-in PCB":"plate mounted"} keyboard`])
+  const sp=stabProd();if(sp)out.push(["Stabs",sp.n,cleanQ(sp.n)+" stabilizers"]);else if(!st.kit&&!st.retail)out.push(["Stabs",STABS[st.stab].c,`stabilizers ${{screw:"screw-in PCB",clip:"clip-in PCB",costar:"costar",top:"top clip-in",low:"low profile choc"}[st.stab]||"plate mounted"} keyboard`])
   return out}
 function buyLinks(q,cls){const w=document.createElement("span");w.className="buyl"+(cls?" "+cls:"");
   for(const [k,lbl] of [["amz","Amazon"],["ali","AliExpress"]]){const a=document.createElement("a");a.href=BUY[k](q);a.target="_blank";a.rel="noopener noreferrer nofollow";a.className="buyb "+k;a.textContent=lbl;a.title=`Buscar «${q}» en ${lbl}`;w.appendChild(a)}
@@ -2237,7 +2257,10 @@ function renderSwCur(){
   preview.onclick=()=>{setSound(true);previewSwitch(st)};
   const hint=document.createElement("span");hint.id="swAudioLabel";hint.dataset.noi18n="";
   w.append(hint);
-  const links=document.createElement("footer");links.append(preview);c.append(links);
+  const phrase=typing.button=document.createElement("button");
+  phrase.className="btn snd";phrase.id="swPhrase";phrase.type="button";phrase.dataset.noi18n="";
+  phrase.onclick=typePhrase;typingLabel();
+  const links=document.createElement("footer");links.append(preview,phrase);c.append(links);
   const snd=document.createElement("button");snd.className="btn snd";snd.type="button";snd.textContent="YouTube";snd.title="Abre en YouTube el sound test de este switch";
   snd.addEventListener("click",()=>{const stock=/de serie/i.test(s.name),q=stock?`${st.name||s.brand} keyboard sound test`:`${s.brand} ${s.name.replace(/\(.*?\)/g,"")} switch sound test`;window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q.replace(/\s+/g," ").trim()),"_blank","noopener")});links.appendChild(snd);
 }

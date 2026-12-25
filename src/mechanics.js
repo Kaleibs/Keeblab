@@ -84,13 +84,14 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
     const detailed=sw||trans||fl,studio=studioDetail();
     const box=/\bbox\b/i.test(st.sw.name),mag=st.plat==="he";
     const oil=/oil king/i.test(st.sw.name),brand=st.sw.brand;
-    const hc=HOUSING[st.sw.housing]||"#1d1d1f",clear=hc==="clear";
+    const {hc,clear,tint,base:baseCol}=housingLook(st.sw.housing);
     const plastic=(color,roughness=.43)=>new THREE.MeshStandardMaterial({color,roughness,envMapIntensity:studio?.57:.41});
     const dark=plastic(0x111217,.69),seat=plastic(0x26272e),stem=plastic(st.sw.stem,.39);
     const shell=studio&&clear&&detailed?
-      new THREE.MeshPhysicalMaterial({color:0xc2d7e5,clearcoat:.9,clearcoatRoughness:.09,roughness:.145}):
-      plastic(clear?0xd4e3ef:hc,.30);
-    if(clear)Object.assign(shell,{transparent:true,opacity:.17,depthWrite:false,envMapIntensity:.97});
+      new THREE.MeshPhysicalMaterial({color:tint||0xc2d7e5,clearcoat:.9,clearcoatRoughness:.09,roughness:.145}):
+      plastic(clear?tint||0xd4e3ef:hc,.30);
+    // Un plástico teñido absorbe más luz que el transparente limpio.
+    if(clear)Object.assign(shell,{transparent:true,opacity:tint?.46:.17,depthWrite:false,envMapIntensity:.97});
     if(clear&&studio&&detailed)clearMould(shell);
     if(studio&&detailed){
       finishSurface(stem,.17);
@@ -116,7 +117,7 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
       shape.holes.push(rrShape(iw,id,.014));
       return ext(shape,h,.005)
     });
-    const plate=st.stab==="plate",prod=stabProd();
+    const plate=st.stab==="plate",costar=st.stab==="costar",top=st.stab==="top",low=st.stab==="low",prod=stabProd();
     const gold=/gold|oro/i.test((prod?.n||"")+" "+(prod?.note||""));
     const metal=new THREE.MeshStandardMaterial({color:gold?0xeabc63:0xd9dce1,metalness:.93,roughness:.2,envMapIntensity:1.55});
     const housing=plastic(plate?0x3e4148:0x2d2e35,.36),lining=plastic(0x171820,.47);
@@ -124,6 +125,7 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
       finishSurface(housing,.29);
     }
     const slide=plastic(prod?.id==="gateron_ink"?0x61545f:0xe9e5d8,.29);
+    const wedge=top?plastic(0xe0b24a,.36):null;
     const hole=KG("hole",()=>new THREE.PlaneGeometry(.76,.76).rotateX(-Math.PI/2));
     const wirePath=(P,r)=>{const cp=new THREE.CurvePath();let prev=P[0];for(let i=1;i<P.length-1;i++){const a=P[i-1],bb=P[i],c=P[i+1],d1=bb.clone().sub(a),d2=c.clone().sub(bb),rr=Math.min(r,d1.length()/2,d2.length()/2);
         const p0=bb.clone().addScaledVector(d1.normalize(),-rr),p1=bb.clone().addScaledVector(d2.normalize(),rr);cp.add(new THREE.LineCurve3(prev,p0));cp.add(new THREE.QuadraticBezierCurve3(p0,bb,p1));prev=p1}
@@ -150,6 +152,19 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
           put(part("stabHidden",.145,.145,.32),slide,x,.14,0,true);
           continue
         }
+        if(costar){
+          // Sin caja ni corredera: el inserto cuelga de la keycap y el alambre queda a la vista.
+          put(part("costarCut",.2,.5,.008,.002),dark,x,.003,-.05);
+          put(part("costarInsert",.118,.2,.29,.005),slide,x,.12,0,true);
+          put(part("costarFoot",.074,.135,.1,.004),slide,x,.035,0,true);
+          put(crossG,slide,x,.41,0,true);
+          // Clip de placa: dos paredes y un gancho por encima del alambre.
+          const cx=x-q*.14;
+          put(part("costarBase",.2,.17,.034,.004),housing,cx,.012,-.413);
+          for(const sign of [-1,1])put(part("costarWall",.15,.03,.1,.003),housing,cx,.034,-.413+sign*.047);
+          put(part("costarHook",.15,.075,.022,.003),housing,cx,.112,-.426);
+          continue
+        }
         // Caja, pestañas de anclaje y corredera. La altura de las tres cruces coincide.
         put(part("cutout",.388,.8,.008,.002),dark,x,.003,-.04);
         put(bezel("socket",.325,.57,.175,.21,.23),housing,x,.012,0);
@@ -172,7 +187,13 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
             put(part("webStab",.029,.13,.051,.003),housing,x+sign*.122,.19,.175)
           }
         }
-        if(plate)put(part("tab",.353,.087,.059),housing,x,.019,.287);
+        if(plate||low)put(part("tab",.353,.087,.059),housing,x,.019,.287);
+        else if(top){
+          // Cuña que entra desde arriba y abre las patillas en el PCB.
+          put(part("topDeck",.245,.135,.03,.004),housing,x,.166,.262);
+          put(part("topWedge",.112,.066,.062,.005),wedge,x,.19,.262);
+          put(part("topSlot",.062,.016,.006,.002),dark,x,.257,.262);
+        }
         else if(st.stab==="screw"){
           if(studio)put(KG("washer",()=>new THREE.CylinderGeometry(.068,.072,.012,24)),lining,x,.197,.229);
           put(KG("insert",()=>new THREE.CylinderGeometry(.047,.054,.014,24)),metal,x,.209,.229);
@@ -188,6 +209,8 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
       const wire=put(KG("rod"+off,()=>new THREE.TubeGeometry(wirePath(wp,.052),
         Math.round(100+off*45),.019,12,false)),metal,0,.068,-.413);
       sg.userData.rod=wire;
+      // Los de perfil bajo son un tercio más cortos.
+      if(low)sg.scale.y=.68;
     }
     if(mode==="stabs")return;
     const M4=new THREE.Matrix4(),Qz=new THREE.Quaternion(),Pv=new THREE.Vector3(),S1=new THREE.Vector3(1,1,1),ZA=new THREE.Vector3(0,0,1);
@@ -204,16 +227,16 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
       add(part("post",.22,.215,.2),stem,.25,0,1);
       return
     }
-    const base=plastic(box?0xe8e5de:clear?(mag?0xb5c6ce:0x616d77):shade(hc,-.28),.38);
+    const base=plastic(baseCol||(box?0xe8e5de:clear?tint?shade(tint,-.25):mag?0xb5c6ce:0x616d77:shade(hc,-.28)),.38);
     if(studio)finishSurface(base,.29);
     add(part("foot",.733,.733,.049),base,.012);
-    add(bezel("lower",.73,.73,.079,.593,.59),box||mag?base:shell,.063);
+    add(bezel("lower",.73,.73,.079,.593,.59),baseCol||box||mag?base:shell,.063);
     add(bezel("joint",.749,.741,.017,.592,.582),base,.138);
     // Cubierta troncopiramidal con chaflanes y abertura real para el stem.
     const roof=studio?KG(box?"boxCover":"roof",()=>switchCover(box)):
       bezel("simpleCover",.692,.684,.154,.296,.285,.054);
     add(roof,shell,.157);
-    const rim=plastic(clear?0xb4bfca:shade(hc,.045),.28);
+    const rim=plastic(clear?tint||0xb4bfca:shade(hc,.045),.28);
     if(studio){
       const mould=clear?shell:rim;
       // Una guía independiente a cada lado, con una ranura visible entre ellas.
