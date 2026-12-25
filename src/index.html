@@ -176,7 +176,7 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
       <button type="button" class="btn" id="strikeListen">Escuchar ambas</button>
     </details>
     <label class="lbl">Stabs</label>
-    <div class="seg" id="stab"><button data-v="screw">Atornillados</button><button data-v="clip">Clip-in</button><button data-v="plate">De placa</button></div>
+    <div class="seg wrap" id="stab"><button data-v="screw">Atornillados</button><button data-v="clip">Clip-in</button><button data-v="plate">De placa</button><button data-v="costar">Costar</button><button data-v="top">Superior</button><button data-v="low">Perfil bajo</button></div>
     <select id="stabModel" aria-label="Modelo de stabs" style="margin-top:8px"></select>
     <p class="hint" id="stabHint"></p>
     <details class="sub" id="acoustic" style="margin-top:10px">
@@ -187,6 +187,7 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
         <label>Espumas<select id="acFoam"><option value="">De serie</option><option value="0">Sin espuma</option><option value="1">Espuma de carcasa</option><option value="2">Carcasa y sándwich</option><option value="3">Completa (IXPE / PET)</option></select></label>
         <label>Lubricación de switches<select id="acLube"><option value="">De serie</option><option value="none">Sin lubricar</option><option value="factory">De fábrica</option><option value="hand">A mano</option></select></label>
         <label>Lubricación de stabs<select id="acStab"><option value="">De serie</option><option value="no">Sin lubricar</option><option value="yes">Lubricados</option></select></label>
+        <label>Dónde se escucha<select id="acListen"><option value="desk">Sobre la mesa elegida</option><option value="close">De cerca, sin sala</option><option value="room">En una habitación</option></select></label>
       </div>
       <p class="hint" id="acHint" data-noi18n></p>
     </details>

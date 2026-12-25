@@ -197,7 +197,7 @@ with sync_playwright() as playwright:
                 page.locator("#keySound").click()
                 expect(page.locator("#keySound")).to_have_attribute("aria-pressed","true")
                 page.wait_for_function("keyAudio.ctx?.state==='running'")
-                page.wait_for_function("keyAudio.bank?.length === 33 && keyAudio.packs?.size === 17")
+                page.wait_for_function("keyAudio.bank?.length === 33 && keyAudio.packs?.size === 19")
                 assert page.evaluate(pathlib.Path(__file__).with_name("audio.js").read_text(encoding="utf-8"))
                 assert page.evaluate(pathlib.Path(__file__).with_name("fidelity.js").read_text(encoding="utf-8"))
                 assert page.evaluate("""() => {

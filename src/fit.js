@@ -39,6 +39,8 @@ function physicalFit(s,available={}){
   else if(!mount||mount!==s.stab)add("warn","stab",mount?
     t("Montaje distinto al de serie. Comprueba taladros y recortes.","Mount differs from stock. Check holes and cutouts."):
     t("Confirma el anclaje de estabilizadores a placa o PCB.","Confirm plate or PCB stabilizer mounting."));
+  if(s.stab==="low"&&s.profile!=="low")add("warn","stab-low",t("Los stabs de perfil bajo solo encajan con switches y teclas de perfil bajo.","Low-profile stabilizers only fit low-profile switches and keycaps."));
+  if(s.stab==="costar")add("warn","stab-costar",t("Costar necesita una placa compatible y keycaps que admitan sus insertos.","Costar stabilizers need a compatible plate and keycaps that take their inserts."));
   const keys=caseGeom(s).keys,widths=[];
   for(const [id,title] of [["space",t("Espacio","Space")],["rshift",t("Shift derecho","Right Shift")],["bksp",t("Retroceso","Backspace")]]){
     const key=keys.find(k=>k.id===id);

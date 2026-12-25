@@ -4,7 +4,7 @@
 
 Design a mechanical keyboard in 2D, inspect it in 3D and compare two builds before buying parts. Start with a budget, pick a prebuilt keyboard or put together a custom build.
 
-**156 prebuilt keyboards · 443 configurations · 70 kits · 197 switches · 32 artisan designs**
+**156 prebuilt keyboards · 443 configurations · 70 kits · 229 switches · 32 artisan designs**
 
 ## What changed on 21 December 2026
 
@@ -34,7 +34,9 @@ The demo repeats the same keystrokes with the keycaps on and off. Listen to the 
 
 Open **3D → Switches → Detail** and turn on **Sound**. Type on a physical keyboard or tap a switch to see it travel down and spring back up. You can also select **Listen** on a switch card or enable sound in the keyboard tester.
 
-The engine combines 33 Cherry key presses with 17 switch banks and 8 material-specific banks for presses and releases. The switch card labels recordings and simulations. For example, the Razer Green sample was recorded on a BlackWidow Elite. The Yunzii AL80 and Akko 5075B Plus use modeled sound. [Sources and licenses](vendor/audio/README.md).
+The engine combines 33 Cherry key presses with 19 switch banks and 8 material-specific banks for presses and releases. The switch card labels recordings and simulations. For example, the Razer Green sample was recorded on a BlackWidow Elite. The Yunzii AL80 and Akko 5075B Plus use modeled sound. [Sources and licenses](vendor/audio/README.md).
+
+**Type a phrase** makes the keyboard type by itself, with spaces, a correction and Enter, so you can compare switches with the same text. **Listening position** lets you hear it on the desk you picked (wood, stone, metal or a mat), up close, or in a room.
 
 [Compare Cherry, XDA and SA](vendor/audio/Cherry-XDA-SA.wav) on the same simulated Akko 5075B Plus. The three sections start at 0, 3 and 6 seconds. Each plays two regular strikes, Space, ANSI Enter, ISO Enter and Backspace. [Reference videos and variants](vendor/audio/REFERENCES.md) · [Audio checks](vendor/audio/PROGRESS.md).
 
@@ -81,8 +83,8 @@ The app works on phones and desktops. Select **ES / EN** or use `?lang=es` or `?
 - **Wizard** (shown on the first visit and with the 🧭 Wizard button): "What do you want to do today?" → browse a ready-made build or make your own; then budget, colors and tactile/linear, and it sets up the keyboard (or gives you 3 options) without going over budget. For your own build it adds up kit + switches + stabs + approximate keycaps.
 - Sizes: 100%, TKL, 75%, 65%, 60%, 40%, **65/75%/TKL/96% + knob**, **75% + screen** (Ajazz AK820 Pro / Yunzii AL80 style) and **98% + screen**, with a metal knob. The screen can show a clock, the build's name, your own image or be off · ISO/ANSI · Spanish or English legends (UK on ISO, US on ANSI) · **Japanese sublegends** (hiragana in JIS positions): Latin + kana or kana only, in 2D and 3D, with a bundled Japanese font (a subset of Noto Sans CJK JP, OFL licence) and its own color for the kana.
 - Case: material/finish + 16 colors or a custom one.
-- **197 switches** to build with, with filters by type and brand and a search box; verified ones are marked ✓. Proprietary switches from commercial brands (Razer, Logitech, Corsair, SteelSeries…) only come fitted to their keyboard. **Compatibility**: each keyboard has its own PCB (mechanical MX, magnetic Hall effect, proprietary optical or EC) and only lets you choose switches that work on it. A **🔊 Sound** button lets you hear each switch on YouTube.
-- **Stabs**: screw-in, clip-in or plate-mount, with an explanation of each type and how many the layout needs (2u and spacebar). In the Switches view you can see the screws or the plate mounting. Stab models with an average price: Durock V2, TX AP, C³ Equalz V3, Owlab V3, WS V3.1, Gateron Ink, GMK, Zeal V2, Akko, Cherry, Everglide Panda V3 and Gateron plate-mount V2.
+- **229 switches** to build with, with filters by type and brand and a search box; verified ones are marked ✓. Proprietary switches from commercial brands (Razer, Logitech, Corsair, SteelSeries…) only come fitted to their keyboard. **Compatibility**: each keyboard has its own PCB (mechanical MX, magnetic Hall effect, proprietary optical or EC) and only lets you choose switches that work on it. A **🔊 Sound** button lets you hear each switch on YouTube.
+- **Stabs**: screw-in, clip-in, plate-mount, Costar, top-mount and low-profile, with an explanation of each type and how many the layout needs (2u and spacebar). In the Switches view you can see the screws or the plate mounting. Stab models with an average price: Durock V2, TX AP, C³ Equalz V3, Owlab V3, WS V3.1, Gateron Ink, GMK, Zeal V2, Akko, Cherry, Everglide Panda V3, Gateron plate-mount V2, TX AP Top Clip-in and Long Pole, Consi Studio V3, Swagkeys Knight V4, Staebies V2.1, Unikeys × Maiz, Neo, FL CMMK, Kailh Choc V2, Gateron Low Profile and Costar ([sources, in Spanish](docs/switches-y-stabs-2026.md)).
 - **156 brand keyboards** (Krom, Tempest, Trust, MonsGeek, NuPhy, Yunzii, Glorious, Akko, Corsair, Razer, Logitech, Mars Gaming, Newskill, Redragon, Keychron, Ajazz, Ducky, HyperX, SteelSeries, Wooting, ASUS ROG, Epomaker, AULA, Royal Kludge, Leopold, Varmilo, GravaStar, ATK, 8BitDo, IQUNIX, HHKB, Realforce, Lofree, MCHOSE, Lemokey, Wobkey, Filco, Vortex, Luminkey…) to load and modify. Those sold in several colors offer a **Stock color** choice. Each one loads its stock keycaps (colors, accent keys like Keychron's orange Esc or NuPhy's red Enter, PBT/ABS, backlit or printed legends, profile) and the defining features of its case: floating keys, media keys with a knob, side lights, wrist rest, lighting type. Colors are approximated from official spec sheets, stores and reviews.
 - **70 barebone kits** with all their data (layout, material and finish, colors, mounting, plates, PCB, connectivity and battery, firmware, angle and weight, stabs, foams and approximate price, with links to the sources). "Build this kit" changes the case, layout, color and stabs and keeps your switches and keycaps.
 - **Set up each keyboard**: all 156 stock keyboards and 70 kits have a "Set up" block with their web configurator, driver, or VIA with its JSON file, by version and layout (ISO/ANSI). These are links to the manufacturers' pages that only open when clicked; if a model has no software or could not be confirmed, it says so. The data lives in `src/drivers.js`.
@@ -168,6 +170,8 @@ src/chassis.js     sockets, sliders, feet and custom underside weights
 src/bases.js       catalogue base profiles and model-specific details
 src/*.webp         viewer previews for the wizard
 src/audio.js       sample playback and synthesis using Web Audio
+src/listening.js   desk, room and test phrase for listening
+src/parts-2026.js  2026 switches, housing colours and stabilizers
 src/app.js         main app logic (data, 2D, 3D, wizard, tester…)
 src/i18n.js        language switch and English translation of the interface
 src/i18n-en.json   Spanish → English dictionary (supports {} templates)
@@ -228,6 +232,7 @@ To add or fix a translation, edit `src/i18n-en.json` and run `npm run build` aga
 <details>
 <summary>Earlier releases</summary>
 
+- **Switches, stabilizers and sound (December 2026)**: 32 new switches (22 from HMX), two-tone and tinted housings, three more stabilizer types (Costar, top-mount and low-profile) and 11 models. Two recorded Everglide switches, silent switches based on a silent recording, short-travel linears with their sharper landing, a distinct noise for each stabilizer, and the desk you picked is now audible.
 - **Dec 2026 · community boards and kits**: 38 new prebuilt keyboards and 18 new kits, each with its layout, colors, switches, published size, price and driver. New brands include HHKB, Realforce, Lofree, Lemokey, Wobkey, MCHOSE, Filco, Vortex, Geon, Wind Studio and Smith + Rune. HHKB layout, F-row-less TKL, split spacebar and pointing stick are also supported.
 - **v42 · English**: the site and the README are now also in English, with an ES / EN switch (remembered in the browser; your build is kept when you switch). In English, dates and decimals use English formatting and a new keyboard starts as ANSI with US legends.
 - **v41 · visual polish, fully offline**: new fonts bundled into the site (Geist for the interface and legends, Bricolage Grotesque for headings and Geist Mono for labels), so it looks the same with or without a connection and no external server is ever contacted. The emojis in the top bar, the mobile navigation and the buttons are now SVG icons (Lucide) that look the same on Windows, Mac, Android and iPhone. Tabular figures in prices, the open accordion is marked with a colored bar, and the auto-rotate icon spins. Exported PNGs use the same typeface as the site, and long spec lines (price, feel…) wrap instead of overlapping.

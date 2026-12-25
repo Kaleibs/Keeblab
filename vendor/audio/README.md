@@ -12,11 +12,13 @@ The cap model uses damped modes and decay at the original switch playback speed.
 - [Thomas Lai, kbsim](https://github.com/tplai/kbsim/tree/ba103f3b0afa9dab80447aa2e7e2ed80b6bd80e4/src/assets/audio), [MIT](LICENSE.txt). Alpaca, Black Ink, Red Ink, Cream, MX Black, MX Brown, MX Blue, Holy Panda, Box Navy, Topre and Turquoise Tealios. Recorded returns and wide keys are used where available.
 - [Razer Green on BlackWidow Elite by Akira](https://github.com/sahaj-b/wayvibes/tree/ff2042eef16c94bda6b14d6f87dc9287ab75bcf3/soundpacks/Razer%20Green%20%28Blackwidow%20Elite%29%20-%20Akira), [SteelSeries Apex Pro TKL V2 by Akira](https://github.com/nathan-fiscaletti/keyboardsounds/tree/6785c7ac17b9f4db1f3d7f3d1d87a23067944517/keyboardsounds/profiles/apex-pro-tkl-v2) and [Akko Lavenders from Monkeytype via LeanType](https://github.com/LeanBitLab/LeanType-SoundPacks/tree/755459e08b2353e98afe1863819a699df96c3f32/packs/akko-lavenders). These audio assets and their adapted samples are distributed under [GPL-3.0](GPL-3.0.txt). The Razer Green recording is a switch reference for BlackWidow V3. The Akko Lavender sample is not a recording of a Cream Yellow keyboard.
 
+- **Everglide Oreo and Everglide Crystal Purple (2026-12-24)**: built-in sound packs from [Mechvibes](https://mechvibes.com) by Hai Nguyen ([MIT / CC BY 4.0](LICENSE.txt)), obtained from the [clackety](https://www.npmjs.com/package/clackety) npm package. Edited: rumble below 110 Hz removed, trimmed, level-matched, faded and converted to mono 24 kHz μ-law. The Oreo is a recording of that switch. The Crystal Purple is a family reference for the Crystal Violet. The keyboard used for the recordings is not stated.
+
 ## Rebuilding the additional sample bank
 
 The [sources](sources/) include the original encoded audio clips as base64 in JSON. Changes made on 2026-12-17 include trimming silence, short fades, level matching, resampling to mono 24 kHz and 8-bit μ-law compression. The JSON directory in `switches.bin` indexes each clip by byte offset and sample count. The regular site build reads the ready-made banks without any audio tools.
 
-To regenerate the second bank, install Google Chrome, run `npm install --no-save playwright-core@1.55.0`, then run `node vendor/audio/pack.cjs` from the project root. Different browser decoders can give slightly different samples. Run `npm run build` to refresh both distributions.
+To regenerate the second bank, install Google Chrome, run `npm install --no-save playwright-core@1.55.0`, then run `node vendor/audio/pack.cjs` from the project root. Different browser decoders can give slightly different samples. Then run `python vendor/audio/pack_everglide.py` to add the Everglide clips back. Run `npm run build` to refresh both distributions.
 
 Custom recordings are clipped locally to 200 ms, stored separately per keyboard, material and switch in the browser, and never included in shared builds.
 

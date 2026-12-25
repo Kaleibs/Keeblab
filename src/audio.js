@@ -83,6 +83,7 @@ const BOARD_VIDEOS=new Map([
 ]);
 const SWITCH_VIDEOS=new Map([
   ["Yunzii Cocoa Cream V2",["GEt4Gl10No0","Yunzii AL68"]],
+  ["Everglide Oreo",["HHFK-GbECWA",""]],
   ["Yunzii Milk",["7cTmTqjgMXs","KBD67 Lite / MonsGeek M3",109]],
   ["Akko V3 Cream Yellow Pro",["vUoHgR3UYiw","GMK67"]],
   ["Razer Green",["83C1GMDtJeA","BlackWidow V3 TKL"]]
@@ -102,7 +103,9 @@ const STOCK_AUDIO=new Map([
   // Josh Comeau, button-sounds (MIT): Leobog Hi75 con Reaper, NuPhy Halo75 V2 con Raspberry
   // y UHK 60 v2 con "Silent Pink", con pulsación y retorno grabados.
   ["AULA Reaper de serie","reaper"],["Leobog Reaper","reaper"],["NuPhy Raspberry (Gateron)","raspberry"],
-  ["Kailh Box Silent Pink","silentpink"]
+  ["Kailh Box Silent Pink","silentpink"],
+  // Paquetes propios de Mechvibes (Hải Nguyễn), con pulsación y retorno grabados.
+  ["Everglide Oreo","oreo"],["Everglide Crystal Violet","crystal"]
 ]);
 function sampleFor(state){
   const sw=state.sw;
@@ -118,12 +121,14 @@ const PACK_SOURCE={mxblack:"Cherry MX Black",mxbrown:"Cherry MX Brown",mxblue:"C
   blackink:"Gateron Black Ink",alpaca:"Primekb Alpaca",cream:"NovelKeys Cream",holypanda:"Drop Invyr Holy Panda",
   boxnavy:"Kailh Box Navy",turquoise:"ZealPC Turquoise Tealios",topre:"Topre",green:"Razer Green",
   apex:"SteelSeries OmniPoint 2.0",lavender:"Akko CS Lavender Purple",reaper:"Leobog Reaper",
-  raspberry:"NuPhy Raspberry",silentpink:"Silent Pink"};
+  raspberry:"NuPhy Raspberry",silentpink:"Silent Pink",oreo:"Everglide Oreo",crystal:"Everglide Crystal Purple"};
 // Grabaciones directas con matiz: [nivel, texto es, texto en].
 const SOURCE_NOTE={
   reaper:["real","Grabación real del Reaper (Leobog Hi75, Josh Comeau)","Real Reaper recording (Leobog Hi75, Josh Comeau)"],
   raspberry:["real","Grabación real del Raspberry (NuPhy Halo75 V2, Josh Comeau)","Real Raspberry recording (NuPhy Halo75 V2, Josh Comeau)"],
-  silentpink:["family","Grabación de un «Silent Pink» en un UHK 60 v2 (Josh Comeau); el fabricante no consta","Recording of a “Silent Pink” on a UHK 60 v2 (Josh Comeau); maker not stated"]
+  silentpink:["family","Grabación de un «Silent Pink» en un UHK 60 v2 (Josh Comeau); el fabricante no consta","Recording of a “Silent Pink” on a UHK 60 v2 (Josh Comeau); maker not stated"],
+  oreo:["real","Grabación real del Oreo (Mechvibes)","Real Oreo recording (Mechvibes)"],
+  crystal:["family","Grabación del «Crystal Purple» de Everglide (Mechvibes); puede ser otra versión","Recording of Everglide's “Crystal Purple” (Mechvibes); may be another version"]
 };
 // Versiones hermanas grabadas: [toma, texto es, texto en].
 const FAMILY_AUDIO=new Map([
@@ -305,10 +310,10 @@ async function previewSwitch(state,kind=0){
 }
 function setSound(on){
   keyAudio.on=on;store.set("keeblab-sound",on);soundUI();
-  if(!on){++keyAudio.serial;silenceKeys()}
+  if(!on){++keyAudio.serial;stopTyping();silenceKeys()}
 }
 function initKeyAudio(){
-  initRecording();initAcoustic();
+  initRecording();initAcoustic();initListening();
   keyAudio.on=store.get("keeblab-sound",false)===true;
   soundUI();
   for(const button of [$("#keySound"),$("#tsSound")])button.onclick=e=>{
@@ -332,10 +337,8 @@ function soundUnavailable(){
 function soundContext(){
   if(!keyAudio.ctx){
     const ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});
-    const out=ctx.createDynamicsCompressor();
-    out.threshold.value=-10;out.knee.value=8;out.ratio.value=6;out.attack.value=.002;out.release.value=.11;
-    out.connect(ctx.destination);
-    Object.assign(keyAudio,{ctx,out})
+    const chain=outputChain(ctx);
+    Object.assign(keyAudio,{ctx,out:chain.out,chain})
   }
   return keyAudio.ctx
 }
@@ -371,29 +374,41 @@ const SW_MAT=new Map([
 // [graves medios en dB a 520 Hz, agudos en dB desde 3 kHz] de cada plástico. El nylon
 // (PA66) amortigua y oscurece; PC, POK e INK suenan duros y brillantes; POM y UHMW,
 // densos y suaves; el plástico "boba" de Gazzew es el más blando y grave.
-const HOUSING_AC={nylon:[2,-2.2],pa12:[1.4,-1.2],pc:[-1,2.2],pok:[-.6,1.8],ink:[-.4,1.4],pom:[.6,.6],pe:[1.4,-.6],boba:[2.4,-2.6],mix:[0,0]};
-const STEM_AC={pom:[.3,-.2],ly:[-.3,.6],pok:[-.3,.6],pe:[.4,-.4]};
+const HOUSING_AC={nylon:[2,-2.2],pa12:[1.4,-1.2],pc:[-1,2.2],pok:[-.6,1.8],ink:[-.4,1.4],pom:[.6,.6],pe:[1.4,-.6],boba:[2.4,-2.6],mix:[0,0],
+  // Mezclas propias de HMX (series P y N), nylon con fibra, PA6, POM con Kevlar y ABS.
+  blend:[1.2,-.6],gf:[.8,.7],pa6:[1.9,-1.9],kpom:[0,1.9],abs:[1,-.4]};
+const STEM_AC={pom:[.3,-.2],ly:[-.3,.6],pok:[-.3,.6],pe:[.4,-.4],h2:[.4,-.5],cer:[.1,.4],nylon:[.6,-.6],pp:[.5,-.8]};
 // Materiales del switch grabado en cada toma del banco. El color de un switch que usa la
 // toma de otro es la diferencia entre sus materiales y los del grabado.
 const PACK_MAT={mxblack:["nylon","nylon"],mxbrown:["nylon","nylon"],mxblue:["nylon","nylon"],
   redink:["ink","ink","pom"],blackink:["ink","ink","pom"],alpaca:["pc","nylon","pom"],cream:["pom","pom","pom"],
-  boxnavy:["pc","nylon"],turquoise:["pc","nylon"],lavender:["pc","nylon","pom"],holypanda:["pc","nylon","pom"]};
+  boxnavy:["pc","nylon"],turquoise:["pc","nylon"],lavender:["pc","nylon","pom"],holypanda:["pc","nylon","pom"],
+  reaper:["pc","nylon","pom"],raspberry:["pc","nylon"],silentpink:["pc","nylon"],crystal:["abs","abs","pom"],oreo:["pc","nylon"]};
 function materialAc(top,bottom,stem){
   const [tb,tt]=HOUSING_AC[top]||HOUSING_AC.mix,[bb,bt]=HOUSING_AC[bottom]||HOUSING_AC.mix,[sb,sTilt]=STEM_AC[stem]||[0,0];
   return {body:.4*tb+.6*bb+sb,tilt:.6*tt+.4*bt+sTilt}
 }
+function plasticOf(text){
+  return /\bPA ?12\b/i.test(text)?"pa12":/nylon|nailon|\bPA ?(?:6|66)?\b/i.test(text)?"nylon":/UHMW|\bU?PE\b|polietileno/i.test(text)?"pe":
+    /\bPOK\b/i.test(text)?"pok":/\bLY\b/.test(text)?"ly":/\bPOM\b|\bH2\b/i.test(text)?"pom":/\bPC\b|policarbonato/i.test(text)?"pc":null
+}
 function housingOf(sw){
   const n=(sw.note||"")+" "+sw.name,known=SW_MAT.get(sw.brand+" "+sw.name);
-  let top,bottom,stem=known?.[2]||(/tallo (de )?POM|POM stem/i.test(n)?"pom":null);
+  // El tallo se lee aparte: «tallo H2 (POM+PTFE)» no dice nada de la carcasa.
+  const stemText=n.match(/tallo(?: de)? ([^,;.]*)|(POM) stem/i),shellText=n.replace(/tallo[^,;.]*/i,"");
+  const pair=shellText.match(/\b(PC|PA ?\d+|POM|POK|nylon) ?\/ ?(?:(?:PC|PA ?\d+|POM|POK|nylon) ?\/ ?)?(PC|PA ?\d+|POM|POK|nylon)\b/i);
+  const of=re=>plasticOf(shellText.match(re)?.[1]||""),lid=of(/\b(?:top|tapa)(?: de)? ([^,;.]*)/i),floor=of(/\bbase(?: de)? ([^,;.]*)/i);
+  const whole=plasticOf(shellText);
+  let top,bottom,stem=known?.[2]||(stemText?plasticOf(stemText[1]||stemText[2]):null);
   if(known)[top,bottom]=known;
-  else if(/nylon|nailon|\bPA ?(?:66|12)?\b/i.test(n))top=bottom="nylon";
-  else if(/UHMW|\bPE\b|polietileno/i.test(n))top=bottom="pe";
+  else if(pair){top=plasticOf(pair[1]);bottom=plasticOf(pair[2])}
+  else if(lid||floor){top=lid||floor;bottom=floor||"nylon"}
   else if(/todo POM|full POM/i.test(n))top=bottom=stem="pom";
-  else if(/\bPOM\b/i.test(n))top=bottom="pom";
+  else if(whole&&whole!=="pc")top=bottom=whole;
   // Cherry fabrica la carcasa de los MX y MX2A en nylon (PA66) arriba y abajo.
   else if(sw.brand==="Cherry"&&/^MX/.test(sw.name))top=bottom="nylon";
   // Una tapa transparente casi siempre es de PC sobre una base de nylon (Gateron, Kailh Box...).
-  else if(/\bPC\b|policarbonato/i.test(n)||sw.housing==="c"){top="pc";bottom="nylon"}
+  else if(whole==="pc"||housingLook(sw.housing).clear){top="pc";bottom="nylon"}
   else if(sw.housing==="m")top=bottom="nylon";
   else top=bottom="mix";
   // La tapa radia sobre todo el chasquido (agudos); la base recibe el tope (graves).
@@ -416,16 +431,21 @@ function voiceOf(sw){
   const name=sw.name,t=sw.type,silent=/^(SL|ST)$/.test(t)||/silent|silencioso|phoenix|fairy|zilents|roselios|boba u4$|deep sea|dolphin|frozen/i.test(name);
   const tactile=["T","ST"].includes(t),force=Number(sw.force)||50,travel=Number(sw.travel)||4;
   const bar=t==="C"&&/box/i.test(name),clicky=t==="C";
-  const dark=/oil king|ink black|milky|rosewood|morandi|u4|black lotus|nixie|matcha|black pro|reaper|wisteria/i.test(name)||(sw.brand==="Gateron"&&/^Yellow( Pro)?$/.test(name));
+  // Tono conocido por la ficha. Si no consta, se estima por el nombre.
+  const tone=SW_TONE.get(sw.brand+" "+name);
+  const dark=tone?tone[0]==="thock":/oil king|ink black|milky|rosewood|morandi|u4|black lotus|nixie|matcha|black pro|reaper|wisteria/i.test(name)||(sw.brand==="Gateron"&&/^Yellow( Pro)?$/.test(name));
   // "Clear" solo indica un sonido agudo si la carcasa es transparente: el MX Clear de Cherry
   // es un táctil de nylon con el tallo transparente.
-  const crisp=/speed|silver|xinhai|hyacinth|jade|mirror|baby kangaroo|ice|white|piano/i.test(name)||/clear/i.test(name)&&sw.housing==="c";
-  const creamy=/cream|milk|kang white|smoothie|sakura|banana|mint|macchiato|gift|pom|botany|mocha/i.test(name);
+  const crisp=tone?tone[0]==="clack":/speed|silver|xinhai|hyacinth|jade|mirror|baby kangaroo|ice|white|piano/i.test(name)||/clear/i.test(name)&&sw.housing==="c";
+  const creamy=tone?tone[0]==="cream":/cream|milk|kang white|smoothie|sakura|banana|mint|macchiato|gift|pom|botany|mocha/i.test(name);
   const magnetic=t==="HE"||t==="AO",optical=/optical|óptico|opx/i.test(name);
   let hash=37;
   for(const c of sw.brand+" "+name)hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;
-  let pack=t==="EC"?"topre":bar?"boxnavy":t==="C"?(/green/i.test(name)?"green":"mxblue"):
-    tactile?(/lavender|purple|ocean|lilac/i.test(name)?"lavender":/brown|orange|copper/i.test(name)?"mxbrown":"holypanda"):
+  // Un lineal de recorrido corto toca fondo con el poste del tallo («long pole»): se parte de las dos tomas
+  // de ese tipo, Reaper y Raspberry. Los silenciosos parten de la toma de un switch silencioso.
+  const pole=t==="L"&&travel<=3.7&&!dark&&!crisp;
+  let pack=tone?.[1]?tone[1]:silent&&!magnetic&&t!=="EC"?"silentpink":pole?(creamy?"raspberry":"reaper"):t==="EC"?"topre":bar?"boxnavy":t==="C"?(/green/i.test(name)?"green":"mxblue"):
+    tactile?(/lavender|purple|ocean|lilac/i.test(name)?"lavender":/brown|orange|copper/i.test(name)?"mxbrown":crisp&&SWITCH_GUIDE.get(sw.brand+" "+name)?.[0]!=="deep"?"oreo":"holypanda"):
     magnetic||optical?(crisp?"turquoise":"apex"):dark?"blackink":creamy?"cream":crisp?"turquoise":
     /red|pink|rose/i.test(name)?"redink":force>=58?"mxblack":"alpaca";
   // Antes: hasta un 21 % de remuestreo. Ahora como mucho un 6 % y el resto en el espectro.
@@ -437,16 +457,32 @@ function voiceOf(sw){
   // "Cream" es a menudo solo el nombre de una serie (Akko V3 Cream: tapa de PC). El tono
   // cremoso de POM solo se añade si el material no consta o si de verdad es POM; si no,
   // ya lo da la toma y el material contrastado.
-  const soft=creamy&&(!SW_MAT.has(sw.brand+" "+name)||mat.top==="pom");
+  // La toma del Raspberry ya es cremosa: apagarla otra vez la dejaría sin brillo.
+  const soft=creamy&&pack!=="raspberry"&&(tone||!SW_MAT.has(sw.brand+" "+name)||mat.top==="pom");
   // Tallo en caja (Kailh Box): apenas bailan, menos ruido grave de roce y un tope más definido.
   // Akko V3 Cream Yellow / Blue Pro: tallo de POM en caja parcial (kbd.news, Milktooth), a medio camino.
   const box=/\bbox\b/i.test(name)&&!bar?1:sw.brand==="Akko"&&/^V3 Cream (Yellow|Blue) Pro$/.test(name)?.5:0;
   const body=(dark?2.6:soft?1.5:crisp?-1:t==="EC"?1.8:0)+hBody-box*.8;
   const tilt=(dark?-2.8:soft?-1.4:crisp?2.4:t==="C"?1.2:magnetic?.6:0)+box*1.2;
-  const cutoff=silent?1250:dark?4200:soft?6200:crisp?11000:t==="C"?11500:sw.housing==="c"?9800:8200;
+  const cutoff=silent?(pack==="silentpink"?2700:1250):dark?4200:soft?6200:crisp?11000:t==="C"?11500:sw.housing==="c"?9800:8200;
   const guide=SWITCH_GUIDE.get(sw.brand+" "+name);
   const response=RESPONSE[guide?.[0]]||RESPONSE[silent?"silent":clicky?"click":tactile?"tactile":magnetic?"magnetic":"linear"];
-  return {pack,pitch,cutoff,silent,bar,clicky,magnetic,travel,tactile,force,hash,housing,body,tilt,shell:hTop,response,band:guide?.[1]||0}
+  return {pack,pitch,cutoff,silent,semi:!silent&&pack==="silentpink",bar,clicky,magnetic,travel,tactile,force,hash,housing,body,tilt,shell:hTop,response,band:guide?.[1]||0}
+}
+// Tomas hechas en un teclado ya montado, con sus espumas: [ganancia de las letras, graves de las teclas
+// anchas en dB, cuánto excitan la cavidad de otra carcasa].
+const TAKE_TRIM={raspberry:[1.22,-3,1.3],oreo:[1.06,-3.4,1.2]};
+// Sonido propio de cada estabilizador: [nivel de los contactos, tono relativo, agudos dB, cuerpo de la tecla].
+// Parten de la descripción de cada ficha. El alambre de un Costar va al aire; los de perfil bajo tienen menos masa.
+const STAB_AC={screw:[1,1,0,1],clip:[1.12,1,0,1],plate:[1,1,0,1],costar:[1.6,1.2,1.3,.86],top:[.95,1,0,1],low:[.85,1.22,1,.7]};
+const STAB_MODEL_AC={
+  ws_v31:[.55,.92,-2,1.06],tx_ap_screw:[.72,1,0,1],tx_ap_clip:[.76,1,0,1],owlab_v3:[.75,.98,-.5,1.02],gateron_ink:[.85,.97,-.4,1.04],
+  c3_equalz_v3:[.85,1,0,1],knight_v4:[.8,1.05,1.2,.98],tx_ap_long:[.75,1.04,.8,1],staebies_v21:[.68,1,0,1],maiz_clip:[.7,.95,-1.1,1.03],
+  tx_ap_top:[.7,.96,-.9,1.02],consi_v3:[.85,1,.2,1],kailh_choc_v2:[1,1.05,.4,1],gateron_low:[.9,.98,0,1]
+};
+function stabVoice(state){
+  const a=STAB_AC[state.stab]||STAB_AC.screw,b=STAB_MODEL_AC[state.stabModel]||[1,1,0,1];
+  return [a[0]*b[0],a[1]*b[1],a[2]+b[2],a[3]*b[3]]
 }
 // En los bancos 5, 6 y 7 son Enter, Espacio y Retroceso. Solo Enter usa 5.
 // El Enter ISO comparte el golpe base con ANSI, con una cavidad y unos apoyos distintos.
@@ -997,7 +1033,7 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
         const id=sw.brand+" "+sw.name;
         const band=TRAVEL_HZ.get(id)||(!p.silent&&[0,1110,1740,3220,4930][p.band]);
         if(band&&id!=="Cherry MX Clear")
-          hit(Math.max(0,impact-.0018),band,.0011,p.silent?.005:.018,.35)
+          hit(Math.max(0,impact-.0018),band,.0011,p.silent?.009:.018,.35)
       }else if(sw.brand==="Gazzew"&&sw.name==="Boba U4"){
         // Damped upper stop. U4T retains the harder return of the proxy.
         eq(data,sr,"high",2200,.7,-3.1)
@@ -1015,21 +1051,23 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     if(wide){
       const [,body,gap,,units]=wide;
       // El cuerpo de la keycap ancha se añade al final (wideBody); aquí van el cable y sus apoyos.
-      const dry=!build.stabLube,tick=(dry?(state.stab==="plate"?.075:.06):.014)*(up?.74:1);
+      const dry=!build.stabLube,[contact,wireHz,stabTop]=stabVoice(state),bare=state.stab==="costar";
+      const tick=(dry?(state.stab==="plate"?.075:.06):bare?.026:.014)*contact*(up?.74:1);
       // El estabilizador es siempre el mismo: sus contactos no cambian entre las variantes de la tecla.
       const cable=studioRandom(p.hash+(up?201:0)+zone*389);
       // Los apoyos del cable son contactos metálicos: su brillo depende poco del tamaño.
-      hit(impact+.0004,1740*Math.sqrt(body)*pitch,.003,tick,1.2,cable);
-      hit(impact+gap*(up?.0007:.001),2210*Math.sqrt(body)*pitch,.0036,tick*.77,1.35,cable);
+      hit(impact+.0004,1740*wireHz*Math.sqrt(body)*pitch,.003,tick,1.2,cable);
+      hit(impact+gap*(up?.0007:.001),2210*wireHz*Math.sqrt(body)*pitch,.0036,tick*.77,1.35,cable);
       // Cable sin lubricar: un segundo contacto tras el rebote, mayor cuanto más larga es la tecla.
       // La toma de la tecla grande ya trae el cable de su teclado. Lubricado, ese traqueteo
       // (1,8-4 kHz después del tope) se atenúa unos 12 dB.
       if(!dry&&clip){
         const rattle=bandpass(data,sr,2700,.9),from=Math.round(sr*(impact+.0025));
-        for(let i=from;i<data.length;i++)data[i]-=.75*rattle[i]*Math.min(1,(i-from)/(sr*.0015))
+        for(let i=from;i<data.length;i++)data[i]-=(bare?.45:.75)*rattle[i]*Math.min(1,(i-from)/(sr*.0015))
       }
       if(dry)for(const [at,g,hz] of [[2.4,1.1,2900],[4.1,.7,3350],[5.6,.4,2700]])
-        hit(impact+gap*at*.001*(up?.8:1),hz*pitch,.0022,tick*g*Math.min(1.6,units/2.5),1.5,cable)
+        hit(impact+gap*at*.001*(up?.8:1),hz*wireHz*pitch,bare?.0034:.0022,tick*g*Math.min(1.6,units/2.5),1.5,cable);
+      eq(data,sr,"high",2600,.7,stabTop*(up?.7:1));
       // Una keycap más ancha mueve más aire por debajo de 400 Hz. Un pistón pequeño radia
       // una potencia proporcional al cuadrado de su superficie (+6 dB por cada doble) y la
       // tecla más pesada baja algo más despacio: se toman +4,5 dB por doble de superficie,
@@ -1046,7 +1084,7 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     eq(data,sr,"peak",520,.9,(genuine?0:p.body)+plateBody+(build.lube==="hand"?.8:0));
     // La carcasa del switch (unos 15 mm de plástico) resuena entre 2 y 6 kHz: ahí se nota
     // si la tapa es de PC, nylon o POM, por debajo del brillo general de la placa.
-    eq(data,sr,"high",2000,.7,genuine?0:p.shell);
+    eq(data,sr,"high",2000,.7,(genuine?0:p.shell)+(state.capMat==="ABS"?.4:0));
     // El clic de un clicky se radia por encima de la placa: la construcción lo filtra menos.
     const reach=p.clicky&&!up?.45:1;
     eq(data,sr,"high",3000,.7,(genuine?0:p.tilt)+reach*(plateTop+caseTop*(1-isolation*.5)+foamTop-isolation*2.35+boardTilt)+
@@ -1069,7 +1107,7 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     const hollowGain=Math.pow(10,(hollow*(1+centre*.6))/20);
     const cavity=resonate(data,sr,cavityHz,cavityMs),second=resonate(data,sr,cavityHz*2.27,cavityMs*.55);
     for(let i=0;i<cavity.length;i++)cavity[i]+=.45*second[i];
-    addScaled(data,cavity,caseLevel*foamCavity*hollowGain*.42*(up?.7:1)*(p.silent?.6:1));
+    addScaled(data,cavity,caseLevel*foamCavity*hollowGain*.42*(up?.7:1)*(p.silent?.6:1)*(genuine||wide?1:TAKE_TRIM[p.pack]?.[2]||1));
     eq(data,sr,"peak",cavityHz,.9,caseWall*(1-isolation*.3));
     // Modo de flexión de la placa: corto y amortiguado según el material y las espumas.
     const ring=resonate(data,sr,plateHz*(1+(take%3-1)*.012),(2+7*(1-plateDamp))*(1-isolation*.4));
@@ -1089,7 +1127,15 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     // Los retornos Cherry grabados llevan mucho siseo por encima de 5 kHz.
     if(up&&pbt)eq(data,sr,"high",5000,.7,-4);
     if(wide)wideBody(data,sr,kind,impact,{up,silent:p.silent,random,tune:Math.sqrt(resonance/430),
-      damp:(.62+.38*foamDecay)*(1.12-.24*plateDamp),lift:Math.pow(10,plateBody*.06)*(p.clicky&&!up?.8:1)});
+      damp:(.62+.38*foamDecay)*(1.12-.24*plateDamp),lift:stabVoice(state)[3]*Math.pow(10,plateBody*.06)*(p.clicky&&!up?.8:1)});
+    // Raspberry y Oreo se grabaron en teclados muy concretos: su barra trae mucho grave y sus letras van
+    // más bajas. En otro switch de la misma familia se deshace la mitad de esa diferencia.
+    const trim=!direct&&!genuine&&TAKE_TRIM[p.pack];
+    if(trim){
+      if(wide)eq(data,sr,"low",330,.7,trim[1]);
+      else for(let i=0;i<data.length;i++)data[i]*=trim[0]
+    }
+    if(p.semi)for(let i=0;i<data.length;i++)data[i]*=.5;
     // Cada banco se grabó con su distancia y su ganancia. Acerca (no iguala) las teclas grandes y los
     // retornos a un nivel común, que conserva fuerza, lubricación y tipo de switch a través de «amp».
     if(wide||up||pbt||cherry){
@@ -1126,8 +1172,17 @@ function playKey(state,id,stab,up,delay=0,iso=state.std==="iso"){
     // Imagen estéreo discreta según la columna, como al escuchar el teclado de frente.
     let tail=v;
     if(ctx.createStereoPanner){const pan=ctx.createStereoPanner();pan.pan.value=(place[0]-.5)*.5;v.connect(pan);tail=pan}
+    // Nadie pulsa siempre igual: hasta ±1 dB, y un golpe más fuerte suena también algo más brillante.
+    const force=localRecording(state,up,kind)?0:Math.random()+Math.random()-1,nodes=[v,tail];
+    if(force){
+      const level=ctx.createGain(),shine=ctx.createBiquadFilter();
+      level.gain.value=Math.pow(10,force*(up?.6:1)/20);
+      shine.type="highshelf";shine.frequency.value=2600;shine.gain.value=force*(up?1:1.9);
+      tail.connect(shine);shine.connect(level);tail=level;nodes.push(shine,level)
+    }
+    updateSpace();
     tail.connect(out);voices.add(v);
-    v.onended=()=>{voices.delete(v);v.disconnect();if(tail!==v)tail.disconnect()};
+    v.onended=()=>{voices.delete(v);for(const node of nodes)node.disconnect()};
     v.start(ctx.currentTime+delay)
   }catch{soundUnavailable()}
 }
