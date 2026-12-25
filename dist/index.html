@@ -14,9 +14,9 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <!-- Tipografías incluidas (Geist, Geist Mono y Bricolage Grotesque, licencia SIL OFL 1.1): funcionan sin internet -->
 <link rel="preload" href="assets/geist.c8397d9e0d.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/bricolage-grotesque.b33bd7c319.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/app.abf1c31f91.js" as="script">
+<link rel="preload" href="assets/app.9be7093d8b.js" as="script">
 <style id="fontcss">@font-face{font-family:"Geist";src:url(assets/geist.c8397d9e0d.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}@font-face{font-family:"Bricolage Grotesque";src:url(assets/bricolage-grotesque.b33bd7c319.woff2) format("woff2");font-weight:500 700;font-style:normal;font-display:swap}@font-face{font-family:"Geist Mono";src:url(assets/geist-mono.300ab8ba3f.woff2) format("woff2");font-weight:400 600;font-style:normal;font-display:swap}</style>
-<link rel="stylesheet" href="assets/styles.5144e3a860.css">
+<link rel="stylesheet" href="assets/styles.a7006e775c.css">
 </head>
 <body>
 <!-- iconos: Lucide (ISC, https://lucide.dev) -->
@@ -325,7 +325,7 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <div class="artname" id="artName"></div>
 <div class="row" id="artBgRow" style="margin-top:8px;justify-content:flex-start;gap:10px">
 <input type="color" id="artBg" style="flex:none" aria-label="Color de fondo del artisan">
-<span class="hint" style="margin:0;flex:1">Fondo de resina (cambia también los que ya has puesto)</span>
+<span class="hint" id="artBgTx" style="margin:0;flex:1">Fondo de resina (cambia también los que ya has puesto)</span>
 <button class="btn" id="artBgX" style="flex:none;width:auto" title="Volver al color original" aria-label="Volver al color original"><svg class="ico" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button>
 </div>
 <label class="btn upl" style="margin-top:8px;width:100%">+ Artisan desde una foto tuya<input type="file" id="artFile" accept="image/*" hidden></label>
@@ -431,10 +431,10 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 <div class="wz" id="wz" hidden role="dialog" aria-modal="true" aria-labelledby="wzT">
 <div class="box">
 <button class="x" id="wzX" aria-label="Cerrar">×</button>
-<div id="wzBody" data-pre="assets/sakura.726f3b87ed.webp" data-parts="assets/parts.1a8513c578.webp"></div>
+<div id="wzBody" data-pre="assets/sakura.726f3b87ed.webp" data-parts="assets/parts.1a8513c578.webp" data-arts="assets/artisans.929c86397f.webp"></div>
 </div>
 </div>
-<!-- three.js r147 + OrbitControls + RoomEnvironment + SVGLoader (MIT, https://threejs.org): van como texto y solo se compilan al abrir el 3D -->
+<!-- three.js r147 + OrbitControls + RoomEnvironment (MIT, https://threejs.org): van como texto y solo se compilan al abrir el 3D -->
 <!-- Keyboard sounds from Mechvibes (https://mechvibes.com), Hai Nguyen, CC BY 4.0
 https://creativecommons.org/licenses/by/4.0/ · trimmed, converted to PCM and processed.
 Additional recordings from kbsim (https://github.com/tplai/kbsim), trimmed and encoded as 24 kHz mono.
@@ -538,9 +538,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  -->
 <script type="application/octet-stream" id="strikes" data-src="assets/cherry.430bd28459.bin"></script>
-<script type="text/plain" id="vendor3d" data-src="assets/three.5e6ce83eb1.js"></script>
+<script type="text/plain" id="vendor3d" data-src="assets/three.c941e80925.js"></script>
 <!-- traducción inglesa (src/i18n-en.json): incrustada aquí en el archivo único; en dist/ va aparte y solo se descarga en inglés -->
-<script>if(document.documentElement.dataset.lang==="en")document.write('<script src="assets/en.60b1e4fb43.js"><\/script>')</script>
-<script src="assets/app.abf1c31f91.js"></script>
+<script>if(document.documentElement.dataset.lang==="en")document.write('<script src="assets/en.c1c88e27cd.js"><\/script>')</script>
+<script src="assets/app.9be7093d8b.js"></script>
 </body>
 </html>

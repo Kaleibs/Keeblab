@@ -52,7 +52,8 @@ function setShadowSize(){
 }
 function studioPixelRatio(w,h){
   const high=studioDetail(),dpr=window.devicePixelRatio||1;
-  const ideal=high?Math.max(2,Math.min(LOWMEM?2:2.75,dpr*1.32)):Math.min(1.4,dpr);
+  // El revelado ya limpia los bordes (MSAA y muestras subpíxel): no hace falta dibujar tan grande.
+  const ideal=high&&FILM.on?Math.max(1.5,Math.min(LOWMEM?1.75:2.25,dpr*1.1)):high?Math.max(2,Math.min(LOWMEM?2:2.75,dpr*1.32)):Math.min(1.4,dpr);
   const max=K3.r.capabilities.maxTextureSize;
   return Math.min(ideal,Math.sqrt((high?(LOWMEM?5e6:14e6):2.4e6)/(w*h)),max/w,max/h);
 }
@@ -130,8 +131,8 @@ function finishSurface(mat,amount,led=null,cap=false){
         diffuseColor.rgb*=1.0-0.24*uFinish.x*bounce*bounce;
         if(uFinish.y>0.5){
           float brush=texture2D(uGrain,vec2(vPiece.x*0.042,(vPiece.z+vPiece.y)*1.6)).r-0.5;
-          roughnessFactor=clamp(roughnessFactor+brush*0.135,0.055,1.);
-          grain.g+=brush*0.48;
+          roughnessFactor=clamp(roughnessFactor+brush*0.09,0.055,1.);
+          grain.g+=brush*0.26;
         }
         totalEmissiveRadiance+=uSpill*bounce*bounce*(0.075+0.36*diffuseColor.rgb);
       `)
@@ -150,7 +151,7 @@ function contactShadow(w,d,r=.32,light=false){
   const mat=new THREE.ShaderMaterial({
     transparent:true,depthWrite:false,
     uniforms:{halfSize:{value:new THREE.Vector2(w/2,d/2)},radius:{value:r},
-      uCast:{value:K3.penumbra},uLight:{value:K3.contactLight},leftLED:{value:strip(0)},rightLED:{value:strip(1)}},
+      uReal:{value:0},uCast:{value:K3.penumbra},uLight:{value:K3.contactLight},leftLED:{value:strip(0)},rightLED:{value:strip(1)}},
     vertexShader:`
       varying vec2 ground;
       void main(){
@@ -160,7 +161,7 @@ function contactShadow(w,d,r=.32,light=false){
     fragmentShader:`
       varying vec2 ground;
       uniform vec2 halfSize,uCast,uLight;
-      uniform float radius;
+      uniform float radius,uReal;
       uniform vec3 leftLED,rightLED;
       float distanceToBody(vec2 p){
         vec2 v=abs(p)-halfSize+radius;
@@ -173,12 +174,13 @@ function contactShadow(w,d,r=.32,light=false){
         float spill=exp(-abs(abs(ground.x)-halfSize.x)*2.6)*
           (1.0-smoothstep(halfSize.y*0.45,halfSize.y*0.87,abs(ground.y)));
         vec3 tint=ground.x<0.0?leftLED:rightLED;
-        gl_FragColor=vec4(vec3(0.012,0.009,0.022)+tint*0.42*spill,a*(1.0-smoothstep(1.75,2.55,gap)));
+        gl_FragColor=vec4(vec3(0.012,0.009,0.022)+tint*0.42*spill,mix(a*(1.0-smoothstep(1.75,2.55,gap)),0.62*exp(-gap*9.0)+0.2*min(1.0,spill*dot(tint,vec3(0.6)))*exp(-gap*1.6),uReal));
       }`
   });
   // Extender sólo en el shader impide que la penumbra se cuente al comparar dimensiones.
   const shadow=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);
   shadow.frustumCulled=false;
+  (K3.softShadows??=new Set()).add(mat);mat.addEventListener("dispose",()=>K3.softShadows.delete(mat));
   shadow.rotation.x=-Math.PI/2;shadow.position.y=.003;shadow.renderOrder=-1;
   return shadow;
 }
@@ -262,6 +264,9 @@ function lightSurfaces(group){
       "textureCubeUV( envMap, vec3(klWindow.x*reflectVec.x-klWindow.y*reflectVec.z,reflectVec.y,klWindow.y*reflectVec.x+klWindow.x*reflectVec.z), roughness )")
     .replace("return envMapColor.rgb * envMapIntensity","return envMapColor.rgb * envMapIntensity * klWindow.z");
   function attach(mat){
+    if(FILM.on&&mat?.isMeshBasicMaterial&&!mat.toneMapped&&!mat.userData.lit){
+      mat.userData.lit=1;mat.color.multiplyScalar(mat.userData.led||2.8) // los LED brillan más que el papel blanco: en HDR dan halo
+    }
     if(!mat?.isMeshStandardMaterial||reflectionMaterials.has(mat))return;
     reflectionMaterials.add(mat);
     const previous=mat.onBeforeCompile,key=mat.customProgramCacheKey();

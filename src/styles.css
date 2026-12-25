@@ -72,7 +72,9 @@ details.sub .sb>label.lbl:first-child{margin-top:0}
 .art{position:relative;aspect-ratio:1;border:2px solid transparent;border-radius:10px;padding:3px;background:var(--panel2);cursor:pointer}
 .art svg,.art img{width:100%;height:100%;display:block;border-radius:7px;object-fit:cover}
 .art.wide{grid-column:span 5;aspect-ratio:auto;height:58px}
-.art.wide.mid{grid-column:span 5;height:66px}
+.art .shot{display:grid;place-items:center;width:100%;height:100%;overflow:hidden;border-radius:7px;background:radial-gradient(circle at 34% 18%,rgb(255 255 255/.26),transparent 58%),linear-gradient(transparent 55%,rgb(0 0 0/.26)),var(--b)}
+.art .shot img{border-radius:0;object-fit:contain}
+.art:not(.wide) .shot img{scale:1.08}
 .agroup{grid-column:1/-1;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;margin-top:6px}
 .art[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px var(--sel)}
 .art .x{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;border:0;background:var(--txt);color:var(--bg);font-size:11px;line-height:18px;cursor:pointer;padding:0;display:none}

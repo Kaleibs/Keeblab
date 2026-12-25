@@ -1,6 +1,6 @@
 // Viewer state never enters a shared keyboard link. Keep a single reversible
 // viewpoint for inspecting the same part across colour and material changes.
-const optics={fov:26,speed:14,bookmark:null};
+const optics={fov:26,speed:14,blur:0,bookmark:null};
 function stopOrbit(){
   if(K3.auto)$("#autoRot").click();
   K3.autoFrame=false;K3.anim=null;$("#hint3d").style.opacity="0"
@@ -55,6 +55,7 @@ function initOptics(panel,toggle,t){
   }
   slider("fov",t("Campo de visión","Field of view"),15,56,"°",setLens);
   slider("speed",t("Velocidad de giro","Orbit speed"),2,40,"",v=>{if(K3.ctl)K3.ctl.autoRotateSpeed=v/10});
+  slider("blur",t("Desenfoque del fondo","Background blur"),0,100,"%",()=>{K3.dirty=true});
   const focusLabel=document.createElement("strong");focusLabel.textContent=t("Enfocar","Focus");controls.append(focusLabel);
   for(const [name,ids] of [["WASD","w a s d"],[t("Flechas","Arrows"),"left up down right"],
     [t("Espacio","Space"),"space"],["Enter","enter"],[t("Retroceso","Backspace"),"bksp"],["Esc","esc"]]){
@@ -74,7 +75,7 @@ function initOptics(panel,toggle,t){
   save.id="saveView";recall.id="recallView";recall.disabled=true;
   const reset=button(t("Restablecer cámara","Reset camera"),()=>{
     if(!K3.ok)return;
-    stopOrbit();setLens(26);optics.speed=14;K3.ctl.autoRotateSpeed=1.4;
+    stopOrbit();setLens(26);optics.speed=14;optics.blur=0;K3.ctl.autoRotateSpeed=1.4;
     sliders.forEach(s=>s());camTo("iso");toggle(false)
   });
   reset.classList.add("resetLens");controls.append(save,recall,reset);

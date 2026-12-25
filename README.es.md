@@ -4,7 +4,7 @@
 
 Diseña tu teclado mecánico en 2D, comprueba cómo queda en 3D y compara dos configuraciones antes de comprar las piezas. Puedes empezar por el asistente de presupuesto, elegir un teclado de serie o montar uno desde cero.
 
-**156 teclados de serie · 443 configuraciones · 70 kits · 229 switches · 32 diseños de artisan**
+**156 teclados de serie · 443 configuraciones · 70 kits · 229 switches · 74 diseños de artisan**
 
 ## Novedades del 21 de diciembre de 2026
 
@@ -19,8 +19,8 @@ Las carcasas de 97 modelos usan medidas de referencia. Otros 10 conservan ajuste
 | Yunzii AL71 Silver | Weikav EG75 White / Orange |
 |---|---|
 | ![AL71](docs/al71-pass2.jpg) | ![EG75](docs/eg75-pass2.jpg) |
-| Pudding con RGB · [ver sin luz](docs/off-pass2.jpg) | Artisan de resina y esmalte |
-| ![Pudding](docs/pudding-pass2.jpg) | ![Luna, Sakura y Gatito](docs/art-pass2.jpg) |
+| Pudding con RGB · [ver sin luz](docs/off-pass2.jpg) | Artisans en resina, pintados a mano e impresos en 3D |
+| ![Pudding](docs/pudding-pass2.jpg) | ![Artisans](docs/artisans.jpg) |
 
 Escucha [seis switches en el mismo montaje](vendor/audio/Studio-ASA.wav) o [compara la muestra Cherry PBT con la simulación](vendor/audio/Cherry-PBT-AB.wav). En cada grupo suenan primero la pulsación y el retorno del banco y luego los del simulador. Los niveles están igualados para comparar el timbre.
 
@@ -102,8 +102,8 @@ La interfaz funciona en móvil y escritorio. Usa **ES / EN** o añade `?lang=es`
 - **Degradado y estampado** a mano: 2 o 3 colores en horizontal, vertical, diagonal o desde el centro, y 10 estampados (telaraña, mármol, glitch, circuito, estrellas, olas, sakura, camuflaje, rejilla, rayas) con su color e intensidad. Material de keycap PBT, ABS, **pudding** o **gelatina**, y perfil **MOA**.
 - Packs de keycaps: 25 estilo GMK (Night Sakura con sus dibujos impresos: Fuji en Retroceso y rama de sakura en Intro, Olivia, Botanical, Laser, 8008, 9009, Bento, Samurai, Dracula…, colores aproximados), los básicos y **Mis packs** (los tuyos, guardados en el navegador).
 - **Pack desde foto**: subes o pegas (Ctrl+V) la foto de un set (AliExpress, Amazon…), haces clic en los colores y se guarda como pack.
-- **Artisans**: 21 diseños de 1u (ángel, demonio, hada y dragón con alas, corazón, corazones, calavera gótica, murciélago, luna, cruz, rosa, gatito, slime, fantasmita, estrella, seta, sakura, rayo, patita) que se ponen en la tecla que quieras con el pincel, y 11 largos para barra espaciadora, shifts, Enter o Retroceso (alas de ángel, alas de dragón, katana, rama de sakura, ola japonesa, luna y montañas, ciudad neón, bambú y koi). En 3D salen esculpidos en resina: cada pieza apoya en la tecla (nada flota), siguen la inclinación de la fila y el dish, los trazos (bigotes, nervios de las alas, bocas) son cordones en relieve, los brillos van barnizados encima, los huecos (ojos de la calavera) van pintados, y los artisans largos se giran solos en teclas verticales (Enter ISO, + del numérico). También puedes subir la foto de un artisan tuyo (esa se queda en tu navegador, no viaja en el enlace).
-- **Artisans de resina** (como los de AliExpress): la keycap entera es de resina transparente y el diseño va encapsulado dentro, a media altura, esculpido en relieve redondeado (no recortes planos), sobre nubes de resina de color con purpurina. El **color de la resina** se elige por artisan (p. ej. la katana en amarillo, verde o rojo) y se aplica también a los que ya has puesto. Las fotos tuyas siguen saliendo impresas encima.
+- **Artisans** (74): 35 **figuritas impresas en 3D** con sus capas a la vista (patito, capibara, dragón y pulpo articulados, ajolote, barquito de calibración, moái, D20, bol de ramen, máquina recreativa, cofre trampa, árbol de Navidad…), 19 pintadas a mano que van encima de la keycap (calavera, gatito, slime, rosa, demonio, dragón…), 7 en resina transparente y 9 escenas largas en resina para barra espaciadora, shifts, Enter o Retroceso (katana, rama de sakura, ola japonesa, ciudad neón, koi…), además de 4 dibujos impresos en la propia tecla. Se ponen con el pincel y los largos se giran solos en teclas verticales. También puedes subir la foto de un artisan tuyo (esa se queda en tu navegador, no viaja en el enlace).
+- **Cómo están hechos**: cada figura es un volumen modelado, no un dibujo con relieve. En calidad Estudio la resina refracta lo que lleva dentro, el fondo toma el color que elijas y el LED de debajo lo tiñe. El 2D, el panel y el PNG usan fotos de esas mismas figuras.
 - **Switches y stabs fieles**: carcasa MX de 14 mm con chaflán, ranura del stem, ventana del LED, pestañas laterales y stem + cruz a la altura real; en carcasas transparentes se ve el muelle. Stabs tipo Cherry con su carcasa, slider con cruz a la altura del stem, alambre doblado en U y hueco en la placa (los de placa llevan pestañas).
 - **Pincel de keycaps sueltas**: pinta teclas concretas con su color o leyenda propia, en 2D o en 3D. Se guardan en el pack y viajan en el enlace.
 - **Perfiles con medidas reales** por fila (Cherry, OEM, SA, MT3, KAT, XDA, DSA; OSA, KSA y MDA aproximados): altura, inclinación y dish cilíndrico o esférico, con vista lateral en el panel.
@@ -171,6 +171,11 @@ src/controls3d.js  esas mismas piezas en 3D
 src/mechanics.js   switches, estabilizadores y cámara de detalle
 src/studio.js      materiales, iluminación y controles del visor
 src/viewer.js      cámara, zoom e iluminación
+src/render3d.js    revelado HDR, resplandor de los LED y afinado progresivo
+src/sculptor.js    convierte volúmenes en mallas (corre en hilos aparte)
+src/sculpt3d.js    materiales de los artisans y montaje de la tecla
+src/artisans3d.js  las figuras de los artisans
+src/artisans.js    catálogo de artisans y su dibujo en 2D
 src/chassis.js     conectores, patas y contrapesos
 src/*.webp         capturas del visor para el asistente
 src/bases.js       perfiles y detalles de las bases de serie
@@ -180,7 +185,7 @@ src/parts-2026.js  switches, colores de carcasa y estabilizadores de 2026
 src/app.js         lógica principal (datos, 2D, 3D, asistente, probador…)
 src/i18n.js        selector de idioma y traducción al inglés de la interfaz
 src/i18n-en.json   diccionario español → inglés (admite plantillas con {})
-vendor/            three.js r147 y sus extras OrbitControls, RoomEnvironment y SVGLoader (MIT)
+vendor/            three.js r147 y sus extras OrbitControls y RoomEnvironment (MIT)
 vendor/audio/      banco de muestras y licencia MIT
 vendor/fonts/      tipografías Geist, Geist Mono y Bricolage Grotesque recortadas a latín (OFL, ver README.txt)
 build.mjs          minifica con esbuild y genera las dos versiones
