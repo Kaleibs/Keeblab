@@ -1,7 +1,7 @@
 // Coordenadas del frontal de cada pieza: +Z apunta al observador.
 // El puerto usa la misma unidad de 19,05 mm que los interruptores.
 function buildRear(G,{cw,cd,pad,hF,backH,bvs,cmat,fmats}){
-  const L=st.look,high=studioDetail();
+  const L=st.look,high=studioDetail(),mag=maggerCase(st);
   const metal=(color,roughness=.24,metalness=.88)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
   const rubber=metal(0x28282d,.83,0),black=metal(0x0b0b10,.64,0);
   const nickel=metal(0xcfd2da),steel=metal(0x797e89,.32),resin=metal(0x32353e,.32,.05);
@@ -31,7 +31,8 @@ function buildRear(G,{cw,cd,pad,hF,backH,bvs,cmat,fmats}){
   }
   else{
     usb.rotation.y=Math.PI;
-    usb.position.set(L.u==="center"?0:(L.u==="right"?1:-1)*(cw/2-pad-1.4),backH*(bodyOf().fx?.includes("backpiece")?.74:.55),-cd/2-bvs)
+    const inset=mag?MAGGER.usbX/19.05-bvs:pad+1.4;
+    usb.position.set(L.u==="center"?0:(L.u==="right"?1:-1)*(cw/2-inset),mag?backH-.43:backH*(bodyOf().fx?.includes("backpiece")?.74:.55),-cd/2-bvs)
   }
   // Cerco fresado, blindaje hueco y lengüeta de doble cara.
   // Recorte local en la pared. No afecta al material compartido de la placa.
@@ -77,7 +78,8 @@ function buildRear(G,{cw,cd,pad,hF,backH,bvs,cmat,fmats}){
   if(model?.design==="mode"&&!L.c2){shell.color.set(0xbe7755);shell.metalness=.87;shell.roughness=.32}
   if(!shell.map)finishSurface(shell,.58);
   const baseR=bvs===.025?.16:bvs===.09||bodyOf().top?.5:.31;
-  slab(bottom,shell,0,0,-.026,cw+2*bvs-.107,cd+2*bvs-.107,baseR,.028,.008);
+  const recess=mag?.39:.107;
+  slab(bottom,shell,0,0,-.026,cw+2*bvs-recess,cd+2*bvs-recess,mag?.064:baseR,.028,.008);
   const screw=new THREE.CylinderGeometry(.067,.07,.009,high?32:12).rotateX(Math.PI/2);
   const socket=new THREE.CircleGeometry(.032,6);
   if(model){

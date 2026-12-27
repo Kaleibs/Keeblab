@@ -22,7 +22,18 @@ with sync_playwright() as pw:
         if(keyCount(keys)!==count||st.look.u!==usb||st.plat!==plat||st.look.t)throw Error(m);
       }
       if(!artById(st.keyOv.space.art)||st.keyOv.w.cap!=="#a43e27")throw Error("Magger graphics");
-      const buttons=document.querySelectorAll("#presetHint button");
+      const i=PRESETS.findIndex(p=>p[1]==="Magger60 HE");
+      const variants=PRESETS[i][2].vars;
+      if(variants.length!==6||new Set(variants.map(v=>v.caseColor)).size!==6)throw Error("Magger finishes");
+      for(const [j,v] of variants.entries()){
+        const s=presetState(i,j,DEFAULT),saved=decodeState(encodeState(s)),g=caseGeom(saved);
+        if(saved.caseColor!==v.caseColor||saved.material!==v.material||Math.abs(g.w-291)>.01||
+           Math.abs(g.d-110)>.01||Math.abs(g.hf-17.5)>.01||g.ang!==7)throw Error(v.n);
+      }
+      document.querySelector("#secCaps").open=true;
+      renderThemes();
+      if(document.querySelector("#presetHint button"))throw Error("pack inside preset");
+      const buttons=document.querySelectorAll("#secCaps #themes .love-card");
       if(buttons.length!==2)throw Error("missing R1/R3");
       for(const button of buttons){
         button.click();
@@ -40,6 +51,9 @@ with sync_playwright() as pw:
     }""")
     page.wait_for_function("K3.ok&&K3.group",timeout=60000)
     print(page.evaluate("""()=>{
+      let feet=0;K3.group.traverse(o=>{if(o.name==="magger-foot")feet++});
+      if(!K3.group.getObjectByName("magger-shell")||!K3.group.getObjectByName("magger-weight")||
+        feet!==4)throw Error("Magger body");
       for(const id of ["love_space","love_r1_space","love_bksp","love_enter","love_isoenter","nv_love_r3_broken_black"]){
         const a=artById(id),iso=id==="love_isoenter";
         const t=legendTexture({id:"enter",x:0,y:0,iso,w:2,h:1},a.base,"#ffffff",

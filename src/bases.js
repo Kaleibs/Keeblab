@@ -268,7 +268,13 @@ function buildModelBase(model,{bottom,shell,cw,cd,slab,add,high,metal,rubber,bla
       add(g,pin,resin,0,.35,.038)
     }
   }
-  if(d==="maze"){
+  if(d==="magger"){
+    for(const q of [-1,1])for(const side of [-1,1]){
+      const x=q*cw*.437,y=side*cd*.408;
+      slab(bottom,black,x,y,.007,1.14,.195,.093,.017,.004);
+      slab(bottom,rubber,x,y,.021,1.07,.145,.07,.042,.007).name="magger-foot"
+    }
+  }else if(d==="maze"){
     for(const q of [-1,1]){
       disk(pad,q*(cw/2-.63),cd/2-.53,.015,.34,.055);
       slab(bottom,pad,q*(cw/2-1.08),-cd/2+.6,.016,1.52,.62,.22,.06,.012)
@@ -284,11 +290,11 @@ function buildModelBase(model,{bottom,shell,cw,cd,slab,add,high,metal,rubber,bla
     const round=feet==="round";
     for(const q of [-1,1]){
       const x=q*(cw/2-(round?.615:1.02));
-      foot(x,cd/2-(d==="magger"?.54:.45),round);
+      foot(x,cd/2-.45,round);
       if(["flip","double","retro","sideways"].includes(feet)){
         hinge(x,-cd/2+.83,q);
         if(feet==="double")foot(x-q*1.41,-cd/2+.423)
-      }else foot(x,-cd/2+(d==="magger"?.75:.45),round)
+      }else foot(x,-cd/2+.45,round)
     }
     if(feet==="six")for(const q of [-1,1])foot(0,q*(cd/2-.45));
     if(feet==="retro"||feet==="five")foot(0,cd/2-.45)
@@ -420,17 +426,33 @@ function buildModelBase(model,{bottom,shell,cw,cd,slab,add,high,metal,rubber,bla
       });break;
     case "magger":{
       // Clipped corner of the brushed insert. All dimensions in key pitches.
-      const w=cw*.79,h=cd*.32,y=cd*.085;
+      const w=cw*.79,h=cd*.326,y=cd*.076;
+      const dark=["#948f89","#cdced0","#f6b619"].includes(st.caseColor.toLowerCase());
+      const insert=metal(dark?0x47474a:0xc2c3c6,.4);
+      if(high)finishSurface(insert,.42);
       const shape=new THREE.Shape();
-      shape.moveTo(-w/2,-h/2);shape.lineTo(w/2-.86,-h/2);
-      shape.lineTo(w/2,-h/2+.86);shape.lineTo(w/2,h/2);shape.lineTo(-w/2,h/2);shape.closePath();
-      add(bottom,new THREE.ExtrudeGeometry(shape,{depth:.014,bevelThickness:.006,bevelSize:.014,bevelSegments:3}),silver,0,y,.014);
-      engraving("MAGGER",w*.44,.77,-w*.255,y,"#ccccce");
-      piece(resin,w*.26,y,w*.305,.32,.045,.036);
-      mark(w*.26,y,w*.3,.26,(c,t)=>t("HALL EFFECT  /  LUMINKEY",.135,"#eeeeef"),.057);
-      for(const q of [-1,1])for(const x of [-.48,-.16,.16,.48]){
-        disk(black,x*cw,q*(cd/2-.19),.012,.094,.014);
-        if(high)add(bottom,screw,steel,x*cw,q*(cd/2-.19),.026)
+      shape.moveTo(-w/2,-h/2);shape.lineTo(w/2-.83,-h/2);
+      shape.lineTo(w/2,-h/2+.83);shape.lineTo(w/2,h/2);shape.lineTo(-w/2,h/2);shape.closePath();
+      add(bottom,new THREE.ExtrudeGeometry(shape,{depth:.014,bevelThickness:.006,bevelSize:.014,bevelSegments:3}),insert,0,y,.014).name="magger-weight";
+      mark(-w*.229,y,w*.47,.88,(c,t)=>{
+        const stroke=dark?"#38383a":"#a2a3a6";
+        t("MAGGER",.79,stroke,0,.012,"italic 800");
+        t("MAGGER",.79,dark?"#555456":"#dbdcde",0,-.011,"italic 800");
+        t("MAGGER",.79,dark?"#47474a":"#c2c3c6",0,0,"italic 800")
+      });
+      const badge=metal(dark?0x992e24:0x333438,.4,.4);
+      piece(badge,w*.26,y,w*.305,.465,.079,.036);
+      mark(w*.26,y,w*.3,.43,(c,t)=>{
+        t(dark?"My equipment    0722":"LUMINKEY  HE  GAMING  KEYBOARD",dark?.255:.141,"#efeeeb",0,.01,"italic 700")
+      },.068);
+      engraving("LUMINKEY",1.3,.14,0,-cd/2+.295,ink);
+      for(const q of [-1,1])for(const x of [-.478,-.16,.16,.478]){
+        const py=q*(cd/2-.284);
+        disk(black,x*cw,py,.012,.084,.014);
+        if(high){
+          add(bottom,screw,steel,x*cw,py,.026);
+          add(bottom,socket,black,x*cw,py,.032).rotation.z=q*x*3
+        }
       }
       break
     }

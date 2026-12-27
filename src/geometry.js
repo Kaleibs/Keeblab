@@ -418,11 +418,11 @@ function rrRing(cx,cz,w,d,r,NC){r=Math.max(.008,Math.min(r,w/2-.001,d/2-.001));c
 function sweepShell(o){const NC=o.NC||10,pos=[],uv=[],col=[],byM=new Map(),rings=[];
   const ringOf=p=>p.k==="h"?rrRing((o.hole.x0+o.hole.x1)/2,(o.hole.z0+o.hole.z1)/2,o.hole.x1-o.hole.x0+2*p.d,o.hole.z1-o.hole.z0+2*p.d,o.hole.r+p.d,NC)
                              :rrRing(0,0,o.W0-2*p.d,o.D0-2*p.d,o.R-p.d,NC);
-  const addRing=(pts,y,top,ao)=>{const base=pos.length/3;let s=0;pts.forEach((q,i)=>{if(i)s+=Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]);pos.push(q[0],y,q[1]);uv.push(top?q[0]:s,top?q[1]:y);col.push(ao,ao,ao)});return base};
+  const addRing=(pts,y,top,ao,lift)=>{const base=pos.length/3;let s=0;pts.forEach((q,i)=>{if(i)s+=Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]);pos.push(q[0],y+(lift?lift(q[1]):0),q[1]);uv.push(top?q[0]:s,top?q[1]:y);col.push(ao,ao,ao)});return base};
   const n=4*(NC+1);let prev=null;
   o.prof.forEach((p,j)=>{const pts=ringOf(p),flat=j>0&&Math.abs(p.y-o.prof[j-1].y)<1e-6&&p.k!==o.prof[j-1].k;
     // anillo "de entrada" (cierra el tramo anterior) y "de salida" (abre el siguiente): si el punto es suave se comparten y la normal se promedia
-    const ao=p.ao==null?1:p.ao,inR=addRing(pts,p.y,flat,ao),outR=p.s?inR:addRing(pts,p.y,!!(o.prof[j+1]&&Math.abs(o.prof[j+1].y-p.y)<1e-6&&o.prof[j+1].k!==p.k),ao);
+    const ao=p.ao==null?1:p.ao,inR=addRing(pts,p.y,flat,ao,p.lift),outR=p.s?inR:addRing(pts,p.y,!!(o.prof[j+1]&&Math.abs(o.prof[j+1].y-p.y)<1e-6&&o.prof[j+1].k!==p.k),ao,p.lift);
     if(prev!==null){const idx=byM.get(p.m)||[];byM.set(p.m,idx);
       for(let i=0;i<n;i++){const i2=(i+1)%n,a=prev+i,b=prev+i2,c=inR+i,d=inR+i2;idx.push(a,c,b,b,c,d)}}
     rings.push(inR);prev=outR});
@@ -431,6 +431,26 @@ function sweepShell(o){const NC=o.NC||10,pos=[],uv=[],col=[],byM=new Map(),rings
 // cizalla de la inclinación: por encima de yT (la parte superior) todo se inclina igual que la placa; por debajo, en proporción
 function shearDeck(g,yT,zF,tanA){const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);if(y<=0)continue;p.setY(i,y+Math.min(1,y/yT)*(zF-p.getZ(i))*tanA)}p.needsUpdate=true;g.computeVertexNormals()}
 // perfil lateral según el diseño: alturas en unidades de tecla (1 u = 19,05 mm)
+// Constant-thickness upper shell, fine separation line, recessed lower
+// wedge. The plate sits above the wedge throughout the seven-degree slope.
+function maggerShell(hF,bevel,well,zF,slope){
+  const top=hF+bevel,lip=MAGGER.lip/19.05;
+  const P=[
+    {d:.198,y:0,m:0,ao:.48},{d:.17,y:.025,m:0,ao:.72},
+    {d:.17,y:.055,m:0,ao:.68},{d:.036,y:.055,m:3,ao:.75},
+    {d:.006,y:.083,m:0,ao:.85},{d:.006,y:hF*.475,m:0},
+    {d:.018,y:hF*.49,m:3},{d:0,y:hF*.501,m:3},
+    {d:0,y:top-bevel,m:0},{d:bevel,y:top,m:2},
+    {k:"h",d:lip,y:top,m:0},{k:"h",d:0,y:top-lip,m:2},
+    {k:"h",d:0,y:hF-well-.004,m:4,ao:.36}
+  ];
+  // Front is nearly flush. The tapered ledge opens toward the back.
+  for(let i=2;i<P.length;i++){
+    const ring=P[i];
+    ring.lift=z=>i<5?Math.max(0,(zF-z)*slope-.204):(zF-z)*slope
+  }
+  return P
+}
 function caseProfile(edge,B,hF,bvt,well,fl){const P=[],top=hF+bvt,o=(d,y,m,s,ao)=>P.push({k:"o",d,y,m,s:!!s,ao});
   const split=B.seam?Math.min(top-.2,Math.max(.18,(B.split||.42)*hF)):0,mb=B.seam?1:0;
   o(.05,0,mb,false,.45);o(0,.05,mb,false,.72);{const ya=Math.min(.22,B.seam?split-.12:top-.32);if(ya>.08)o(0,ya,mb,false,.95)} // canto inferior achaflanado (más oscuro donde toca la mesa)
@@ -565,30 +585,40 @@ function assembleModel(){
   const G0=new THREE.Group();K3.group=G0;K3.scene.add(G0);K3.legUsed=new Set();K3.swInst=[];K3.stabG=[];K3.press&&K3.press.clear();
   const G=new THREE.Group();G.position.y=.07;G0.add(G);
   const {keys,W,H}=buildLayout(st.size,st.std==="iso");
-  setBoard(keys,W,H);const LK=st.look||DEFAULT.look,fl=st.floating,{pad,padT,padB}=boardMargins(st,W,H),cw=W+2*pad,cd=H+padT+padB,hF=LK.f?Math.max(.6,Math.min(1.6,LK.f/19.05)):(fl?.7:.9),tanA=Math.tan((LK.a||6)*Math.PI/180),zF=cd/2,well=fl?.03:.36;
+  setBoard(keys,W,H);const LK=st.look||DEFAULT.look,fl=st.floating,mag=maggerCase(st),{pad,padT,padB}=boardMargins(st,W,H),cw=W+2*pad,cd=H+padT+padB,hF=mag?((LK.f||MAGGER.front)-MAGGER.bevel)/19.05:LK.f?Math.max(.6,Math.min(1.6,LK.f/19.05)):(fl?.7:.9),tanA=Math.tan((LK.a||6)*Math.PI/180),zF=cd/2,well=fl?.03:.36;
   const first=K3.size===undefined;K3.size=cw;
   {const sc=K3.sun.shadow.camera,m=Math.hypot(cw,cd)/2+1.1;Object.assign(sc,{left:-m,right:m,top:m,bottom:-m});sc.updateProjectionMatrix()}
   G0.add(contactShadow(cw+.12,cd+.12,.32,st.sideLight&&st.rgb));
   const cmat=caseMaterial();
   // marco con hueco para las teclas
   const edge=LK.e==="auto"?(["alu","brass","ecoat"].includes(st.material)?"chamfer":"round"):LK.e;
-  const bvt=edge==="round"?.1:edge==="sharp"?.025:.07,bvs=edge==="round"?.09:edge==="sharp"?.025:.07,B=bodyOf();
-  const {P:prof,split}=caseProfile(edge,B,hF,bvt,well,fl);
+  const bvt=mag?MAGGER.bevel/19.05:edge==="round"?.1:edge==="sharp"?.025:.07,bvs=mag?bvt:edge==="round"?.09:edge==="sharp"?.025:.07,B=bodyOf();
+  const {P:prof,split}=mag?{P:maggerShell(hF,bvt,well,zF,tanA),split:hF*.49}:caseProfile(edge,B,hF,bvt,well,fl);
   const cut=openingGap(st);
-  const fg=sweepShell({W0:cw+2*bvs,D0:cd+2*bvs,R:(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,NC:12,prof,
-    hole:{x0:-cw/2+pad-cut,x1:-cw/2+pad+W+cut,z0:-cd/2+padT-cut,z1:-cd/2+padT+H+cut,r:.12}});
-  shearDeck(fg,Math.max(.02,hF-well-.004),zF,tanA);
+  const fg=sweepShell({W0:cw+2*bvs,D0:cd+2*bvs,R:mag?MAGGER.r/19.05:(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,NC:mag&&studioDetail()?24:12,prof,
+    hole:{x0:-cw/2+pad-cut,x1:-cw/2+pad+W+cut,z0:-cd/2+padT-cut,z1:-cd/2+padT+H+cut,r:mag?.06:.12}});
+  if(mag)fg.computeVertexNormals();else shearDeck(fg,Math.max(.02,hF-well-.004),zF,tanA);
   const cmV=cmat.clone();cmV.vertexColors=true;const fmats=[cmV,bottomMat(B,cmV),polishMat(st.caseColor),seamMat(B),cmV];fmats.forEach(m=>m.vertexColors=true);
   if(["alu","ecoat","abs","brass"].includes(st.material)){
     const grain=st.material==="alu"?.8:st.material==="brass"?.24:.56;
     for(const mat of new Set(fmats.slice(0,2)))finishSurface(mat,grain);
   }
-  const frame=new THREE.Mesh(fg,fmats);frame.castShadow=true;frame.receiveShadow=true;G.add(frame);
+  if(mag){
+    fmats[2].roughness=.235;
+    fmats[2].metalness=st.material==="ecoat"?.25:.84;
+    fmats[2].color.set(mixHex(st.caseColor,"#ffffff",st.material==="ecoat"?.09:.21));
+    fmats[3].color.set(shade(st.caseColor,-.46));
+  }
+  const frame=new THREE.Mesh(fg,fmats);if(mag)frame.name="magger-shell";frame.castShadow=true;frame.receiveShadow=true;G.add(frame);
   // fondo + placa
   const sw=st.view==="switches";
   const plateCol=sw||MATERIALS[st.material].translucent?"#7d838b":shade(st.caseColor,-.45);
-  const pg=new THREE.ExtrudeGeometry(rrShape(cw-.2,cd-.2,.25),{depth:hF-well,bevelEnabled:false});
-  pg.rotateX(-Math.PI/2);wedge(pg,hF-well,zF,tanA);
+  const plateDepth=mag?.08:hF-well;
+  const pg=new THREE.ExtrudeGeometry(rrShape(mag?W+.09:cw-.2,cd-.2,mag?.07:.25),{depth:plateDepth,bevelEnabled:false});
+  pg.rotateX(-Math.PI/2);
+  if(mag){
+    pg.translate(0,hF-well-plateDepth,0);shearDeck(pg,hF-well-plateDepth,zF,tanA);
+  }else wedge(pg,hF-well,zF,tanA);
   const trans=!!MATERIALS[st.material].translucent;
   if(!trans){const aoT=plateAO(keys,W,H,cw,cd,pad,padT,plateCol);
     const plate=new THREE.Mesh(pg,[new THREE.MeshStandardMaterial({map:aoT,metalness:sw?.35:.3,roughness:sw?.55:.6,envMapIntensity:.35}),cmat]);
@@ -601,6 +631,17 @@ function assembleModel(){
   // cubierta inclinada donde van las teclas
   const deck=new THREE.Group();const a=Math.atan(tanA);
   deck.position.set(0,hF,zF);deck.rotation.x=a;G.add(deck);
+  if(mag){
+    const tag=document.createElement("canvas");tag.width=384;tag.height=84;
+    const ctx=tag.getContext("2d");ctx.font="600 64px sans-serif";
+    ctx.fillStyle=lum(st.caseColor)>.4?"#38373a":"#eeeeef";ctx.fillText("Magger",6,62);
+    const map=new THREE.CanvasTexture(tag);map.encoding=THREE.sRGBEncoding;map.anisotropy=8;
+    const label=new THREE.Mesh(new THREE.PlaneGeometry(1.02,.224),new THREE.MeshStandardMaterial({
+      map,transparent:true,opacity:.58,roughness:.48,metalness:.28,depthWrite:false
+    }));
+    label.rotation.x=-Math.PI/2;label.name="magger-etch";
+    label.position.set(-cw/2+pad+.57,bvt+.006,(-cd+padT*.47)/Math.cos(a));deck.add(label)
+  }
   if(isQL75(st))typewriterRest(deck,cw,cd,padT,a,cmat);
   const ys=capRows(keys);
   // An offset arrow cluster is not an extra sculpted keycap row.

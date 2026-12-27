@@ -179,3 +179,5 @@ maggerGraphic("mag_enter","#211f22",280,[
   ["M24 72L41 27H55L61 49L82 27H94L77 72H62L73 46L55 65L49 46L38 72ZM90 72L108 27H121L103 72Z","#fffaf8"],
   ["M138 36V55M150 36V55M138 45H150M171 36H159V55H171M159 45H168M181 36V55H191M201 36V55H211M140 66H246","#fafaf8"]
 ]);
+maggerGraphic("mag_enter_amber","#211f22",280,ART_BY_ID.get("mag_enter").L.map(([d,c])=>[d,c==="#b6422c"?"#cf7829":c]));
+maggerGraphic("mag_enter_black","#211f22",280,ART_BY_ID.get("mag_enter").L.slice(1));

@@ -571,8 +571,8 @@ function addCommunityBoards(){
     ["esc tab caps lshift lctrl lwin lalt q a z 1","#1d1c1e","#fafafa"],
     ["2 s x 3 e d c","#272629","#f6f5f4"],["4 r f v 5 t g b","#333235","#ffffff"],
     ["6 y h n 7 u j m","#444246","#ffffff"],["8 i k comma 9 o l period ralt","#666466","#ffffff"],
-    ["0 p semicolon slash fn","#999697","#fefefe"],["minus lbracket quote menu","#c9c7c7","#262527"],
-    ["equal bksp rbracket backslash rctrl","#ebe9e8","#272427"],["w","#a43e27","#ffffff"]])
+    ["0 p semicolon slash fn","#959293","#fefefe"],["minus menu","#d3d1d1","#262527"],["lbracket quote","#b6b4b6","#ffffff"],
+    ["equal bksp rbracket backslash rctrl","#eeeceb","#272427"],["w","#a43e27","#ffffff"]])
       Object.assign(fade,tint(cap,leg,ids));
   const signature={
     esc:{cap:"#1d1c1e",leg:"#fafafa",art:"mag_escape",stock:1},
@@ -580,13 +580,31 @@ function addCommunityBoards(){
     enter:{cap:"#211f22",leg:"#fafafa",art:"mag_enter",stock:1},
     rshift:{cap:"#1e1d20",leg:"#fafafa"},bksp:{cap:"#ebe9e8",leg:"#272427",txt:"← Backspace",stock:1}
   };
+  // Same ANSI kit as the reference photo. Finish names match the six
+  // choices in the manufacturer's picker, including the two coated cases.
+  const maggerPalette=[
+    ["Dead Space Grey","#948f89"],["Moonlight Silver","#cdced0"],
+    ["Ano-Black","#242528"],["Ano-Gold","#d3c4a8"],
+    ["E-Cold White","#f0f0ef","ecoat"],["E-Yellow","#f6b619","ecoat"]
+  ].map(([finish,c,material="alu"])=>{
+    const caps={...fade,...signature};
+    if(material==="ecoat"){
+      caps.w={cap:finish==="E-Yellow"?"#ad4e18":"#b46627",leg:"#ffffff"};
+      caps.enter={...caps.enter,art:"mag_enter_amber"}
+    }
+    if(finish==="Ano-Black"){
+      caps.w={cap:"#373339",leg:"#ffffff"};
+      caps.enter={...caps.enter,art:"mag_enter_black"}
+    }
+    return [finish,c,graphite,caps,{material}]
+  });
   board("Luminkey","Magger60 HE",{keys:61,size:"60",price:80.95,material:"alu",...PRINT,
-    look:{e:"chamfer",u:"left",a:7},stab:"plate",rgb:true,rgbMode:"solid",rgbColor:"#ffffff",
+    look:{e:"chamfer",u:"left",a:7,f:17.5},stab:"plate",rgb:true,rgbMode:"solid",rgbColor:"#ffffff",
     info:t("Oferta Dead Space Grey, sin envío ni impuestos de importación. Aluminio 6063, FR4 de 1,5 mm, RGB, Rapid Trigger y 8 kHz. Gráficos aproximados.",
       "Dead Space Grey offer, excluding shipping and import charges. 6063 aluminium, 1.5 mm FR4, RGB, Rapid Trigger and 8 kHz. Approximate artwork.")},
-    [["Dead Space Grey","#a7a29c",graphite,{...fade,...signature}]],
+    maggerPalette,
     [sw("Luminkey","Magger","HE",36,3.5,null,"#dedcdb")],"magger strip",["fr4","gasket",3,1],
-    {g:1000,hs:"he",poll:8000,mount:"gasket",soft:"Luminkey Web Drive",src:["https://www.luminkey.com/products/magger60-he-magnetic-gaming-keyboard"]});
+    {w:291,d:110,g:1000,hs:"he",poll:8000,mount:"gasket",soft:"Luminkey Web Drive",src:["https://www.luminkey.com/products/magger60-he-magnetic-gaming-keyboard","https://www.luminkey.com/cdn/shop/files/magger60_3_fa532d69-85ca-4964-8e66-9d2fb4353c4a.jpg?v=1766393018"]});
   const green="#58d9ad",white="#f4f3ef",ink="#1b1b20";
   board("Razer","Reclusa X Mini 65%",{keys:69,size:"65",price:69.99,capMat:"ABS",ks:"razer",
     look:{e:"sharp",u:"left"},info:t("ISO español · ABS de doble inyección, dos capas de silicona. Base aproximada.",

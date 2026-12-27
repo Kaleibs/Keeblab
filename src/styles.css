@@ -28,8 +28,14 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .swatches{display:flex;flex-wrap:wrap;gap:7px}
 .sw{width:30px;height:30px;border-radius:8px;border:2px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(127,127,127,.35);padding:0}
 .sw[aria-pressed=true]{border-color:var(--acc);transform:scale(1.06)}
-.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.theme{border:2px solid transparent;border-radius:10px;padding:4px;background:var(--panel2);cursor:pointer;color:var(--txt);font:inherit;font-size:11px}
+.themes .love-card{grid-column:span 2;font-size:12px;padding:6px;min-width:0}
+.love-print{display:flex;gap:3px;margin:0 0 5px}
+.love-print svg{height:36px;width:25%;flex:auto;border-radius:4px;box-shadow:inset 0 -3px 0 #0002,inset 0 1px 0 #fff2}
+.love-print svg[viewBox]{min-width:0}
+.love-print svg:last-child{width:37%}
+.love-card+.love-card .love-print svg:nth-child(2){width:43%}
+.themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.theme{min-width:0;overflow-wrap:anywhere;border:2px solid transparent;border-radius:10px;padding:4px;background:var(--panel2);cursor:pointer;color:var(--txt);font:inherit;font-size:11px}
 .theme[aria-pressed=true]{border-color:var(--acc)}
 .theme .bar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin-bottom:4px}
 .theme .bar i{flex:1}
@@ -479,7 +485,7 @@ html.mob .cpHead,html.mob .cpRow{grid-template-columns:48px 34px 1fr 34px 1fr 44
 .wz .why>span{font-size:11.5px;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--txt);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
 .kitwarn{margin:8px 0;padding:8px 10px;border-radius:9px;background:#3d3418;border:1px solid #6d5a1f;color:#f5d36b;font-size:12.5px}
 .kitwarn b{color:#ffe08a}
-.theme .tprice{display:block;font-size:10px;color:var(--mut);margin-top:2px;white-space:nowrap}
+.theme .tprice{display:block;font-size:10px;color:var(--mut);margin-top:2px;white-space:normal}
 
 /* comparador */
 .cmpdlg .box{width:min(1080px,100%);display:flex;flex-direction:column;overflow:hidden}

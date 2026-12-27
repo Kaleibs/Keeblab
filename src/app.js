@@ -428,11 +428,21 @@ function roundStockKey(k){
 }
 // These slim frames use a narrower plate opening. Maintain a wall on
 // every side even at 15u on a 290 mm case. Units are switch pitches.
+// Shared by the 2D plan, dimensions panel and 3D assembly. On the Magger
+// the measured 291 mm leaves only 2.625 mm outside each end of 15 pitches.
+const maggerCase=s=>s.caseModel==="Luminkey Magger60 HE"&&s.size==="60"&&!s.customBase&&!s.floating&&!s.media;
+const MAGGER={w:291,d:110,r:4.7,bevel:.65,lip:.56,cut:.32,front:17.5,usbX:17.5};
 function openingGap(s){
+  if(maggerCase(s))return MAGGER.cut/19.05;
   return !s.customBase&&s.size===STOCK_SHELLS[s.caseModel]&&s.look?.e==="sharp"&&
     ["Mars Gaming MK80","Mars Gaming MK80 Blanco","Tempest K20 Beast","Logitech G PRO X 60"].includes(s.caseModel)?.035:.1
 }
 function boardMargins(s,W,H){
+  if(maggerCase(s)){
+    const pad=(MAGGER.w/19.05-W)/2-MAGGER.bevel/19.05;
+    const end=(MAGGER.d/19.05-H)/2-MAGGER.bevel/19.05;
+    return {pad,padT:end-.025,padB:end+.025}
+  }
   const kit=s.kit&&!s.customBase&&s.caseModel===s.kit?kitByName(s.kit):null;
   if(kit?.footprint&&kit.size===s.size){
     const bevel=s.look?.e==="sharp"?.025:s.look?.e==="round"?.09:.07;
@@ -1486,14 +1496,6 @@ function applyPreset(i,vi){
     link.textContent=I18N.lang==="en"?"Manufacturer reference":"Referencia del fabricante";
     $("#presetHint").append(" · ",link)
   }
-  if(model==="Magger60 HE"){
-    for(const name of ["Love Story","Love Story R1"]){
-      const btn=document.createElement("button");btn.type="button";btn.className="btn";
-      btn.textContent=name==="Love Story"?"Love Story R3":name;
-      btn.onclick=()=>applyPack(ALI.find(p=>p[0]===name));
-      $("#presetHint").append(" ",btn)
-    }
-  }
   render();toast(`${brand} ${model}${vv&&vi?" ("+vv.n+")":""} cargado con su configuración de serie`);
 }
 function presetInfo(pr){const c=pr[2],f=[],t=I18N.T,en=I18N.lang==="en",prof=PROFILES[c.profile||"cherry"].n;
@@ -1906,15 +1908,34 @@ function renderKeyboard(){
     el("rect",{x:U*.25,y:wy,width:cw-U*.5,height:wrH,rx:22,fill:"url(#caseGloss)",opacity:.45},svg);
     el("rect",{x:U*.25+8,y:wy+8,width:cw-U*.5-16,height:wrH-16,rx:16,fill:"none",stroke:shade(wc,lum(wc)>.5?-.12:.12),"stroke-width":1.2,"stroke-dasharray":"3 3"},svg)}
   const cg=el("g",{},svg);
+  const mag=maggerCase(st);
+  if(mag){
+    const bevel=MAGGER.bevel*U/19.05,r=MAGGER.r*U/19.05;
+    const ramp=(id,stops)=>{
+      const g=el("linearGradient",{id,x1:0,y1:0,x2:1,y2:.32},defs);
+      for(const [offset,v] of stops)el("stop",{offset,"stop-color":shade(cc,v)},g)
+    };
+    ramp("magFace",[[0,.26],[.24,.08],[.63,-.09],[.94,-.25],[1,-.15]]);
+    ramp("magCut",[[0,.72],[.17,-.37],[.38,.21],[.61,-.47],[.84,.63],[1,-.29]]);
+    const box=(n,y,fill)=>el("rect",{x:n,y:y+n,width:cw-2*n,height:ch-2*n,rx:r-n,fill},cg);
+    box(1,10,shade(cc,-.67));box(0,6,shade(cc,-.39));
+    box(-bevel,0,"url(#magCut)");box(.5,0,"url(#magFace)");
+    const brand=el("text",{x:pad+4,y:padT*.62,"font-size":7,"font-family":"sans-serif","font-weight":600,fill:lum(cc)>.4?"#222":"#eee",opacity:.54},cg);
+    brand.textContent="Magger";
+    const rim=(MAGGER.cut+MAGGER.lip)*U/19.05;
+    el("rect",{x:pad-rim,y:padT-rim,width:W*U+2*rim,height:H*U+2*rim,rx:5,fill:"url(#magCut)"},cg);
+  }else{
   el("rect",{x:0,y:0,width:cw,height:ch,rx:16,fill:cc,"fill-opacity":M.translucent?(st.material==="acr"?.35:.6):1,stroke:shade(cc,-.32),"stroke-width":1.5},cg);
   if(M.wood)el("rect",{x:0,y:0,width:cw,height:ch,rx:16,fill:"url(#wood)"},cg);
   el("rect",{x:0,y:0,width:cw,height:ch,rx:16,fill:"url(#caseGloss)",opacity:Math.min(1,M.gloss)},cg);
   if(st.material==="brass")el("rect",{x:6,y:4,width:cw-12,height:3,rx:1.5,fill:"#fff",opacity:.35},cg);
   el("rect",{x:2.5,y:2.5,width:cw-5,height:ch-5,rx:14,fill:"none",stroke:"#ffffff","stroke-opacity":["alu","brass"].includes(st.material)?.22:.1,"stroke-width":1.2},cg);
   if(!fl)el("rect",{x:pad-7,y:padT-7,width:W*U+14,height:H*U+14,rx:8,fill:"none",stroke:shade(cc,-.6),"stroke-width":2,opacity:.8},cg);
+  }
   const inset=openingGap(st)*U;
   const kw={x:pad-inset,y:padT-inset,width:W*U+2*inset,height:H*U+2*inset,rx:6};
   if(st.view==="switches")el("rect",Object.assign({fill:"#5f656d"},kw),cg);
+  else if(mag)el("rect",{...kw,fill:st.rgb?"#bdbbb9":"#454549",stroke:"#202025","stroke-width":1.1,rx:3.5},cg);
   else if(M.translucent)el("rect",Object.assign({fill:"#b4b9c0"},kw),cg);
   else el("rect",Object.assign({fill:shade(cc,fl?-.18:-.45)},kw),cg);
   if(st.rgb&&st.view!=="switches"){const url=M.translucent?rgbCanvas(128,32).toDataURL():"";
@@ -2512,6 +2533,20 @@ function renderThemes(){
       if(g==="m"){const x=document.createElement("button");x.className="x";x.dataset.i=i;x.textContent="×";x.title="Borrar pack";x.setAttribute("aria-label","Borrar pack "+n);b.appendChild(x)}
       th.appendChild(b)})};
   add("Mis packs","m",packList("m"));add("PBT, clones y estilos","a",ALI);add("Estilo GMK","g",GMK);add("KAP / Keyreative","k",KAP);add("Básicos","b",THEMES);
+  // Keep the original data-i so the pack picker, novelty reset and links
+  // all refer to the same entry on every board.
+  const cards=["Love Story R1","Love Story"].map(name=>{
+    const i=ALI.findIndex(p=>p[0]===name);
+    const card=th.querySelector('.theme[data-g="a"][data-i="'+i+'"]');
+    card.classList.add("love-card");
+    const strip=document.createElement("div");strip.className="love-print";
+    const ids=name==="Love Story R1"?
+      ["love_r1_w","love_r1_lwin","love_r1_enter"]:["love_w","love_bksp","love_l"];
+    strip.innerHTML=ids.map(id=>artThumb(artById(id))).join("");
+    card.querySelector(".bar").replaceWith(strip);
+    return card
+  });
+  th.prepend(...cards);
 }
 function applyPack(pk){if(!pk)return;const [n,t,full]=pk;clearCatalogueNovelties();st.ks="";for(const id in st.keyOv)if(st.keyOv[id].stock)delete st.keyOv[id];st.theme={};for(const c in DEFAULT.theme)st.theme[c]="#"+hex6(t[c]||DEFAULT.theme[c]);st.themeName=String(n).slice(0,50);
   { // degradado, estampado, material y perfil del pack (o se quitan si el pack no los trae)
@@ -3326,9 +3361,9 @@ function cmpState(id){if(id==="cur")return cloneSt(st);const [t,n]=String(id).sp
 // geometría de la carcasa tal y como la dibuja el 3D (misma fórmula que build3D), en milímetros
 function caseGeom(s){return withSt(s,()=>{const {keys,W,H}=buildLayout(s.size,s.std==="iso"),LK=s.look||DEFAULT.look,fl=s.floating;
   const {pad,padT,padB}=boardMargins(s,W,H),cw=W+2*pad,cd=H+padT+padB;
-  const hF=LK.f?Math.max(.6,Math.min(1.6,LK.f/U_MM)):(fl?.7:.9),ang=LK.a||6,tanA=Math.tan(ang*Math.PI/180);
-  const edge=LK.e==="auto"?(["alu","brass","ecoat"].includes(s.material)?"chamfer":"round"):LK.e,bvt=edge==="round"?.1:edge==="sharp"?.025:.07,bvs=edge==="round"?.09:edge==="sharp"?.025:.07;
-  const B=bodyOf(),R=(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,well=fl?.03:.36,P=PROF3[s.profile]||PROF3.cherry,capTop=-well+.33+P.h[5]/U_MM,cap=capTop-bvt; // lo que asoma la keycap sobre la tapa
+  const mag=maggerCase(s),hF=mag?((LK.f||MAGGER.front)-MAGGER.bevel)/U_MM:LK.f?Math.max(.6,Math.min(1.6,LK.f/U_MM)):(fl?.7:.9),ang=LK.a||6,tanA=Math.tan(ang*Math.PI/180);
+  const edge=LK.e==="auto"?(["alu","brass","ecoat"].includes(s.material)?"chamfer":"round"):LK.e,bvt=mag?MAGGER.bevel/U_MM:edge==="round"?.1:edge==="sharp"?.025:.07,bvs=mag?bvt:edge==="round"?.09:edge==="sharp"?.025:.07;
+  const B=bodyOf(),R=mag?MAGGER.r/U_MM:(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,well=fl?.03:.36,P=PROF3[s.profile]||PROF3.cherry,capTop=-well+.33+P.h[5]/U_MM,cap=capTop-bvt; // lo que asoma la keycap sobre la tapa
   return{keys,W,H,capTop:capTop*U_MM,bvt:bvt*U_MM,w:(cw+2*bvs)*U_MM,d:(cd+2*bvs)*U_MM,hf:(hF+bvt)*U_MM,hb:(hF+bvt+cd*tanA)*U_MM,cap:cap*U_MM,ang,r:R*U_MM,fl,
     hole:{x:(bvs+pad-openingGap(s))*U_MM,y:(bvs+padT-openingGap(s))*U_MM,w:(W+2*openingGap(s))*U_MM,h:(H+2*openingGap(s))*U_MM},knob:keys.some(k=>k.id==="knob"),screen:hasScreen()}})}
 const parseDims=t=>{const m=String(t||"").match(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(mm|cm)/i);if(!m)return null;const f=m[4].toLowerCase()==="cm"?10:1,v=[1,2,3].map(i=>parseFloat(m[i].replace(",","."))*f).sort((a,b)=>b-a);return{w:v[0],d:v[1],h:v[2]}};
