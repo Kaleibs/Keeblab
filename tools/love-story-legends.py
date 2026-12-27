@@ -108,7 +108,11 @@ def paths(box, kind, key_id=None):
     patch=np.asarray(src).astype(float)
     rr,gg,bb=np.moveaxis(patch,-1,0); val=(rr+gg+bb)/3
     smooth=np.asarray(Image.fromarray(val.astype('uint8')).filter(ImageFilter.GaussianBlur(5.1))).astype(float)
-    if kind=='cream':
+    if kind=='redmotif':
+        m=np.where((rr-gg>19)&(rr-bb>14)&(rr>46),5,0)
+    elif kind=='ochre':
+        m=np.where((rr-gg>10)&(gg-bb>14)&(rr>67),6,0)
+    elif kind=='cream':
         m=np.where((smooth-val>12)&(val<165),1,0)
     elif kind=='brown':
         m=np.where((smooth-val>6)&(val<np.quantile(val,.58)-4),1,0)
@@ -168,6 +172,39 @@ def paths(box, kind, key_id=None):
                 f'Q{x:.1f} {y:.1f} {(x+u)/2:.1f} {(y+v)/2:.1f}' for (x,y),(u,v) in zip(pts,nex))+'Z')
         if paths2:curves[col]=''.join(paths2)
     return (len(m[0]),len(m)),[[d,c] for c,d in curves.items()]
+
+# Alternate motifs from the extra rows of the matching high-resolution renders.
+# Coordinates below are in the 1100px proof images, not the JPEG originals.
+if '--novelties' in argv[2:]:
+    SX=SY=img.width/1100
+    TX=TY=0
+    dark=BLACK
+    red='redmotif'
+    extras=[
+        ('heart_white',112,599,28,21,CREAM,red),('heart_green',155,599,29,21,'#263b34',red),
+        ('heart_black',200,599,28,21,BLACK,red),('cake_black',242,599,27,23,BLACK,'light'),
+        ('crown_black',285,599,27,21,BLACK,'ochre'),('gesture_black',329,599,24,24,BLACK,'light'),
+        ('moon_black',372,599,28,24,BLACK,'light'),('symbol_m_q',69,713,25,24,BROWN,'light'),
+        ('symbol_m',68,771,28,25,BROWN,'light'),('broken_black',155,771,27,23,BLACK,red),
+        ('tomato_black',198,772,27,24,BLACK,red),('symbols_brown',241,771,27,24,BROWN,'brown'),
+        ('symbol_f_brown',285,771,28,24,BROWN,'light'),('ring_black',329,771,26,21,BLACK,'ochre'),
+    ] if r1 else [
+        ('gesture_brown',97,587,24,25,BROWN,'brown'),('heart_brown',181,588,25,21,BROWN,red),
+        ('heart_cream',222,589,25,21,CREAM,red),('moon_brown',263,587,24,25,BROWN,'brown'),
+        ('crown_black',305,587,28,21,BLACK,'ochre'),('cake_brown',346,587,28,24,BROWN,'brown'),
+        ('heart_brown_alt',388,588,25,21,BROWN,red),('broken_black_top',430,588,25,23,BLACK,red),
+        ('skull_cream',470,590,26,25,CREAM,'cream'),('symbol_m_q',138,641,25,23,BROWN,'brown'),
+        ('symbol_m',98,749,25,25,BROWN,'brown'),('broken_black',180,750,27,23,BLACK,red),
+        ('tomato_black',222,749,26,23,BLACK,red),('symbols_black',264,749,27,24,BLACK,'light'),
+        ('symbol_f_black',306,748,26,25,BLACK,'light'),
+    ]
+    art={}
+    for id,x,y,w,h,cap,kind in extras:
+        vb,L=paths((x-w/2,y-h/2,x+w/2,y+h/2),kind)
+        if not L: raise ValueError(f'No glyph found: {id}')
+        art['nv_love_r'+('1' if r1 else '3')+'_'+id]=[cap,vb,L]
+    print(json.dumps(art,separators=(',',':')))
+    raise SystemExit
 
 out={}
 for id,(box,cap,kind) in data.items():

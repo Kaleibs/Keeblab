@@ -221,6 +221,12 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
     <details class="sub" open>
       <summary><span>Packs</span></summary>
       <div class="sb">
+        <details id="novPanel" class="nov-panel" hidden>
+          <summary><span>Teclas alternativas (novelties)</span> <small id="novCount"></small></summary>
+          <div class="nov-pick"><label for="novSlot">Tecla del teclado</label> <select id="novSlot"></select></div>
+          <div id="novOptions"></div>
+          <button class="btn" type="button" id="novReset" disabled>Restaurar tecla del pack</button>
+        </details>
         <div class="themes" id="themes"></div>
         <div class="row" style="margin-top:10px">
           <button class="btn" id="packSave">Guardar como pack</button>

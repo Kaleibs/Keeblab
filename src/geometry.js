@@ -28,25 +28,30 @@ function roundPoly(poly,r,m,ne){
 const rectPoly=(w,d,cz=0)=>[[w/2,-d/2+cz],[w/2,d/2+cz],[-w/2,d/2+cz],[-w/2,-d/2+cz]];
 // niveles de la pared de la keycap (de abajo arriba): más niveles = canto superior redondeado y suave
 const CAP_FX=[0,.18,.42,.66,.79,.855,.902,.95,.98,1],CAP_FY=[0,.2,.46,.7,.84,.91,.957,.985,.997,1],CAP_AO=[.2,.33,.5,.68,.82,.9,.95,.98,1,1];
+// Keep the original contour, profile heights and slope; only reshape the
+// moulded crown. One sampler feeds the mesh and details attached to its top.
+function capCrown(x,z,x0,x1,z0,z1,c,H,tt,dish,cyl,space){
+  const u=Math.min(1,Math.abs((x-c[0])/(x<c[0]?c[0]-x0:x1-c[0])));
+  const v=Math.min(1,Math.abs((z-c[1])/(z<c[1]?c[1]-z0:z1-c[1])));
+  const side=1-u*u,end=1-v*v;
+  // The thumb surface is convex across its depth, with a gentler crown at
+  // the stabilised ends. Cylindrical caps are unchanged front to back.
+  const inset=space?-.052*end*(.82+.18*side):dish*side*(cyl?1:end);
+  return H+tt*(c[1]-z)-inset;
+}
 // malla de keycap: paredes desde la base hasta la cara superior + cara superior con dish (cilíndrico o esférico)
 function buildCap(bot,top,c,H,tilt,dish,cyl,space=false){
   const N=bot.length,pos=[],uv=[],idx=[];
   let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;top.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)});
-  const hw=(x1-x0)/2,xc=(x0+x1)/2,tt=Math.tan(tilt);
-  const hd=(z1-z0)/2;
-  const yTop=(x,z,s)=>{
-    const dx=(x-xc)/hw,dz=(z-c[1])/hd;
-    // La barra espaciadora se curva hacia fuera de delante a atrás.
-    const inset=space?-.052*(1-dz*dz):cyl?dish*(1-dx*dx):dish*(1-s*s);
-    return H+tt*(c[1]-z)-inset;
-  };
+  const tt=Math.tan(tilt);
+  const yTop=(x,z)=>capCrown(x,z,x0,x1,z0,z1,c,H,tt,dish,cyl,space);
   const UV=(x,z)=>[(x-x0)/(x1-x0),1-(z-z0)/(z1-z0)];
-  const FX=CAP_FX,FY=CAP_FY,AO=CAP_AO,ty=top.map(([x,z])=>yTop(x,z,1)),col=[];
+  const FX=CAP_FX,FY=CAP_FY,AO=CAP_AO,ty=top.map(([x,z])=>yTop(x,z)),col=[];
   for(let j=0;j<FX.length;j++)for(let i=0;i<N;i++){const [bx,bz]=bot[i],[tx,tz]=top[i];pos.push(bx+(tx-bx)*FX[j],ty[i]*FY[j],bz+(tz-bz)*FX[j]);uv.push(i/N,FY[j]);col.push(AO[j],AO[j],AO[j])}
   for(let j=0;j<FX.length-1;j++)for(let i=0;i<N;i++){const a=j*N+i,b=j*N+(i+1)%N,u=(j+1)*N+i,v=(j+1)*N+(i+1)%N;idx.push(a,u,b,b,u,v)}
   const wallN=idx.length,base=pos.length/3,S=dish===0?[1]:!studioDetail()?[1,.8,.55,.28]:[1,.95,.88,.79,.68,.57,.46,.35,.25,.16,.08,.03];
-  for(const sc of S)for(let i=0;i<N;i++){const x=c[0]+(top[i][0]-c[0])*sc,z=c[1]+(top[i][1]-c[1])*sc;pos.push(x,yTop(x,z,sc),z);uv.push(...UV(x,z));const a=1;col.push(a,a,a)}
-  const ci=pos.length/3;pos.push(c[0],yTop(c[0],c[1],0),c[1]);uv.push(...UV(c[0],c[1]));col.push(1,1,1);
+  for(const sc of S)for(let i=0;i<N;i++){const x=c[0]+(top[i][0]-c[0])*sc,z=c[1]+(top[i][1]-c[1])*sc;pos.push(x,yTop(x,z),z);uv.push(...UV(x,z));const a=1;col.push(a,a,a)}
+  const ci=pos.length/3;pos.push(c[0],yTop(c[0],c[1]),c[1]);uv.push(...UV(c[0],c[1]));col.push(1,1,1);
   for(let r=0;r<S.length-1;r++)for(let i=0;i<N;i++){const o=base+r*N+i,o2=base+r*N+(i+1)%N,n=base+(r+1)*N+i,n2=base+(r+1)*N+(i+1)%N;idx.push(o,n,o2,o2,n,n2)}
   const lr=base+(S.length-1)*N;for(let i=0;i<N;i++)idx.push(lr+i,ci,lr+(i+1)%N);
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setAttribute("color",new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);
@@ -59,8 +64,8 @@ function buildCap(bot,top,c,H,tilt,dish,cyl,space=false){
     v.fromBufferAttribute(normals,wall).add(w.fromBufferAttribute(normals,face)).normalize();
     normals.setXYZ(wall,v.x,v.y,v.z);normals.setXYZ(face,v.x,v.y,v.z)
   }
-  return{geo:g,rim:N,topY:yTop(c[0],c[1],0),topW:x1-x0,topD:z1-z0,c,
-    surface:(x,z)=>yTop(c[0]+x,c[1]+z,Math.hypot(x/hw,z/hd))};
+  return{geo:g,rim:N,topY:yTop(c[0],c[1]),topW:x1-x0,topD:z1-z0,c,
+    surface:(x,z)=>yTop(c[0]+x,c[1]+z)};
 }
 function capGeo(k,row){
   const P=PROF3[st.profile]||PROF3.cherry,g=.025,mm=1/19.05;
@@ -75,7 +80,7 @@ function capGeo(k,row){
     const depth=.024,angle=tilt*.3;
     const cg=buildCap(ring(.463),ring(.411),[0,0],.46,angle,depth,false,isSpace(k.id));
     // Keep front legends usable when the user changes their position.
-    const front={xc:0,zb:.463,zt:.411,yt:.46-Math.tan(angle)*.411,w:k.w-.44,wb:k.w-.38,wt:k.w-.5};
+    const front={xc:0,zb:.463,zt:.411,yt:cg.surface(0,.411),w:k.w-.44,wb:k.w-.38,wt:k.w-.5};
     return Object.assign(cg,{round:true,front,isoTopD:0,tilt:angle,dishD:isSpace(k.id)?0:depth,cyl:false})
   }
   let bot,top,c,isoTopD=0;
@@ -88,9 +93,19 @@ function capGeo(k,row){
   }
   const cg=buildCap(bot,top,c,H,tilt,dish,P.cyl&&!k.iso&&k.h<2,isSpace(k.id));cg.isoTopD=isoTopD;cg.tilt=tilt;cg.dishD=isSpace(k.id)?0:dish;cg.cyl=P.cyl&&!k.iso&&k.h<2;
   { // geometría de la cara frontal (para las leyendas impresas en el frontal)
-    const zb=(k.iso?1:k.h/2)-g,zt=zb-P.fr,yt=H+Math.tan(tilt)*(c[1]-zt)-(isSpace(k.id)?0:(P.cyl&&!k.iso&&k.h<2)?dish:0);
-    const wb=(k.iso?1.25:k.w)-2*g,wt=wb-2*P.ix;cg.front={xc:k.iso?.125:0,zb,zt,yt,w:(wb+wt)/2,wb,wt}}
+    const xc=k.iso?.125:0,zb=(k.iso?1:k.h/2)-g,zt=zb-P.fr,yt=cg.surface(xc-c[0],zt-c[1]);
+    const wb=(k.iso?1.25:k.w)-2*g,wt=wb-2*P.ix;cg.front={xc,zb,zt,yt,w:(wb+wt)/2,wb,wt}}
   return cg;
+}
+// A satin POM shell sits between textured PBT and the glossier ABS fit.
+// Reuse the current materials/shaders; this does not add a rendered layer.
+function moldedCapFinish(shell,params,led){
+  const m=capFinish(shell==="ABS",params,led);
+  if(shell==="POM"){
+    m.roughness=.40;m.envMapIntensity=.49;
+    if(m.isMeshPhysicalMaterial){m.clearcoat=.08;m.clearcoatRoughness=.36}
+  }
+  return m;
 }
 // Double injection: use wall height (not world Y) so the boundary follows
 // the sculpted crown, including the ISO return. One existing wall draw call.
@@ -640,12 +655,11 @@ function assembleModel(){
         m.userData.kid=k.id;deck.add(m)
       };
       if(made){place(artisanKey(k,art,cap,cg,st.rgb?rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H):null));continue}
-      const lc=art?leg:legColor(k,leg),tx=legendTextureC(k,cap,lc,cg,art),abs=st.capMat==="ABS";
+      const lc=art?leg:legColor(k,leg),tx=legendTextureC(k,cap,lc,cg,art),shell=capShell(k);
       const resinKey=art&&!art.print; // foto propia: keycap entera de resina pulida
       let top=resinKey?new THREE.MeshPhysicalMaterial({map:tx,roughness:.1,clearcoat:1,clearcoatRoughness:.03,ior:1.5,specularIntensity:1,envMapIntensity:.95,vertexColors:true})
-        :capFinish(abs,{map:tx});
+        :moldedCapFinish(shell,{map:tx});
       let sideOverride=resinKey?new THREE.MeshPhysicalMaterial({color:new THREE.Color(shade(cap,-.1)),roughness:.1,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:.95,vertexColors:true}):null;
-      const shell=capShell(k);
       if(!resinKey&&!ov?.metal&&(shell==="PUD"||shell==="JEL")){
         const led=st.rgb?new THREE.Color(rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H)):null;
         if(shell==="PUD")sideOverride=puddingWall(cap,led);
@@ -665,8 +679,8 @@ function assembleModel(){
         sideOverride=new THREE.MeshStandardMaterial({color:new THREE.Color(shade(cap,-.08)),metalness:.92,roughness:.3,envMapIntensity:1.25})}
       if(!metal&&!art&&lc!==leg&&lum(lc)>lum(cap)){top.emissive=new THREE.Color(0xffffff);top.emissiveMap=legendTextureC(k,"#000000",lc,cg,null);top.emissiveIntensity=.9}
       const led=st.rgb&&studioDetail()?rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H):null;
-      const sk=cap+"|"+abs+"|"+led;
-      if(!sideOverride&&!sideM.has(sk))sideM.set(sk,capFinish(abs,{color:new THREE.Color(shade(cap,-.045))},led?new THREE.Color(led):null));
+      const sk=cap+"|"+shell+"|"+led;
+      if(!sideOverride&&!sideM.has(sk))sideM.set(sk,moldedCapFinish(shell,{color:new THREE.Color(shade(cap,-.045))},led?new THREE.Color(led):null));
       const side=sideM.get(sk);
       const m=new THREE.Mesh(cg.geo,[top,sideOverride||side]);
       if(!art&&["f","j","kp5"].includes(k.id))addHomingBar(m,cg,cap);

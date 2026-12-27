@@ -817,3 +817,14 @@ html.mob #lightPanel .opticsTabs{position:sticky;top:-10px;background:#191623;z-
 html.mob #lightPanel .opticsTabs button[aria-pressed=true]{background:#58408c}
 html.mob #lightPanel .looks .btn{min-width:76px}
 html.mob #lightPanel :is(label,output){font-size:11px}
+
+.nov-panel{margin:0 0 12px;padding:8px 9px;border:1px solid var(--line,#ffffff28);border-radius:8px}
+.nov-panel[hidden]{display:none}
+.nov-panel summary{cursor:pointer;line-height:1.55}.nov-panel summary small{opacity:.7}
+.nov-pick{margin:8px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center}
+.nov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:5px;margin:6px 0}
+.nov-grid button{display:grid;grid-template-rows:35px auto;align-content:start;min-width:0;padding:4px;line-height:1.2;white-space:normal}
+.nov-grid svg{display:block;width:100%;height:100%;border-radius:4px}
+.nov-grid button[aria-pressed=true]{outline:1px solid currentColor}
+.nov-source{display:flex;justify-content:space-between;align-items:baseline;gap:4px;margin-top:8px;font-size:.81rem}
+.nov-source a{color:inherit;text-decoration:underline}

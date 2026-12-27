@@ -2,6 +2,8 @@
 
 **Español** · [English](README.md) · [Descargar la web para usarla sin conexión](https://github.com/Kaleibs/Keeblab/raw/refs/heads/main/index.html) · [Ver el vídeo con sonido](docs/media/keeblab-switches.mp4)
 
+Consulta la [auditoría de novelties](docs/novelties.md) para ver ediciones, fuentes y diferencias entre originales y clones.
+
 Diseña tu teclado mecánico en 2D, comprueba cómo queda en 3D y compara dos configuraciones antes de comprar las piezas. Puedes empezar por el asistente de presupuesto, elegir un teclado de serie o montar uno desde cero.
 
 **156 teclados de serie · 443 configuraciones · 70 kits · 229 switches · 74 diseños de artisan**

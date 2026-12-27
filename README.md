@@ -2,6 +2,8 @@
 
 [Español](README.es.md) · **English** · [Download the offline app](https://github.com/Kaleibs/Keeblab/raw/refs/heads/main/index.html) · [Watch the sound demo](docs/media/keeblab-switches.mp4)
 
+See the [novelty keycap audit](docs/novelties.md) for source kits, editions, and original vs. reproduction differences.
+
 Design a mechanical keyboard in 2D, inspect it in 3D and compare two builds before buying parts. Start with a budget, pick a prebuilt keyboard or put together a custom build.
 
 **156 prebuilt keyboards · 443 configurations · 70 kits · 229 switches · 74 artisan designs**

@@ -101,9 +101,16 @@ const PRINT_ARTS=[
 const ART_SHOTS=ARTISANS.slice();
 const loveStoryPrints=(name,artwork)=>Object.entries(artwork).map(([id,[base,vb,L]])=>
   ({id:name+id,n:"Love Story · "+id,base,k:"pack",print:1,portrait:id==="isoenter"||id==="kpenter",vb,L}));
+// Retained IDs keep saved builds compatible; use sourced paths for these motifs.
+for(const a of PRINT_ARTS){
+  const traced=NOVELTY_ART[a.id];
+  if(traced){a.vb=traced[1];a.L=traced[2];}
+}
+const PRINT_IDS=new Set(PRINT_ARTS.map(a=>a.id));
 ARTISANS.push(...PRINT_ARTS,...loveStoryPrints("love_",LOVE_STORY_LEGENDS),
-  ...loveStoryPrints("love_r1_",LOVE_STORY_R1_LEGENDS));
-const ART_IDS=new Set(ARTISANS.map(a=>a.id));
+  ...loveStoryPrints("love_r1_",LOVE_STORY_R1_LEGENDS),
+  ...Object.entries(NOVELTY_ART).filter(([id])=>!PRINT_IDS.has(id)).map(([id,[base,vb,L,portrait]])=>({id,n:id,base,k:"pack",print:1,vb,L,portrait})));
+const ART_BY_ID=new Map(ARTISANS.map(a=>[a.id,a]));
 
 // Hoja de fotos: casillas de 160 px de ocho en ocho; las largas llevan dos fotos (barra y tecla de 2,25u).
 const ART_SHEET=(()=>{
