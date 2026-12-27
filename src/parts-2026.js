@@ -3,6 +3,10 @@
 // [marca, modelo, tipo, actuación gf, recorrido mm, pre-recorrido mm, color del tallo, carcasa "tapa/base", fondo gf, verificado,
 //  nota, € por unidad, [tapa, base, tallo], tono, toma, respuesta, ficha]. Los precios convierten los de la tienda (USD, IVA incluido).
 const SW_2026=[
+  ["Geon","Raw HE 40","HE",27,3.4,null,"#f1eee8","c",40,1,"27 → 40 gf · HE",0.55,["pc","nylon","pom"],"mid","reaper","linear","https://geon.works/products/geon-raw-he-switch"],
+  ["Geon","Raw HE 50","HE",36,3.4,null,"#f1eee8","c",50,1,"36 → 50 gf · HE",0.55,["pc","nylon","pom"],"mid","reaper","linear","https://geon.works/products/geon-raw-he-switch"],
+  ["Gateron","Optical Red (KS-22)","L",45,4,2,"#e0392a","c/k",null,1,"Óptico V2 · requiere PCB KS-22",0.35,["pc","nylon","pom"],"mid","reaper","linear","https://www.gateron.co/products/gateron-ks-22-optical-switch-set"],
+  ["Gateron","Optical Brown (KS-22)","T",55,4,2,"#8a4930","c/k",null,1,"Óptico táctil V2 · requiere PCB KS-22",0.35,["pc","nylon","pom"],"mid","oreo","bright","https://www.gateron.co/products/gateron-ks-22-optical-switch-set"],
   ["HMX","Xmas","L",40,3.8,2,"#e9dccb","rd/gd",48,1,"edición de Navidad 2026 con 80Retros, lata de 35: 40→48 gf, tapa P3 granate, base de PA66 verde, tallo T2",0.43,["blend","nylon","h2"],"mid","reaper","linear","hmx-xmas-linear-switch-factory-lubed-35pcs"],
   ["HMX","Summer Cyan","L",37,3.7,2,"#8fd0a4","g",45,1,"lineal 37→45 gf (también 45→55), cremoso; tapa PA12, base P4, tallo H5",0.38,["pa12","blend","h2"],"cream","raspberry","soft","hmx-summer-cyan-linear-switch-factory-lubed-10pcs"],
   ["HMX","Flying Squirrel Silent","SL",45,3.65,2,"#f4c3bb","g/m",52,1,"silencioso lineal 45→52 gf, grave y apagado; tapa PA12, base de nylon, tallo de POM con TPE",0.38,["pa12","nylon","pom"],"mid","silentpink","silent","hmx-flying-squirrel-silent-linear-switch-factory-lubed-10pcs"],

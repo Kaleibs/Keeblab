@@ -120,7 +120,7 @@ const BASE_PROFILES=new Map([
   ["Yunzii AL66","plain round approx"],
   ["MelGeek Viva63 HE","label flip approx"],
   ["ATK RS6+","atk strip approx"],
-  ["Qwertykeys QK60 HE","plain round approx"],
+  ["Qwertykeys QK60 HE","qk60 strip approx"],
   ["Womier SK75 TMR","plain round approx"],
   ["PMO Wave 75 Pro","plain round approx"],
   ["Luminkey Luminkey80 MK II","plain round approx"],
@@ -268,17 +268,27 @@ function buildModelBase(model,{bottom,shell,cw,cd,slab,add,high,metal,rubber,bla
       add(g,pin,resin,0,.35,.038)
     }
   }
-  if(feet==="rails"){
+  if(d==="maze"){
+    for(const q of [-1,1]){
+      disk(pad,q*(cw/2-.63),cd/2-.53,.015,.34,.055);
+      slab(bottom,pad,q*(cw/2-1.08),-cd/2+.6,.016,1.52,.62,.22,.06,.012)
+    }
+  }else if(d==="sonic"||d==="neoClassic"){
+    for(const q of [-1,1])for(const side of [-1,1]){
+      disk(black,q*(cw/2-.66),side*(cd/2-.63),.025,.257,.01);
+      disk(rubber,q*(cw/2-.66),side*(cd/2-.63),.036,.228,.045)
+    }
+  }else if(feet==="rails"){
     for(const q of [-1,1])foot(0,q*(cd/2-.35))
   }else if(feet!=="none"){
     const round=feet==="round";
     for(const q of [-1,1]){
       const x=q*(cw/2-(round?.615:1.02));
-      foot(x,cd/2-.45,round);
+      foot(x,cd/2-(d==="magger"?.54:.45),round);
       if(["flip","double","retro","sideways"].includes(feet)){
         hinge(x,-cd/2+.83,q);
         if(feet==="double")foot(x-q*1.41,-cd/2+.423)
-      }else foot(x,-cd/2+.45,round)
+      }else foot(x,-cd/2+(d==="magger"?.75:.45),round)
     }
     if(feet==="six")for(const q of [-1,1])foot(0,q*(cd/2-.45));
     if(feet==="retro"||feet==="five")foot(0,cd/2-.45)
@@ -402,6 +412,56 @@ function buildModelBase(model,{bottom,shell,cw,cd,slab,add,high,metal,rubber,bla
       engraving("Evo75",3.4,.64,0,cd*.19,light?"#eeeef1":"#363845");break;
     case "vents":for(let i=-4;i<=4;i++)piece(resin,0,i*.16,3.8,.068,.025);break;
     case "kiiboom":inset(steel,0,0,W*.6,1.64);engraving("KiiBOOM",4.8,.92);break;
+    case "maze":
+      mark(0,0,1.16,.83,c=>{
+        c.strokeStyle=light?"#b8b8ba":"#1d2027";c.lineWidth=.055;
+        c.beginPath();c.moveTo(-.5,-.29);c.lineTo(-.24,.27);c.lineTo(0,-.12);
+        c.lineTo(.22,.27);c.lineTo(.49,-.29);c.stroke()
+      });break;
+    case "magger":{
+      // Clipped corner of the brushed insert. All dimensions in key pitches.
+      const w=cw*.79,h=cd*.32,y=cd*.085;
+      const shape=new THREE.Shape();
+      shape.moveTo(-w/2,-h/2);shape.lineTo(w/2-.86,-h/2);
+      shape.lineTo(w/2,-h/2+.86);shape.lineTo(w/2,h/2);shape.lineTo(-w/2,h/2);shape.closePath();
+      add(bottom,new THREE.ExtrudeGeometry(shape,{depth:.014,bevelThickness:.006,bevelSize:.014,bevelSegments:3}),silver,0,y,.014);
+      engraving("MAGGER",w*.44,.77,-w*.255,y,"#ccccce");
+      piece(resin,w*.26,y,w*.305,.32,.045,.036);
+      mark(w*.26,y,w*.3,.26,(c,t)=>t("HALL EFFECT  /  LUMINKEY",.135,"#eeeeef"),.057);
+      for(const q of [-1,1])for(const x of [-.48,-.16,.16,.48]){
+        disk(black,x*cw,q*(cd/2-.19),.012,.094,.014);
+        if(high)add(bottom,screw,steel,x*cw,q*(cd/2-.19),.026)
+      }
+      break
+    }
+    case "neoClassic":
+      inset(gold,0,cd*.065,cw*.974,cd*.762,.13);
+      piece(metal(0xc69c60,.32),0,cd*.065,cw*.79,cd*.41,.18,.034);
+      mark(0,cd*.065,1.52,1.52,c=>{
+        c.strokeStyle="#916c40";c.lineWidth=.033;c.beginPath();c.arc(0,0,.54,0,2*Math.PI);
+        c.moveTo(-.32,.68);c.lineTo(.32,-.68);c.stroke()
+      },.061);break;
+    case "sonic":
+      inset(gold,0,cd*.135,cw*.956,cd*.59,.064);
+      mark(0,cd*.135,1.7,1.7,c=>{
+        c.strokeStyle="#916c40";c.lineWidth=.023;
+        for(const s of [1,.62]){
+          c.save();c.scale(s,s);c.beginPath();c.moveTo(0,-.78);
+          for(let i=0;i<4;i++){c.quadraticCurveTo(.12,-.12,.78,0);c.rotate(Math.PI/2)}
+          c.stroke();c.restore()
+        }
+      });
+      engraving("NEO",.65,.14,-cw*.41,-cd*.11,"#836c41");
+      engraving("SONIC HE+",1.13,.14,cw*.398,-cd*.11,"#836c41");break;
+    case "qk60":{
+      const w=cw*.72;
+      inset(chrome,0,0,w,cd*.38,.1);
+      for(const side of [-1,1]){
+        piece(darkSteel,side*w*.39,0,w*.16,cd*.22,.035,.035);
+        for(let i=0;i<4;i++)piece(steel,side*w*.39,(i-1.5)*cd*.045,w*.14,.028,.045)
+      }
+      engraving("Q w e r t y k e y s",w*.52,.66,0,0,"#323338");break
+    }
     case "neo":inset(chrome,0,0,W,cd*.18);engraving("neo",2,.78,0,0,"#454350");break;
     case "acorn":case "lucky":case "orbit":case "orbit60":case "coffee":case "zoom":case "pod":case "qk":{
       const orbit=d==="orbit"||d==="orbit60";

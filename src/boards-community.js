@@ -25,6 +25,19 @@ const COMMUNITY_LAYOUTS=new Map(Object.entries({
     t.k.push(dev("knob",0,.1,1.1,1.1),dev("plate",x+15.25,3.42,3,.66),dev("leds",x+15.4,3.6,2.7,.3,{on:1,n:3}),...lid([1.1,0,.65,6.25]));
     return t.done(x+18.25,6.25)
   },
+  "60 Luminkey Magger60 HE":t=>{
+    alpha4(t.k,0,0,t.iso,2.75);escRow(t.k);
+    R(t.k,4,0,[...BOT_FULL.slice(0,5),["fn",1.25],["menu",1.25],["rctrl",1.25]]);
+    return t.done(15,5)
+  },
+  "65 Razer Reclusa X Mini 65%":t=>plain65(t,["del","pgup","pgdn","ins"]),
+  "60 Qwertykeys QK60 HE":t=>{
+    alpha4(t.k,0,0,t.iso,2.75);escRow(t.k);
+    R(t.k,4,0,[...BOT_FULL.slice(0,5),["fn",1.25],["menu",1.25],["rctrl",1.25]]);
+    return t.done(15,5)
+  },
+  "65 Qwertykeys Neo65":t=>plain65({...t,short:[...BOT_65.slice(0,4),["ralt",1.25],["fn",1.25]]},["del","pgup","pgdn","end"],true),
+  "65 Qwertykeys Neo65 Sonic HE+":t=>plain65({...t,short:[...BOT_65.slice(0,4),["ralt",1.25],["fn",1.25]]},["del","pgup","pgdn","end"],true),
   "65 Wobkey Zen 65":t=>badge65(t,"#c9a35a"),
   "65 Smith + Rune Iron165 R2":t=>badge65(t,"#c3c6cc"),
   "65 NuPhy Halo65 V2":t=>plain65(t,["home","del","pgup","pgdn"],1),
@@ -233,6 +246,30 @@ const tint=(cap,leg,ids)=>Object.fromEntries(ids.split(" ").map(id=>[id,{cap,leg
 const F_OUTER="f1 f2 f3 f4 f9 f10 f11 f12",ARROW_IDS="up left down right",NAV_IDS="ins home pgup del end pgdn";
 const PRINT={legStyle:"print",legendPos:"corner",profile:"cherry"};      // PBT de doble inyección o sublimado, sin luz en las letras
 const PRINT_C={...PRINT,legendPos:"center"};
+// QK60 stays in its original preset slot. JEL is the renderer's translucent
+// material. Colour and switch combinations are visual simulations.
+function qk60Stock(){
+  const colours=[
+    ["Meteorite Grey","#47474d","#29292d","#f0f0f2","#ef9924"],
+    ["Aurora Silver","#c8c9ce","#c4c6cc","#303239","#ce2628"],
+    ["Pearl White","#edebeb","#efeff0","#37384a","#4679ca"],
+    ["Bubble Gum","#f0bbc9","#f6d5de","#623746","#90ddea"]
+  ];
+  const vars=colours.flatMap(([n,c,cap,leg,accent])=>
+    [["Pumpkin","#ff912b"],["Grey Crystal","#787a86"]].map(([name,stem])=>{
+      const keyOv={bksp:{cap:accent,leg:n==="Meteorite Grey"?"#272527":"#ffffff",metal:1,stock:1}};
+      if(n==="Pearl White")Object.assign(keyOv,tint("#5497cc","#fffafa","esc a"),tint("#d16352","#fffafa","w d"),tint("#dda937","#332a28","s"));
+      if(n==="Bubble Gum")Object.assign(keyOv,tint(accent,"#3d4c61","esc"));
+      for(const ov of Object.values(keyOv))ov.stock=1;
+      return {n:n+" · "+name,c,caseColor:c,themeName:n,theme:TH(cap,leg,cap,leg,accent,leg),keyOv,
+        sw:{...SWX("Qwertykeys",name,"HE"),stock:1,travel:3.4,bottom:45,stem},rgbColor:accent}
+    }));
+  const {n,c,...initial}=vars[0];
+  return {...initial,vars,price:159,priceX:0,size:"60",std:"ansi",lang:"en",material:"alu",profile:"cherry",
+    look:{e:"chamfer",u:"left",w:"none",f:17.8,a:5.5},capMat:"JEL",rgb:true,rgbMode:"solid",legStyle:"shine",legendPos:"top",
+    info:bi("ANSI · 8 kHz · placa de aluminio y montaje de láminas elásticas. PC translúcido, Retroceso metálico. Ambos switches tienen 3,4 mm de recorrido y 45 gf al fondo.",
+      "ANSI · 8 kHz · aluminium plate and leaf-spring gasket mount. Translucent PC and metallic Backspace. Both switches have 3.4 mm travel and 45 gf bottom-out.")}
+}
 function addCommunityBoards(){
   const add=addStockBoard,t=bi;
   const sw=(brand,name,type,force,travel,pre=null,stem,housing="c",note="")=>stockSw(brand,name,type,{force,travel,pre,housing,note,...(stem?{stem}:{})});
@@ -241,6 +278,8 @@ function addCommunityBoards(){
     switches.map(s=>stockChoice(switches.length>1?n+" · "+s.name:n,c,theme,s,{...STOCK_ANSI,keyOv,...extra}))));
   const first=(list)=>({colour:list[0][1],theme:list[0][2],themeName:list[0][0],keyOv:list[0][3]||{},...list[0][4]});
   function board(brand,name,cfg,palette,switches,base,build,spec,video){
+    if(["Reclusa X Mini 65%","Magger60 HE"].includes(name))
+      for(const row of palette)for(const ov of Object.values(row[3]))ov.stock=1;
     add(brand,name,{...cfg,...first(palette),sw:switches[0]},base,build,spec,video);
     colours(brand+" "+name,spec.src[0],switches,palette)
   }
@@ -508,6 +547,56 @@ function addCommunityBoards(){
     ],[sw("Womier","Lineal de serie","L",null,null)],"label flip",["pc","gasket",3,1],
       {g:680,hs:"3/5",mount:"gasket",conn:"cable",soft:t("app de Womier (Windows)","Womier app (Windows)"),src:["https://womierkeyboard.com/products/womier-s-k80"]})
   }
+  FACTORY_VARIANT_REFS.set("Qwertykeys QK60 HE",SPECS["Qwertykeys QK60 HE"].src[0]);
+  const sonicColours=[["Silver","#c6c7ca"],["Black","#222327"],["Grey","#575960"],["Purple","#7951b1"],["Green","#295b44"],["Sand Gold","#c3ab8d"]];
+  const sonicCaps=TH("#27292f","#e3e5e9","#202228","#e3e5e9","#22242a","#fcfcff");
+  const nova={...stockSw("Owlab","Nova","HE"),travel:3.5,bottom:50,stem:"#4398b4"};
+  const palette=sonicColours.flatMap(([finish,c])=>["ansi","iso"].map(std=>[
+    finish+" · "+(std==="ansi"?"ANSI":"ISO (ES)"),c,sonicCaps,
+    {esc:{cap:"#23252a",leg:"#fafafa",txt:"✧",stock:1}},
+    {std,lang:std==="ansi"?"en":"es"}
+  ]));
+  board("Qwertykeys","Neo65 Sonic HE+",{
+    keys:67,size:"65",price:151.5,material:"alu",capMat:"JEL",profile:"cherry",legendPos:"top",
+    look:{e:"sharp",u:"center",f:17,a:8,w:"none"},rgb:false,hwRGB:true,legStyle:"print",
+    info:t("NeoFlux · 8 kHz · placa de carbono, juntas de silicona y luz inferior. Nova de 3,5 mm y 50 gf al fondo. La vista ISO adapta las leyendas al español. Acabados simulados.",
+      "NeoFlux · 8 kHz · carbon fibre plate, silicone gaskets and underglow. Nova switches with 3.5 mm travel and 50 gf bottom-out. ISO preview uses Spanish legends. Simulated finishes.")
+  },palette,[nova],"sonic round",["cf","gasket",3,1],
+    {w:310.35,d:107.8,g:1500,hs:"he",poll:8000,mount:"gasket",soft:"NeoFlux",
+      src:["https://www.qwertykeys.com/products/neo65-sonic-he-hall-effect-custom-keyboard","https://monacokeys.de/en/products/neo65-sonic-he-65-aluminium-hall-effect-keyboard"]});
+  // Factory legends follow the physical columns, including staggered rows.
+  const graphite=TH("#343336","#f8f6f1","#201f22","#f3f0e9","#a13622","#fffafa");
+  const fade={};
+  for(const [ids,cap,leg] of [
+    ["esc tab caps lshift lctrl lwin lalt q a z 1","#1d1c1e","#fafafa"],
+    ["2 s x 3 e d c","#272629","#f6f5f4"],["4 r f v 5 t g b","#333235","#ffffff"],
+    ["6 y h n 7 u j m","#444246","#ffffff"],["8 i k comma 9 o l period ralt","#666466","#ffffff"],
+    ["0 p semicolon slash fn","#999697","#fefefe"],["minus lbracket quote menu","#c9c7c7","#262527"],
+    ["equal bksp rbracket backslash rctrl","#ebe9e8","#272427"],["w","#a43e27","#ffffff"]])
+      Object.assign(fade,tint(cap,leg,ids));
+  const signature={
+    esc:{cap:"#1d1c1e",leg:"#fafafa",art:"mag_escape",stock:1},
+    space:{cap:"#1e1d20",leg:"#fafafa",art:"mag_bar",stock:1},
+    enter:{cap:"#211f22",leg:"#fafafa",art:"mag_enter",stock:1},
+    rshift:{cap:"#1e1d20",leg:"#fafafa"},bksp:{cap:"#ebe9e8",leg:"#272427",txt:"← Backspace",stock:1}
+  };
+  board("Luminkey","Magger60 HE",{keys:61,size:"60",price:80.95,material:"alu",...PRINT,
+    look:{e:"chamfer",u:"left",a:7},stab:"plate",rgb:true,rgbMode:"solid",rgbColor:"#ffffff",
+    info:t("Oferta Dead Space Grey, sin envío ni impuestos de importación. Aluminio 6063, FR4 de 1,5 mm, RGB, Rapid Trigger y 8 kHz. Gráficos aproximados.",
+      "Dead Space Grey offer, excluding shipping and import charges. 6063 aluminium, 1.5 mm FR4, RGB, Rapid Trigger and 8 kHz. Approximate artwork.")},
+    [["Dead Space Grey","#a7a29c",graphite,{...fade,...signature}]],
+    [sw("Luminkey","Magger","HE",36,3.5,null,"#dedcdb")],"magger strip",["fr4","gasket",3,1],
+    {g:1000,hs:"he",poll:8000,mount:"gasket",soft:"Luminkey Web Drive",src:["https://www.luminkey.com/products/magger60-he-magnetic-gaming-keyboard"]});
+  const green="#58d9ad",white="#f4f3ef",ink="#1b1b20";
+  board("Razer","Reclusa X Mini 65%",{keys:69,size:"65",price:69.99,capMat:"ABS",ks:"razer",
+    look:{e:"sharp",u:"left"},info:t("ISO español · ABS de doble inyección, dos capas de silicona. Base aproximada.",
+      "Spanish ISO · double-shot ABS, two silicone layers. Estimated underside.")},
+    [["ISO ES",ink,TH(ink,white,white,ink,green,ink),{
+      ...tint(green,ink,"esc enter space up down left right"),
+      ...tint(ink,white,"del pgup pgdn ins"),
+      ...tint(white,ink,"backslash nonus_hash nonus_bslash tab caps bksp lshift rshift lctrl lwin lalt ralt fn rctrl")
+    },{std:"iso",lang:"es"}]],[factorySwitch("Razer","Orange","T")],"label flip",["alu","tray",2,1],
+    {hs:"3/5",soft:"Razer Synapse",src:["https://www.razer.com/es-es/gaming-keyboards/razer-reclusa-x-mini-65"]});
   addCommunityKits()
 }
 
@@ -525,6 +614,40 @@ function addCommunityKits(){
       look:{b:"none",bs:"silver",bt:"",u:"left",w:"none",wf:"mirror",t:2,ind:"none",e:"auto",f:rest.front||0,a:rest.ang||0,k:"aftuw",...look}});
     if(dim){NEW_BOARDS.set(name,{keys,size});SPECS[name]={w:dim[0],d:dim[1],src:rest.src}}
   }
+  kit("Qwertykeys","Neo65","65% · MX",67,"65",{
+    col:[["Black","#222328"],["Silver","#c7c7cd"],["Green","#295850"],["Purple","#755891"]],
+    mount:"gasket / O-ring",plates:["PC","FR4","aluminio","fibra de carbono"],hs:"hot-swap 5-pin",price:105,conn:TRI,
+    ang:8,front:17,dim:[310.35,107.8],look:{u:"center",e:"sharp",t:0},base:"neoClassic round",
+    note:t("Neo65 original con PCB tri-modo y peso de latón. Precio orientativo según configuración.",
+      "Original Neo65 with tri-mode PCB and brass weight. Estimated price varies by configuration."),
+    src:["https://www.qwertykeys.com/products/neo65-1","https://techjioblog.com/2023/08/25/review-neo65-custom-mechanical-keyboard/"]});
+  // Separate builds keep plate, stabilizer, firmware and budget associated
+  // with the chosen PCB when a build is saved or sent to the comparator.
+  function heBuild(caseName,m,parts,base,plates,fw,src,note){
+    const donor=KITS.find(k=>k.m===caseName);
+    kit("KBDfans",m,"60% ANSI · HE",61,"60",{...donor,m,parts,base,plates,fw,src:[...donor.src,...src],
+      hs:"hot-swap magnético",defaultPlatform:"he",ansiOnly:true,bat:null,conn:"USB-C",note,det:"",
+      stab:{inc:false,type:"screw",brand:null,lube:null},price:Math.round(parts.reduce((p,x)=>p+x[1],0)*100)/100,
+      pb:t("Montaje orientativo por piezas","Estimated component cost")})
+  }
+  heBuild("Tofu60 Redux V2 (solo carcasa)","Venom60 HE · Tofu60 Redux V2",
+    [["Redux V2",79],["GEON Venom60 HE",89.9],["FR4 6.25u",23.9]],"plain strip",["FR4"],"GEON",
+    ["https://geon.works/products/venom-60-he","https://www.maxgaming.com/en/plates-pcb-plates/venom60he-plate-625u-fr4"],
+    t("Simulación GH60. Placa GEON FR4 de 1,5 mm, ocho tornillos y estabilizadores de PCB. Verifica puerto y postes.",
+      "GH60 simulation. GEON 1.5 mm FR4 plate, eight screws and PCB stabilizers. Verify port and mounting points."));
+  heBuild("Tofu60 3.0","HE · Tofu60 3.0",
+    [["Tofu60 3.0",200],["HE ANSI PCB",72.9],["USB-C + FPC",12.9],["HE plate",15]],"plain round hex",["aluminio"],"Tofix",
+    ["https://kbdfans.com/products/tofu60-3-0"],t("Configuración HE con placa específica y módulo USB-C separado. Confirma los estabilizadores antes de comprar.",
+      "HE build with a dedicated plate and separate USB-C board. Verify stabilizer compatibility before purchase."));
+  kit("Wooting","Alumaze60","60% ANSI · 60HE+ Module",61,"60",{
+    ansiOnly:true,caseOnly:true,parts:[["Alumaze60",129.90],["60HE+ Module",149.90]],price:279.80,
+    col:[["Just Black","#222326"],["Just White","#f1efea"],["Concrete Gray","#888889"],["Lavender Purple","#aca0c6"],["Ocean Blue","#42689d"],["Blossom Pink","#eeb6c5"]],
+    mount:"tray mount",plates:["PC"],hs:"magnético · 60HE+",defaultPlatform:"he",ang:4,kg:.575,fw:"Wootility",rgb:"per-key",
+    dim:[305,107],footprint:[305,107],look:{e:"chamfer",u:"left",a:4,t:0},base:"maze white",
+    pb:t("MaxGaming · módulo incluido en el cálculo","MaxGaming · module included in estimate"),
+    note:t("Carcasa GH60 de 575 g. Gomas traseras intercambiables de 4° o 7,5°. Vista de 4° con módulo 60HE+ ANSI.",
+      "575 g GH60 case. Interchangeable 4° or 7.5° rear feet. Shown at 4° with the ANSI 60HE+ module."),
+    src:["https://wooting.io/product/alumaze60","https://www.maxgaming.com/en/wooting","https://www.maxgaming.com/en/plates-pcb-plates/wooting-60he-module-ansi"]});
   kit("Geon","F1-8X V2","TKL",87,"tkl",{caseOnly:true,parts:[["Kit de carcasa (con placa y pesos)",476],["PCB hot-swap",90]],price:566,
     col:[["Black","#202124"],["Silver","#c9cbce"],["Silver / Grey","#a9adb3"],["Burgundy","#6b2230"],["Navy","#27375a"],["Green / Brown","#4c5f4a"]],
     mount:"o-ring",plates:["aluminio"],hs:HOT_OR_SOLDER,ang:9,kg:3.3,front:16.5,fw:"QMK/VIA",look:{w:"plate",wf:"colored",a:9},src:[divi("geon-f1-8x-v2-barebone-keyboard-kit"),divi("geon-f1-8x-v2-add-ons")],

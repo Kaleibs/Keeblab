@@ -77,6 +77,10 @@ const BOARD_VIDEOS=new Map([
   ["Wooting 80HE",["pCcPLR2GOio","Lekker L60 V2"]],
   ["Razer BlackWidow V4 75%",["txhcD_uL124","Orange"]],
   ["Razer BlackWidow V3",["ge2e3I_Ety8","Green"]],
+  ["Razer Reclusa X Mini 65%",["8YClr7M-fsI","Reclusa X Mini 65%"]],
+  ["Luminkey Magger60 HE",["DMw8npSxfGw","Magger · 06:04"]],
+  ["Qwertykeys QK60 HE",["chtcRsyf42c","Pumpkin"]],
+  ["Qwertykeys Neo65 Sonic HE+",["3AOeFt-KGVs","Sonic HE+"]],
   ["Razer Huntsman Mini",["eJtlMc_Ig0w","Linear Optical Red"]],
   ["Razer Huntsman V3 Pro TKL",["3JvhgI-rv8A","",840]],
   ["Razer Huntsman V3 Pro Mini",["txe6DKJ1kmE","",296]]

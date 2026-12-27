@@ -110,6 +110,7 @@ const PRINT_IDS=new Set(PRINT_ARTS.map(a=>a.id));
 ARTISANS.push(...PRINT_ARTS,...loveStoryPrints("love_",LOVE_STORY_LEGENDS),
   ...loveStoryPrints("love_r1_",LOVE_STORY_R1_LEGENDS),
   ...Object.entries(NOVELTY_ART).filter(([id])=>!PRINT_IDS.has(id)).map(([id,[base,vb,L,portrait]])=>({id,n:id,base,k:"pack",print:1,vb,L,portrait})));
+for(const a of ARTISANS)if(/^(nv_)?love_/.test(a.id))reinkLove(a);
 const ART_BY_ID=new Map(ARTISANS.map(a=>[a.id,a]));
 
 // Hoja de fotos: casillas de 160 px de ocho en ocho; las largas llevan dos fotos (barra y tecla de 2,25u).
@@ -162,3 +163,19 @@ function drawSculpt2D(p,a,k,x,y,U){
   if(tall)im.setAttribute("transform",`rotate(-90 ${cx} ${cy})`);
   im.setAttribute("href",cut.url)
 }
+
+// Factory prints use the same path renderer as the packs, but do not appear
+// as loose artisan options. The spacebar's offset is part of the design.
+function maggerGraphic(id,base,width,L){
+  ART_BY_ID.set(id,{id,n:"Magger60 HE",k:"pack",print:1,base,vb:[width,100],L})
+}
+maggerGraphic("mag_escape","#1d1c1e",100,[
+  ["M15 12H85V88H15ZM25 26L50 49L75 26V43L50 67L25 43ZM25 53L40 68L25 78ZM75 53L60 68L75 78Z","#fcfbf7"]
+]);
+maggerGraphic("mag_bar","#1e1d20",830,Array.from({length:7},(_,i)=>
+  ["M"+(625+25*i)+" 68l24 -40h15l-24 40Z","#fafaf8"]));
+maggerGraphic("mag_enter","#211f22",280,[
+  ["M1 1H279V99H1ZM6 7H273V93H6Z","#b6422c"],
+  ["M24 72L41 27H55L61 49L82 27H94L77 72H62L73 46L55 65L49 46L38 72ZM90 72L108 27H121L103 72Z","#fffaf8"],
+  ["M138 36V55M150 36V55M138 45H150M171 36H159V55H171M159 45H168M181 36V55H191M201 36V55H211M140 66H246","#fafaf8"]
+]);

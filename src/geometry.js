@@ -173,8 +173,27 @@ function legendTexture(k,top,leg,cg,art){
   }
   if(!art&&top!=="#000000"&&st.pat.id!=="none"){const PP=128,pc=patCanvas(KB_WH[0],KB_WH[1],PP);if(pc){const w2=k.iso?1.5:k.w,h2=k.iso?2:k.h;c.globalAlpha=st.pat.op;c.drawImage(pc,k.x*PP,k.y*PP,w2*PP,h2*PP,0,0,cw,ch);c.globalAlpha=1}}
   if(art&&art.print){const [vw,vh]=art.vb||[100,100],left=k.iso&&art.portrait?.25*PX:0,ah=k.iso&&!art.portrait?Math.round(cg.isoTopD*PX):ch,sc=Math.min((cw-left)/vw,ah/vh)*.9;
-    c.save();c.translate(left+(cw-left-vw*sc)/2,(ah-vh*sc)/2);c.scale(sc,sc);c.lineCap="round";c.lineJoin="round";
-    art.L.forEach(([d,col,o])=>{const p2=new Path2D(d);c.globalAlpha=o||1;if(/Z/i.test(d)){c.fillStyle=col;c.fill(p2,"evenodd")}else{c.strokeStyle=col;c.lineWidth=4;c.stroke(p2)}});c.restore();c.globalAlpha=1}
+    // Rasterise Love Story at 4x per axis (2x on constrained devices).
+    // Only the reduced texture enters the GPU cache. Wide bars are capped.
+    const love=/^(nv_)?love_/.test(art.id);
+    const scale=love?Math.min(LOWMEM?2:4,Math.floor(8192/Math.max(cw,ch))||1):1;
+    const tmp=scale>1?document.createElement("canvas"):cv;
+    if(tmp!==cv){tmp.width=cw*scale;tmp.height=ch*scale}
+    const pen=tmp.getContext("2d");
+    pen.save();pen.scale(scale,scale);
+    pen.translate(left+(cw-left-vw*sc)/2,(ah-vh*sc)/2);pen.scale(sc,sc);
+    pen.lineCap="round";pen.lineJoin="round";
+    for(const [d,col,o] of art.L){
+      const path=new Path2D(d);pen.globalAlpha=o??1;
+      if(/Z/i.test(d)){pen.fillStyle=col;pen.fill(path,"evenodd")}
+      else{pen.strokeStyle=col;pen.lineWidth=4;pen.stroke(path)}
+    }
+    pen.restore();
+    if(tmp!==cv){
+      c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";
+      c.drawImage(tmp,0,0,cw,ch);tmp.width=tmp.height=1
+    }
+  }
   else if(art){if(art.img&&art.el){const m=Math.max(cw/art.el.width,ch/art.el.height),w=art.el.width*m,h=art.el.height*m;c.drawImage(art.el,(cw-w)/2,(ch-h)/2,w,h)}}
   const L=art?null:keyLegend(k);
   if(L){
