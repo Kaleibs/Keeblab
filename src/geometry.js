@@ -157,8 +157,8 @@ function legendTexture(k,top,leg,cg,art){
     c.restore()
   }
   if(!art&&top!=="#000000"&&st.pat.id!=="none"){const PP=128,pc=patCanvas(KB_WH[0],KB_WH[1],PP);if(pc){const w2=k.iso?1.5:k.w,h2=k.iso?2:k.h;c.globalAlpha=st.pat.op;c.drawImage(pc,k.x*PP,k.y*PP,w2*PP,h2*PP,0,0,cw,ch);c.globalAlpha=1}}
-  if(art&&art.print){const [vw,vh]=art.vb||[100,100],ah=k.iso?Math.round(cg.isoTopD*PX):ch,sc=Math.min(cw/vw,ah/vh)*.9;
-    c.save();c.translate((cw-vw*sc)/2,(ah-vh*sc)/2);c.scale(sc,sc);c.lineCap="round";c.lineJoin="round";
+  if(art&&art.print){const [vw,vh]=art.vb||[100,100],left=k.iso&&art.portrait?.25*PX:0,ah=k.iso&&!art.portrait?Math.round(cg.isoTopD*PX):ch,sc=Math.min((cw-left)/vw,ah/vh)*.9;
+    c.save();c.translate(left+(cw-left-vw*sc)/2,(ah-vh*sc)/2);c.scale(sc,sc);c.lineCap="round";c.lineJoin="round";
     art.L.forEach(([d,col,o])=>{const p2=new Path2D(d);c.globalAlpha=o||1;if(/Z/i.test(d)){c.fillStyle=col;c.fill(p2,"evenodd")}else{c.strokeStyle=col;c.lineWidth=4;c.stroke(p2)}});c.restore();c.globalAlpha=1}
   else if(art){if(art.img&&art.el){const m=Math.max(cw/art.el.width,ch/art.el.height),w=art.el.width*m,h=art.el.height*m;c.drawImage(art.el,(cw-w)/2,(ch-h)/2,w,h)}}
   const L=art?null:keyLegend(k);
@@ -436,6 +436,11 @@ function buildBodyFx(G,deck,d){const B=bodyOf(),fx=B.fx||[];if(!fx.length)return
       const g=new THREE.Group(),bar=new THREE.Mesh(new THREE.BoxGeometry(2.7,.06,.62),chrome());bar.castShadow=true;g.add(bar);
       for(let i=0;i<3;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.012,20),st.rgb?new THREE.MeshBasicMaterial({color:new THREE.Color(rgbAt((up.x+i)/W,.6)),toneMapped:false}):new THREE.MeshStandardMaterial({color:0x2a2c31,roughness:.3}));l.position.set((i-1)*.6,.036,0);g.add(l)}
       g.position.set(X(up.x+.5),-well+.04,DZ(Z(up.y-.5)));deck.add(g)}}
+  if(has("tofuRear")){
+    // Acento visible en la cara del USB, no un peso externo ni un LED.
+    const inset=new THREE.Mesh(new THREE.BoxGeometry(cw*.43,.105,.032),
+      new THREE.MeshStandardMaterial({color:new THREE.Color("#aeb0b6"),metalness:.82,roughness:.36}));
+    inset.name="tofu-rear-accent";inset.position.set(0,backH*.53,-cd/2-bvs-.009);G.add(inset)}
   if(has("backpiece")){ // trasera aparte con las baterías, en otro color (Evo)
     const w=Math.min(cw*.62,11),dz=.5,h=Math.max(.35,backH*.5),geo=new THREE.ExtrudeGeometry(rrShape(w,dz,.14),{depth:h-.06,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:3,curveSegments:12});
     geo.rotateX(-Math.PI/2);geo.translate(0,.03,0);const m2=caseMaterial();m2.color=new THREE.Color(bodyC2());
@@ -624,7 +629,7 @@ function assembleModel(){
   if(!sw){
     for(const k of keys){
       if(k.dev)continue;
-      const cg=cachedCap(k,rowOf(k.y)),{cap,leg}=capColors(k),ov=st.keyOv[k.id],art=ov&&loadArtImg(artById(ov.art));
+      const cg=cachedCap(k,rowOf(k.y)),{cap,leg}=capColors(k),ov=keyOverride(k),art=ov&&loadArtImg(artById(ov.art));
       const made=art&&!art.img&&!art.print; // pieza esculpida: resina, pintada a mano o impresa en 3D
       const place=m=>{
         // ninguna tecla real queda perfectamente alineada: holgura del stem de ±0,1 mm y ±0,2°

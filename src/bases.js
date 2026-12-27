@@ -149,6 +149,7 @@ const BASE_PROFILES=new Map([
   ["ATK RS6 V2","atk strip approx"],
   ["Attack Shark X85","label flip approx"],
   ["Attack Shark X68 HE","label flip approx"],
+  ["KBDfans Tofu60 Redux (solo carcasa)","plain strip approx"],
   ["KBDfans Tofu60 Redux V2 (solo carcasa)","plain strip approx"],
   ["KBDfans Tofu60 3.0","plain round hex approx"],
   ["Wuque Studio Zoom98","zoom98 strip"],

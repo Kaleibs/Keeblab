@@ -177,6 +177,7 @@ const DRIVERS=(()=>{
   "KBDfans KBD75 V3.1":{s:"VIA (web)",l:[via,kbdPage],n:KBDQ,q:"?"},
   "KBDfans Tiger Lite":{s:"VIA (web)",l:[via,info("https://web.archive.org/web/20250119022409/https://geon.works/pages/tiger-lite-kbdfnas-pcb-flashing-firmware","Guía de Geonworks (copia archivada)")],n:"KBDfans no publica el archivo. La guía era de Geonworks, otro fabricante, que ya la ha retirado: queda la copia de archive.org.",q:"?"},
   "KBDfans Tofu60 2.0":{s:"VIA (web)",l:[via,kbdPage],n:"VIA lo reconoce solo como «TOFU60»."},
+  "KBDfans Tofu60 Redux (solo carcasa)":{s:"según la PCB que le pongas",l:[via,kbdPage],n:"La carcasa no se configura: depende de la PCB."},
   "KBDfans Tofu60 Redux V2 (solo carcasa)":{s:"según la PCB que le pongas",l:[via,kbdPage],n:"La carcasa no se configura: depende de la PCB. Con una DZ60RGB, VIA la reconoce sola."},
   "KBDfans Tofu60 3.0":{s:"VIA (web)",l:[via,json("https://kbdfans.com/apps/kbd-notify/resource-download?id=via-vial-f7b852e48a2e638928402241"),kbdPage]},
   "Keychron Q1 Max (Barebone)":key("q1_max_ansi_knob_v1.0.json.zip?v=1700463847","q1_max_iso_encoder_v1.0.zip?v=1703126695",kq),

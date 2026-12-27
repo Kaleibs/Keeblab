@@ -10,7 +10,7 @@ const KANA={"1":"ぬ","2":"ふ","3":"あ","4":"う","5":"え","6":"お","7":"や
   q:"た",w:"て",e:"い",r:"す",t:"か",y:"ん",u:"な",i:"に",o:"ら",p:"せ",lbracket:"゛",rbracket:"゜",backslash:"む",nonus_hash:"む",
   a:"ち",s:"と",d:"し",f:"は",g:"き",h:"く",j:"ま",k:"の",l:"り",semicolon:"れ",quote:"け",
   z:"つ",x:"さ",c:"そ",v:"ひ",b:"こ",n:"み",m:"も",comma:"ね",period:"る",slash:"め"};
-const KANA_SETS=/samurai|night sakura/i; // sets con kit de hiragana conocido
+const KANA_SETS=/samurai|night sakura|^gmk tako$/i; // sets con kit de hiragana conocido
 function loadKana(){try{if(loadKana.pending)return;loadKana.pending=true;if(!window.FontFace||!document.fonts)return;
   const ff=new FontFace("KeebKana","url(/*@KANA*/)",{weight:"100 900"});document.fonts.add(ff);
   ff.load().then(()=>{if(typeof st!=="undefined"&&st.kana&&st.kana!=="off"){K3.dirty=true;render.lastKana=null;render()}}).catch(()=>{loadKana.pending=false})}catch(e){loadKana.pending=false}}
@@ -67,7 +67,14 @@ const GMK=[
   ["BoW",{alpha:"#f2f2f2",alphaLeg:"#111111",mod:"#f2f2f2",modLeg:"#111111",accent:"#f2f2f2",accentLeg:"#111111"}],
   ["Godspeed",{alpha:"#f2ead8",alphaLeg:"#4a6fa5",mod:"#b6c9e2",modLeg:"#2e3f5c",accent:"#f0c45a",accentLeg:"#2e3f5c"}],
   ["Mizu",{alpha:"#eef3f6",alphaLeg:"#2e5e85",mod:"#a9c7dd",modLeg:"#2e5e85",accent:"#2e5e85",accentLeg:"#eef3f6"}],
-  ["Taro",{alpha:"#e3dde6",alphaLeg:"#3a2d4a",mod:"#6b5b80",modLeg:"#f0ecf3",accent:"#ad7fbf",accentLeg:"#ffffff"}],
+  // Taro: montaje de referencia (base + acentos + novelty de boba).
+  ["Taro",{alpha:"#a9add2",alphaLeg:"#24304f",mod:"#171c2e",modLeg:"#b5bdd4",accent:"#e6c63c",accentLeg:"#362b16"},
+    {profile:"cherry",capMat:"ABS",legStyle:"print",accEsc:false,accEnter:false,accArrows:false,spaceColor:"alpha",
+     keyOv:{esc:{cap:"#61c6d2",leg:"#21364c",art:"p_boba"},enter:{cap:"#e6c63c",leg:"#362b16"},
+       ...Object.fromEntries(["up","down","left","right"].map(id=>[id,{cap:"#61c6d2",leg:"#21364c"}]))}}],
+  ["Tako",{alpha:"#e9e5db",alphaLeg:"#37264e",mod:"#31263d",modLeg:"#e9aa4a",accent:"#e9aa4a",accentLeg:"#31263d"},
+    {profile:"cherry",capMat:"ABS",legStyle:"print",kana:"sub",accEsc:true,accEnter:false,accArrows:false,spaceColor:"alpha",
+     keyOv:{enter:{cap:"#e9aa4a",leg:"#31263d",art:"p_tako"},...Object.fromEntries([1,2,3,4,9,10,11,12].map(i=>["f"+i,{cap:"#e9e5db",leg:"#37264e"}]))}}],
   ["Nautilus",{alpha:"#1f2b46",alphaLeg:"#f6b33d",mod:"#2c3e63",modLeg:"#6fc6d9",accent:"#f6b33d",accentLeg:"#1f2b46"}],
   ["Hennessey",{alpha:"#2f2723",alphaLeg:"#e3a24a",mod:"#3d332d",modLeg:"#e3a24a",accent:"#e3a24a",accentLeg:"#2f2723"}],
   ["Striker",{alpha:"#f2f2f2",alphaLeg:"#1d3c7a",mod:"#1d3c7a",modLeg:"#f2f2f2",accent:"#e0b23b",accentLeg:"#1d3c7a"}],
@@ -82,6 +89,13 @@ const GMK=[
   ["CYL Orange Alert",{alpha:"#e6dccb",alphaLeg:"#3b3b3d",mod:"#8a8c90",modLeg:"#f2efe8",accent:"#f07c1e",accentLeg:"#2b2b2d"}],
   ["CYL Chocolatier 2",{alpha:"#4a2e22",alphaLeg:"#e8c66a",mod:"#3a241b",modLeg:"#e8c66a",accent:"#3f6fa8",accentLeg:"#f2e6c8"}]
 ].map(([n,t,x])=>x?["GMK "+n,t,x]:["GMK "+n,t]);
+const KAP=[
+  ["KAP Ghost",{alpha:"#63309b",alphaLeg:"#f22969",mod:"#26252b",modLeg:"#f22969",accent:"#ed255e",accentLeg:"#291a33"},
+    {profile:"cherry",capMat:"PBT",legStyle:"print",accEsc:true,accEnter:true,accArrows:false,spaceColor:"alpha",
+     hint:"KAP Ghost · kit Base ANSI de Keyreative. Las novelties se venden aparte.",
+     keyOv:{esc:{cap:"#ed255e",leg:"#291a33",txt:"↻"},
+       ...Object.fromEntries([1,2,3,4,9,10,11,12].map(i=>["f"+i,{cap:"#63309b",leg:"#f22969"}]))}}]
+];
 let myPacks=store.get("keeblab-packs",[]);
 const PROF3={ // medidas reales aproximadas (mm) por fila: [F, R1, R2, R3, R4, inferior]; ix/ib/fr en u
   msa:{n:"mSA",d:"NuPhy esférico de altura media (aprox.)",ix:.14,ib:.135,fr:.17,rb:.09,rt:.17,dish:.95,cyl:false,h:[11.8,11.8,10.6,9.7,10.4,10.4],tl:[9,9,5,0,-5,-5]},
@@ -419,6 +433,12 @@ function openingGap(s){
     ["Mars Gaming MK80","Mars Gaming MK80 Blanco","Tempest K20 Beast","Logitech G PRO X 60"].includes(s.caseModel)?.035:.1
 }
 function boardMargins(s,W,H){
+  const kit=s.kit&&!s.customBase&&s.caseModel===s.kit?kitByName(s.kit):null;
+  if(kit?.footprint&&kit.size===s.size){
+    const bevel=s.look?.e==="sharp"?.025:s.look?.e==="round"?.09:.07;
+    const [w,d]=kit.footprint,pad=(w/19.05-W)/2-bevel,end=(d/19.05-H)/2-bevel;
+    if(pad>.08&&end>.08)return {pad,padT:end,padB:end};
+  }
   const fresh=NEW_BOARDS.get(s.caseModel);
   // Use measured envelopes only on the matching layout. Keep space for the
   // switch opening and avoid resizing custom builds or the media strip.
@@ -1339,8 +1359,9 @@ const KITS=[{"b":"Zuoya","m":"GMK67 (V2 VIA)","lay":"65+knob","keys":67,"size":"
 {"b":"Mode Designs","m":"Envoy","lay":"65","keys":null,"size":"65","mat":"alu","matN":"aluminium","fin":null,"col":[["Black","#1f1f21"],["White","#f2f2ef"],["Green","#3f5e4a"],["Mirage","#8b8f97"],["Polycarbonate (clear)","#dfe6ea"]],"mount":"block mount (Lattice / Solid blocks)","plates":["FR4","POM","aluminio","fibra de carbono","cobre"],"hs":"hotswap (tipo de pin no especificado) o no (solder)","leds":"solo underglow","flex":null,"conn":"cable","bat":"n/a","knob":false,"screen":false,"rgb":"underglow","fw":"QMK/VIA","ang":5.8,"kg":null,"front":19.5,"stab":{"inc":false,"brand":"Durock V2 (solo en Full Kits)","type":"screw","lube":null},"foam":["Poron de placa (opcional)","Poron de carcasa (opcional)","lámina PE (opcional)"],"price":203.0,"cur":"€","note":"65% de Mode con chasis de aluminio o policarbonato y montaje por bloques; 0,6-1,5 kg sin montar según peso/acento.","src":["https://green-keys.info/en/keyboard/mode-design-envoy","https://green-keys.info/en/mode-designs-keyboard-envoy-review-a-mechanical-keyboard-with-a-unique-keystroke-feel/","https://web.archive.org/web/20250714184847/https://modedesigns.com/products/anthracite-envoy-prebuilt","https://web.archive.org/web/20260618021857/https://modedesigns.com/products/envoy","https://modedesigns.com/products/envoy-foam-kit"],"v":1,"px":0,"pb":"189 $ sin IVA → +21% IVA (Envoy en stock final)","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"bar","wf":"mirror","t":0,"ind":"none","e":"round","f":19.5,"a":5.8,"k":"abefw"},"det":"Carcasa de una pieza con bordes suaves; acento a lo largo del borde trasero (gris, oro, nogal, cobre, multicolor, espejo plata); peso de cobre en la base; base discreta con patas empotradas; underglow RGB; 317x112 mm."},
 {"b":"CannonKeys","m":"Bakeneko65 CNC","lay":"65","keys":67,"size":"65","mat":"alu","matN":"aluminium","fin":"anodized","col":[["Black","#1f1f21"],["Silver","#c4c6c9"],["Navy","#24314f"],["Lilac","#c3b1db"],["Rose Gold","#d9a99a"]],"mount":"o-ring","plates":["FR4"],"hs":"hotswap (tipo de pin no especificado) o no (solder, add-on)","leds":"LEDs sur","flex":null,"conn":"cable","bat":"n/a","knob":false,"screen":false,"rgb":"none","fw":"QMK/VIA","ang":6,"kg":0.942,"front":null,"stab":{"inc":true,"brand":"Cherry","type":"clip","lube":null},"foam":[],"price":210.0,"cur":"€","note":"65% open-source con montaje O-ring (sin tornillos de montaje) y peso de zinc; LEDs blancos por tecla, no RGB; no admite stabs screw-in en espacio/backspace.","src":["https://cannonkeys.com/products/bakeneko65-cnc","https://www.tomshardware.com/reviews/cannonkeys-bakeneko65","https://nextrift.com/?p=18387"],"v":1,"px":0,"pb":"195 $ sin IVA → +21% IVA importación","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":6,"k":"ae"},"det":"Aluminio CNC anodizado (navy, lila, negro, plata, oro rosa) con peso de zinc; base sin agujeros; chaflanes en esquinas."},
 {"b":"KBDfans","m":"Tofu60 2.0","lay":"60 (WK / WKL / HHKB)","keys":61,"size":"60","mat":"alu","matN":"aluminium","fin":"anodized / e-coat","col":[["Black","#1c1c1e"],["Snow","#f2f2ef"],["Anodized Gray","#7d7f82"],["Azure (E-coat)","#3a7bd5"],["Lavender (E-coat)","#b9a6d9"],["Red (E-coat)","#b3202a"],["Silver","#c7c9cc"]],"mount":"top mount / silicone socks / silicone bowl (3 opciones)","plates":["PC","aluminio","FR4","fibra de carbono"],"hs":"hotswap (tipo de pin no especificado) o no (solder)","leds":"sin LEDs","flex":true,"conn":"cable (USB-C por daughterboard)","bat":"n/a","knob":false,"screen":false,"rgb":"none","fw":"QMK/VIA (mismo firmware que OG60)","ang":7,"kg":1.4,"front":18.5,"stab":{"inc":true,"brand":"Cherry","type":"screw","lube":null},"foam":["Poron de placa","Poron inferior","pad EVA bajo switches"],"price":191.0,"cur":"€","note":"Rediseño 2.0 del clásico 60% de KBDfans: aluminio con peso de latón, montaje top/socks/bowl y PCB 1.2 mm flex-cut sin RGB; 109 USD carcasa + 50 PCB hotswap + 19 placa. 1,4 kg sin montar. Descatalogado en KBDfans (quedan existencias en tiendas).","src":["https://kbdfans.com/products/tofu60-2-0","https://divinikey.com/collections/frontpage/products/kbdfans-tofu60-2-0-keyboard-kit","https://green-keys.info/en/keyboard/kbdfan-tofu-60-2-0/"],"v":1,"px":0,"pb":"KBDfans 178 $ sin IVA → +21% IVA","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":18.5,"a":7,"k":"af"},"det":"Aluminio anodizado o con recubrimiento electrostático; incluye peso de latón; daughterboard USB-C; trasera 32.5 mm; 294.7x115.7 mm.","caseOnly":1,"parts":[["Carcasa (con stabs y peso)",117],["PCB hot-swap flex-cut",54],["Placa",20]]},
-{"b":"KBDfans","m":"Tofu60 Redux V2 (solo carcasa)","lay":"60 (GH60)","keys":61,"size":"60","mat":"alu","matN":"aluminium","fin":"anodized / e-coat / raw (y versión de acrílico)","col":[["E-coat White","#f1f1ee"],["Pink","#f2b9c8"],["Grey","#8a8d91"],["Black","#1c1c1e"],["Purple","#8a77a6"],["Raw","#b9bbbe"],["Acrílico","#dfe6ea"]],"mount":"tray / OG / O-ring (anillo de silicona CSR)","plates":["PC","aluminio","FR4"],"hs":"según la PCB GH60 que elijas (DZ60RGB V2: hot-swap 5 pines)","leds":"según la PCB","flex":null,"conn":"cable (según la PCB)","bat":"n/a","knob":false,"screen":false,"rgb":"según la PCB","fw":"según la PCB (DZ60RGB V2: QMK/VIA)","ang":7,"kg":0.74,"front":19.7,"stab":{"inc":false,"brand":null,"type":"screw","lube":null},"foam":["Poron de carcasa 1,5 mm","PET 0,05 mm","relleno de silicona"],"price":148.0,"cur":"€","note":"La carcasa 60% más versátil de KBDfans: compatible con PCB GH60 normales y con módulos magnéticos (Wooting 60HE V1/V2, Rakka…). USB ajustable y 3 montajes. Se vende SOLO la carcasa: la PCB, la placa y los stabs van aparte.","src":["https://kbdfans.com/collections/new-arrival/products/tofu60-redux-v2-keyboard-case","https://divinikey.com/products/kbdfans-tofu60-redux-v2-keyboard-case","https://divinikey.com/products/kbdfans-dz60-rgb-v2-hot-swap-pcb"],"v":1,"px":0,"pb":"carcasa 65 $ + PCB DZ60RGB V2 59,95 $ (+21 % IVA) + placa ~15 €","caseOnly":1,"parts":[["Carcasa",70],["PCB DZ60RGB V2 hot-swap",63],["Placa GH60 (PC/alu)",15]],"look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":19.7,"a":7,"k":"af"},"det":"294,8 × 112,25 × 32,82 mm; peso de latón opcional (+25 $, 243 g); bisel fino típico de Tofu."},
-{"b":"KBDfans","m":"Tofu60 3.0","lay":"60 (WK / WKL / HHKB)","keys":61,"size":"60","mat":"alu","matN":"aluminium","fin":"anodized / e-coat / raw (trasera de aluminio, cobre o acero)","col":[["E-Coating U9","#e9e3d3"],["Anodized Lavender","#b9a6d9"],["Black","#1c1c1e"],["Grey","#8a8d91"],["Pink","#f2b9c8"]],"mount":"top mount / PCB gasket (sin placa opcional)","plates":["PC","FR4","aluminio","PEI","fibra de carbono"],"hs":"PCB a elegir: solder, hot-swap con cable, hot-swap dual-mode o HE","leds":null,"flex":null,"conn":"cable o dual-mode (según la PCB)","bat":1000,"knob":false,"screen":false,"rgb":"según la PCB","fw":"Tofix (web)","ang":7,"kg":null,"front":null,"stab":{"inc":false,"brand":null,"type":"screw","lube":null},"foam":["pads de silicona 'force break'","kit de espumas opcional"],"price":250.0,"cur":"€","note":"La Tofu de nueva generación (2026): acento trasero a la vista, pads de silicona entre carcasas y opción sin placa. La PCB y la placa se eligen y pagan aparte: hot-swap con cable +35 €, dual-mode +44 €, solder +29 €; placa +15–23 €.","src":["https://monacokeys.de/en/products/kbdfans-tofu60-3-0-60-mechanical-aluminium-keyboard-kit","https://divinikey.com/products/kbdfans-tofu60-3-0-keyboard","https://kbdfans.com/blogs/news/tofu60-3-0-vs-tofu65-3-0"],"v":1,"px":1,"pb":"MonacoKeys: kit 200 € + PCB hot-swap 35 € + placa 15 €","caseOnly":1,"parts":[["Kit de carcasa (con peso)",200],["PCB hot-swap con cable",35],["Placa PC/FR4/alu",15]],"look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":7,"k":"afw"},"det":"Trasera con acento expuesto; incluye funda de transporte; compatible con el módulo Wooting 60HE usando la placa HE y el cable FPC de KBDfans."},
+{"b":"KBDfans","m":"Tofu60 Redux (solo carcasa)","lay":"60 (GH60)","keys":61,"size":"60","mat":"alu","matN":"aluminium","fin":"anodized","col":[["Black","#1c1c1e"],["Anodized Purple","#755a91"]],"mount":"tray mount","plates":["PC","aluminio","FR4"],"hs":"según la PCB GH60 que elijas (DZ60RGB V2: hot-swap 5 pines)","leds":"según la PCB","flex":null,"conn":"cable (según la PCB)","bat":"n/a","knob":false,"screen":false,"rgb":"según la PCB","fw":"según la PCB (DZ60RGB V2: QMK/VIA)","ang":7,"kg":null,"front":18.6,"stab":{"inc":false,"brand":null,"type":"screw","lube":null},"foam":[],"price":148.0,"cur":"€","note":"Redux original: montaje tray, apertura USB ajustable, dos postes de latón desmontables y peso interno opcional. PCB, placa y estabilizadores aparte.","src":["https://kbdfans.com/products/tofu60-redux-case"],"v":1,"px":0,"pb":"estimación orientativa de carcasa, PCB y placa","caseOnly":1,"parts":[["Carcasa",70],["PCB DZ60RGB V2 hot-swap",63],["Placa GH60 (PC/alu)",15]],"look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":18.6,"a":7,"k":"af"},"det":"294,8 × 109,3 mm; frontal 18,6 mm; trasera 34,9 mm; 7°. Peso interno opcional, no es una placa exterior.","defaultPlatform":"mx","footprint":[294.8,109.3]},
+{"b":"KBDfans","m":"Tofu60 Redux V2 (solo carcasa)","lay":"60 (GH60)","keys":61,"size":"60","mat":"alu","matN":"aluminium","fin":"anodized / e-coat / raw (y versión de acrílico)","col":[["E-coat White","#f1f1ee"],["Pink","#f2b9c8"],["Grey","#8a8d91"],["Black","#1c1c1e"],["Purple","#8a77a6"],["Raw","#b9bbbe"],["Acrílico","#dfe6ea"],["Anodized Mocha","#a58777"],["Anodized Pine Green","#285e59"],["Anodized Dark Purple","#5b557b"]],"mount":"tray / OG / O-ring (anillo de silicona CSR)","plates":["PC","aluminio","FR4"],"hs":"según la PCB GH60 que elijas (DZ60RGB V2: hot-swap 5 pines)","leds":"según la PCB","flex":null,"conn":"cable (según la PCB)","bat":"n/a","knob":false,"screen":false,"rgb":"según la PCB","fw":"según la PCB (DZ60RGB V2: QMK/VIA)","ang":7,"kg":0.74,"front":19.7,"stab":{"inc":false,"brand":null,"type":"screw","lube":null},"foam":["Poron de carcasa 1,5 mm","PET 0,05 mm","relleno de silicona"],"price":148.0,"cur":"€","note":"La carcasa 60% más versátil de KBDfans: compatible con PCB GH60 normales y con módulos magnéticos (Wooting 60HE V1/V2, Rakka…). USB ajustable y 3 montajes. Se vende SOLO la carcasa: la PCB, la placa y los stabs van aparte.","src":["https://kbdfans.com/products/tofu60-redux-v2-keyboard-case","https://divinikey.com/products/kbdfans-tofu60-redux-v2-keyboard-case","https://divinikey.com/products/kbdfans-dz60-rgb-v2-hot-swap-pcb"],"v":1,"px":0,"pb":"carcasa 65 $ + PCB DZ60RGB V2 59,95 $ (+21 % IVA) + placa ~15 €","caseOnly":1,"parts":[["Carcasa",70],["PCB DZ60RGB V2 hot-swap",63],["Placa GH60 (PC/alu)",15]],"look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":19.7,"a":7,"k":"af"},"det":"294,8 × 112,26 × 32,82 mm; peso de latón opcional (+25 $, 243 g); bisel fino típico de Tofu.","defaultPlatform":"mx","footprint":[294.8,112.26]},
+{"b":"KBDfans","m":"Tofu60 3.0","lay":"60 (WK / WKL / HHKB)","keys":61,"size":"60","mat":"alu","matN":"aluminium","fin":"anodized / e-coat / raw (trasera de aluminio, cobre o acero)","col":[["E-Coating U9","#e9e3d3"],["Anodized Lavender","#b9a6d9"],["Black","#1c1c1e"],["Grey","#8a8d91"],["Pink","#f2b9c8"]],"mount":"top mount / PCB gasket (sin placa opcional)","plates":["PC","FR4","aluminio","PEI","fibra de carbono"],"hs":"PCB a elegir: solder, hot-swap con cable, hot-swap dual-mode o HE","leds":null,"flex":null,"conn":"cable o dual-mode (según la PCB)","bat":1000,"knob":false,"screen":false,"rgb":"según la PCB","fw":"Tofix (web)","ang":9,"kg":null,"front":null,"stab":{"inc":false,"brand":null,"type":"screw","lube":null},"foam":["pads de silicona 'force break'","kit de espumas opcional"],"price":250.0,"cur":"€","note":"Kit de aluminio con acento trasero, montaje superior o PCB gasket, placa opcional y elección de PCB. Las barras de peso internas son opcionales; el configurador muestra una combinación orientativa.","src":["https://kbdfans.com/products/tofu60-3-0","https://monacokeys.de/en/products/kbdfans-tofu60-3-0-60-mechanical-aluminium-keyboard-kit","https://divinikey.com/products/kbdfans-tofu60-3-0-keyboard","https://kbdfans.com/blogs/news/tofu60-3-0-vs-tofu65-3-0"],"v":1,"px":1,"pb":"MonacoKeys: kit 200 € + PCB hot-swap 35 € + placa 15 €","caseOnly":1,"parts":[["Kit de carcasa (con peso)",200],["PCB hot-swap con cable",35],["Placa PC/FR4/alu",15]],"look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":9,"k":"afw","sh":"tofu3"},"det":"Trasera con acento expuesto; incluye funda de transporte; compatible con el módulo Wooting 60HE usando la placa HE y el cable FPC de KBDfans.","defaultPlatform":"mx"},
 {"b":"Wuque Studio","m":"Zoom98","lay":"98","keys":103,"size":"98s","mat":"alu","matN":"aluminium","fin":"electrostatic spray (EE) / e-coat o anodizado (SE)","col":[["Black","#1b1b1d"],["White","#eeeeea"],["Milk Tea","#d9c3a5"],["Sky Blue","#8fc1e6"],["Milky Green","#bcd9b8"],["Plum","#6b3a5a"],["Red","#b3202a"],["Cool Gray","#8a8c8f"]],"mount":"gasket (sleeve)","plates":["PC"],"hs":"hotswap multi-layout (tipo de pin no especificado)","leds":null,"flex":true,"conn":"tri-modo (cable, Bluetooth y 2,4 GHz) o versión solo cable","bat":4500,"knob":false,"screen":true,"rgb":"per-key","fw":"VIA (tri-mode) / QMK+VIA (cable)","ang":7.7,"kg":2.9,"front":22,"stab":{"inc":true,"brand":"WS 3.1","type":"screw","lube":null},"foam":["kit de Poron"],"price":276.95,"cur":"€","note":"98% de aluminio gasket con módulo intercambiable (LCD de serie, knob, 2 teclas o badge), tri-mode con 2 baterías de 2250 mAh y RGB por tecla; PCB 1.2 mm con o sin flex-cut. 2,9 kg (EE/SE con peso de aluminio, sin switches ni keycaps).","src":["https://cannonkeys.com/products/zoom98-keyboard","https://www.maxgaming.com/en/barebone/zoom98-essential-edition-barebone-hotswap-white"],"v":1,"px":1,"pb":"Computer Orbit EU Zoom98 EE 276,95 € (agotado); SE 300,95–325,95 €","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"plate","wf":"pvd","t":1,"ind":"none","e":"auto","f":22,"a":7.7,"k":"afw","scr":"fr"},"det":"Zona modular con opciones LCD, knob, badge magnético o 2 teclas; peso externo de aluminio anodizado o acero PVD (negro, dorado, prisma...); 2.9-3.4 kg."},
 {"b":"Keychron","m":"Q5 Max (Barebone, knob)","lay":"96","keys":100,"size":"98k","mat":"alu","matN":"aluminium","fin":"anodized (CNC 6063, polished + sandblasted)","col":[["Carbon Black","#2b2c2e"],["Shell White","#e9e7e1"]],"mount":"gasket (double gasket)","plates":["PC"],"hs":"5-pin","leds":"LEDs sur","flex":null,"conn":"tri-modo (cable, Bluetooth y 2,4 GHz)","bat":4000,"knob":true,"screen":false,"rgb":"per-key","fw":"QMK/VIA (Keychron Launcher)","ang":5.2,"kg":2.215,"front":22.6,"stab":{"inc":true,"brand":"Keychron (propios)","type":"screw","lube":true},"foam":["espuma absorbente","IXPE bajo switches","lámina PET","látex","espuma acústica inferior","almohadilla inferior"],"price":189.0,"cur":"€","note":"96% de aluminio con doble gasket, knob y tri-modo con 4000 mAh y 1000 Hz en 2.4G; el peso de 2,215 kg es el de la versión montada.","src":["https://www.keychron.com/products/keychron-q5-max-qmk-via-wireless-custom-mechanical-keyboard"],"v":1,"px":0,"pb":"175,99 $ sin IVA → ~189 € IVA incl.","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":22.6,"a":5.2,"k":"af"},"det":"Aluminio CNC 6063 pulido y chorreado (Carbon Black / Shell White); knob; trasera 35.8 mm."},
 {"b":"Keychron","m":"Q6 Max (Barebone, knob)","lay":"100","keys":108,"size":"100","mat":"alu","matN":"aluminium","fin":"anodized (CNC 6063, polished + sandblasted)","col":[["Carbon Black","#2b2c2e"],["Shell White","#e9e7e1"]],"mount":"gasket (double gasket)","plates":["PC"],"hs":"5-pin","leds":"LEDs sur","flex":null,"conn":"tri-modo (cable, Bluetooth y 2,4 GHz)","bat":4000,"knob":true,"screen":false,"rgb":"per-key","fw":"QMK/VIA (Keychron Launcher)","ang":5.2,"kg":2.184,"front":20.1,"stab":{"inc":true,"brand":"Keychron (propios)","type":"screw","lube":true},"foam":["espuma absorbente","IXPE bajo switches","lámina PET","látex","espuma acústica inferior","almohadilla inferior"],"price":189.0,"cur":"€","note":"Full size 100% de aluminio con gasket, knob y tri-modo; uno de los pocos 100% premium inalámbricos con QMK/VIA. El peso de 2,184 kg es el de la versión montada.","src":["https://www.keychron.com/products/keychron-q6-max-qmk-via-wireless-custom-mechanical-keyboard"],"v":1,"px":0,"pb":"175,99 $ sin IVA → ~189 € IVA incl.","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":20.1,"a":5.2,"k":"af"},"det":"100% de aluminio CNC pulido y chorreado; knob; trasera 32.6 mm."},
@@ -1416,6 +1437,24 @@ function renderKitCard(){const k=KITS[+$("#kitSel").value];const box=$("#kitCard
   const cn=document.createElement("small");cn.textContent=k.col[KITCOL[k.m]||0][0];cs.appendChild(cn);box.appendChild(cs);
   const dl=document.createElement("dl");for(const [a,b] of kitRows(k)){const dt=document.createElement("dt");dt.textContent=a;const dd=document.createElement("dd");dd.textContent=b;dl.append(dt,dd)}box.appendChild(dl);
   {const bl=document.createElement("div");bl.className="buyk";bl.append("Buscar: ");bl.appendChild(buyLinks(`${k.b} ${k.m} barebone`,"sm"));box.appendChild(bl)}
+  if(k.m==="Tofu60 Redux V2 (solo carcasa)"){
+    const examples=document.createElement("div");examples.className="presets";
+    const title=document.createElement("p");title.className="hint";title.textContent=I18N.T("Montajes de ejemplo · colores aproximados");examples.appendChild(title);
+    for(const [finish,label,pack] of [
+      ["Anodized Mocha","Mocha + Love Story R3","Love Story"],
+      ["Anodized Pine Green","Pine Green + Love Story R1","Love Story R1"],
+      ["Anodized Dark Purple","Dark Purple + GMK Tako","GMK Tako"]]){
+      const button=document.createElement("button");button.type="button";button.className="btn";button.textContent=label;
+      button.dataset.tofuCombo=pack;
+      button.addEventListener("click",()=>{
+        const color=k.col.findIndex(([n])=>n===finish),p=[...ALI,...GMK].find(([n])=>n===pack);
+        if(color<0||!p)return;
+        KITCOL[k.m]=color;
+        applyKit(KITS.indexOf(k));applyPack(p);renderKitCard();
+      });examples.appendChild(button)
+    }
+    box.appendChild(examples)
+  }
   box.appendChild(driverBlock(`${k.b} ${k.m}`,st.std));
   if(k.src.length){const sr=document.createElement("div");sr.className="hint";sr.append("Fuentes: ");k.src.forEach((u,i)=>{const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";a.textContent=urlHost(u);sr.append(a);if(i<k.src.length-1)sr.append(" · ")});box.appendChild(sr)}}
 const KITCOL={};
@@ -1423,7 +1462,7 @@ function kitState(i,base){const k=KITS[i];if(!k)return null;const col=k.col[KITC
   Object.assign(s,{size:k.size,material:k.mat,caseColor:"#"+hex6(col),floating:false,media:false,wrist:false,sideLight:k.rgb==="side light",rgb:k.rgb!=="none",caseModel:`${k.b} ${k.m}`,customBase:false,kit:`${k.b} ${k.m}`,name:`${k.b} ${k.m}`,retail:0,retailKey:"",acPlate:"",acMount:"",acFoam:"",acLube:"",acStab:""});
   s.look=Object.assign({},DEFAULT.look,{w:"none"},k.look||{});delete s.look.k;
   if(k.stab.type)s.stab=k.stab.type;s.stabModel="";
-  s.plat=/magn/i.test(k.hs||"")?"he":"mx";withSt(s,()=>ensureCompat(true));return s}
+  s.plat=k.defaultPlatform||(/magn/i.test(k.hs||"")?"he":"mx");withSt(s,()=>ensureCompat(true));return s}
 function applyKit(i){const k=KITS[i];if(!k)return;const old=`${st.sw.brand} ${st.sw.name}`;replaceSt(kitState(i,st));const nw=`${st.sw.brand} ${st.sw.name}`;
   K3.refit=true;render();const back=st.look.w!=="none"||st.look.b==="back";
   toast(I18N.lang==="en"?`${k.b} ${I18N.T(k.m)} built: ${old!==nw?`${old} doesn't work on this keyboard, changed to ${nw}; `:"your switches and "}keycaps are kept${back?" · choose Underside or USB-C in 3D for details":""}`
@@ -1533,11 +1572,25 @@ function sanitize(o){
   if(/^6[05]/.test(n.size)&&n.keyOv.grave){n.keyOv.esc=n.keyOv.esc||n.keyOv.grave;delete n.keyOv.grave}
   return n;
 }
+function cleanKeyOverride(v){
+  const o={cap:"#"+hex6(v.cap),leg:"#"+hex6(v.leg)};
+  if(v.txt)o.txt=String(v.txt).slice(0,12);
+  if(typeof v.art==="string"&&(ART_IDS.has(v.art)||/^img:[a-z0-9]{1,14}$/.test(v.art)))o.art=v.art;
+  if(v.metal)o.metal=1;if(v.stock)o.stock=1;
+  return o
+}
 function cleanOv(src){
   const out={};if(!src||typeof src!=="object")return out;let c=0;
   for(const id in src){if(c>=250)break;const v=src[id];if(!v||typeof v!=="object"||!/^[a-z0-9_]{1,16}$/.test(id))continue;
-    out[id]={cap:"#"+hex6(v.cap),leg:"#"+hex6(v.leg)};if(v.txt)out[id].txt=String(v.txt).slice(0,12);if(typeof v.art==="string"&&(ART_IDS.has(v.art)||/^img:[a-z0-9]{1,14}$/.test(v.art)))out[id].art=v.art;if(v.metal)out[id].metal=1;if(v.stock)out[id].stock=1;c++}
+    const o=out[id]=cleanKeyOverride(v);
+    if(id==="enter"&&v.iso&&typeof v.iso==="object")o.iso=cleanKeyOverride(v.iso);
+    c++
+  }
   return out;
+}
+function keyOverride(k){
+  const ov=st.keyOv?.[k.id];
+  return k.iso&&ov?.iso?ov.iso:ov
 }
 
 /* ============ dibujo ============ */
@@ -1609,7 +1662,7 @@ function gradAt(k){const g=st.grad,W=KB_WH[0],H=KB_WH[1],fx=(k.x+(k.w||1)/2)/W,f
   let t=g.dir==="v"?fy:g.dir==="d"?(fx*.7+fy*.3):g.dir==="c"?Math.min(1,Math.hypot(fx-.5,(fy-.5)*.6)*2.2):fx;t=Math.max(0,Math.min(1,t));
   return g.c3?(t<.5?mixHex(g.c1,g.c2,t*2):mixHex(g.c2,g.c3,(t-.5)*2)):mixHex(g.c1,g.c2,t)}
 function capColors(k){
-  const ov=st.keyOv&&st.keyOv[k.id];if(ov)return{cap:ov.cap,leg:ov.leg};
+  const ov=keyOverride(k);if(ov)return{cap:ov.cap,leg:ov.leg};
   if(st.grad&&st.grad.on){const cap=gradAt(k),T0=st.theme;let c0=keyClass(k.id);
     const leg=st.grad.leg==="theme"?(c0==="mod"?T0.modLeg:T0.alphaLeg):(lum(cap)>.55?"#2a2a2e":"#f6f6f6");return{cap,leg}}
   const T=st.theme;let c=keyClass(k.id);
@@ -1625,7 +1678,7 @@ function capShell(k){
     keyClass(k.id)==="mod"&&!isSpace(k.id)&&!st.keyOv[k.id]?"JEL":st.capMat
 }
 function drawKey(p,k,x,y,U){
-  const P=roundStockKey(k)?{...PROFILES[st.profile],l:4,r:4,t:4,b:4,ri:24,ro:26,cyl:false}:PROFILES[st.profile],g=1.5,{cap:cap0,leg}=capColors(k),ov0=st.keyOv[k.id],ra=ov0&&ov0.art&&artById(ov0.art),resin2=ra?.k==="resin";
+  const P=roundStockKey(k)?{...PROFILES[st.profile],l:4,r:4,t:4,b:4,ri:24,ro:26,cyl:false}:PROFILES[st.profile],g=1.5,{cap:cap0,leg}=capColors(k),ov0=keyOverride(k),ra=ov0&&ov0.art&&artById(ov0.art),resin2=ra?.k==="resin";
   const cap=resin2?mixHex(cap0,"#e6edf2",.42):cap0; // artisan de resina: el color queda en el fondo
   const shell=resin2||ov0?.metal?"":capShell(k);
   const grp=el("g",{"data-id":k.id,opacity:shell==="JEL"?.82:1},p),top=shade(cap,.06);
@@ -1663,7 +1716,7 @@ function drawKey(p,k,x,y,U){
     if(!ra&&["f","j","kp5"].includes(k.id))el("rect",{x:ix+iw/2-5,y:iy+ih-6,width:10,height:1.55,rx:.7,fill:shade(cap,.22),stroke:shade(cap,-.16),"stroke-width":.6},grp);
     if(st.pat.id!=="none"&&!(st.keyOv[k.id]&&st.keyOv[k.id].art))el("rect",{x:ix,y:iy,width:iw,height:ih,rx:P.ri,fill:"url(#kbPat)",opacity:st.pat.op},grp);
   }
-  const ov=st.keyOv[k.id],art=ov&&artById(ov.art);
+  const ov=ov0,art=ov&&artById(ov.art);
   if(resin2){const cvv=resinCloud(cap0,(k.id.length*131)%997+1,k.iso?1.25:k.w,k.iso?1:k.h);cvv._u=cvv._u||cvv.toDataURL();
     const id="rc"+(++CLIPN),cp=el("clipPath",{id},grp);if(k.iso)el("polygon",{points:isoPts(x,y,U,g,g,g,g)},cp);else el("rect",{x:x+g,y:y+g,width:k.w*U-2*g,height:k.h*U-2*g,rx:P.ro},cp);
     const im=el("image",{x:x+g,y:y+g,width:(k.iso?1.5:k.w)*U-2*g,height:(k.iso?2:k.h)*U-2*g,preserveAspectRatio:"none","clip-path":`url(#${id})`},grp);im.setAttribute("href",cvv._u)}
@@ -1674,7 +1727,11 @@ function drawKey(p,k,x,y,U){
     }
     return
   }
-  if(art){drawArt2D(grp,art,ix,iy,iw,ih);return}
+  if(art){
+    if(k.iso&&art.portrait)drawArt2D(grp,art,ix+.25*U,iy,iw-.25*U,ih+U);
+    else drawArt2D(grp,art,ix,iy,iw,ih);
+    return
+  }
   const lc=legColor(k,leg);
   if(st.legendPos==="front"){drawFront(grp,k,x,y,U,ix,iw,iy+ih,lc);return}
   drawLegend(grp,k,ix,iy,iw,ih,lc);
@@ -1696,7 +1753,7 @@ function drawArt2D(p,a,ix,iy,iw,ih){
   if(a.img){const id="ac"+(++CLIPN),cp=el("clipPath",{id},p);el("rect",{x:ix,y:iy,width:iw,height:ih,rx:5},cp);
     const im=el("image",{x:ix,y:iy,width:iw,height:ih,preserveAspectRatio:"xMidYMid slice","clip-path":`url(#${id})`},p);im.setAttribute("href",a.img);
     el("rect",{x:ix,y:iy,width:iw,height:ih,rx:5,fill:"url(#capGloss)"},p);return}
-  const [vw,vh]=a.vb||[100,100],rot=!!a.vb&&ih>iw*1.2,sc=(rot?Math.min(ih/vw,iw/vh):Math.min(iw/vw,ih/vh))*.96;
+  const [vw,vh]=a.vb||[100,100],rot=!!a.vb&&!a.portrait&&ih>iw*1.2,sc=(rot?Math.min(ih/vw,iw/vh):Math.min(iw/vw,ih/vh))*.96;
   const g=el("g",{transform:`translate(${(ix+iw/2).toFixed(2)} ${(iy+ih/2).toFixed(2)})${rot?" rotate(-90)":""} scale(${sc.toFixed(4)}) translate(${-vw/2} ${-vh/2})`},p);
   a.L.forEach(([d,c,o])=>{
     const e=/Z/i.test(d)?el("path",{d,fill:c,"fill-rule":"evenodd"},g):el("path",{d,fill:"none",stroke:c,"stroke-width":4,"stroke-linecap":"round","stroke-linejoin":"round"},g);
@@ -1704,7 +1761,7 @@ function drawArt2D(p,a,ix,iy,iw,ih){
   })
 }
 function keyLegend(k){
-  const ov=st.keyOv&&st.keyOv[k.id];
+  const ov=keyOverride(k);
   if(ov&&ov.txt==="💡")return{t:"icon",m:"bulb"};
   if(ov&&ov.txt){const t=ov.txt;return [...t].length<=3?{t:"art",m:t}:{t:"mod",m:t}}
   const L=stockLegend(k,legendFor(k.id,st.lang,st.std==="iso")),kn=st.kana!=="off"&&KANA[k.id];
@@ -1917,7 +1974,7 @@ function specItems(n){
     ...(st.kit?[["Kit",(()=>{const k=kitByName(st.kit);return k?`${st.kit} · ${k.mount||"barebone"}`:st.kit})(),null]]:[]),
     ["Switches",`${s.brand} ${s.name}`,s.stem],
     ["Stabs",`${STABS[st.stab].c}${stabProd()?" · "+stabProd().n:""} · ${stabLine()}`,null],
-    (()=>{const p=priceInfo(),kc=st.kcPrice,gp=gmkInfo(st.themeName);return[kc||st.retail?"Precio aprox.":"Precio aprox. (sin keycaps)",`≈ ${fmtE(p.total+kc)} · ${p.txt}${kc?` + keycaps ~${fmtE(kc)}${gp&&kc!==gp.c?` (con el clon de AliExpress: ≈ ${fmtE(p.total+gp.c)})`:""}`:""}`,null]})(),
+    (()=>{const p=priceInfo(),kc=st.kcPrice,gp=gmkInfo(st.themeName);return[kc||st.retail?"Precio aprox.":"Precio aprox. (sin keycaps)",`≈ ${fmtE(p.total+kc)} · ${p.txt}${kc?` + keycaps ~${fmtE(kc)}${gp?.c&&kc!==gp.c?` (con el clon de AliExpress: ≈ ${fmtE(p.total+gp.c)})`:""}`:""}`,null]})(),
     ["Sensación",swLine(s),null],
     ["Keycaps",`${st.themeName}${gmkInfo(st.themeName)?" · "+gmkLabel(st.themeName):""} · ${{PBT:"PBT",ABS:"ABS",POM:"POM",PUD:"pudding",JEL:"gelatina translúcida"}[st.capMat]}${st.legStyle==="shine"?" retroiluminadas":""}${st.grad.on?" · degradado":""}${st.pat.id!=="none"?" · "+PATTERNS[st.pat.id].toLowerCase():""}${st.kcPrice?` · ~${fmtE(st.kcPrice)}${packKind(st.themeName)==="ali"?" en AliExpress":""}`:""} · perfil ${PROFILES[st.profile].n}${st.legendPos==="front"?" · leyendas frontales":""}${customCount()?` · ${customCount()} custom`:""}`,st.theme.alpha]
   ];
@@ -2273,7 +2330,18 @@ function addCustom(){
   st.sw=Object.assign({},s);fillBrands();renderSwList();render();
 }
 /* packs de keycaps */
-const ALI=[["Taro Paste (CyberHole, degradado lavanda y rosa)",{"alpha":"#d7b9e6","alphaLeg":"#ffffff","mod":"#b497df","modLeg":"#ffffff","accent":"#b497df","accentLeg":"#ffffff"},{"grad":{"on":true,"c1":"#ad8fdc","c2":"#e8a9c3","c3":"#efbdb5","dir":"h","leg":"theme"},"profile":"cherry","price":39.99,"keyOv":{"esc":{"cap":"#ad8fdc","leg":"#ffffff"},"bksp":{"cap":"#ad8fdc","leg":"#ffffff"},"tab":{"cap":"#ad8fdc","leg":"#ffffff"},"caps":{"cap":"#ad8fdc","leg":"#ffffff"},"lshift":{"cap":"#ad8fdc","leg":"#ffffff"},"rshift":{"cap":"#ad8fdc","leg":"#ffffff"},"lctrl":{"cap":"#ad8fdc","leg":"#ffffff"},"lwin":{"cap":"#ad8fdc","leg":"#ffffff"},"lalt":{"cap":"#ad8fdc","leg":"#ffffff"},"ralt":{"cap":"#ad8fdc","leg":"#ffffff"},"fn":{"cap":"#ad8fdc","leg":"#ffffff"},"menu":{"cap":"#ad8fdc","leg":"#ffffff"},"rwin":{"cap":"#ad8fdc","leg":"#ffffff"},"rctrl":{"cap":"#ad8fdc","leg":"#ffffff"},"up":{"cap":"#ad8fdc","leg":"#ffffff"},"down":{"cap":"#ad8fdc","leg":"#ffffff"},"left":{"cap":"#ad8fdc","leg":"#ffffff"},"right":{"cap":"#ad8fdc","leg":"#ffffff"},"f9":{"cap":"#ad8fdc","leg":"#ffffff"},"f10":{"cap":"#ad8fdc","leg":"#ffffff"},"f11":{"cap":"#ad8fdc","leg":"#ffffff"},"f12":{"cap":"#ad8fdc","leg":"#ffffff"},"prtsc":{"cap":"#ad8fdc","leg":"#ffffff"},"scrlk":{"cap":"#ad8fdc","leg":"#ffffff"},"pause":{"cap":"#ad8fdc","leg":"#ffffff"},"ins":{"cap":"#ad8fdc","leg":"#ffffff"},"del":{"cap":"#ad8fdc","leg":"#ffffff"},"home":{"cap":"#ad8fdc","leg":"#ffffff"},"end":{"cap":"#ad8fdc","leg":"#ffffff"},"pgup":{"cap":"#ad8fdc","leg":"#ffffff"},"pgdn":{"cap":"#ad8fdc","leg":"#ffffff"},"numlk":{"cap":"#ad8fdc","leg":"#ffffff"},"kpenter":{"cap":"#ad8fdc","leg":"#ffffff"}}}],
+const ALI=[
+  ["Love Story",{alpha:"#242326",alphaLeg:"#c3ada0",mod:"#665045",modLeg:"#261d1e",accent:"#e49a5e",accentLeg:"#432b25"},
+    {profile:"cherry",capMat:"PBT",legStyle:"print",accEsc:false,accEnter:false,accArrows:false,spaceColor:"alpha",
+     label:"Love Story R3",hint:"Love Story R3 · PBT sublimado, perfil Cherry. Precio y stock de AliExpress sin confirmar.",
+     keyOv:Object.fromEntries(Object.entries(LOVE_STORY_LEGENDS).filter(([id])=>!["isoenter","heart"].includes(id)).map(([id,[cap]])=>
+       [id,{cap,leg:"#eee6da",art:"love_"+id,...(id==="enter"?{iso:{cap:LOVE_STORY_LEGENDS.isoenter[0],leg:"#2c2423",art:"love_isoenter"}}:{})}]))}],
+  ["Love Story R1",{alpha:"#263b34",alphaLeg:"#eee6da",mod:"#665045",modLeg:"#261d1e",accent:"#d6a564",accentLeg:"#432b25"},
+    {profile:"cherry",capMat:"PBT",legStyle:"print",accEsc:false,accEnter:false,accArrows:false,spaceColor:"mod",
+     hint:"Love Story R1 · alfanuméricas verdes, barra marrón y modificadores mostaza. Vista aproximada del kit Base.",
+     keyOv:Object.fromEntries(Object.entries(LOVE_STORY_R1_LEGENDS).map(([id,[cap]])=>
+       [id,{cap,leg:"#eee6da",art:"love_r1_"+id}]))}],
+  ["Taro Paste (CyberHole, degradado lavanda y rosa)",{"alpha":"#d7b9e6","alphaLeg":"#ffffff","mod":"#b497df","modLeg":"#ffffff","accent":"#b497df","accentLeg":"#ffffff"},{"grad":{"on":true,"c1":"#ad8fdc","c2":"#e8a9c3","c3":"#efbdb5","dir":"h","leg":"theme"},"profile":"cherry","price":39.99,"keyOv":{"esc":{"cap":"#ad8fdc","leg":"#ffffff"},"bksp":{"cap":"#ad8fdc","leg":"#ffffff"},"tab":{"cap":"#ad8fdc","leg":"#ffffff"},"caps":{"cap":"#ad8fdc","leg":"#ffffff"},"lshift":{"cap":"#ad8fdc","leg":"#ffffff"},"rshift":{"cap":"#ad8fdc","leg":"#ffffff"},"lctrl":{"cap":"#ad8fdc","leg":"#ffffff"},"lwin":{"cap":"#ad8fdc","leg":"#ffffff"},"lalt":{"cap":"#ad8fdc","leg":"#ffffff"},"ralt":{"cap":"#ad8fdc","leg":"#ffffff"},"fn":{"cap":"#ad8fdc","leg":"#ffffff"},"menu":{"cap":"#ad8fdc","leg":"#ffffff"},"rwin":{"cap":"#ad8fdc","leg":"#ffffff"},"rctrl":{"cap":"#ad8fdc","leg":"#ffffff"},"up":{"cap":"#ad8fdc","leg":"#ffffff"},"down":{"cap":"#ad8fdc","leg":"#ffffff"},"left":{"cap":"#ad8fdc","leg":"#ffffff"},"right":{"cap":"#ad8fdc","leg":"#ffffff"},"f9":{"cap":"#ad8fdc","leg":"#ffffff"},"f10":{"cap":"#ad8fdc","leg":"#ffffff"},"f11":{"cap":"#ad8fdc","leg":"#ffffff"},"f12":{"cap":"#ad8fdc","leg":"#ffffff"},"prtsc":{"cap":"#ad8fdc","leg":"#ffffff"},"scrlk":{"cap":"#ad8fdc","leg":"#ffffff"},"pause":{"cap":"#ad8fdc","leg":"#ffffff"},"ins":{"cap":"#ad8fdc","leg":"#ffffff"},"del":{"cap":"#ad8fdc","leg":"#ffffff"},"home":{"cap":"#ad8fdc","leg":"#ffffff"},"end":{"cap":"#ad8fdc","leg":"#ffffff"},"pgup":{"cap":"#ad8fdc","leg":"#ffffff"},"pgdn":{"cap":"#ad8fdc","leg":"#ffffff"},"numlk":{"cap":"#ad8fdc","leg":"#ffffff"},"kpenter":{"cap":"#ad8fdc","leg":"#ffffff"}}}],
 ["Carbon Purple (morado y crema)",{"alpha":"#29223f","alphaLeg":"#f2f0f5","mod":"#5a4f7e","modLeg":"#f2f0f5","accent":"#ece7dc","accentLeg":"#29223f"},{"accEsc":true,"accEnter":true,"accArrows":true,"spaceColor":"accent","profile":"cherry","keyOv":{"f1":{"cap":"#29223f","leg":"#f2f0f5"},"f2":{"cap":"#29223f","leg":"#f2f0f5"},"f3":{"cap":"#29223f","leg":"#f2f0f5"},"f4":{"cap":"#29223f","leg":"#f2f0f5"},"f9":{"cap":"#29223f","leg":"#f2f0f5"},"f10":{"cap":"#29223f","leg":"#f2f0f5"},"f11":{"cap":"#29223f","leg":"#f2f0f5"},"f12":{"cap":"#29223f","leg":"#f2f0f5"}}}],
 ["TAPTEMPO negro (kana rojo)",{"alpha":"#151517","alphaLeg":"#f2f2f2","mod":"#151517","modLeg":"#f2f2f2","accent":"#ecebe7","accentLeg":"#151517"},{"kana":"sub","kanaCol":"#d81f2a","price":28.39,"accEsc":true,"accEnter":true,"accArrows":true,"spaceColor":"accent","profile":"cherry"}],
 ["MoonLight (morado y rosa)",{"alpha":"#f1eee9","alphaLeg":"#5f5675","mod":"#5f5675","modLeg":"#f1eee9","accent":"#d9b2b1","accentLeg":"#5f5675"},{"price":31.39,"accEsc":true,"accEnter":true,"accArrows":true,"spaceColor":"accent","profile":"cherry","keyOv":{"f1":{"cap":"#f1eee9","leg":"#5f5675"},"f2":{"cap":"#f1eee9","leg":"#5f5675"},"f3":{"cap":"#f1eee9","leg":"#5f5675"},"f4":{"cap":"#f1eee9","leg":"#5f5675"},"f9":{"cap":"#f1eee9","leg":"#5f5675"},"f10":{"cap":"#f1eee9","leg":"#5f5675"},"f11":{"cap":"#f1eee9","leg":"#5f5675"},"f12":{"cap":"#f1eee9","leg":"#5f5675"}}}],
@@ -2287,7 +2355,7 @@ const GMK_PRICE={
   "9009":{u:150,r:130,k:"reventa (R3)",c:28},"Bento":{u:140,r:120,k:"reventa (R2)",c:28},"Red Samurai":{u:120,r:105,k:"reventa (R2)",c:32},
   "Night Sakura":{u:120,r:105,k:"reventa",c:30,m:"JTK"},"Blue Samurai":{u:75,r:65,k:"reventa",c:32},"Dracula":{u:110,r:95,k:"reventa",c:28},
   "WoB":{u:158,r:135,k:"nuevo en tienda (GMK CYL WoB)",c:25},"BoW":{u:80,r:70,k:"reventa (CYL BoW)",c:25},"Godspeed":{u:90,r:80,k:"reventa",c:30},
-  "Mizu":{u:150,r:130,k:"reventa",c:28},"Taro":{u:200,r:175,k:"reventa (R2)",c:28},"Nautilus":{u:150,r:130,k:"reventa (R2)",c:28},
+  "Mizu":{u:150,r:130,k:"reventa",c:28},"Taro":{u:null,r:null,k:"sin precio actual verificado",c:null,archive:true},"Tako":{u:null,r:null,k:"sin precio actual verificado",c:null},"Nautilus":{u:150,r:130,k:"reventa (R2)",c:28},
   "Hennessey":{u:70,r:60,k:"reventa",c:25},"Striker":{u:120,r:105,k:"reventa (R2)",c:28},"Metropolis":{u:100,r:85,k:"reventa (R2)",c:30},
   "Shoko":{u:null,r:null,k:"sin datos fiables",c:28},"Café":{u:250,r:215,k:"reventa",c:28},"Pulse":{u:80,r:70,k:"reventa",c:28},
   "Arctic":{u:100,r:85,k:"reventa",c:28},"Jamon":{u:115,r:100,k:"nuevo en tienda (GMK CYL Jamon)",c:30},
@@ -2296,8 +2364,8 @@ const GMK_PRICE={
   "CYL Chocolatier 2":{u:null,r:null,k:"group buy marzo-abril 2026",c:null}};
 const gmkKey=n=>String(n||"").replace(/^GMK /,"");
 function gmkInfo(n){const p=GMK_PRICE[gmkKey(n)];return p&&GMK.some(g=>gmkKey(g[0])===gmkKey(n))?p:null}
-function gmkLabel(n){const p=gmkInfo(n);if(!p)return"";return`${p.m||"GMK"} original ${p.r?"≈ "+fmtE(p.r):"sin precio fiable"} (${p.m==="JTK"?"ABS":"ABS doble inyección"}; ${p.c?"clon PBT en AliExpress ~"+fmtE(p.c):"sin clon conocido en AliExpress"})`}
-function packList(g){return g==="b"?THEMES:g==="g"?GMK:g==="a"?ALI:myPacks.map(p=>[p.name,p.theme,p])}
+function gmkLabel(n){const p=gmkInfo(n);if(!p)return"";return`${p.m||"GMK"} original ${p.r?"≈ "+fmtE(p.r):"sin precio fiable"} (${p.m==="JTK"?"ABS":"ABS doble inyección"}; ${p.c?"clon PBT en AliExpress ~"+fmtE(p.c):p.archive?"ficha histórica del clon; disponibilidad sin verificar":"sin clon conocido en AliExpress"})`}
+function packList(g){return g==="b"?THEMES:g==="g"?GMK:g==="a"?ALI:g==="k"?KAP:myPacks.map(p=>[p.name,p.theme,p])}
 function syncThemes(){
   $("#themes").querySelectorAll(".theme").forEach(b=>{const pk=packList(b.dataset.g)[+b.dataset.i];b.setAttribute("aria-pressed",String(!!pk&&pk[0]===st.themeName))});
 }
@@ -2305,15 +2373,16 @@ function renderThemes(){
   const th=$("#themes");th.textContent="";
   const add=(title,g,list)=>{if(!list.length)return;const h=document.createElement("div");h.className="tgroup";h.textContent=title;th.appendChild(h);
     list.forEach(([n,t],i)=>{const b=document.createElement("div");b.className="theme";b.dataset.g=g;b.dataset.i=i;b.setAttribute("role","button");b.tabIndex=0;
-      const ex=g==="a"?list[i][2]:null,gr=ex&&ex.grad;
+      const ex=(g==="a"||g==="k")?list[i][2]:null,gr=ex&&ex.grad;
+      if(ex?.hint)b.title=I18N.T(ex.hint);
       b.innerHTML=gr?`<div class="bar" style="background:linear-gradient(90deg,${gr.c1},${gr.c3?gr.c2+","+gr.c3:gr.c2})"></div>`:`<div class="bar"><i style="background:#${hex6(t.alpha)}"></i><i style="background:#${hex6(t.mod)}"></i><i style="background:#${hex6(t.accent)}"></i></div>`;
       if(ex&&ex.price)b.title=`${n} · ~${fmtE(ex.price)} en AliExpress${ex.capMat==="PUD"?" · pudding":ex.capMat==="JEL"?" · translúcidas":""}`;
-      if(g==="g"){const gp=gmkInfo(n);if(gp){b.title=`${gp.m||"GMK"} ${gmkKey(n)} · kit base ${gp.r?"≈ "+fmtE(gp.r)+" ("+gp.k+")":gp.k} · ${gp.c?"clon en AliExpress ~"+fmtE(gp.c):"sin clon conocido"}`;const pr=document.createElement("small");pr.className="tprice";pr.textContent=`${gp.r?fmtE(gp.r):"—"}${gp.c?` (clon ${fmtE(gp.c)})`:""}`;b._pr=pr}}
+      if(g==="g"){const gp=gmkInfo(n);if(gp){b.title=`${gp.m||"GMK"} ${gmkKey(n)} · kit base ${gp.r?"≈ "+fmtE(gp.r)+" ("+gp.k+")":gp.k} · ${gp.c?"clon en AliExpress ~"+fmtE(gp.c):gp.archive?"ficha histórica del clon; disponibilidad sin verificar":"sin clon conocido"}`;const pr=document.createElement("small");pr.className="tprice";pr.textContent=`${gp.r?fmtE(gp.r):"—"}${gp.c?` (clon ${fmtE(gp.c)})`:""}`;b._pr=pr}}
       b.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target===b){e.preventDefault();b.click()}});
-      const sp=document.createElement("span");sp.textContent=n.replace(/^GMK /,"");b.appendChild(sp);if(b._pr)sp.appendChild(b._pr);
+      const sp=document.createElement("span");sp.textContent=(ex?.label||n).replace(/^GMK /,"");b.appendChild(sp);if(b._pr)sp.appendChild(b._pr);
       if(g==="m"){const x=document.createElement("button");x.className="x";x.dataset.i=i;x.textContent="×";x.title="Borrar pack";x.setAttribute("aria-label","Borrar pack "+n);b.appendChild(x)}
       th.appendChild(b)})};
-  add("Mis packs","m",packList("m"));add("Estilo AliExpress","a",ALI);add("Estilo GMK","g",GMK);add("Básicos","b",THEMES);
+  add("Mis packs","m",packList("m"));add("Estilo AliExpress","a",ALI);add("Estilo GMK","g",GMK);add("KAP / Keyreative","k",KAP);add("Básicos","b",THEMES);
 }
 function applyPack(pk){if(!pk)return;const [n,t,full]=pk;st.ks="";for(const id in st.keyOv)if(st.keyOv[id].stock)delete st.keyOv[id];st.theme={};for(const c in DEFAULT.theme)st.theme[c]="#"+hex6(t[c]||DEFAULT.theme[c]);st.themeName=String(n).slice(0,50);
   { // degradado, estampado, material y perfil del pack (o se quitan si el pack no los trae)
@@ -2765,6 +2834,7 @@ const BODIES={
   "":{n:"Una pieza (bañera)"},
   split:{n:"Dos piezas con junta",seam:"groove"},
   evo:{n:"Evo80: filete convexo, LED frontal, acento espejo y trasera aparte",seam:"scoop",top:"fillet",fx:["frontLed","mirror","backpiece"]},
+  tofu3:{n:"Tofu60 3.0: junta de dos piezas y acento trasero",seam:"groove",fx:["tofuRear"]},
   evo75:{n:"Evo75: marco superior elevado y trasera aparte",seam:"scoop",top:"raised",fx:["backpiece"]},
   halo:{n:"Halo: tapa de aluminio y base translúcida con barra de luz",seam:"halo",bottom:"frost",split:.52},
   skel:{n:"Exoesqueleto con patas traseras (Mercury K1 Pro)",top:"fillet",fx:["ribs","claws"]},

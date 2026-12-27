@@ -81,6 +81,12 @@ const ARTISANS=[
 ];
 const PK="#e9a3b2";
 const PRINT_ARTS=[
+  {id:"p_boba",n:"Vaso de boba (impreso)",base:"#61c6d2",k:"flat",print:1,L:[
+    ["M25 29H75L68 83H32L25 29M22 30H78M31 46H70M48 62L59 13","#21364c"],
+    [[[43,73,3],[53,67,3],[61,75,3],[49,79,2.5]].map(([x,y,r])=>AP.c(x,y,r)).join(""),"#21364c"]]},
+  {id:"p_tako",n:"Tentáculo (impreso)",base:"#e9aa4a",k:"flat",print:1,wide:1,vb:[200,100],L:[
+    ["M10 61C34 87 61 48 94 48C124 48 149 76 189 38C173 77 143 84 108 68C66 49 30 88 10 61Z","#31263d"],
+    [[[55,64,3],[69,58,4],[84,55,4],[101,57,4],[118,64,4],[134,69,4],[150,67,3],[165,60,3]].map(([x,y,r])=>AP.c(x,y,r)).join(""),"#e9aa4a"]]},
   {id:"p_fuji",n:"Monte Fuji (impreso)",base:"#3a3b41",k:"flat",print:1,wide:1,vb:[200,100],L:[
     ["M14 80L74 30Q100 14 126 30L186 80",PK],
     ["M64 39L76 47L86 39L94 48L104 39L114 48L124 39L136 47",PK],
@@ -93,7 +99,10 @@ const PRINT_ARTS=[
   {id:"p_torii",n:"Torii (impreso)",base:"#3a3b41",k:"flat",print:1,L:[["M14 26Q50 18 86 26L84 34Q50 27 16 34Z",PK],["M22 40H78V46H22Z",PK],["M30 30H38V84H30ZM62 30H70V84H62Z",PK]]}
 ];
 const ART_SHOTS=ARTISANS.slice();
-ARTISANS.push(...PRINT_ARTS);
+const loveStoryPrints=(name,artwork)=>Object.entries(artwork).map(([id,[base,vb,L]])=>
+  ({id:name+id,n:"Love Story · "+id,base,k:"pack",print:1,portrait:id==="isoenter"||id==="kpenter",vb,L}));
+ARTISANS.push(...PRINT_ARTS,...loveStoryPrints("love_",LOVE_STORY_LEGENDS),
+  ...loveStoryPrints("love_r1_",LOVE_STORY_R1_LEGENDS));
 const ART_IDS=new Set(ARTISANS.map(a=>a.id));
 
 // Hoja de fotos: casillas de 160 px de ocho en ocho; las largas llevan dos fotos (barra y tecla de 2,25u).
