@@ -1,7 +1,7 @@
 // Coordenadas del frontal de cada pieza: +Z apunta al observador.
 // El puerto usa la misma unidad de 19,05 mm que los interruptores.
 function buildRear(G,{cw,cd,pad,hF,backH,bvs,cmat,fmats}){
-  const L=st.look,high=studioDetail(),mag=maggerCase(st);
+  const L=st.look,high=studioDetail(),mag=maggerCase(st),section=shellSpec(st);
   const metal=(color,roughness=.24,metalness=.88)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
   const rubber=metal(0x28282d,.83,0),black=metal(0x0b0b10,.64,0);
   const nickel=metal(0xcfd2da),steel=metal(0x797e89,.32),resin=metal(0x32353e,.32,.05);
@@ -31,7 +31,7 @@ function buildRear(G,{cw,cd,pad,hF,backH,bvs,cmat,fmats}){
   }
   else{
     usb.rotation.y=Math.PI;
-    const inset=mag?MAGGER.usbX/19.05-bvs:pad+1.4;
+    const inset=mag?MAGGER.usbX/19.05-bvs:section?.usb?section.usb-bvs:pad+1.4;
     usb.position.set(L.u==="center"?0:(L.u==="right"?1:-1)*(cw/2-inset),mag?backH-.43:backH*(bodyOf().fx?.includes("backpiece")?.74:.55),-cd/2-bvs)
   }
   // Cerco fresado, blindaje hueco y lengüeta de doble cara.
@@ -72,13 +72,29 @@ function buildRear(G,{cw,cd,pad,hF,backH,bvs,cmat,fmats}){
     if(high)for(let k=-2;k<=2;k++)slab(usb,steel,x+s*.087+k*.03,0,.08,.008,.085,.003,.009,.002)
   }
 
+  if(st.caseModel==="Weikav Nut65"&&section){
+    const lens=new THREE.Group();lens.name="nut65-front";G.add(lens);
+    lens.position.set(0,hF*.26,cd/2+bvs);
+    const span=cw*.93;
+    slab(lens,black,0,0,-.006,span+.18,.193,.054,.014,.003);
+    for(let i=0;i<4;i++){
+      const glow=st.rgb?new THREE.MeshBasicMaterial({map:rgbTexture(),toneMapped:false}):resin;
+      if(st.rgb){glow.map.repeat.x=.25;glow.map.offset.x=i*.25;glow.userData.led=1.6}
+      add(lens,new THREE.BoxGeometry(span/4-.08,.078,.012),glow,(i-1.5)*span/4,0,.012)
+    }
+    const bridge=new THREE.Mesh(new THREE.BoxGeometry(.49,.36,1.08),cmat);
+    bridge.name="nut65-blocker";
+    bridge.position.set(-cw/2+pad+12.75,hF-.16,2);
+    bridge.rotation.x=Math.atan((backH-hF)/cd);bridge.position.y+=(cd/2-bridge.position.z)*Math.tan(bridge.rotation.x);
+    G.add(bridge)
+  }
   const bottom=new THREE.Group();bottom.rotation.x=Math.PI/2;bottom.name="underside";G.add(bottom);
   const model=st.customBase?null:modelBase(st);
   const shell=bottomMat(bodyOf(),cmat).clone();
   if(model?.design==="mode"&&!L.c2){shell.color.set(0xbe7755);shell.metalness=.87;shell.roughness=.32}
   if(!shell.map)finishSurface(shell,.58);
-  const baseR=bvs===.025?.16:bvs===.09||bodyOf().top?.5:.31;
-  const recess=mag?.39:.107;
+  const baseR=section?Math.max(.035,section.r-section.step):bvs===.025?.16:bvs===.09||bodyOf().top?.5:.31;
+  const recess=mag?.39:section?section.step*2:.107;
   slab(bottom,shell,0,0,-.026,cw+2*bvs-recess,cd+2*bvs-recess,mag?.064:baseR,.028,.008);
   const screw=new THREE.CylinderGeometry(.067,.07,.009,high?32:12).rotateX(Math.PI/2);
   const socket=new THREE.CircleGeometry(.032,6);

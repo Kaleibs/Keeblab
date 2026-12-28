@@ -241,11 +241,12 @@ function buildModelBase(model,{bottom,shell,cw,cd,slab,add,high,metal,rubber,bla
       t(d==="retro"?label:"MECHANICAL KEYBOARD",.126,col,0,.2,"500",w-.34)
     },.031,rotation)
   }
+  const modelShape=shellSpec(st);
   function foot(x,y,round=false){
     if(round){
       disk(black,x,y,.011,.246,.013);disk(pad,x,y,.024,.213,.046)
     }else{
-      const width=feet==="yellow"?.94:feet==="rails"?cw*.84:1.13;
+      const width=feet==="yellow"?.94:feet==="rails"?cw*.84:modelShape?.len||1.13;
       slab(bottom,black,x,y,.01,width+.084,.307,.106,.009,.005);
       slab(bottom,pad,x,y,.022,width,.236,.09,.035,.013)
     }
@@ -268,7 +269,13 @@ function buildModelBase(model,{bottom,shell,cw,cd,slab,add,high,metal,rubber,bla
       add(g,pin,resin,0,.35,.038)
     }
   }
-  if(d==="magger"){
+  if(d==="acorn"){
+    for(const side of [-1,1])for(const end of [-1,1]){
+      const x=side*cw*.432,y=end*cd*.423;
+      slab(bottom,black,x,y,.011,1.57,.224,.103,.015,.005);
+      slab(bottom,pad,x,y,.026,1.49,.18,.086,.036,.006).name="nut65-foot"
+    }
+  }else if(d==="magger"){
     for(const q of [-1,1])for(const side of [-1,1]){
       const x=q*cw*.437,y=side*cd*.408;
       slab(bottom,black,x,y,.007,1.14,.195,.093,.017,.004);
@@ -287,14 +294,14 @@ function buildModelBase(model,{bottom,shell,cw,cd,slab,add,high,metal,rubber,bla
   }else if(feet==="rails"){
     for(const q of [-1,1])foot(0,q*(cd/2-.35))
   }else if(feet!=="none"){
-    const round=feet==="round";
+    const round=feet==="round",off=modelShape?.offset||.45;
     for(const q of [-1,1]){
-      const x=q*(cw/2-(round?.615:1.02));
-      foot(x,cd/2-.45,round);
+      const x=q*(cw/2-(round?off+.155:modelShape?modelShape.len/2+off:1.02));
+      foot(x,cd/2-off,round);
       if(["flip","double","retro","sideways"].includes(feet)){
         hinge(x,-cd/2+.83,q);
         if(feet==="double")foot(x-q*1.41,-cd/2+.423)
-      }else foot(x,-cd/2+.45,round)
+      }else foot(x,-cd/2+off,round)
     }
     if(feet==="six")for(const q of [-1,1])foot(0,q*(cd/2-.45));
     if(feet==="retro"||feet==="five")foot(0,cd/2-.45)
@@ -485,11 +492,28 @@ function buildModelBase(model,{bottom,shell,cw,cd,slab,add,high,metal,rubber,bla
       engraving("Q w e r t y k e y s",w*.52,.66,0,0,"#323338");break
     }
     case "neo":inset(chrome,0,0,W,cd*.18);engraving("neo",2,.78,0,0,"#454350");break;
-    case "acorn":case "lucky":case "orbit":case "orbit60":case "coffee":case "zoom":case "pod":case "qk":{
+    case "acorn":{
+      const w=cw*.812,h=cd*.424,x=-cw*.064,y=-cd*.124;
+      const plate=metal(light?0xc2b8ae:0x575963,.31,.78);
+      inset(plate,x,y,w,h,.14);
+      mark(x,y,2.1,2.1,c=>{
+        c.rotate(-.63);c.scale(.009,.009);
+        c.fillStyle="#ece7df";c.fill(new Path2D("M-70 -12Q-65 59 0 84Q66 59 70 -12Z"));
+        c.fillStyle="#494549";c.fill(new Path2D("M-79 -20C-75 -83 75 -83 79 -20ZM-9 -63L-3 -94L7 -93L3 -62Z"));
+        c.fillStyle="#bbb5ad";c.fill(new Path2D("M-51 -12Q-54 42 0 84Q-22 53 -21 -12ZM21 -12Q19 50 0 84Q50 42 50 -12Z"));
+      });
+      const bx=cw*.41;
+      inset(metal(0x9b2b32,.36,.42),bx,y+h*.32,1.62,.76,.087);
+      engraving("NUT",1.33,.49,bx,y+h*.32,"#fff4e8",.053);
+      inset(plate,bx,y-h*.167,1.62,1.46,.103);
+      engraving("65",1.14,.91,bx,y-h*.167,"#625852",.053);
+      break
+    }
+    case "lucky":case "orbit":case "orbit60":case "coffee":case "zoom":case "pod":case "qk":{
       const orbit=d==="orbit"||d==="orbit60";
       const r=d==="zoom"?cd*.242:cd*.142;
-      if(d==="lucky"||d==="acorn"||d==="orbit60"||d==="pod"||d==="qk"||d==="zoom")
-        inset(d==="acorn"?shell:d==="zoom"?darkSteel:d==="pod"?chrome:gold,0,0,W,H,.18);
+      if(d==="lucky"||d==="orbit60"||d==="pod"||d==="qk"||d==="zoom")
+        inset(d==="zoom"?darkSteel:d==="pod"?chrome:gold,0,0,W,H,.18);
       if(d==="orbit"||d==="coffee")inset(orbit?gold:darkSteel,0,cd*.156,cw*.91,cd*.342);
       if(orbit||d==="zoom"||d==="pod"){
         disk(black,0,0,.043,r+.041,.004);
@@ -503,11 +527,6 @@ function buildModelBase(model,{bottom,shell,cw,cd,slab,add,high,metal,rubber,bla
         }else if(d==="lucky"){
           for(let i=0;i<4;i++){oval(-1.88+Math.cos(i*Math.PI/2)*.28,Math.sin(i*Math.PI/2)*.28,.215,.215);c.fill()}
           t("Lucky",.97,"#4a3831",.43,0,"italic 700",3.3)
-        }else if(d==="acorn"){
-          c.strokeStyle=ink;
-          c.beginPath();c.moveTo(-.52,-.16);c.quadraticCurveTo(-.49,.48,0,.7);c.quadraticCurveTo(.49,.48,.52,-.16);
-          c.closePath();c.moveTo(-.61,-.16);c.bezierCurveTo(-.6,-.76,.6,-.76,.61,-.16);c.closePath();
-          c.moveTo(0,-.62);c.lineTo(.1,-.8);c.stroke()
         }else if(d==="coffee"){
           c.strokeRect(-.34,-.24,.65,.47);oval(.38,-.01,.108,.13);
           for(let i=-1;i<=1;i++){c.beginPath();c.moveTo(.155*i,-.37);c.lineTo(.155*i+.054,-.61);c.stroke()}

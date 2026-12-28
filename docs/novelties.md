@@ -1,7 +1,7 @@
 # Auditoría de novelties y diseño de keycaps
 
 ## Cómo se usa
-En **Keycaps → Packs**, selecciona el set y abre **Teclas alternativas (novelties)**.
+En **Keycaps → Packs**, activa **Solo packs con alternativas**, selecciona el set y abre **Teclas alternativas (novelties)**.
 Escoge la posición. Las opciones no compatibles por ancho, fila o tipo de Enter
 quedan desactivadas. Cada grupo identifica la edición, el kit y su fuente;
 una tecla que se vende aparte no se presenta como incluida. «Restaurar tecla
@@ -18,7 +18,7 @@ material GMK](https://www.gmk.net/shop/en/gmk-cyl-cherry-love-keycaps/gmk10063)
 y [guía del fabricante](https://www.gmk.net/fileadmin/user_upload/faq/Guidelines_for_Custom_GMK_Keycap_Set_14.pdf).
 
 ## Resultado de la revisión
-39 presets con 754 opciones de colocación. El recuento incluye variaciones
+43 presets con 840 opciones de colocación. El recuento incluye variaciones
 de color, edición y ancho, **no** el número de piezas físicas que vienen en una caja.
 Los colores están estimados de imágenes comerciales. Los trazos son
 vectorizaciones de las caras impresas, no archivos originales de producción;
@@ -27,6 +27,10 @@ El selector no certifica que un kit cubra todo un teclado ISO-ES.
 
 | Preset | Fuente y edición | Opciones |
 | --- | --- | ---: |
+| GMK 9009 | [Modern R3](https://www.qoda.studio/products/gmk-9009-r3) y [RAMA](https://enjoykeycap.github.io/docs/gmk-keycaps/9009-R3/) | 24 |
+| GMK BoW | [Icon Extension · WoB + BoW](https://cannonkeys.com/products/gmk-wob-bow-icon-extension-kit) | 24 |
+| GMK WoB | [Icon Extension · WoB + BoW](https://cannonkeys.com/products/gmk-wob-bow-icon-extension-kit) | 24 |
+| GMK Shoko | [Acentos de Base R2](https://prototypist.net/products/in-stock-gmk-shoko-r2) | 8 |
 | Love Story R1 | [AKeyCap R1 Base](https://akeycap.com/products/retro-love-story-cherry-profile-pbt-keycap-set?variant=53818033242336) | 22 |
 | Love Story R3 | [AKeyCap R3 Base](https://akeycap.com/products/retro-love-story-cherry-profile-pbt-keycap-set?variant=53818033209568) | 24 |
 | 8008-1 PBT · CyberHole ES | [CyberHole · incluidas en la variante de referencia](https://cyberhole.es/producto/8008/) | 6 |
@@ -38,7 +42,7 @@ El selector no certifica que un kit cubra todo un teclado ISO-ES.
 | GMK Arctic | [Novelties · Arctic](https://oblotzky.industries/products/gmk-cyl-arctic) | 18 |
 | GMK Bento | [Bento R2 · Salmon](https://dailyclack.com/products/gmk-bento-round-2); [Bento R2 · Seafood](https://dailyclack.com/products/gmk-bento-round-2); [Bento R2 · RAMA (separadas)](https://en.zfrontier.com/products/in-stock-gmk-bento-r2) | 39 |
 | GMK Blue Samurai | [Blue Samurai · Novelties](https://geekhack.org/index.php?topic=106928.0); [Samurai · Novelties Text](https://geekhack.org/index.php?topic=106928.0) | 62 |
-| GMK Botanical | [Botanical 2 · Novelties](https://omnitype.com/products/gmk-botanical-2-keycap-set?variant=40811946705065) | 16 |
+| GMK Botanical | [Botanical 2 · Novelties](https://omnitype.com/products/gmk-botanical-2-keycap-set?variant=40811946705065) y [RAMA](https://ilumkb.com/products/in-stock-botanical-2-x-rama-artisan-keycap) | 18 |
 | GMK CYL Chocolatier 2 | [Core · Chocolatier 2](https://oblotzky.industries/products/gmk-cyl-chocolatier-2); [Extension · Chocolatier 2](https://oblotzky.industries/products/gmk-cyl-chocolatier-2) | 8 |
 | GMK CYL Orange Alert | [Extension · Orange Alert](https://kbdfans.com/products/gmk-cyl-orange-alert) | 9 |
 | GMK CYL Ramune | [Summer Fizz · Ramune](https://prototypist.net/products/group-buy-gmk-cyl-ramune) | 6 |
@@ -52,8 +56,8 @@ El selector no certifica que un kit cubra todo un teclado ISO-ES.
 | GMK Mizu | [Mizu R2 · Novelties](https://cannonkeys.com/products/gmk-mizu?variant=43322733002863); [Mizu R1 · Novelties](https://geekhack.org/index.php?topic=100454.0) | 26 |
 | GMK Nautilus | [Nautilus 2 · Novelties](https://zambumon.com/portfolio/nautilus-2/) | 10 |
 | GMK Night Sakura | [JTK original · Novelties](https://www.switchkeys.com.au/products/jtk-night-sakura?variant=32927522685033) | 33 |
-| GMK Olivia Dark | [Nº3 · Novelties](https://oblotzky.industries/products/gmk-cyl-olivia-no3?variant=44100960387340) | 8 |
-| GMK Olivia Light | [Nº3 · Novelties](https://oblotzky.industries/products/gmk-cyl-olivia-no3?variant=44100960387340) | 8 |
+| GMK Olivia Dark | [Nº3 · Novelties](https://oblotzky.industries/products/gmk-cyl-olivia-no3?variant=44100960387340) y [HIBI Escape](https://oblotzky.industries/products/gmk-cyl-olivia-no3?variant=44100871323916) y [Enter](https://oblotzky.industries/products/gmk-cyl-olivia-no3?variant=44100871356684) | 10 |
+| GMK Olivia Light | [Nº3 · Novelties](https://oblotzky.industries/products/gmk-cyl-olivia-no3?variant=44100960387340) y [HIBI Escape](https://oblotzky.industries/products/gmk-cyl-olivia-no3?variant=44100871323916) y [Enter](https://oblotzky.industries/products/gmk-cyl-olivia-no3?variant=44100871356684) | 10 |
 | GMK Pulse | [Novelties · Pulse (archivo de 2019)](https://mitormk.wordpress.com/2019/07/29/pulse-gmk-keycap-set-last-day-to-order-and-500-moq-reached/); [Keyluminatti · Pulse (archivo)](https://matrixzj.github.io/docs/gmk-keycaps/Pulse/) | 40 |
 | GMK Red Samurai | [Red Samurai · Novelties](https://geekhack.org/index.php?topic=106928.0); [Samurai · Novelties Text](https://geekhack.org/index.php?topic=106928.0); [Red Samurai R1 · Novelties](https://redsunsrmk.github.io/) | 92 |
 | GMK Striker | [Salvun · Balón clásico (artisan aparte)](https://zambumon.com/striker/) | 1 |
@@ -67,18 +71,12 @@ El selector no certifica que un kit cubra todo un teclado ISO-ES.
 | TAPTEMPO negro (kana rojo) | [TAPTEMPO · incluidas en la variante de referencia](https://taptempokeyboard.com/products/roman-japanese-keycaps-black-white-cherry-profile-pbt-with-red-kana-sub-legends) | 8 |
 | WoB PBT · Jaycomia | [Jaycomia · incluidas en la variante de referencia](https://jaycomia.com/products/wob) | 5 |
 
-## Revisados sin atribuirles un kit que no está confirmado
+## Qué incluye cada opción
 
-- **GMK 9009 R3:** el [RAMA](https://www.qoda.studio/products/gmk-9009-r3)
-  es un artisan separado de patrón variable; no se ha modelado como novelty
-  fija de su pack. Los acentos rojo/verde no son el mismo producto.
-- **GMK CYL WoB y BoW:** el [WoB oficial](https://www.gmk.net/shop/en/gmk-cyl-wob-white-on-black-keycaps/fptk5007)
-  y el [BoW oficial](https://www.gmk.net/shop/en/gmk-cyl-bow-black-on-white-keycaps/fptk5087)
-  son bases lisas en las referencias revisadas. Los dibujos de los packs PBT
-  de Jaycomia no se han atribuido a GMK.
-- **GMK Shoko R2:** [Prototypist](https://prototypist.net/products/in-stock-gmk-shoko-r2)
-  documenta Base, Spacebars, Hiragana y Obscure; son variantes de kitting, no
-  un kit de iconos temáticos.
+Los acentos de Shoko pertenecen al Base. Icon Extension se vende aparte y aparece en los dos sets compatibles. La tecla escalonada depende de una posición de switch que el visor no reproduce. En 9009 las tres muestras RAMA simulan el veteado variable. Los HIBI de Olivia y los RAMA de Botanical se venden por separado.
+
+## Otros sets y limitaciones
+
 - **Taro Paste de CyberHole:** [kit español de 131 teclas](https://cyberhole.es/wp-content/uploads/2026/09/S28419610d5f84770ac2ecf76709f8025x.png_960x960.png_.jpg);
   degradado con leyendas laterales, sin novelties en esa foto. No es GMK Taro.
 - **Taro de Nouvolo:** su [ficha](https://www.nouvolo.com/en-de/products/gmk-taro-keycap-set)

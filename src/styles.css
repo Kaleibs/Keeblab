@@ -834,3 +834,16 @@ html.mob #lightPanel :is(label,output){font-size:11px}
 .nov-grid button[aria-pressed=true]{outline:1px solid currentColor}
 .nov-source{display:flex;justify-content:space-between;align-items:baseline;gap:4px;margin-top:8px;font-size:.81rem}
 .nov-source a{color:inherit;text-decoration:underline}
+
+#modelFinish{padding:12px;background:var(--panel2);border-radius:11px;margin-bottom:14px}
+#modelFinish .swatches{margin:11px 0;gap:7px}
+#modelFinish .sw{width:26px;height:26px;border-radius:50%}
+#modelFinish select{max-width:100%;text-overflow:ellipsis}
+.mf-size,.mf-note,.mf-links{color:var(--mut);font-size:12px;margin-top:5px;line-height:1.45}
+.mf-note{margin-top:9px}
+.mf-links{display:flex;gap:14px;flex-wrap:wrap}
+.mf-links a{color:var(--acc)}
+.filter-nov{display:flex;align-items:center;font-size:12px;gap:6px;margin:0 0 11px;cursor:pointer}
+.filter-nov input{accent-color:var(--acc)}
+.nov-total{display:block;color:var(--acc);font-weight:650;font-size:11px;margin-top:4px}
+.themes [hidden]{display:none}

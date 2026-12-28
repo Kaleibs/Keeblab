@@ -434,6 +434,7 @@ const maggerCase=s=>s.caseModel==="Luminkey Magger60 HE"&&s.size==="60"&&!s.cust
 const MAGGER={w:291,d:110,r:4.7,bevel:.65,lip:.56,cut:.32,front:17.5,usbX:17.5};
 function openingGap(s){
   if(maggerCase(s))return MAGGER.cut/19.05;
+  const shape=shellSpec(s);if(shape)return shape.cut;
   return !s.customBase&&s.size===STOCK_SHELLS[s.caseModel]&&s.look?.e==="sharp"&&
     ["Mars Gaming MK80","Mars Gaming MK80 Blanco","Tempest K20 Beast","Logitech G PRO X 60"].includes(s.caseModel)?.035:.1
 }
@@ -443,6 +444,8 @@ function boardMargins(s,W,H){
     const end=(MAGGER.d/19.05-H)/2-MAGGER.bevel/19.05;
     return {pad,padT:end-.025,padB:end+.025}
   }
+  const shape=shellSpec(s),measured=measuredMargins(s,W,H,shape);
+  if(measured)return measured;
   const kit=s.kit&&!s.customBase&&s.caseModel===s.kit?kitByName(s.kit):null;
   if(kit?.footprint&&kit.size===s.size){
     const bevel=s.look?.e==="sharp"?.025:s.look?.e==="round"?.09:.07;
@@ -789,7 +792,7 @@ function buildLayout(size,iso,board=st){
     alpha4(k,0,y,iso,1.75);if(size==="65")escRow(k);
     (size==="75"||size==="75k"?["home","pgup","pgdn"]:size==="75s"&&screenMode==="under"?["screen","pgup","pgdn"]:size==="75s"&&(screenMode==="end"||screenMode==="key")?["home","pgup","pgdn"]:["del","pgup","pgdn"]).forEach((id,i)=>k.push(id==="screen"?{id,x:15,y:y+i,w:1,h:1,dev:1}:{id,x:15,y:y+i,w:1,h:1}));
     k.push({id:"up",x:14,y:y+3,w:1,h:1},size==="75s"&&screenMode==="end"?{id:"screen",x:15,y:y+3,w:1,h:1,dev:1}:{id:"end",x:15,y:y+3,w:1,h:1});
-    const narrow=size==="65"&&model==="Glorious GMMK 2 65%";
+    const narrow=size==="65"&&(model==="Glorious GMMK 2 65%"||model==="Weikav Nut65"&&!board.customBase);
     R(k,y+4,0,[...(narrow?[...twoMods,.5]:BOT_65),["left"],["down"],["right"]]);
     W=16;H=y+5;
   }
@@ -1466,10 +1469,10 @@ function renderKitCard(){const k=KITS[+$("#kitSel").value];const box=$("#kitCard
   box.appendChild(driverBlock(`${k.b} ${k.m}`,st.std));
   if(k.src.length){const sr=document.createElement("div");sr.className="hint";sr.append("Fuentes: ");k.src.forEach((u,i)=>{const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";a.textContent=urlHost(u);sr.append(a);if(i<k.src.length-1)sr.append(" · ")});box.appendChild(sr)}}
 const KITCOL={};
-function kitState(i,base){const k=KITS[i];if(!k)return null;const col=k.col[KITCOL[k.m]||0][1],s=cloneSt(base||DEFAULT);
-  Object.assign(s,{size:k.size,material:k.mat,caseColor:"#"+hex6(col),floating:false,media:false,wrist:false,sideLight:k.rgb==="side light",rgb:k.rgb!=="none",caseModel:`${k.b} ${k.m}`,customBase:false,kit:`${k.b} ${k.m}`,name:`${k.b} ${k.m}`,retail:0,retailKey:"",acPlate:"",acMount:"",acFoam:"",acLube:"",acStab:""});
+function kitState(i,base){const k=KITS[i];if(!k)return null;const [finish,col]=k.col[KITCOL[k.m]||0],s=cloneSt(base||DEFAULT);
+  Object.assign(s,{size:k.size,material:finishMaterial(finish,k.mat),caseColor:"#"+hex6(col),floating:false,media:false,wrist:false,sideLight:k.rgb==="side light",rgb:k.rgb!=="none",caseModel:`${k.b} ${k.m}`,customBase:false,kit:`${k.b} ${k.m}`,name:`${k.b} ${k.m}`,retail:0,retailKey:"",acPlate:"",acMount:"",acFoam:"",acLube:"",acStab:""});
   s.look=Object.assign({},DEFAULT.look,{w:"none"},k.look||{});delete s.look.k;
-  if(k.ansiOnly){s.std="ansi";s.lang="en"}
+  if(k.ansiOnly||s.caseModel==="Weikav Nut65"){s.std="ansi";s.lang="en"}
   if(k.stab.type)s.stab=k.stab.type;s.stabModel="";
   s.plat=k.defaultPlatform||(/magn/i.test(k.hs||"")?"he":"mx");withSt(s,()=>ensureCompat(true));return s}
 function applyKit(i){const k=KITS[i];if(!k)return;const old=`${st.sw.brand} ${st.sw.name}`;replaceSt(kitState(i,st));const nw=`${st.sw.brand} ${st.sw.name}`;
@@ -1908,7 +1911,7 @@ function renderKeyboard(){
     el("rect",{x:U*.25,y:wy,width:cw-U*.5,height:wrH,rx:22,fill:"url(#caseGloss)",opacity:.45},svg);
     el("rect",{x:U*.25+8,y:wy+8,width:cw-U*.5-16,height:wrH-16,rx:16,fill:"none",stroke:shade(wc,lum(wc)>.5?-.12:.12),"stroke-width":1.2,"stroke-dasharray":"3 3"},svg)}
   const cg=el("g",{},svg);
-  const mag=maggerCase(st);
+  const mag=maggerCase(st),section=shellSpec(st);
   if(mag){
     const bevel=MAGGER.bevel*U/19.05,r=MAGGER.r*U/19.05;
     const ramp=(id,stops)=>{
@@ -1924,6 +1927,8 @@ function renderKeyboard(){
     brand.textContent="Magger";
     const rim=(MAGGER.cut+MAGGER.lip)*U/19.05;
     el("rect",{x:pad-rim,y:padT-rim,width:W*U+2*rim,height:H*U+2*rim,rx:5,fill:"url(#magCut)"},cg);
+  }else if(section){
+    shellDrawing(cg,defs,section,U,cw,ch,pad,padT,W,H,cc,M)
   }else{
   el("rect",{x:0,y:0,width:cw,height:ch,rx:16,fill:cc,"fill-opacity":M.translucent?(st.material==="acr"?.35:.6):1,stroke:shade(cc,-.32),"stroke-width":1.5},cg);
   if(M.wood)el("rect",{x:0,y:0,width:cw,height:ch,rx:16,fill:"url(#wood)"},cg);
@@ -1933,7 +1938,7 @@ function renderKeyboard(){
   if(!fl)el("rect",{x:pad-7,y:padT-7,width:W*U+14,height:H*U+14,rx:8,fill:"none",stroke:shade(cc,-.6),"stroke-width":2,opacity:.8},cg);
   }
   const inset=openingGap(st)*U;
-  const kw={x:pad-inset,y:padT-inset,width:W*U+2*inset,height:H*U+2*inset,rx:6};
+  const kw={x:pad-inset,y:padT-inset,width:W*U+2*inset,height:H*U+2*inset,rx:section?Math.min(5,section.r*U*.36):6};
   if(st.view==="switches")el("rect",Object.assign({fill:"#5f656d"},kw),cg);
   else if(mag)el("rect",{...kw,fill:st.rgb?"#bdbbb9":"#454549",stroke:"#202025","stroke-width":1.1,rx:3.5},cg);
   else if(M.translucent)el("rect",Object.assign({fill:"#b4b9c0"},kw),cg);
@@ -1944,6 +1949,9 @@ function renderKeyboard(){
       for(const [x,y,w,h] of r)el("rect",{x:pad+x*U+1,y:padT+y*U+1,width:w*U-2,height:h*U-2,rx:5,fill:col},gg)}
     if(M.translucent){const cp=el("clipPath",{id:"ringClip"},defs);el("path",{d:`M3 3H${cw-3}V${ch-3}H3Z M8 8V${ch-8}H${cw-8}V8Z`,"clip-rule":"evenodd"},cp);
       const im2=el("image",{x:0,y:0,width:cw,height:ch,preserveAspectRatio:"none",opacity:.6,"clip-path":"url(#ringClip)"},cg);im2.setAttribute("href",url)}}
+  if(section&&st.caseModel==="Weikav Nut65"){
+    el("rect",{x:pad+12.5*U,y:padT+4*U,width:.5*U,height:U+inset+section.lip*U,rx:1.6,fill:"url(#millFace)"},cg)
+  }
   if(st.sideLight){for(const sg of[0,1]){const col=st.rgb?rgbAt(sg,.5):"#d9dce2",x=sg?cw-4.5:-.5;
     if(st.rgb)el("rect",{x:x-2,y:ch*.18,width:7,height:ch*.64,rx:3,fill:col,opacity:.8,filter:"url(#ledGlow)"},cg);
     el("rect",{x,y:ch*.2,width:5,height:ch*.6,rx:2.5,fill:col,opacity:st.rgb?.95:.5},cg)}}
@@ -2483,6 +2491,7 @@ function renderNovelties(){
         const key=noveltyLayout().find(x=>x.id===noveltyState.slot);
         if(!noveltyFits(v,key))return;
         const patch={cap:a.base,leg:a.L[0]?.[1]||"#ffffff",art:a.id,nov:a.id};
+        if(kit.metal)patch.metal=1;
         const base=st.keyOv[key.id]||selectedCatalogPack()?.[2]?.keyOv?.[key.id];
         if(key.iso)st.keyOv[key.id]={...(base||{...capColors(key),novIso:true}),iso:patch};
         else st.keyOv[key.id]={...patch,...(base?.iso?{iso:base.iso}:{})};
@@ -2491,7 +2500,18 @@ function renderNovelties(){
     });box.append(grid)
   }
 }
+function filterAlternatives(){
+  const box=$("#filterNov"),active=box.checked;
+  box.nextElementSibling.textContent=novText("Solo packs con alternativas","Only packs with alternatives");
+  for(const b of document.querySelectorAll("#themes .theme"))b.hidden=active&&!b.dataset.options;
+  for(const title of document.querySelectorAll("#themes .tgroup")){
+    let found=false;
+    for(let b=title.nextElementSibling;b?.classList.contains("theme");b=b.nextElementSibling)if(!b.hidden){found=true;break}
+    title.hidden=!found
+  }
+}
 function initNovelties(){
+  $("#filterNov").addEventListener("change",filterAlternatives);
   $("#novSlot").addEventListener("change",e=>{noveltyState.slot=e.target.value;renderNovelties()});
   $("#novReset").addEventListener("click",()=>{
     const k=noveltyLayout().find(q=>q.id===noveltyState.slot);
@@ -2517,6 +2537,7 @@ function clearCatalogueNovelties(){
 }
 function syncThemes(){
   $("#themes").querySelectorAll(".theme").forEach(b=>{const pk=packList(b.dataset.g)[+b.dataset.i];b.setAttribute("aria-pressed",String(!!pk&&pk[0]===st.themeName))});
+  $("#filterNov").nextElementSibling.textContent=novText("Solo packs con alternativas","Only packs with alternatives");
   renderNovelties();
 }
 function renderThemes(){
@@ -2547,6 +2568,16 @@ function renderThemes(){
     return card
   });
   th.prepend(...cards);
+  for(const card of th.querySelectorAll(".theme")){
+    if(card.dataset.g==="m")continue;
+    const kits=NOVELTY_KITS[packList(card.dataset.g)[+card.dataset.i]?.[0]];
+    if(!kits?.length)continue;
+    const count=kits.reduce((n,g)=>n+g.keys.length,0);
+    card.dataset.options=count;
+    const tag=document.createElement("small");tag.className="nov-total";tag.textContent="+"+count;
+    tag.title=novText("Opciones de teclas","Key options");card.append(tag);
+  }
+  filterAlternatives();
 }
 function applyPack(pk){if(!pk)return;const [n,t,full]=pk;clearCatalogueNovelties();st.ks="";for(const id in st.keyOv)if(st.keyOv[id].stock)delete st.keyOv[id];st.theme={};for(const c in DEFAULT.theme)st.theme[c]="#"+hex6(t[c]||DEFAULT.theme[c]);st.themeName=String(n).slice(0,50);
   { // degradado, estampado, material y perfil del pack (o se quitan si el pack no los trae)
@@ -3105,7 +3136,7 @@ function render(skipInputs,backgroundOnly=false){
   $("#screenBox").hidden=!hasScreen();
   const is3=st.mode==="3d";
   if(!is3){$("#lightPanel").hidden=true;$("#lightButton").setAttribute("aria-expanded","false")}
-  syncBase();
+  syncBase();syncFinishes();
   $("#macro").hidden=!is3||st.view!=="switches"||!!K3.cmp;
   syncAssemblyOptions();
   $("#kb").style.display=is3?"none":"";$("#three").hidden=!is3;$("#ctl3d").hidden=!is3;$("#acoustic").hidden=!is3; // el sonido solo existe en 3D
@@ -3143,7 +3174,7 @@ function loadFromHash(){const m=location.hash.match(/#b=([^&]+)/);if(m){const s=
 /* fichas técnicas de los teclados de serie para el comparador. Con 'src': sacadas de fichas oficiales o reseñas (enlazadas);
    con 'kn': datos generales de la marca sin medir aquí. Lo que no está, no se ha podido confirmar y sale como «sin datos». */
 const SPECS={"Yunzii AL80":{"w":314.5,"d":137.7,"h":41.1,"g":1440,"conn":"tri","hs":"3/5","fw":"QMK/VIA","soft":"VIA (web) + app de la pantalla (Windows)","poll":1000,"bat":6000,"mount":"gasket","src":["https://root-nation.com/es/pc-es/pc-accessories-es/es-yunzii-al80-review/","https://lumekeebs.com/collections/yunzii-keyboards/products/yunzii-al80-qmk-via-aluminum-lcd-mechanical-keyboard"]},"Yunzii B75 Pro":{"w":330,"d":140,"h":45,"g":900,"conn":"tri","hs":"3/5","fw":"propio","soft":"app propia (Windows)","bat":4000,"mount":"gasket","src":["https://root-nation.com/en/pc-en/pc-accessories-en/en-yunzii-b75pro-review","https://keeb-finder.com/keyboards/yunzii-b75-pro"]},"Glorious GMMK Pro":{"w":332,"d":134.8,"h":32,"g":1510,"ang":6,"conn":"cable","hs":"3/5","fw":"QMK/VIA","soft":"Glorious CORE (Windows) o QMK","poll":1000,"mount":"gasket","src":["https://gloriousgaming.com/en-de/products/glorious-gmmk-pro-75-barebone-black","https://www.tomshardware.com/reviews/glorious-gmmk-pro-keyboard-barebones-kit"]},"Akko 5075B Plus":{"w":335,"d":146,"h":42,"conn":"tri","hs":"3/5","fw":"propio","soft":"Akko Cloud Driver (Windows)","poll":1000,"bat":3000,"mount":"gasket","angs":"5° / 7,5° / 11°","src":["https://akkogear.de/en/pages/spec-5075b-en"]},"Akko 3068B Plus":{"w":316,"d":107,"h":39,"g":700,"conn":"tri","hs":"3/5","hsn":"5 pines salvo las teclas 1 y 2 (3 pines)","fw":"propio","soft":"Akko Cloud Driver (Windows)","bat":1800,"src":["https://www.pccasegear.com/products/58002/akko-3068b-plus-black-gold-rgb-hot-swap-wireless-cs-jelly-purple","https://ozbargain.com.au/node/739870"]},"Corsair K70 RGB PRO":{"w":444,"d":166,"h":40,"g":1150,"conn":"cable","hs":"no","fw":"propio","soft":"iCUE (Windows/macOS)","poll":8000,"src":["https://web.archive.org/web/20250117174402/https://www.overclockers.co.uk/corsair-k70-rgb-pro-usb-mechanical-gaming-keyboard-cherry-mx-red-uk-ch-910-kb-0bj-cs.html","https://www.techspot.com/news/93360-corsair-updated-k70-rgb-pro-keyboard-features-8000.html"]},"Corsair K65 PLUS":{"conn":"tri","hs":"5","fw":"propio","soft":"iCUE","poll":1000,"bat":4200,"mount":"top mount","src":["https://www.corsair.com/explorer/gamer/keyboards/corsair-k65-plus-wireless-everything-you-need-to-know/","https://www.corsair.com/eu/et/explorer/gamer/keyboards/corsair-k65-plus-wireless-everything-you-need-to-know/"]},"Corsair K65 RGB MINI":{"w":294,"d":105,"h":44,"g":580,"conn":"cable","hs":"no","fw":"propio","soft":"iCUE","poll":8000,"src":["https://www.guru3d.com/review/corsair-k65-rgb-mini-keyboard-review/page-2/","https://www.corsair.com/us/en/p/keyboards/ch-9194010-na/k65-rgb-mini-60-mechanical-gaming-keyboard-cherry-mx-red-black-ch-9194010-na"]},"Razer BlackWidow V4 75%":{"w":321,"d":155.5,"h":24,"g":815,"conn":"cable","hs":"3/5","fw":"propio","soft":"Razer Synapse","poll":8000,"src":["https://www.tomshardware.com/reviews/razer-blackwidow-v4-75","https://razer.com/mena-en/gaming-keyboards/razer-blackwidow-v4-75"]},"Razer Huntsman Mini":{"d":103.3,"h":36.8,"g":523,"conn":"cable","hs":"no","fw":"propio","soft":"Razer Synapse","src":["https://mysupport.razer.com/app/answers/detail/a_id/2723","https://www.highgroundgaming.com/razer-huntsman-mini-60-keyboard-review/"]},"Glorious GMMK 2 65%":{"g":900,"conn":"cable","hs":"si","fw":"propio","soft":"Glorious CORE","kn":1},"Razer BlackWidow V3":{"conn":"cable","hs":"no","fw":"propio","soft":"Razer Synapse","kn":1},"Logitech G PRO X TKL":{"conn":"tri","hs":"no","fw":"propio","soft":"Logitech G HUB","kn":1,"connn":"LIGHTSPEED 2,4 GHz, Bluetooth y cable"},"Logitech G512":{"conn":"cable","hs":"no","fw":"propio","soft":"Logitech G HUB","kn":1},"Mars Gaming MK80":{"w":348,"d":119,"h":35,"conn":"cable"},"Mars Gaming MK80 Blanco":{"w":348,"d":119,"h":35,"conn":"cable"},"Newskill Serike V2 TKL":{"conn":"cable"},"Newskill Serike V2 Ivory":{"conn":"cable"},"Redragon K552 Kumara":{"conn":"cable","hf":30},"Redragon K617 Fizz":{"conn":"cable"},"Redragon K556 Devarajas":{"conn":"cable"},"Keychron Q1 Pro":{"g":1736,"conn":"bt","hs":"3/5","fw":"QMK/VIA","soft":"VIA / Keychron Launcher (web)","bat":4000,"mount":"gasket","kn":1},"Ajazz AK820 Pro":{"conn":"tri","hs":"si","fw":"propio","soft":"driver de Ajazz","kn":1},"Keychron K2":{"conn":"bt","hs":"opc","fw":"none","soft":"sin software (atajos de teclado)","kn":1},"Keychron K8":{"conn":"bt","hs":"opc","fw":"none","soft":"sin software (atajos de teclado)","kn":1},"Keychron K6":{"conn":"bt","hs":"opc","fw":"none","soft":"sin software (atajos de teclado)","kn":1},"Keychron V1 (con rueda)":{"conn":"cable","hs":"3/5","fw":"QMK/VIA","soft":"VIA / Keychron Launcher (web)","kn":1},"Keychron Q2":{"conn":"cable","hs":"3/5","fw":"QMK/VIA","soft":"VIA / Keychron Launcher (web)","mount":"gasket","kn":1},"Ducky One 3 Mini":{"conn":"cable","hs":"si","kn":1},"Ducky One 3 SF":{"conn":"cable","hs":"si","kn":1},"Ducky One 3 TKL":{"conn":"cable","hs":"si","kn":1},"Ducky One 3":{"conn":"cable","hs":"si","kn":1},"HyperX Alloy Origins 60":{"w":296,"d":105,"h":37,"conn":"cable","hs":"no","fw":"propio","soft":"HyperX NGENUITY","kn":1},"HyperX Alloy Origins Core":{"conn":"cable","hs":"no","fw":"propio","soft":"HyperX NGENUITY","kn":1,"angs":"3°, 7° y 11°"},"SteelSeries Apex Pro TKL":{"conn":"cable","hs":"no","fw":"propio","soft":"SteelSeries GG","kn":1},"Wooting 60HE":{"conn":"cable","hs":"he","fw":"propio","soft":"Wootility (web y app)","kn":1,"hf":18},"Wooting 80HE":{"conn":"cable","hs":"he","fw":"propio","soft":"Wootility (web y app)","poll":8000,"kn":1},"ASUS ROG Azoth":{"conn":"tri","hs":"si","fw":"propio","soft":"Armoury Crate","mount":"gasket","kn":1},"Epomaker TH80 Pro":{"w":328,"d":142,"h":40,"conn":"tri","hs":"si","fw":"propio","soft":"driver de Epomaker","kn":1},"Epomaker RT100":{"conn":"tri","hs":"si","fw":"propio","soft":"driver de Epomaker","kn":1},"AULA F75":{"w":322.7,"d":143.2,"h":43.1,"conn":"tri","hs":"si","fw":"propio","soft":"driver de AULA","mount":"gasket","kn":1},"MonsGeek FUN60 Pro":{"hs":"he","fw":"propio","soft":"driver web de MonsGeek","poll":8000,"mount":"tray","kn":1},"MonsGeek FUN60 Ultra":{"conn":"inal","hs":"he","hsn":"la versión TMR admite también switches mecánicos de 5 pines","fw":"propio","soft":"driver web de MonsGeek","poll":8000,"kn":1},"Gamakay TK75 Pro":{"conn":"tri","hs":"3/5","bat":4000,"mount":"gasket"},"Gamakay LK75":{"g":847,"conn":"tri","bat":5000,"mount":"top mount"},"Royal Kludge R75":{"hs":"3/5","fw":"QMK/VIA","soft":"VIA","mount":"gasket"},"AULA F75 Max":{"conn":"tri","hs":"si","fw":"propio","soft":"driver de AULA","hf":20,"kn":1},"Royal Kludge RK61":{"fw":"propio","soft":"software de Royal Kludge","kn":1},"Royal Kludge RK84":{"h":44,"conn":"tri","fw":"propio","soft":"software de Royal Kludge","kn":1},"Logitech G PRO X 60":{"conn":"tri","fw":"propio","soft":"Logitech G HUB","kn":1,"connn":"LIGHTSPEED 2,4 GHz, Bluetooth y cable"},"Corsair K100 RGB":{"conn":"cable","hs":"no","fw":"propio","soft":"iCUE","poll":8000,"kn":1},"Razer Huntsman V3 Pro TKL":{"conn":"cable","hs":"no","fw":"propio","soft":"Razer Synapse","kn":1},"Glorious GMMK 3 Pro 75%":{"hs":"si","fw":"propio","soft":"Glorious CORE","kn":1},"Leopold FC900R":{"conn":"cable","hs":"no","fw":"none","soft":"sin software (DIP switches)","kn":1},"Leopold FC750R":{"conn":"cable","hs":"no","fw":"none","soft":"sin software (DIP switches)","kn":1},"Varmilo VA87M":{"conn":"cable","hs":"no","fw":"none","soft":"sin software","kn":1},"Krom Kasic":{"w":425,"d":135,"g":770,"conn":"cable"},"Tempest K20 Beast":{"w":310,"d":101,"h":36},"Trust GXT 865 Asta":{"w":444,"d":133,"h":41,"conn":"cable"},"Keychron Q1 HE":{"conn":"tri","hs":"he","fw":"QMK/VIA","soft":"Keychron Launcher (web)","kn":1},"MonsGeek M1W V3":{"w":333,"d":146,"h":32.6,"g":1900,"conn":"tri","hs":"3/5","kn":1},"Corsair K70 MAX":{"w":442,"d":166,"h":39.2,"conn":"cable","fw":"propio","soft":"iCUE","poll":8000,"kn":1},"Ajazz AK680 MAX":{"w":324,"d":115,"h":42.5,"conn":"cable","fw":"propio","soft":"driver web de Ajazz","kn":1},"NuPhy Halo75 V2":{"w":320,"d":135,"hf":21.1,"h":32.8,"conn":"tri","hs":"3/5","fw":"QMK/VIA","soft":"VIA (web)","mount":"gasket","kn":1,"src":["https://www.tomshardware.com/peripherals/mechanical-keyboards/nuphy-halo75-v2-review"]},"Razer Huntsman V3 Pro Mini":{"conn":"cable","hs":"no","fw":"propio","soft":"Razer Synapse","kn":1},"Yunzii AL71 (68%)":{"w":310,"d":100,"h":38,"conn":"tri"},"Newskill Gungnyr TKL Pro":{"conn":"cable"},"GravaStar Mercury K1 Pro":{"w":415,"d":178.6,"h":57.6,"g":1180,"conn":"tri","hs":"si","fw":"propio","soft":"software de GravaStar","bat":8000,"kn":1,"dimn":"con las patas"},"GravaStar Mercury K1":{"conn":"tri","hs":"si","fw":"propio","soft":"software de GravaStar","bat":8000,"mount":"gasket","kn":1},"ATK 68 V2":{"conn":"cable","hs":"he","fw":"propio","soft":"ATK Hub (web)","poll":8000,"mount":"tray","kn":1},"ATK RS6 Ultra":{"hs":"he","fw":"propio","soft":"ATK Hub (web)","poll":8000,"kn":1},"ATK Edge 75 HE":{"conn":"cable","hs":"he","fw":"propio","soft":"ATK Hub (web)","poll":8000,"mount":"gasket","src":["https://www.atk.store/en-fr/products/atk-edge-75-he-esports-magnetic-keyboard"]},"8BitDo Retro Mechanical Keyboard":{"conn":"tri","hs":"si","fw":"propio","soft":"8BitDo Ultimate Software","kn":1},"8BitDo Retro 108":{"conn":"tri","hs":"si","fw":"propio","soft":"8BitDo Ultimate Software","kn":1},"Qwertykeys Evo80":{"w":357,"d":136.4,"g":1900,"ang":7,"conn":"tri","hs":"si","fw":"QMK/VIA","soft":"VIA (web)","bat":8000,"mount":"leaf-spring gasket","src":["https://www.igorslab.de/en/qwertykeys-evo-80-premium-tkl-keyboard-mit-wireless-features-zum-top-preis/","https://keeb-finder.com/keyboards/compare/evo80-80-percent-tkl-fully-built-mechanical-keyboard-preorder-vs-keychron-q3-he-qmk-wireless-custom-keyboard"]},"Evoworks Evo75":{"w":323,"d":143,"g":2000,"ang":8,"conn":"tri","hs":"si","bat":8000,"batn":"dos baterías de 4000 mAh","mount":"butterfly leaf-spring","src":["https://keeb-finder.com/keyboards/compare/evo80-80-percent-tkl-fully-built-mechanical-keyboard-preorder-vs-evoworks-evo75-keyboard","https://kbd.news/Evoworks-Evo75-review-2725.html"]},"IQUNIX EZ80":{"ang":6.5,"conn":"cable","hs":"he","fw":"propio","soft":"software EZ de IQUNIX","poll":8000,"mount":"gasket","src":["https://www.notebookcheck.net/Iqunix-launches-EZ80-TKL-Hall-effect-gaming-keyboard-with-8-kHz-polling-0-005-mm-RT-and-an-eye-watering-price.1016622.0.html","https://www.rtings.com/keyboard/tools/compare/iqunix-ez80-ez75-qwertykeys-hex80/101121/109857"]},"IQUNIX ZX75":{"conn":"tri","hs":"si","kn":1},"Yunzii AL66":{"w":322,"d":113,"h":42,"g":1145,"conn":"tri","hs":"si","bat":4600,"mount":"gasket","src":["https://www.parkablogs.com/content/review-yunzii-al66-cnc-aluminium-wireless-mechanical-keyboard","https://web.archive.org/web/20260402010313/https://drop.com/buy/yunzii-al66-knob-cnc-aluminum-wireless-mechanical-keyboard/details"]},"MelGeek Viva63 HE":{"w":330,"d":115,"h":43,"g":890,"conn":"cable","hs":"he","mount":"gasket de silicona","src":["https://digitaltrends.com/computing/melgeek-viva63-he-keyboard-review","https://prosettings.net/reviews/melgeek-viva63/"]},"ATK RS6+":{"conn":"cable","hs":"he","mount":"tray","src":["https://www.atk.store/nl/products/atk-rs6-plus-series-aluminum-magnetic-switch-keyboard"]},"Qwertykeys QK60 HE":{"g":1123,"h":31,"conn":"cable","poll":8000,"mount":"leaf spring gasket","src":["https://www.qwertykeys.com/products/qk60he","https://eloquentclicks.com/products/qwertykeys-qk60-he-magnetic-keyboard"]},"Womier SK75 TMR":{"w":321,"d":140,"h":38,"g":2000,"conn":"tri","hs":"he","poll":8000,"src":["https://womierkeyboard.com/products/womier-sk75-tmr-magnetic-keyboard","https://wccftech.com/review/womier-sk75-tmr-review/"]},"PMO Wave 75 Pro":{"g":1880,"conn":"tri","hs":"si","bat":8000,"mount":"gasket doble (funda y bolitas de silicona)","src":["https://thephrasemaker.com/2026/06/22/pmo-wave-75-review/","https://keeb-finder.com/keyboards/pmokey-wave-75-pro-aluminum-wireless-keyboard"]},"Luminkey Luminkey80 MK II":{"conn":"tri","mount":"gasket","src":["https://mechanicalkeyboards.com/products/createkeebs-luminkey80-mk-ii-tri-mode-keyboard"]},"Yunzii Wood68":{"conn":"tri","hs":"3/5","bat":4000,"mount":"tray","src":["https://www.yunzii.com/blogs/news/yunzii-wood68-wireless-mechanical-keyboard-launch-a-new-chapter-of-the-wood-series","https://keeb-finder.com/keyboards/yunzii-wood68-wireless-mechanical-keyboard"]},"IQUNIX EC75":{"conn":"cable","hs":"he","poll":8000,"src":["https://iqunix.com/products/iqunix-ec75-hall-effect-keyboard","https://www.tweaktown.com/reviews/11641/iqunix-ec75-hall-effect-gaming-keyboard-peak-gaming-performance/index.html"]},"MelGeek Real81":{"g":1100,"conn":"cable","hs":"he","poll":8000,"mount":"gasket","src":["https://www.pcgamer.com/hardware/gaming-keyboards/melgeek-real81-review/","https://www.hlplanet.com/melgeek-real81-review/"]},"Weikav EG75":{"w":316.4,"d":136.3,"h":33.8,"hf":18,"g":1680,"conn":"tri","connn":"Tri-modo según el manual (algunas tiendas lo listan solo con cable)","hs":"he","poll":8000,"mount":"gasket","src":["https://manuals.plus/ae/3256811862926472","https://www.keylabdb.com/en/keyboard/c2bd8c21-6201-4584-8095-3febd007dd41","https://www.ozokeyboards.com/products/weikav-eg75-magnetic-switch-mechanical-keyboard"]},"Yunzii AL68":{"conn":"tri","src":["https://root-nation.com/en/pc-en/pc-accessories-en/en-yunzii-al68-review/","https://nikktech.com/main/articles/peripherals/keyboards/15452-yunzii-al68-wireless-aluminum-mechanical-keyboard-review"]},"Akko MOD68 HE":{"conn":"tri","hs":"he","poll":8000,"bat":10000,"src":["https://akkogear.de/en/products/mod68-he-iso-de","https://akkogear.eu/products/mod68-he-magnetic-keyboard-white-transparent"]},"Akko 5075 V5 TMR":{"hs":"he","src":["https://akkogear.eu/products/5075-v5-tmr-magnetic-keyboard"]},"ATK RS7 V3":{"hs":"he","src":["https://www.atk.store/products/atk-rs7-v3-aluminum-hall-effect-keyboard"]},"ATK RS7 Turbo":{"hs":"he","src":["https://www.atk.store/products/atk-rs7-turbo-semi-aluminum-esports-hall-effect-keyboard"]},"MonsGeek M1 V5 HE":{"hs":"he","mount":"gasket","src":["https://monsgeek.eu/products/monsgeek-m3-v5-he-magnetic-keyboard","https://www.newegg.com/MonsGeek/BrandStore/ID-225602"]},"MonsGeek M3 V5 HE":{"w":366,"d":146,"h":34,"g":1900,"dimn":"peso 1,8–2 kg según la tienda","conn":"tri","hs":"he","poll":8000,"mount":"gasket","src":["https://www.thockking.com/products/monsgeek-m3-v5-he-80-mechanical-keyboard","https://monsgeek.eu/products/monsgeek-m3-v5-he-magnetic-keyboard"]},"Glorious GMMK 3 HE 75%":{"conn":"cable","hs":"he","hsn":"también admite switches MX de 3 y 5 pines","poll":8000,"mount":"gasket modular","src":["https://www.gloriousgaming.com/en-fr/products/gmmk-3-he-prebuilt-keyboard","https://www.tomsguide.com/computing/peripherals/glorious-gmmk-3-he-review"]},"Glorious GMMK 3 Pro HE 75%":{"conn":"inal","connn":"Inalámbrico y cable","hs":"he","hsn":"solo switches magnéticos de Glorious","mount":"gasket modular","src":["https://www.gloriousgaming.com/products/gmmk-3-pro-he-barebones-keyboard","https://www.bestbuy.com/site/6586718.p"]},"Qwertykeys QK100 Mk2":{"conn":"tri","bat":8000,"mount":"gasket","src":["https://www.techpowerup.com/350344/qwertykeys-debuts-qk100-mk2-mechanical-keyboard-with-functional-retro-touches","https://divinikey.com/collections/qwertykey-keyboards/products/qwertykeys-qk100-mk2-keyboard"]},"Qwertykeys Neo75":{"mount":"gasket de Poron (también silicona o top mount)","src":["https://divinikey.com/collections/frontpage/products/qwertykeys-neo75-prebuilt-keyboard","https://www.qwertykeys.com/en-be/products/neo75-custom-mechanical-keyboard"]},"Wobkey Rainy 75 Standard":{"w":317.5,"d":139.7,"h":37.6,"g":1800,"ang":7,"conn":"tri","hs":"si","poll":1000,"bat":3500,"mount":"gasket","src":["https://wiki.wobkey.com/en/Products/Rainy-75/Specs","https://www.tomshardware.com/peripherals/keyboards/wobkey-rainy-75-pro-review"]},"Wobkey Rainy 75 Pro":{"w":317.5,"d":139.7,"h":37.6,"g":2000,"ang":7,"conn":"tri","hs":"si","poll":1000,"bat":7000,"mount":"gasket","src":["https://wiki.wobkey.com/en/Products/Rainy-75/Specs","https://www.tomshardware.com/peripherals/keyboards/wobkey-rainy-75-pro-review"]},"Yunzii B75 Pro Max":{"conn":"tri","hs":"3/5","fw":"QMK/VIA","soft":"VIA (web)","bat":8000,"mount":"gasket","kn":1,"src":["https://www.techpowerup.com/343666/yunzii-launches-b75-pro-max-knob-tft-screen-wireless-mechanical-keyboard","https://www.keengamer.com/articles/reviews/hardware-reviews/yunzii-b75-pro-max-keyboard-review-budget-price-pro-max-energy"]},"Yunzii QL75":{"w":328.1,"d":214.5,"h":64.1,"g":1462,"dimn":"con el soporte de tableta","conn":"tri","hs":"3/5","fw":"QMK/VIA","soft":"VIA (web)","bat":4000,"mount":"top","kn":1,"src":["https://www.tweaktown.com/news/105184/yunziis-new-ql75-mechanical-keyboard-is-designed-to-look-like-retro-typewriter/index.html","https://root-nation.com/en/pc-en/pc-accessories-en/en-yunzii-ql75-retro-typewriter-review/"]},"ATK RS8 Air":{"conn":"cable","hs":"he","fw":"propio","soft":"ATK Hub 3.0","poll":8000,"mount":"gasket","src":["https://www.techpowerup.com/354303/atk-reveals-affordable-rs8-air-he-and-neo-mechanical-aluminium-gaming-keyboards"]},"ATK RS8 Neo":{"conn":"tri","poll":8000,"bat":12000,"mount":"gasket blando","src":["https://www.techpowerup.com/354303/atk-reveals-affordable-rs8-air-he-and-neo-mechanical-aluminium-gaming-keyboards"]},"ATK Hex 80 V2":{"conn":"cable","hs":"he","fw":"propio","soft":"ATK Hub (web)","poll":8000,"mount":"gasket","src":["https://www.techpowerup.com/355229/atk-reveals-hex-80-v2-hall-effect-gaming-keyboard-in-collaboration-with-qwertykeys"]},"ATK RS6 V2":{"hs":"he","poll":8000,"mount":"gasket","src":["https://www.techpowerup.com/354541/atk-launches-rs6-v2-aluminium-65-hall-effect-gaming-keyboard-with-dual-led-positions-and-8-khz-polling","https://www.atk.store/products/atk-rs6-v2-aluminum-hall-effect-gaming-keyboard/"]},"Attack Shark X85":{"conn":"tri","hs":"si","mount":"gasket","kn":1,"src":["https://attackshark.com/products/attack-shark-x85"]},"Attack Shark X68 HE":{"conn":"cable","hs":"he","poll":8000,"src":["https://attackshark.com/products/attack-shark-x68-he-rapid-trigger-keyboard-magnetic-switch"]}};
-addBoards();addCommunityBoards();reviewPrices();
+addBoards();addCommunityBoards();reviewPrices();prepareShells();
 const STOCK_SHELLS={
   "Mars Gaming MK80":"tkl",
   "Mars Gaming MK80 Blanco":"tkl",
@@ -3361,9 +3392,9 @@ function cmpState(id){if(id==="cur")return cloneSt(st);const [t,n]=String(id).sp
 // geometría de la carcasa tal y como la dibuja el 3D (misma fórmula que build3D), en milímetros
 function caseGeom(s){return withSt(s,()=>{const {keys,W,H}=buildLayout(s.size,s.std==="iso"),LK=s.look||DEFAULT.look,fl=s.floating;
   const {pad,padT,padB}=boardMargins(s,W,H),cw=W+2*pad,cd=H+padT+padB;
-  const mag=maggerCase(s),hF=mag?((LK.f||MAGGER.front)-MAGGER.bevel)/U_MM:LK.f?Math.max(.6,Math.min(1.6,LK.f/U_MM)):(fl?.7:.9),ang=LK.a||6,tanA=Math.tan(ang*Math.PI/180);
-  const edge=LK.e==="auto"?(["alu","brass","ecoat"].includes(s.material)?"chamfer":"round"):LK.e,bvt=mag?MAGGER.bevel/U_MM:edge==="round"?.1:edge==="sharp"?.025:.07,bvs=mag?bvt:edge==="round"?.09:edge==="sharp"?.025:.07;
-  const B=bodyOf(),R=mag?MAGGER.r/U_MM:(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,well=fl?.03:.36,P=PROF3[s.profile]||PROF3.cherry,capTop=-well+.33+P.h[5]/U_MM,cap=capTop-bvt; // lo que asoma la keycap sobre la tapa
+  const mag=maggerCase(s),section=shellSpec(s),hF=section?section.height:mag?((LK.f||MAGGER.front)-MAGGER.bevel)/U_MM:LK.f?Math.max(.6,Math.min(1.6,LK.f/U_MM)):(fl?.7:.9),ang=LK.a||6,tanA=Math.tan(ang*Math.PI/180);
+  const edge=LK.e==="auto"?(["alu","brass","ecoat"].includes(s.material)?"chamfer":"round"):LK.e,bvt=section?section.b:mag?MAGGER.bevel/U_MM:edge==="round"?.1:edge==="sharp"?.025:.07,bvs=section?section.b:mag?bvt:edge==="round"?.09:edge==="sharp"?.025:.07;
+  const B=bodyOf(),R=section?section.r:mag?MAGGER.r/U_MM:(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,well=fl?.03:.36,P=PROF3[s.profile]||PROF3.cherry,capTop=-well+.33+P.h[5]/U_MM,cap=capTop-bvt; // lo que asoma la keycap sobre la tapa
   return{keys,W,H,capTop:capTop*U_MM,bvt:bvt*U_MM,w:(cw+2*bvs)*U_MM,d:(cd+2*bvs)*U_MM,hf:(hF+bvt)*U_MM,hb:(hF+bvt+cd*tanA)*U_MM,cap:cap*U_MM,ang,r:R*U_MM,fl,
     hole:{x:(bvs+pad-openingGap(s))*U_MM,y:(bvs+padT-openingGap(s))*U_MM,w:(W+2*openingGap(s))*U_MM,h:(H+2*openingGap(s))*U_MM},knob:keys.some(k=>k.id==="knob"),screen:hasScreen()}})}
 const parseDims=t=>{const m=String(t||"").match(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(mm|cm)/i);if(!m)return null;const f=m[4].toLowerCase()==="cm"?10:1,v=[1,2,3].map(i=>parseFloat(m[i].replace(",","."))*f).sort((a,b)=>b-a);return{w:v[0],d:v[1],h:v[2]}};
@@ -3375,7 +3406,7 @@ function cmpInfo(id){const s=cmpState(id);if(!s)return null;const [t,ni]=String(
   const stock=pr&&withSt(s,stockBuild),kind=t==="p"?"De serie":t==="k"?(kit&&kit.caseOnly?"Carcasa suelta":"Kit barebone"):(id==="cur"?"Tu build":"Guardado")+(stock&&stockAppearance(s)?" · tal cual viene de serie":kit?" · sobre el kit "+kit.b+" "+kit.m:"");
   const spec=pr?(SPECS[`${pr[0]} ${pr[1]}`]||{}):{},geo=caseGeom(s),n=keyCount(geo.keys);
   const real={};
-  if(spec.w)Object.assign(real,{w:spec.w,d:spec.d,h:spec.h});else if(kit){const p=parseDims(kit.det);if(p)Object.assign(real,p)}
+  if(spec.w)Object.assign(real,{w:spec.w,d:spec.d,h:spec.h});else if(kit){const p=kit.footprint?{w:kit.footprint[0],d:kit.footprint[1]}:parseDims(kit.det);if(p)Object.assign(real,p)}
   real.g=spec.g||(kit&&kit.kg?kit.kg*1000:0);real.hf=spec.hf||(kit&&kit.front)||(s.look&&s.look.f)||0;real.ang=spec.ang||(kit&&kit.ang)||(s.look&&s.look.a)||0;
   const price=withSt(s,()=>{if(stock)return{v:s.retail,txt:pr[2].priceX?"precio en tienda":"precio aproximado"};
     const p=priceInfo(),kc=s.kcPrice||0;return{v:p.total+kc,txt:p.txt+(kc?` + keycaps ~${fmtE(kc)}`:"")}});

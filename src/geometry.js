@@ -451,7 +451,39 @@ function maggerShell(hF,bevel,well,zF,slope){
   }
   return P
 }
-function caseProfile(edge,B,hF,bvt,well,fl){const P=[],top=hF+bvt,o=(d,y,m,s,ao)=>P.push({k:"o",d,y,m,s:!!s,ao});
+// Separate the milled rim from the lower return, keeping the inner
+// reveal inside the minimum width of the walls.
+function stockProfile(section,B,edge,hF,well,fl){
+  const {step,b,lip,line,metal}=section,top=hF+b,P=[];
+  const two=B.seam==="groove"||(!B.seam&&!fl&&
+    ["gmmk","keyQ","mons","yun","zoom","classic","soft","resin"].includes(line)&&
+    !/FUN60|AL66|AL71/.test(st.caseModel));
+  const split=two?hF*(B.split||(["soft","resin"].includes(line)?.56:.39)):0;
+  const ring=(d,y,m=0,ao=1,s=false)=>P.push({d,y,m,ao,s});
+  const base=two?1:0;
+  ring(step,0,base,.43);ring(step*.76,.019,base,.63);
+  ring(step*.76,.041,base,.72);ring(step*.37,.044,base,.73);
+  ring(two?.014:0,.08,base,.89);
+  if(two){
+    ring(.014,split-.023,1);ring(.032,split-.009,1,.6);
+    ring(.032,split+.003,3);ring(.012,split+.007,3);ring(0,split+.021);
+  }
+  const fillet=edge==="round"||(!metal&&edge!=="sharp")||line==="timber";
+  const polish=edge==="diamond"||(metal&&st.material!=="ecoat"&&["yun","nut","zoom","gmmk","neo"].includes(line));
+  ring(0,hF);
+  if(fillet)for(let i=1;i<=6;i++){
+    const a=i*Math.PI/12;ring(b*(1-Math.cos(a)),hF+b*Math.sin(a),0,1,i<6)
+  }else{
+    ring(b*.16,hF+b*.23);ring(b*.88,hF+b*.94,polish?2:0);ring(b,top)
+  }
+  const l=fl?Math.min(lip,.012):lip;
+  P.push({k:"h",d:l,y:top,m:0},{k:"h",d:0,y:top-l,m:polish?2:4},
+    {k:"h",d:0,y:Math.max(.018,hF-well-.004),m:4,ao:.33});
+  return {P,split}
+}
+function caseProfile(edge,B,hF,bvt,well,fl){
+  const shape=shellSpec(st);
+  if(shape&&!B.top&&!["scoop","halo"].includes(B.seam))return stockProfile(shape,B,edge,hF,well,fl);const P=[],top=hF+bvt,o=(d,y,m,s,ao)=>P.push({k:"o",d,y,m,s:!!s,ao});
   const split=B.seam?Math.min(top-.2,Math.max(.18,(B.split||.42)*hF)):0,mb=B.seam?1:0;
   o(.05,0,mb,false,.45);o(0,.05,mb,false,.72);{const ya=Math.min(.22,B.seam?split-.12:top-.32);if(ya>.08)o(0,ya,mb,false,.95)} // canto inferior achaflanado (más oscuro donde toca la mesa)
   if(B.seam==="groove"){o(0,split-.035,mb);o(.04,split,3);o(0,split+.035,3)}
@@ -585,23 +617,31 @@ function assembleModel(){
   const G0=new THREE.Group();K3.group=G0;K3.scene.add(G0);K3.legUsed=new Set();K3.swInst=[];K3.stabG=[];K3.press&&K3.press.clear();
   const G=new THREE.Group();G.position.y=.07;G0.add(G);
   const {keys,W,H}=buildLayout(st.size,st.std==="iso");
-  setBoard(keys,W,H);const LK=st.look||DEFAULT.look,fl=st.floating,mag=maggerCase(st),{pad,padT,padB}=boardMargins(st,W,H),cw=W+2*pad,cd=H+padT+padB,hF=mag?((LK.f||MAGGER.front)-MAGGER.bevel)/19.05:LK.f?Math.max(.6,Math.min(1.6,LK.f/19.05)):(fl?.7:.9),tanA=Math.tan((LK.a||6)*Math.PI/180),zF=cd/2,well=fl?.03:.36;
+  setBoard(keys,W,H);const LK=st.look||DEFAULT.look,fl=st.floating,mag=maggerCase(st),section=shellSpec(st),{pad,padT,padB}=boardMargins(st,W,H),cw=W+2*pad,cd=H+padT+padB,hF=section?section.height:mag?((LK.f||MAGGER.front)-MAGGER.bevel)/19.05:LK.f?Math.max(.6,Math.min(1.6,LK.f/19.05)):(fl?.7:.9),tanA=Math.tan((LK.a||6)*Math.PI/180),zF=cd/2,well=fl?.03:.36;
   const first=K3.size===undefined;K3.size=cw;
   {const sc=K3.sun.shadow.camera,m=Math.hypot(cw,cd)/2+1.1;Object.assign(sc,{left:-m,right:m,top:m,bottom:-m});sc.updateProjectionMatrix()}
   G0.add(contactShadow(cw+.12,cd+.12,.32,st.sideLight&&st.rgb));
   const cmat=caseMaterial();
   // marco con hueco para las teclas
   const edge=LK.e==="auto"?(["alu","brass","ecoat"].includes(st.material)?"chamfer":"round"):LK.e;
-  const bvt=mag?MAGGER.bevel/19.05:edge==="round"?.1:edge==="sharp"?.025:.07,bvs=mag?bvt:edge==="round"?.09:edge==="sharp"?.025:.07,B=bodyOf();
+  const bvt=section?section.b:mag?MAGGER.bevel/19.05:edge==="round"?.1:edge==="sharp"?.025:.07,bvs=section?section.b:mag?bvt:edge==="round"?.09:edge==="sharp"?.025:.07,B=bodyOf();
   const {P:prof,split}=mag?{P:maggerShell(hF,bvt,well,zF,tanA),split:hF*.49}:caseProfile(edge,B,hF,bvt,well,fl);
   const cut=openingGap(st);
-  const fg=sweepShell({W0:cw+2*bvs,D0:cd+2*bvs,R:mag?MAGGER.r/19.05:(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,NC:mag&&studioDetail()?24:12,prof,
-    hole:{x0:-cw/2+pad-cut,x1:-cw/2+pad+W+cut,z0:-cd/2+padT-cut,z1:-cd/2+padT+H+cut,r:mag?.06:.12}});
+  const fg=sweepShell({W0:cw+2*bvs,D0:cd+2*bvs,R:section?section.r:mag?MAGGER.r/19.05:(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,NC:studioDetail()?(mag?24:16):12,prof,
+    hole:{x0:-cw/2+pad-cut,x1:-cw/2+pad+W+cut,z0:-cd/2+padT-cut,z1:-cd/2+padT+H+cut,r:section?Math.min(.09,section.r*.36):mag?.06:.12}});
   if(mag)fg.computeVertexNormals();else shearDeck(fg,Math.max(.02,hF-well-.004),zF,tanA);
   const cmV=cmat.clone();cmV.vertexColors=true;const fmats=[cmV,bottomMat(B,cmV),polishMat(st.caseColor),seamMat(B),cmV];fmats.forEach(m=>m.vertexColors=true);
   if(["alu","ecoat","abs","brass"].includes(st.material)){
     const grain=st.material==="alu"?.8:st.material==="brass"?.24:.56;
     for(const mat of new Set(fmats.slice(0,2)))finishSurface(mat,grain);
+  }
+  if(section){
+    fmats[2].color.set(mixHex(st.caseColor,"#ffffff",.22));
+    fmats[2].roughness=st.material==="ecoat"?.41:.21;
+    if(split&&!B.seam){
+      fmats[1]=cmV.clone();fmats[1].color.set(st.look.c2||shade(st.caseColor,-.068));
+      fmats[3].color.set(shade(st.caseColor,-.64));
+    }
   }
   if(mag){
     fmats[2].roughness=.235;
@@ -609,7 +649,7 @@ function assembleModel(){
     fmats[2].color.set(mixHex(st.caseColor,"#ffffff",st.material==="ecoat"?.09:.21));
     fmats[3].color.set(shade(st.caseColor,-.46));
   }
-  const frame=new THREE.Mesh(fg,fmats);if(mag)frame.name="magger-shell";frame.castShadow=true;frame.receiveShadow=true;G.add(frame);
+  const frame=new THREE.Mesh(fg,fmats);if(mag)frame.name="magger-shell";else if(section)frame.name="shell-"+section.line;frame.castShadow=true;frame.receiveShadow=true;G.add(frame);
   // fondo + placa
   const sw=st.view==="switches";
   const plateCol=sw||MATERIALS[st.material].translucent?"#7d838b":shade(st.caseColor,-.45);

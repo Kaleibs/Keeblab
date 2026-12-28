@@ -104,6 +104,11 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
   <details class="ctl" id="secCase">
     <summary><h2><span class="n">2</span>Carcasa</h2></summary>
     <div class="body">
+    <div id="modelFinish" data-noi18n hidden>
+      <strong></strong><div class="mf-size"></div>
+      <div class="swatches"></div><select aria-label="Acabado del modelo"></select>
+      <div class="mf-note"></div><div class="mf-links"></div>
+    </div>
     <label class="lbl">Material / acabado</label>
     <select id="material" aria-label="Material de la carcasa"></select>
     <label class="lbl">Color</label>
@@ -221,6 +226,7 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
     <details class="sub" open>
       <summary><span>Packs</span></summary>
       <div class="sb">
+        <label class="filter-nov" data-noi18n><input type="checkbox" id="filterNov"><span></span></label>
         <details id="novPanel" class="nov-panel" hidden>
           <summary><span>Teclas alternativas (novelties)</span> <small id="novCount"></small></summary>
           <div class="nov-pick"><label for="novSlot">Tecla del teclado</label> <select id="novSlot"></select></div>

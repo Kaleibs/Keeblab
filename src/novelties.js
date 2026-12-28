@@ -1153,6 +1153,7 @@ Object.assign(NOVELTY_KITS,{
     },
     {
       "es": "Bento R2 · RAMA (separadas)",
+      "metal": true,
       "en": "Bento R2 · RAMA (separate)",
       "source": "https://en.zfrontier.com/products/in-stock-gmk-bento-r2",
       "image": "https://matrixzj.github.io/assets/images/gmk-keycaps/bentor2/kits_pics/rama-1.jpg",
@@ -3721,6 +3722,7 @@ Object.assign(NOVELTY_KITS,{
     {
       "en": "HIBI x Jamón (separate metal pieces)",
       "es": "HIBI x Jamón (piezas metálicas separadas)",
+      "metal": true,
       "source": "https://oblotzky.industries/products/gmk-cyl-jamon-2",
       "keys": [
         [
@@ -3985,6 +3987,7 @@ Object.assign(NOVELTY_KITS,{
     {
       "en": "RAMA · separate metal keycaps",
       "es": "RAMA · piezas metálicas separadas",
+      "metal": true,
       "source": "https://cannonkeys.com/products/gmk-cafe",
       "keys": [
         [
@@ -4009,6 +4012,7 @@ Object.assign(NOVELTY_KITS,{
     {
       "en": "Salvun · Classic Football (separate artisan)",
       "es": "Salvun · Balón clásico (artisan aparte)",
+      "metal": true,
       "source": "https://zambumon.com/striker/",
       "keys": [
         [
