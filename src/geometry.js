@@ -418,9 +418,20 @@ function rrRing(cx,cz,w,d,r,NC){r=Math.max(.008,Math.min(r,w/2-.001,d/2-.001));c
 function sweepShell(o){const NC=o.NC||10,pos=[],uv=[],col=[],byM=new Map(),rings=[];
   const ringOf=p=>p.k==="h"?rrRing((o.hole.x0+o.hole.x1)/2,(o.hole.z0+o.hole.z1)/2,o.hole.x1-o.hole.x0+2*p.d,o.hole.z1-o.hole.z0+2*p.d,o.hole.r+p.d,NC)
                              :rrRing(0,0,o.W0-2*p.d,o.D0-2*p.d,o.R-p.d,NC);
+  function contour(p){
+    const pts=ringOf(p);
+    if(o.facets&&p.k!=="h"){
+      // Straight chamfers with a wider diamond facet on each end.
+      for(let j=0;j<4;j++){
+        const a=j*(NC+1),b=a+NC;
+        for(let i=1;i<NC;i++)pts[a+i]=pts[a].map((v,d)=>v+(pts[b][d]-v)*i/NC)
+      }
+    }
+    return pts
+  }
   const addRing=(pts,y,top,ao,lift)=>{const base=pos.length/3;let s=0;pts.forEach((q,i)=>{if(i)s+=Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]);pos.push(q[0],y+(lift?lift(q[1]):0),q[1]);uv.push(top?q[0]:s,top?q[1]:y);col.push(ao,ao,ao)});return base};
   const n=4*(NC+1);let prev=null;
-  o.prof.forEach((p,j)=>{const pts=ringOf(p),flat=j>0&&Math.abs(p.y-o.prof[j-1].y)<1e-6&&p.k!==o.prof[j-1].k;
+  o.prof.forEach((p,j)=>{const pts=contour(p),flat=j>0&&Math.abs(p.y-o.prof[j-1].y)<1e-6&&p.k!==o.prof[j-1].k;
     // anillo "de entrada" (cierra el tramo anterior) y "de salida" (abre el siguiente): si el punto es suave se comparten y la normal se promedia
     const ao=p.ao==null?1:p.ao,inR=addRing(pts,p.y,flat,ao,p.lift),outR=p.s?inR:addRing(pts,p.y,!!(o.prof[j+1]&&Math.abs(o.prof[j+1].y-p.y)<1e-6&&o.prof[j+1].k!==p.k),ao,p.lift);
     if(prev!==null){const idx=byM.get(p.m)||[];byM.set(p.m,idx);
@@ -456,7 +467,7 @@ function maggerShell(hF,bevel,well,zF,slope){
 function stockProfile(section,B,edge,hF,well,fl){
   const {step,b,lip,line,metal}=section,top=hF+b,P=[];
   const two=B.seam==="groove"||(!B.seam&&!fl&&
-    ["gmmk","keyQ","mons","yun","zoom","classic","soft","resin"].includes(line)&&
+    ["qk","gmmk","keyQ","mons","yun","zoom","classic","soft","resin"].includes(line)&&
     !/FUN60|AL66|AL71/.test(st.caseModel));
   const split=two?hF*(B.split||(["soft","resin"].includes(line)?.56:.39)):0;
   const ring=(d,y,m=0,ao=1,s=false)=>P.push({d,y,m,ao,s});
@@ -470,8 +481,12 @@ function stockProfile(section,B,edge,hF,well,fl){
   }
   const fillet=edge==="round"||(!metal&&edge!=="sharp")||line==="timber";
   const polish=edge==="diamond"||(metal&&st.material!=="ecoat"&&["yun","nut","zoom","gmmk","neo"].includes(line));
-  ring(0,hF);
-  if(fillet)for(let i=1;i<=6;i++){
+  if(line==="bird"){
+    ring(0,hF*.54);
+    ring(.154,hF*.95,0,.92);ring(.168,hF)
+  }else ring(0,hF);
+  if(line==="bird")ring(.19,top,2);
+  else if(fillet)for(let i=1;i<=6;i++){
     const a=i*Math.PI/12;ring(b*(1-Math.cos(a)),hF+b*Math.sin(a),0,1,i<6)
   }else{
     ring(b*.16,hF+b*.23);ring(b*.88,hF+b*.94,polish?2:0);ring(b,top)
@@ -627,7 +642,7 @@ function assembleModel(){
   const bvt=section?section.b:mag?MAGGER.bevel/19.05:edge==="round"?.1:edge==="sharp"?.025:.07,bvs=section?section.b:mag?bvt:edge==="round"?.09:edge==="sharp"?.025:.07,B=bodyOf();
   const {P:prof,split}=mag?{P:maggerShell(hF,bvt,well,zF,tanA),split:hF*.49}:caseProfile(edge,B,hF,bvt,well,fl);
   const cut=openingGap(st);
-  const fg=sweepShell({W0:cw+2*bvs,D0:cd+2*bvs,R:section?section.r:mag?MAGGER.r/19.05:(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,NC:studioDetail()?(mag?24:16):12,prof,
+  const fg=sweepShell({facets:section?.line==="bird",W0:cw+2*bvs,D0:cd+2*bvs,R:section?section.r:mag?MAGGER.r/19.05:(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,NC:studioDetail()?(mag?24:16):12,prof,
     hole:{x0:-cw/2+pad-cut,x1:-cw/2+pad+W+cut,z0:-cd/2+padT-cut,z1:-cd/2+padT+H+cut,r:section?Math.min(.09,section.r*.36):mag?.06:.12}});
   if(mag)fg.computeVertexNormals();else shearDeck(fg,Math.max(.02,hF-well-.004),zF,tanA);
   const cmV=cmat.clone();cmV.vertexColors=true;const fmats=[cmV,bottomMat(B,cmV),polishMat(st.caseColor),seamMat(B),cmV];fmats.forEach(m=>m.vertexColors=true);
@@ -652,7 +667,7 @@ function assembleModel(){
   const frame=new THREE.Mesh(fg,fmats);if(mag)frame.name="magger-shell";else if(section)frame.name="shell-"+section.line;frame.castShadow=true;frame.receiveShadow=true;G.add(frame);
   // fondo + placa
   const sw=st.view==="switches";
-  const plateCol=sw||MATERIALS[st.material].translucent?"#7d838b":shade(st.caseColor,-.45);
+  const plateCol=sw||MATERIALS[st.material].translucent||mag||st.caseModel==="Wooting 80HE"?plateFinish():shade(st.caseColor,-.45);
   const plateDepth=mag?.08:hF-well;
   const pg=new THREE.ExtrudeGeometry(rrShape(mag?W+.09:cw-.2,cd-.2,mag?.07:.25),{depth:plateDepth,bevelEnabled:false});
   pg.rotateX(-Math.PI/2);
@@ -697,7 +712,7 @@ function assembleModel(){
   }
   if(st.rgb&&!sw){ // brillo RGB bajo las teclas (se ve entre keycaps y a través de carcasas translúcidas)
     const gt=new THREE.CanvasTexture(rgbKeyCanvas(keys,W,H,40));gt.encoding=THREE.sRGBEncoding;
-    const glow=new THREE.Mesh(new THREE.PlaneGeometry(W,H).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:gt,transparent:true,opacity:trans?.82:.61,toneMapped:false,depthWrite:false}));
+    const glow=new THREE.Mesh(new THREE.PlaneGeometry(W,H).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:gt,transparent:true,opacity:trans?.82:mag?.29:st.capMat==="JEL"?.33:.45,toneMapped:false,depthWrite:false}));
     glow.material.userData.led=1.7;glow.position.set(0,-well+.012,zc);deck.add(glow);
     if(trans){ // tira LED alrededor del PCB: se ve a través de las paredes
       const lm=new THREE.MeshBasicMaterial({map:rgbTexture(),toneMapped:false});
@@ -764,10 +779,10 @@ function assembleModel(){
         const led=st.rgb?new THREE.Color(rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H)):null;
         if(shell==="PUD")sideOverride=puddingWall(cap,led);
         else{
-          const pass=.22+.78*Math.min(1,lum(cap)/.6);
+          const pass=.14+.74*Math.min(1,lum(cap)/.72);
           Object.assign(top,{transparent:true,opacity:.72+(1-pass)*.24,roughness:.18,envMapIntensity:.6});
           sideOverride=new THREE.MeshStandardMaterial({color:shade(cap,-.04),transparent:true,
-            opacity:.62+(1-pass)*.3,roughness:.22,envMapIntensity:.5,vertexColors:true});
+            opacity:.67+(1-pass)*.29,roughness:.22,envMapIntensity:.5,vertexColors:true});
           if(led){
             top.emissive=led;top.emissiveIntensity=.35*pass;
             sideOverride.emissive=led;sideOverride.emissiveIntensity=.4*pass
@@ -788,10 +803,15 @@ function assembleModel(){
       m.castShadow=shell!=="JEL";m.receiveShadow=true;place(m)
     }
   }
-  if(st.sideLight&&bodyOf().seam!=="halo"){for(const sg of[-1,1]){const col=st.rgb?rgbAt(sg>0?1:0,.5):"#d9dce2";
+  if(st.sideLight&&section?.line!=="bh"&&bodyOf().seam!=="halo"){for(const sg of[-1,1]){const col=st.rgb?rgbAt(sg>0?1:0,.5):"#d9dce2";
+    const diffuser=st.caseModel==="Yunzii AL66"||st.caseModel?.startsWith("Glorious GMMK Pro");
     const occupied=LK.u===(sg<0?"sl":"sr");
     const start=occupied?Math.max(-cd*.31,-cd/2+1.52+LK.t*.51):-cd*.31,end=cd*.31;
-    const m=new THREE.Mesh(new THREE.BoxGeometry(.05,.16,end-start),st.rgb?new THREE.MeshBasicMaterial({color:new THREE.Color(col),toneMapped:false}):new THREE.MeshStandardMaterial({color:0xd9dce2,roughness:.3,transparent:true,opacity:.7}));
+    if(diffuser){
+      const cover=new THREE.Mesh(new THREE.BoxGeometry(.043,.195,end-start+.12),new THREE.MeshStandardMaterial({color:0xbabfc5,roughness:.48}));
+      cover.position.set(sg*(cw/2+bvs),hF*.42,(start+end)/2);G.add(cover)
+    }
+    const m=new THREE.Mesh(new THREE.BoxGeometry(.05,.16,end-start),st.rgb?new THREE.MeshBasicMaterial({color:diffuser?new THREE.Color(col).lerp(new THREE.Color(0xffffff),.18):new THREE.Color(col),toneMapped:false}):new THREE.MeshStandardMaterial({color:0xd9dce2,roughness:.3,transparent:true,opacity:.7}));
     m.position.set(sg*(cw/2+bvs+.005),hF*.42,(start+end)/2);G.add(m)}}
   if(st.wrist){const wc=wristColor(),wd=1.75,gap=LK.u==="front"?.57:.3,wh=.42,ws=rrShape(cw-.4,wd,.45);
     const wg=new THREE.ExtrudeGeometry(ws,{depth:wh-.16,bevelEnabled:true,bevelThickness:.08,bevelSize:.12,bevelSegments:6,curveSegments:20});

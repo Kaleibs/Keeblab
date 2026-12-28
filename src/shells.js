@@ -1,6 +1,10 @@
 // Cross-section estimates by product family in mm. Outer corner radius,
 // top bevel, inner cut, clearance, lower step, pad length and inset.
 const SECTIONS={
+  kafka:[2,.32,.28,.32,.6,17,5.1],
+  bird:[6.7,1.05,.41,.42,3.8,18,8],
+  bh:[1.85,.56,.35,.36,.91,18,8],
+  qk:[3.1,1.08,.44,.28,1.54,34,11.3],
   tofu:[2.25,.48,.42,.46,1.05,19,7.2],neo:[4.8,.74,.58,.52,1.65,20,8.5],
   gmmk:[5.6,.74,.66,.55,1.8,24,9],keyQ:[5.2,.83,.62,.65,1.28,21,10],
   nut:[5,.64,.54,.48,1.55,20,7.3],mons:[3.5,.57,.53,.45,1.3,18.5,7.4],
@@ -11,6 +15,9 @@ const SECTIONS={
   pcb:[1.6,.25,.2,.34,.3,0,0],float:[3.2,.42,.28,.4,1.15,20,8.1],
   alloy:[4.5,.72,.56,.52,1.2,21,8.5],resin:[6.1,1.18,.74,.68,1.5,20,8.5]
 };
+function qkTrim(){
+  return ({"#c8c9ce":0xce2824,"#edebeb":0x2559b8,"#f0bbc9":0xa2e6ef})[st.caseColor.toLowerCase()]||0xf19925
+}
 const CATALOG_MODELS=new Map();
 function prepareShells(){
   for(const [b,m,c] of PRESETS)CATALOG_MODELS.set(b+" "+m,c);
@@ -19,6 +26,8 @@ function prepareShells(){
     const c=CATALOG_MODELS.get(name);
     if(c)c.look={...c.look,u}
   }
+  const al66=CATALOG_MODELS.get("Yunzii AL66");
+  if(al66){al66.look={...al66.look,u:"left",t:2};al66.sideLight=true}
   const nut=kitByName("Weikav Nut65");
   if(nut)nut.look={...nut.look,u:"center"};
   for(const [name,[w,d,f]] of CASE_SIZES){
@@ -55,7 +64,7 @@ function shellSpec(s){
   const gh=/Tofu60 Redux|Venom60|Alumaze60|^Wooting 60HE|FUN60/.test(n);
   const height=s.look?.f||0;
   return {line,r:r/19.05,b:bevel/19.05,lip:(slim?.12:lip)/19.05,cut:(slim?.1:cut)/19.05,step:step/19.05,
-    len:len/19.05,offset:offset/19.05,usb:gh?17.8/19.05:0,
+    len:len/19.05,offset:offset/19.05,usb:line==="bh"?18/19.05:line==="qk"?24/19.05:gh?17.8/19.05:0,
     height:height?height/19.05-bevel/19.05:line==="thin"?.58:s.floating?.7:.9,
     metal:["alu","ecoat","brass"].includes(s.material)}
 }
@@ -63,7 +72,8 @@ function measuredMargins(s,W,H,shape){
   const c=stockCase(s);
   if(!c||!shape||s.caseModel==="GravaStar Mercury K1 Pro")return null;
   const a=c.footprint||[],sp=SPECS[s.caseModel]||{};
-  const w=a[0]||sp.w,d=a[1]||sp.d;
+  // Silhouette derived from the published 16 x 5 grid. Not a measured size.
+  const [w,d]=shape.line==="bird"?[340,119.4]:[a[0]||sp.w,a[1]||sp.d];
   if(!w||!d)return null;
   const pad=(w/19.05-W)/2-shape.b,end=(d/19.05-H)/2-shape.b;
   const band=Math.max(s.media?1.05:0,bodyOf().band||0);
@@ -91,6 +101,28 @@ function shellDrawing(group,defs,shape,U,cw,ch,pad,padT,W,H,cc,M){
   if(!st.floating){
     const cut=(shape.cut+shape.lip)*U;
     el("rect",{x:pad-cut,y:padT-cut,width:W*U+2*cut,height:H*U+2*cut,rx:Math.min(6,r*.46),fill:metal?"url(#millLip)":shade(cc,-.45)},group)
+  }
+  if(shape.line==="bird"){
+    for(const s of [-1,1]){
+      const x=s>0?cw:0,dx=-s*pad*.76;
+      el("polygon",{points:[[x,7],[x+dx,0],[x+dx,ch],[x,ch-7]].map(v=>v.join(",")).join(" "),fill:shade(cc,s*.18)},group)
+    }
+  }
+  if(shape.line==="bh"){
+    for(const x of [pad*.44,cw-pad*.44])el("rect",{x,y:1,width:1.55,height:ch-2,fill:shade(cc,-.68)},group);
+    el("rect",{x:pad,y:padT*.35,width:U*.94,height:5,rx:2,fill:st.rgb&&st.sideLight?"#b296ed":"#666975"},group);
+    txt(group,cw-pad-4,ch-padT*.31,"BH65",8,"#9ea2b1","end",700)
+  }
+  if(shape.line==="kafka"){
+    const front=st.look.fc||"#79533d",y=ch-padT*.92;
+    el("rect",{x:0,y,width:cw,height:ch-y+depth*.7,rx:1,fill:front},group);
+    el("rect",{x:0,y,width:cw,height:ch-y+depth*.7,fill:"url(#wood)",opacity:.4},group)
+  }
+  if(shape.line==="qk"){
+    const thick=padT*.58;
+    el("rect",{x:pad,y:padT*.25,width:3.47*U,height:thick,rx:2,fill:shade(cc,.13),stroke:shade(cc,-.36)},group);
+    txt(group,pad+6,padT*.68,"QK60 ᴴᴱ",thick*.56,"#161821","start",900);
+    el("rect",{x:pad+U*1.52,y:padT*.46,width:U*1.69,height:thick*.28,fill:shade(cc,-.47)},group)
   }
   if(st.caseModel==="Weikav Nut65"){
     const strip=el("linearGradient",{id:"nutStrip"},defs);

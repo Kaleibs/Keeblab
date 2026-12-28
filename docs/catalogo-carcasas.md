@@ -2,7 +2,7 @@
 
 **Carcasa** muestra los acabados del modelo cargado. Seleccionar uno conserva los switches, el layout y el pack. Las combinaciones completas de fábrica siguen en **Build**. Los colores son muestras aproximadas. El listado incluye ediciones anteriores y acabados vendidos por separado, sin comprobar stock ni garantizar que cada combinación se venda montada.
 
-Este inventario representa la variante inicial de cada entrada. La columna de medidas compara la anchura y el fondo de la malla con las cotas guardadas en KeebLab. «Ficha» indica coincidencia con esas cotas a 0,01 mm. «Est.» indica que falta alguna medida o que no encaja en el layout de la aplicación. La altura, el pulido, los radios, el dibujo de la base y las posiciones exactas del conector y los apoyos siguen siendo aproximaciones. El acabado puede aparecer en varios modelos. Las 234 entradas incluyen kits y premontados que comparten chasis, además de una PCB sin carcasa de serie.
+Este inventario representa la variante inicial de cada entrada. La columna de medidas compara la anchura y el fondo de la malla con las cotas guardadas en KeebLab. «Ficha» indica coincidencia con esas cotas a 0,01 mm. «Est.» indica que falta alguna medida o que no encaja en el layout de la aplicación. La altura, el pulido, los radios, el dibujo de la base y las posiciones exactas del conector y los apoyos siguen siendo aproximaciones. El acabado puede aparecer en varios modelos. Las 237 entradas incluyen kits y premontados que comparten chasis, además de una PCB sin carcasa de serie.
 
 El visor combina la distribución de teclas, la sección transversal de la familia, las cotas y la base de cada modelo. El Magger conserva su propio perfil. Las formas especiales como el Halo, el Evo y el Mercury conservan sus curvas y elementos específicos. Con **Base personalizada** se puede volver al diseño genérico.
 
@@ -13,7 +13,29 @@ El visor combina la distribución de teclas, la sección transversal de la famil
 - [Wooting 60HE](https://www.hlplanet.com/wooting-compability-guide/) con conector desplazado hacia Esc. La distancia al borde es orientativa.
 - [Tofu60 3.0](https://kbdfans.com/blogs/news/tofu60-3-0-vs-tofu65-3-0) usa la envolvente del modelo de 60 % en las dos configuraciones de PCB.
 
+## Compactos HE
+
+Los 28 montajes incluyen combinaciones de acabados, teclas y switches. El selector sirve para simularlos y no acredita que estén todos a la venta. Las imágenes de producto sirven de referencia para modelar las piezas. La aplicación funciona sin descargarlas.
+
+| Modelo | Detalles usados en la reproducción | Límites |
+|---|---|---|
+| [QK60 HE](https://www.qwertykeys.com/products/qk60he) | 61 teclas, Fn a la derecha, placa trasera, detalles de color y teclas translúcidas | Se mantienen los cuatro colores históricos del catálogo. La versión Pearl White lleva acentos WASD. |
+| [BH65](https://nuphy.com/products/bh65) | 68 teclas, luz lateral, carcasa oscura, leyendas menta y teclas violetas | La posición del [USB-C](https://green-keys.info/wp-content/uploads/2025/08/P1091401.jpg) y la sección del apoyo se estiman con fotos. |
+| [Kafka HE](https://typface.com/pages/kafka) | 67 teclas, frontal de arce o nogal, lastre de latón, puerto central y ABS | Se representa el [Geon Raw HE de 40 g](https://divinikey.com/products/typface-kafka-he-switches-reference-only). La altura frontal efectiva se usa como referencia visual. |
+| [Hummingbird68](https://clickclack.io/pages/hummingbird68-documents) | 68 teclas, laterales biselados, grabado, apoyos y switches Elven Blink | El tamaño se extrapola de la vista cenital con un paso de 19,05 mm. Click Clack desaconseja desmontar el teclado. |
+
+## Switches y estabilizadores
+
+- Las vistas 2D y 3D comparten la orientación del LED y los acabados aproximados. Los perfiles del [FUN60 Pro](https://monsgeek.eu/products/fun60-pro-hall-effect-magnetic-keyboard) y el [FUN60 Ultra](https://monsgeek.eu/es/products/fun60-ultra-tmr-he-magnetic-keyboard) corresponden a HE. La versión Ultra TMR tiene otra orientación.
+- [Geon Raptor MX](https://geon.works/products/raptor-switch) y [Raptor MX Extreme](https://geon.works/products/raptor-mx-extreme-gaming-switch) tienen registros distintos. El segundo usa una tapa translúcida rojiza. El [Raw HE](https://geon.works/products/geon-raw-he-switch) utiliza una guía alrededor de la cruz.
+- Los tonos de los Lekker se basan en [L45](https://wooting.io/product/lekker-switch-l45-v2) y [L60](https://wooting.io/product/lekker-switch-l60-v2). Los colores de estabilizadores representan una sola opción de cada familia. La simulación no acredita compatibilidad.
+
 ## Comprobación
+
+Ejecutar también `FULL_CATALOG=1 python tests/compact-profiles.py` para comprobar el buscador, las 28 variantes, las posiciones de mecanismos, el guardado y la restauración.
+
+En la vista 2D del Nut65 con switches, el árbol SVG pasó de 1.124 a 484 elementos con la misma configuración. Cada tecla referencia el mismo dibujo y conserva la interacción individual. El recuento mide nodos del documento, sin estimar FPS, consumo de GPU o créditos de IA.
+
 
 Con Chromium instalado en Playwright, ejecutar `FULL_CATALOG=1 python tests/collection.py`. Se comprueban la selección y restauración de acabados, las alternativas y los límites de la malla 3D tras construir cada modelo. Una prueba de geometría no demuestra por sí sola la fidelidad respecto al producto real.
 
@@ -102,7 +124,7 @@ Con Chromium instalado en Playwright, ejecutar `FULL_CATALOG=1 python tests/coll
 | Yunzii AL66 | 322.00 × 113.00 | Ficha | 4 | yun | [Modelo](https://web.archive.org/web/20260123170939/https://www.yunzii.com/products/yunzii-al66-mechanical-keyboard) · [Acabados](https://www.parkablogs.com/drupal10/content/review-yunzii-al66-cnc-aluminium-wireless-mechanical-keyboard) |
 | MelGeek Viva63 HE | 330.00 × 115.00 | Ficha | 1 | resin | [Modelo](https://www.melgeek.com/en-eu/products/viva63-he-gaming-keyboard?country=LV&currency=EUR&variant=67738115277054) |
 | ATK RS6+ | 324.69 × 117.43 | Est. | 1 | compact | [Modelo](https://www.atk.store/nl/products/atk-rs6-plus-series-aluminum-magnetic-switch-keyboard) |
-| Qwertykeys QK60 HE | 297.90 × 120.90 | Ficha | 4 | neo | [Modelo](https://lethal.gg/es/collections/keyboards/products/qk60-he-keyboard) |
+| Qwertykeys QK60 HE | 297.90 × 120.90 | Ficha | 4 | qk | [Modelo](https://lethal.gg/es/collections/keyboards/products/qk60-he-keyboard) |
 | Womier SK75 TMR | 321.00 × 140.00 | Ficha | 3 | alloy | [Modelo](https://womierkeyboard.com/collections/womier-keyboard/products/womier-sk75-tmr-magnetic-keyboard) |
 | PMO Wave 75 Pro | 319.00 × 136.00 | Ficha | 1 | alloy | [Modelo](https://phimco.net/compare/pmo-wave75-vs-pmo-wave75-pro) |
 | Luminkey Luminkey80 MK II | 359.00 × 136.00 | Ficha | 5 | alloy | [Modelo](https://keybay.tech/products/preorder-luminkey80-mk-ii-trimode-keyboard-kit?variant=54512666968339) · [Acabados](https://keybay.tech/products/preorder-luminkey80-mk-ii-trimode-keyboard-kit) |
@@ -180,6 +202,9 @@ Con Chromium instalado en Playwright, ejecutar `FULL_CATALOG=1 python tests/coll
 | Qwertykeys Neo65 Sonic HE+ | 310.35 × 107.80 | Ficha | 6 | neo | [Modelo](https://www.qwertykeys.com/products/neo65-sonic-he-hall-effect-custom-keyboard) |
 | Luminkey Magger60 HE | 291.00 × 110.00 | Ficha | 6 | mag | [Modelo](https://www.luminkey.com/products/magger60-he-magnetic-gaming-keyboard) |
 | Razer Reclusa X Mini 65% | 311.00 × 102.00 | Ficha | 1 | compact | [Modelo](https://www.techradar.com/computing/keyboards/razer-reclusa-x-mini-65-percent) |
+| NuPhyX BH65 | 321.50 × 114.80 | Ficha | 1 | bh | [Modelo](https://nuphy.com/products/bh65) |
+| Typface Kafka HE | 313.90 × 111.90 | Ficha | 3 | kafka | [Modelo](https://typface.com/pages/kafka) |
+| Click Clack × Kochi Hummingbird68 | 340.00 × 119.40 | Est. | 6 | bird | [Modelo](https://clickclack.io/products/click-clack-x-kochi-hummingbird68-magnetic-switch-mechanical-keyboard-kit) |
 
 ## Kits y carcasas
 

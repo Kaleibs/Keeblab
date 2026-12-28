@@ -482,14 +482,89 @@ function buildModelBase(model,{bottom,shell,cw,cd,slab,add,high,metal,rubber,bla
       });
       engraving("NEO",.65,.14,-cw*.41,-cd*.11,"#836c41");
       engraving("SONIC HE+",1.13,.14,cw*.398,-cd*.11,"#836c41");break;
-    case "qk60":{
-      const w=cw*.72;
-      inset(chrome,0,0,w,cd*.38,.1);
-      for(const side of [-1,1]){
-        piece(darkSteel,side*w*.39,0,w*.16,cd*.22,.035,.035);
-        for(let i=0;i<4;i++)piece(steel,side*w*.39,(i-1.5)*cd*.045,w*.14,.028,.045)
+    case "bird":{
+      const feetMat=metal(light?0xe4e5e9:0x242529,.83,.03);
+      for(const q of [-1,1]){
+        const end=new THREE.Shape(),a=cd/2-.18;
+        end.moveTo(0,-a);end.lineTo(1.05,-a);end.lineTo(1.05,-a+.28);
+        end.lineTo(.65,-a+.56);end.lineTo(.65,a-.56);end.lineTo(1.05,a-.28);
+        end.lineTo(1.05,a);end.lineTo(0,a);end.closePath();
+        const foot=add(bottom,new THREE.ExtrudeGeometry(end,{depth:.052,bevelEnabled:false}),
+          feetMat,q*(cw/2-.66),0,.017);
+        foot.scale.x=-q;foot.name="bird-foot"
       }
-      engraving("Q w e r t y k e y s",w*.52,.66,0,0,"#323338");break
+      mark(0,0,cw-2.93,cd*.608,c=>{
+        c.strokeStyle=light?"#757987":"#868b97";c.lineWidth=.024;
+        c.strokeRect(-cw/2+1.5,-cd*.3,cw-3,cd*.6);
+        c.scale(.023,.023);c.lineWidth=1.5;
+        c.stroke(new Path2D("M-49 14L-17 -2L-32 6L-5 -3L23 -19L11 -5L33 -10L19 1L7 3L-2 12L5 2L-15 6L-35 15L-19 4M4 3L18 8L11 9L25 14L13 13L20 18L4 10M29 -6L49 -13L26 -3"))
+      },.017);
+      break
+    }
+    case "kafka":{
+      const brass=metal(0xcaaf71,.38,.84);
+      inset(brass,0,0,cw-.42,cd-.975,.14);
+      mark(0,0,.7,.74,c=>{
+        c.fillStyle="#76602f";
+        for(let i=0;i<6;i++){
+          c.beginPath();c.ellipse(0,-.153,.063,.133,-.48,0,2*Math.PI);c.fill();
+          c.rotate(Math.PI/3)
+        }
+      });
+      piece(metal(st.look.fc||"#79533d",.59,0),0,cd/2-.085,cw-.04,.169,.025,.006);
+      for(const q of [-1,1]){
+        disk(steel,q*(cw/2-1.396),cd/2-.21,.018,.121,.011);
+        disk(black,q*(cw/2-1.396),cd/2-.21,.03,.044,.008)
+      }
+      break
+    }
+    case "bh65":{
+      // Fixed rear support and a narrow front skid.
+      const rail=cw*.904;
+      slab(bottom,shell,0,-cd*.309,.017,rail,1.06,.51,.126,.041);
+      slab(bottom,pad,0,-cd*.309,.15,rail-.42,.157,.073,.043).name="bh-support";
+      slab(bottom,pad,0,cd*.422,.015,rail,.138,.068,.041);
+      mark(0,0,cw-.26,cd-.1,(c,t)=>{
+        t("BH65",.4,"#9295a3",-cw*.365,0,"italic 700");
+        t("N U P H Y X",.227,"#87899a",0,0);
+        t("MAGNETIC SWITCH KEYBOARD",.129,"#868a9a",0,.26);
+        for(let i=0;i<5;i++){
+          c.fillStyle="#10111a";c.fillRect(-rail*.51,1.05+i*.156,rail*1.02,.087);
+          c.fillStyle="#626674";c.fillRect(-rail*.51,1.05+i*.156,rail*1.02,.016)
+        }
+      },.022);
+      break
+    }
+    case "qk60":{
+      const w=cw*.682,h=cd*.287,blue=st.caseColor.toLowerCase()==="#edebeb";
+      const plate=blue?metal(0x2353ae):light&&st.caseColor.toLowerCase()==="#f0bbc9"?metal(0xe5acbc):darkSteel;
+      inset(plate,0,0,w,h,.172);
+      mark(0,0,w,h,(c,t)=>{
+        const col=blue?"#e9edf7":"#ccd0d5";
+        t("Q u e r t y K e y s",.79,col,0,0,"italic 900",w*.52);
+        for(const s of [-1,1]){
+          c.save();c.scale(s,1);c.fillStyle=col;
+          c.fill(new Path2D("M3.08 .46L3.43 -.46H4.88L4.49 .46ZM4.68 .46L5.08 -.46V.46Z"));
+          c.restore()
+        }
+        c.fillStyle="#262733";c.fillRect(-w*.27,-.054,w*.54,.092)
+      });
+      // Panel lines are one decal instead of dozens of separate strips.
+      mark(0,0,cw*.958,cd*.93,c=>{
+        c.strokeStyle=light?"#999aaa":"#20212a";c.lineWidth=.029;
+        for(const s of [-1,1]){
+          c.save();c.scale(s,1);
+          c.stroke(new Path2D("M4.6 -2.96V-.93H7.47M4.6 2.96V.93H7.47M4.6 2.1H7.4M4.6 -2.1H7.4"));
+          c.restore()
+        }
+        c.fillStyle=c.strokeStyle;
+        for(let i=0;i<5;i++)c.fillRect(-4.5,1.17+i*.077,9,.022)
+      },.012);
+      disk(black,-cw*.397,-cd*.24,.012,.51,.017);
+      disk(metal(qkTrim()),-cw*.397,-cd*.24,.03,.454,.022);
+      piece(black,-cw*.397-.37,-cd*.24,.163,.057,.015,.057);
+      inset(shell,0,cd*.397,3.54,.34,.154);
+      break
     }
     case "neo":inset(chrome,0,0,W,cd*.18);engraving("neo",2,.78,0,0,"#454350");break;
     case "acorn":{

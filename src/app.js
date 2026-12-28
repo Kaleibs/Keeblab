@@ -231,14 +231,14 @@ const SW_RAW=[
 ["Everglide","Oreo","T",45,4,2,"#222222","w",55,0],
 ["Gazzew","Boba U4","ST",45,3.6,null,"#f5f5f5","k",62,1],
 ["Gazzew","Boba U4T","T",null,4,2,"#f5f5f5","k",62,1],
-["Wooting","Lekker L60","HE",40,4,null,"#ef6c00","c",60,1,"40 gf inicio – 60 gf final"],
-["Wooting","Lekker L45","HE",30,4,null,"#ef6c00","c",45,1,"30 gf inicio – 45 gf final"],
+["Wooting","Lekker L60","HE",40,4,null,"#56bec1","c/g",60,1,"40 gf inicio – 60 gf final"],
+["Wooting","Lekker L45","HE",30,4,null,"#eabc39","c/y",45,1,"30 gf inicio – 45 gf final"],
 ["Keychron","K Pro Red","L",45,4,2,"#e53935","c",null,0],
 ["Keychron","K Pro Brown","T",50,4,2,"#795548","c",null,1],
 ["Keychron","K Pro Banana","T",57,3.3,2.2,"#fdd835","c",null,1],
 ["Keychron","K Pro Mint","T",67,3.3,2.2,"#7fd6b0","c",null,1],
 ["Topre","Realforce 45g","EC",45,4,2.2,"#e0e0e0","k",null,1],
-["Geon","Raptor MX","L",42,3,1,"#ff7a1a","k",48,1],
+["Geon","Raptor MX","L",42,3,1,"#161517","o/k",48,1],
 ["Geon","Raptor HE","HE",42,4,null,"#ff7a1a","k",52,1],
 ["Glorious","Raptor (clicky)","C",55,3.9,1.8,"#ff7a1a","k",70,1],
 ["Glorious","Fox","L",45,4,2,"#f28c28","c",60,1],
@@ -269,7 +269,7 @@ const SW_RAW=[
 ["Gateron x Sillyworks","Type R","T",55,3,2.2,"#d62828","pk",60,1,"táctil 55 gf, recorrido corto 3 mm, todo rojo"],
 ["TTC","Silent Frozen V2 (Silent Glacier)","SL",39,3.5,2,"#a8d8f0","c",43,1,"silencioso lineal 39 gf, muy ligero, 3 pines, carcasa PC (color tallo sin confirmar)"],
 ["Akko","Penguin Silent","ST",50,3.3,2,"#f2c230","w",65,1,"silencioso táctil 50 gf, bump en P marcado; top blanco, base negra, tallo amarillo"],
-["Gateron","Magnetic Jade Pro","HE",36,3.5,null,"#7fd1b0","c",null,1,"magnético lineal 36 gf, actuación ajustable, 2 pines"],
+["Gateron","Magnetic Jade Pro","HE",36,3.5,null,"#7fd1b0","c/g",null,1,"magnético lineal 36 gf, actuación ajustable, 2 pines"],
 ["TTC","KOM POM","HE",40,3.4,null,"#2ec4b6","w",55,1,"magnético lineal 40→55 gf, todo POM, casi sin bamboleo; exclusivo Wooting (2025)"],
 ["Akko","V3 Creamy Purple Pro","T",30,3,2,"#9b7fd4","p",50,1,"táctil con bump de 55 gf arriba del todo; recorrido corto 3 mm"],
 ["Akko","V3 Lavender Purple Pro","T",40,3.8,1.9,"#b39ddb","p",55,1,"táctil, bump de 55 gf a 0,5 mm; tallo POM"],
@@ -370,6 +370,9 @@ function legendFor(id,lang,iso){
    Las fuentes de marca no se distribuyen: se aproximan con Geist Mono (rótulos cuadrados de teclado gaming) o Geist. */
 const MONO="'Geist Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace";
 const LEG_ICONS={ // trazos en una caja de 100×100 (rellenos con la regla evenodd)
+  upCap:"M50 10L95 55H73V91H27V55H5ZM50 23L26 47H36V82H64V47H74Z",
+  downCap:"M50 90L95 45H73V9H27V45H5ZM50 77L26 53H36V18H64V53H74Z",
+  tabPair:"M6 9H13V43H6ZM16 26L37 9V22H89V30H37V43ZM94 57V91H87V57ZM84 74L63 57V70H11V78H63V91Z",
   win:"M22 22h26v26H22ZM52 22h26v26H52ZM22 52h26v26H22ZM52 52h26v26H52Z",
   menu:"M26 18h48v64H26ZM33 25v50h34V25ZM38 33h24v5H38ZM38 45h24v5H38ZM38 57h24v5H38Z",
   bksp:"M10 50 30 34v12h60v8H30v12Z",
@@ -377,6 +380,8 @@ const LEG_ICONS={ // trazos en una caja de 100×100 (rellenos con la regla eveno
   bulb:"M50 14a26 26 0 0 0-15 47c4 3 5 6 5 11h20c0-5 1-8 5-11a26 26 0 0 0-15-47ZM41 76h18v5H41ZM44 84h12v5H44Z",
   dash:"M30 47h40v6H30Z"};
 const KEYSETS={
+  bird:{n:"Kochi",font:"sans",en:{lshift:"⇧ Shift",rshift:"⇧ Shift",pgup:"Pg Up",pgdn:"Pg Dn",bksp:"← Backspace",enter:"↵ Enter",ins:"Insert",del:"Delete"}},
+  kafka:{n:"Typface Kafka",font:"sans",icons:{tab:"tabPair",caps:"downCap",lshift:"upCap",rshift:"upCap",bksp:"bksp",enter:"enter"},en:{lwin:"Code",pgup:"Pg Up",pgdn:"Pg Dn"}},
   al71:{n:"Yunzii AL71",font:"sans",icons:{menu:"menu"},en:{lwin:"Super",enter:"↵ Enter",bksp:"← Backspace"}},
   logi:{n:"Logitech G",font:"mono",upper:1,icons:{lwin:"win",rwin:"win",menu:"menu",bksp:"bksp",enter:"enter",space:"dash"},
     en:{caps:"Caps",prtsc:"Prnt",scrlk:"Lock",pause:"P/B",pgup:"Pg▲",pgdn:"Pg▼"}},
@@ -1192,7 +1197,7 @@ const kbVariants=(options,switches,extra={})=>options.flatMap(([label,palette])=
     kbVariants([["K2 V2 hot-swap · RGB ABS",[k2.caseColor,k2.theme]]],[G("Brown","T"),G("Red"),G("Blue","C")],STOCK_ANSI));
   const woot=PRESETS.find(p=>p[0]==="Wooting"&&p[1]==="80HE")[2];
   auditedStock("Wooting 80HE","https://wooting.io/wooting-80he",
-    [stockChoice("PCR Black · Lekker L60 V2",woot.caseColor,woot.theme,stockSw("Wooting","Lekker L60 V2","HE",{force:40,bottom:60,stem:"#ef6c00"}),STOCK_ANSI)]);
+    [stockChoice("PCR Black · Lekker L60 V2",woot.caseColor,woot.theme,stockSw("Wooting","Lekker L60 V2","HE",{force:40,bottom:60,stem:"#56bec1",housing:"c/g",travel:4}),STOCK_ANSI)]);
 }
 
 {
@@ -1823,25 +1828,55 @@ function drawLegend(p,k,ix,iy,iw,ih,c){
   const longest=Math.max(...lines.map(s=>wid(s,fs)));if(longest>maxW)fs=Math.max(6.5,fs*maxW/longest);
   lines.forEach((s,i)=>{if(ctr)ltxt(p,cx,cy+fs*.35+(i-(lines.length-1)/2)*(fs+2),s,fs,c,"middle");else ltxt(p,ix+pad,iy+11+i*(fs+2),s,fs,c)});
 }
+// Shared by the SVG and instanced WebGL views. Only use a product-specific
+// mould when the switch name identifies it. Custom housing colours still win.
+function southFacing(s){
+  if(s.customBase)return false;
+  return ["Yunzii AL66","Glorious GMMK Pro","Glorious GMMK Pro (Barebone 75%)",
+    "MonsGeek FUN60 Pro","MonsGeek FUN60 Ultra"].includes(s.caseModel)
+}
+function switchMould(s){
+  const box=/\bbox\b/i.test(s.name);
+  return {box,raw:s.brand==="Geon"&&/^Raw HE/.test(s.name),
+    split:/oil king/i.test(s.name),optical:platOfSw(s)==="optical",mag:platOfSw(s)==="he"}
+}
+function stabFinish(){
+  const p=stabProd(),id=p?.id,plate=st.stab==="plate";
+  const [body,slider,alpha]=({
+    durock_v2:["#cdd4da","#f4f3ec",.62],durock_v3:["#bac0c7","#eeeeea",.65],
+    zeal_v2:["#e1e9ee","#e9eeee",.59],gateron_ink:["#433e4d","#61545f",.78],
+    tx_ap_clip:["#25252a","#323238",1],tx_ap_screw:["#25252a","#323238",1],
+    everglide_panda_v3:["#21232a","#f6f4f1",1],cherry_clip:["#28272a","#333237",1]
+  })[id]||[plate?"#3e4148":"#2d2e35","#e9e5d8",1];
+  return {body,slider,alpha,wire:/gold|oro/i.test((p?.n||"")+" "+(p?.note||""))?"#eabc63":"#d9dce1"}
+}
+function plateFinish(){
+  const plate=buildOf(st).plate;
+  if(st.caseModel==="Wooting 80HE"&&!st.acPlate)return "#d9dbe1";
+  if(maggerCase(st)&&!st.acPlate)return "#d5d3cf";
+  return ({alu:"#777d85",steel:"#93979d",brass:"#b39965",fr4:"#3a3f45",pc:"#acb6bd",
+    pom:"#d6d5cb",cf:"#35383d",carbon:"#35383d"})[plate]||"#7d838b"
+}
 function drawSwitch(p,k,x,y,U){
   p=el("g",{"data-id":k.id},p);
   const s=st.sw;let cx=x+k.w*U/2,cy=y+k.h*U/2;
   if(k.iso){cx=x+.875*U;cy=y+U}
   const co=.735*U;el("rect",{x:cx-co/2,y:cy-co/2,width:co,height:co,rx:1.2,fill:"#26282c"},p); // hueco de la placa
   if(hasStab(k)){ // stabs con su alambre
+    const finish=stabFinish();
     p=el("g",{"data-part":"stabs"},p);
     const off=stabOffset(k)*U,v=k.h>=2;
     for(const sg of[-1,1]){const sx=v?cx:cx+sg*off,sy=v?cy+sg*off:cy;
       if(st.stab==="costar"){ // sin caja: inserto de la keycap y clip de placa que sujeta el alambre
         el("rect",{x:sx-(v?9:4),y:sy-(v?4:9),width:v?18:8,height:v?8:18,rx:1,fill:"#17181b"},p);
-        el("rect",{x:sx-(v?5:3),y:sy-(v?3:5),width:v?10:6,height:v?6:10,rx:1.2,fill:"#e9e9ec"},p);
+        el("rect",{x:sx-(v?5:3),y:sy-(v?3:5),width:v?10:6,height:v?6:10,rx:1.2,fill:finish.slider},p);
         el("path",{d:`M${sx-2.2} ${sy}H${sx+2.2}M${sx} ${sy-2.2}V${sy+2.2}`,stroke:"#9aa0a8","stroke-width":.9},p);
         const ox=v?sx+9:sx-sg*9,oy=v?sy-sg*9:sy+9;
         el("rect",{x:ox-(v?2.5:4),y:oy-(v?4:2.5),width:v?5:8,height:v?8:5,rx:1,fill:"#3e4148",stroke:"#7d828a","stroke-width":.7},p);
         continue}
       el("rect",{x:sx-(v?10:6.5),y:sy-(v?6.5:10),width:v?20:13,height:v?13:20,rx:1.5,fill:"#26282c"},p);
-      el("rect",{x:sx-(v?8:5),y:sy-(v?5:8),width:v?16:10,height:v?10:16,rx:2,fill:"#1d1d21",stroke:"#3a3a40","stroke-width":.8},p);
-      el("rect",{x:sx-3,y:sy-3,width:6,height:6,rx:1,fill:"#e9e9ec"},p);el("path",{d:`M${sx-2.2} ${sy}H${sx+2.2}M${sx} ${sy-2.2}V${sy+2.2}`,stroke:"#9aa0a8","stroke-width":.9},p);
+      el("rect",{x:sx-(v?8:5),y:sy-(v?5:8),width:v?16:10,height:v?10:16,rx:2,fill:finish.body,opacity:finish.alpha,stroke:"#3a3a40","stroke-width":.8},p);
+      el("rect",{x:sx-3,y:sy-3,width:6,height:6,rx:1,fill:finish.slider},p);el("path",{d:`M${sx-2.2} ${sy}H${sx+2.2}M${sx} ${sy-2.2}V${sy+2.2}`,stroke:"#9aa0a8","stroke-width":.9},p);
       if(st.stab==="screw"){const tx=v?sx+12:sx,ty=v?sy:sy-13;el("circle",{cx:tx,cy:ty,r:2.6,fill:"#c9ccd2",stroke:"#55585e","stroke-width":.6},p);el("line",{x1:tx-1.6,y1:ty,x2:tx+1.6,y2:ty,stroke:"#55585e","stroke-width":.7},p)}
       else if(st.stab==="plate"){el("rect",{x:sx-(v?9:5.5),y:sy-(v?5.5:9),width:v?18:11,height:v?11:18,rx:2,fill:"none",stroke:"#c9ccd2","stroke-width":.8,"stroke-dasharray":"2 1.5"},p)}
       else if(st.stab==="top"){ // cuña de bloqueo a la vista, por encima de la placa
@@ -1850,29 +1885,49 @@ function drawSwitch(p,k,x,y,U){
         el("path",{d:v?`M${tx} ${ty-2.4}V${ty+2.4}`:`M${tx-2.4} ${ty}H${tx+2.4}`,stroke:"#6d5521","stroke-width":.8},p)}
       else if(st.stab==="low")el("rect",{x:sx-(v?8:4.2),y:sy-(v?4.2:8),width:v?16:8.4,height:v?8.4:16,rx:1.5,fill:"none",stroke:"#8fb8d8","stroke-width":.9},p)}
     const wpath=v?`M${cx+2} ${cy-off}Q${cx+11} ${cy-off} ${cx+11} ${cy-off+6}V${cy+off-6}Q${cx+11} ${cy+off} ${cx+2} ${cy+off}`:`M${cx-off} ${cy+2}Q${cx-off} ${cy+11} ${cx-off+6} ${cy+11}H${cx+off-6}Q${cx+off} ${cy+11} ${cx+off} ${cy+2}`;
-    el("path",{d:wpath,fill:"none",stroke:"#55585e","stroke-width":2.4,"stroke-linecap":"round"},p);el("path",{d:wpath,fill:"none",stroke:"#dfe2e6","stroke-width":1.3,"stroke-linecap":"round"},p);
+    el("path",{d:wpath,fill:"none",stroke:"#55585e","stroke-width":2.4,"stroke-linecap":"round"},p);el("path",{d:wpath,fill:"none",stroke:finish.wire,"stroke-width":1.3,"stroke-linecap":"round"},p);
     p=p.parentNode;
   }
-  p=el("g",{"data-part":"switches"},p);
-  const {hc,clear,tint,base}=housingLook(s.housing);
-  const fill=tint?tint+"b8":clear?"rgba(222,230,238,0.62)":hc,edge=clear?"rgba(255,255,255,0.9)":shade(hc,-.4);
-  const hs=.8*U,c=4.5,h2=hs/2;
-  // carcasa superior con esquinas achaflanadas y pestañas laterales
-  el("polygon",{points:[[-h2+c,-h2],[h2-c,-h2],[h2,-h2+c],[h2,h2-c],[h2-c,h2],[-h2+c,h2],[-h2,h2-c],[-h2,-h2+c]].map(([a,b])=>(cx+a)+","+(cy+b)).join(" "),fill,stroke:edge,"stroke-width":1},p);
-  for(const sg of[-1,1])el("rect",{x:cx+sg*h2-(sg>0?2.2:0),y:cy-6,width:2.2,height:12,fill:base?shade(base,-.12):shade(clear?tint||"#c8d0d8":hc,-.35)},p);
-  if(base)el("path",{d:`M${cx-h2+c} ${cy+h2-1.1}H${cx+h2-c}M${cx-h2+c} ${cy-h2+1.1}H${cx+h2-c}`,stroke:base,"stroke-width":2.2},p);
-  const ts=.6*U;
-  el("rect",{x:cx-ts/2,y:cy-ts/2,width:ts,height:ts,rx:5,fill:tint?shade(tint,.12)+"cc":clear?"rgba(255,255,255,0.32)":shade(hc,.1),stroke:clear?"rgba(255,255,255,0.7)":shade(hc,-.15),"stroke-width":.8},p);
-  el("rect",{x:cx-6,y:cy-ts/2+2.5,width:12,height:5,rx:1.2,fill:"rgba(0,0,0,0.42)"},p); // ventana LED
-  if(clear)el("circle",{cx,cy,r:9.5,fill:"none",stroke:"#c9ccd2","stroke-width":1.2,"stroke-dasharray":"2.2 1.2",opacity:.85},p); // muelle a la vista
-  // stem: columna + cruz
-  el("rect",{x:cx-h2,y:cy-h2,width:hs,height:hs,rx:4,fill:"url(#capGloss)"},p);
-  el("rect",{x:cx-9,y:cy-8.5,width:18,height:17,rx:2,fill:"#10121b",stroke:edge,"stroke-width":1},p);
-  const st0=shade(s.stem,lum(s.stem)<.2?.22:-.18);
-  el("rect",{x:cx-8,y:cy-7,width:16,height:14,rx:2,fill:st0},p);
-  el("rect",{x:cx-8,y:cy-7,width:16,height:14,rx:2,fill:"url(#artShine)"},p);
-  el("rect",{x:cx-1.9,y:cy-6,width:3.8,height:12,rx:.6,fill:s.stem},p);
-  el("rect",{x:cx-6,y:cy-1.9,width:12,height:3.8,rx:.6,fill:s.stem},p);
+  const part=el("g",{"data-part":"switches"},p);
+  const led=st.rgb?rgbAt((k.x+k.w/2)/KB_WH[0],(k.y+k.h/2)/KB_WH[1]):"#46505c";
+  el("use",{href:"#switchMould",x:cx,y:cy,color:led},part)
+}
+// Draw the mould once per keyboard. Each use retains its LED and hit target.
+function switchDrawing(defs){
+  const s=st.sw,m=switchMould(s),p=el("g",{id:"switchMould",transform:southFacing(st)?"rotate(180)":"rotate(0)"},defs);
+  const {hc,clear,tint,base}=housingLook(s.housing),body=clear?tint||"#d1dee4":hc;
+  const edge=clear?"#edf6ff":shade(body,.24),sole=base||shade(body,-.45);
+  const rect=(x,y,width,height,rx,fill,opacity=1)=>el("rect",{x,y,width,height,rx,fill,opacity},p);
+  const path=(d,stroke,w=1,opacity=1)=>el("path",{d,fill:"none",stroke,"stroke-width":w,"stroke-linejoin":"round",opacity},p);
+  rect(-20,-20,40,40,3,sole);
+  rect(-15,-15,30,30,2,shade(sole,-.5));
+  if(clear){
+    for(const r of [7.6,8.9])el("circle",{cx:0,cy:0,r,fill:"none",stroke:"#dae1e2","stroke-width":.9},p);
+    if(!m.optical&&!m.mag)path("M-8 9L-4 12H5L7 9","#e2a35a",2)
+  }
+  rect(-19.7,-19.5,39.4,39,2.4,body,clear?tint?.59:.31:1);
+  rect(-15.4,-15.1,30.8,30.2,2,shade(body,.09),clear?.36:.93);
+  path("M-15 15L-19 19M15 15L19 19M15 -15L19 -19M-15 -15L-19 -19M-15 14V-15H15",edge,.8,.67);
+  path("M15 -14V15H-15","#121622",1,.41);
+  for(const sign of [-1,1]){
+    rect(19*sign-1.6,-4,3.2,8,.6,sole);
+    for(const y of [-10.5,7.5])rect(16.7*sign-1.6,y,3.2,3,.5,shade(body,-.32));
+    rect(10*sign-.86,-6,1.72,12,.48,edge,.62);
+    rect(12*sign-.65,-4,1.3,6,.45,shade(body,-.42))
+  }
+  rect(-6.7,-14,13.4,4.4,.8,"#151924");
+  rect(-5.4,-13.3,10.8,2.9,.55,m.split?"#494747":"currentColor");
+  if(m.split)rect(-1.3,-14,2.6,4.4,.3,body);
+  if(m.optical)rect(-7,9.5,14,2,.75,"#16141e");
+  rect(-19,-19,38,38,2,"url(#capGloss)");
+  rect(-8.5,-8.25,17,16.5,1.6,"#15171a");
+  rect(-6.35,-6.15,12.7,12.3,1.1,shade(s.stem,-.32));
+  if(m.box||m.raw)path("M-6.4 -6.3H6.4V6.3H-6.4Z",s.stem,1.1);
+  else for(const q of [-1,1])for(const a of [-1,1])rect(4*q-1.17,4*a-1,2.34,2,.36,"#121219",.47);
+  const cross="M-5.8 -1.6H-1.85V-5.8H1.85V-1.6H5.8V1.6H1.85V5.8H-1.85V1.6H-5.8Z";
+  el("path",{d:cross,fill:s.stem,stroke:shade(s.stem,.35),"stroke-width":.48},p);
+  path("M-5.5 -1.3H-1.55V-5.5H1.62","#fff",.48,.55);
+  txt(p,0,13.82,s.brand.toUpperCase(),2.85,shade(body,lum(body)>.4?-.5:.44),"middle",800).setAttribute("opacity",".78");
 }
 /* pantallita y rueda */
 const SCREEN={img:store.get("keeblab-screenimg",null),el:null};
@@ -1939,12 +1994,12 @@ function renderKeyboard(){
   }
   const inset=openingGap(st)*U;
   const kw={x:pad-inset,y:padT-inset,width:W*U+2*inset,height:H*U+2*inset,rx:section?Math.min(5,section.r*U*.36):6};
-  if(st.view==="switches")el("rect",Object.assign({fill:"#5f656d"},kw),cg);
+  if(st.view==="switches")el("rect",Object.assign({fill:plateFinish()},kw),cg);
   else if(mag)el("rect",{...kw,fill:st.rgb?"#bdbbb9":"#454549",stroke:"#202025","stroke-width":1.1,rx:3.5},cg);
   else if(M.translucent)el("rect",Object.assign({fill:"#b4b9c0"},kw),cg);
   else el("rect",Object.assign({fill:shade(cc,fl?-.18:-.45)},kw),cg);
   if(st.rgb&&st.view!=="switches"){const url=M.translucent?rgbCanvas(128,32).toDataURL():"";
-    const gg=el("g",{opacity:M.translucent?.85:.75,filter:"url(#ledGlow)"},cg); // halo de cada LED bajo su tecla
+    const gg=el("g",{opacity:M.translucent?.85:mag?.42:st.capMat==="JEL"?.44:.61,filter:"url(#ledGlow)"},cg); // halo de cada LED bajo su tecla
     for(const k of keys){if(k.dev)continue;const col=rgbAt((k.x+(k.w||1)/2)/W,(k.y+(k.h||1)/2)/H),r=k.iso?[[k.x,k.y,1.5,1],[k.x+.25,k.y+1,1.25,1]]:[[k.x,k.y,k.w,k.h]];
       for(const [x,y,w,h] of r)el("rect",{x:pad+x*U+1,y:padT+y*U+1,width:w*U-2,height:h*U-2,rx:5,fill:col},gg)}
     if(M.translucent){const cp=el("clipPath",{id:"ringClip"},defs);el("path",{d:`M3 3H${cw-3}V${ch-3}H3Z M8 8V${ch-8}H${cw-8}V8Z`,"clip-rule":"evenodd"},cp);
@@ -1968,6 +2023,7 @@ function renderKeyboard(){
   if(st.size==="98s"&&scrMode()==="top"){const tw=U*2.7,th=U*1.5;el("rect",{x:pad,y:-th+8,width:tw,height:th,rx:8,fill:"#5a3d2b",stroke:"#2b1d14"},cg);
     const im=el("image",{x:pad+8,y:-th+16,width:tw-16,height:th-16,preserveAspectRatio:"none"},cg);im.setAttribute("href",screenDataURL(2.4,1.1))}
   const kg=el("g",{},svg);
+  if(st.view==="switches")switchDrawing(defs);
   drawControlTiles(kg,keys,W,H,pad,padT,U);
   for(const k of keys){const x=pad+k.x*U,y=padT+k.y*U;if(k.dev)drawDevice(kg,k,x,y,U);else st.view==="switches"?drawSwitch(kg,k,x,y,U):drawKey(kg,k,x,y,U)}
   return keyCount(keys);
@@ -2296,6 +2352,34 @@ function buildStaticUI(){
     v.forEach((x,j)=>{const b=document.createElement("button");b.dataset.v=j;b.setAttribute("aria-pressed",String(j===pvar.i));
       b.innerHTML=`<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${x.c};border:1px solid rgba(255,255,255,.35);margin-right:6px;vertical-align:-1px"></span>`;b.append(x.n);box.appendChild(b)})};
   $("#preset").addEventListener("change",()=>{pvar.i=0;drawVars()});
+  const search=$("#presetSearch"),picker=$("#preset");
+  if(I18N.lang==="en")search.setAttribute("aria-label","Search keyboards");
+  const fold=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");
+  const modelNames=PRESETS.map(([b,m])=>fold(b+m));
+  search.addEventListener("input",()=>{
+    const query=fold(search.value),value=picker.value;
+    let first=null;
+    for(const group of picker.children){
+      let show=false;
+      for(const opt of group.children){
+        opt.hidden=opt.disabled=!modelNames[+opt.value].includes(query);
+        if(!opt.hidden){show=true;first??=opt}
+      }
+      group.hidden=!show
+    }
+    const empty=!first;
+    picker.disabled=$("#presetB").disabled=empty;
+    if(empty){
+      picker.selectedIndex=-1;$("#presetVarBox").hidden=true;
+      $("#presetCfg").textContent=bi("Sin coincidencias","No matches");return
+    }
+    if(!value||!modelNames[+value].includes(query)){
+      picker.value=first.value;pvar.i=0;drawVars()
+    }
+  });
+  search.addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&!picker.disabled){e.preventDefault();$("#presetB").click()}
+  });
   $("#presetVar").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;pvar.i=+b.dataset.v;drawVars();applyPreset(+$("#preset").value,pvar.i)});
   $("#presetB").addEventListener("click",()=>applyPreset(+$("#preset").value,pvar.i));drawVars();
   $("#fileSave").addEventListener("click",saveFile);
@@ -4149,7 +4233,7 @@ const SWM={M:null,Q:null,P:null,S:null,Z:null};
 function swSet(im,i,dy,sx,sy,press){if(!SWM.M){SWM.M=new THREE.Matrix4();SWM.Q=new THREE.Quaternion();SWM.P=new THREE.Vector3();SWM.S=new THREE.Vector3();SWM.Z=new THREE.Vector3(0,0,1)}
   const q=im.userData.items[i],mv=im.userData.mv;let oy=q.oy*sy,scy=sy;
   if(press){if(mv===1)oy-=press;else if(mv===2){const k=Math.max(.13,1-press/.25);oy=q.oy;scy=k}} // stem baja; muelle se comprime
-  SWM.P.set(q.x+q.ox*sx,q.y+dy+oy,q.z+q.oz*sx);SWM.Q.setFromAxisAngle(SWM.Z,q.rz);SWM.S.set(sx,scy,sx);SWM.M.compose(SWM.P,SWM.Q,SWM.S);im.setMatrixAt(i,SWM.M)}
+  SWM.P.set(q.x+q.ox*sx,q.y+dy+oy,q.z+q.oz*sx);SWM.Q.setFromAxisAngle(SWM.Z,q.rz);if(im.userData.south)SWM.Q.premultiply(im.userData.south);SWM.S.set(sx,scy,sx);SWM.M.compose(SWM.P,SWM.Q,SWM.S);im.setMatrixAt(i,SWM.M)}
 /* pulsar teclas en 3D: clic en una keycap o escribir con tu teclado real; baja el recorrido del switch y vuelve con rebote */
 function press3D(id,down,side=K3.cmp?.side||0){
   if(!K3.ok||!K3.group||st.mode!=="3d")return;

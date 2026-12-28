@@ -31,9 +31,12 @@ const COMMUNITY_LAYOUTS=new Map(Object.entries({
     return t.done(15,5)
   },
   "65 Razer Reclusa X Mini 65%":t=>plain65(t,["del","pgup","pgdn","ins"]),
+  "65 Typface Kafka HE":t=>plain65({...t,short:[...BOT_65.slice(0,4),["ralt",1.25],["rctrl",1.25]]},["del","pgup","pgdn","fn"],true),
+  "65 Click Clack × Kochi Hummingbird68":t=>plain65(t,["ins","del","pgup","pgdn"]),
+  "65 NuPhyX BH65":t=>plain65(t,["del","end","pgup","pgdn"]),
   "60 Qwertykeys QK60 HE":t=>{
     alpha4(t.k,0,0,t.iso,2.75);escRow(t.k);
-    R(t.k,4,0,[...BOT_FULL.slice(0,5),["fn",1.25],["menu",1.25],["rctrl",1.25]]);
+    R(t.k,4,0,[...BOT_FULL.slice(0,5),["menu",1.25],["rctrl",1.25],["fn",1.25]]);
     return t.done(15,5)
   },
   "65 Qwertykeys Neo65":t=>plain65({...t,short:[...BOT_65.slice(0,4),["ralt",1.25],["fn",1.25]]},["del","pgup","pgdn","end"],true),
@@ -257,16 +260,16 @@ function qk60Stock(){
   ];
   const vars=colours.flatMap(([n,c,cap,leg,accent])=>
     [["Pumpkin","#ff912b"],["Grey Crystal","#787a86"]].map(([name,stem])=>{
-      const keyOv={bksp:{cap:accent,leg:n==="Meteorite Grey"?"#272527":"#ffffff",metal:1,stock:1}};
-      if(n==="Pearl White")Object.assign(keyOv,tint("#5497cc","#fffafa","esc a"),tint("#d16352","#fffafa","w d"),tint("#dda937","#332a28","s"));
-      if(n==="Bubble Gum")Object.assign(keyOv,tint(accent,"#3d4c61","esc"));
+      const keyOv={bksp:{cap:accent,leg:"#ffffff",metal:1,stock:1}};
+      if(n==="Pearl White")Object.assign(keyOv,tint("#466ac6","#ffffff","esc s"),tint("#d04135","#ffffff","a enter"),tint("#e1b540","#ffffff","w"),tint("#39b6d5","#ffffff","d"),tint(cap,leg,"bksp"));
+      if(n==="Bubble Gum")Object.assign(keyOv,tint(accent,"#3d4c61","esc enter"));
       for(const ov of Object.values(keyOv))ov.stock=1;
       return {n:n+" · "+name,c,caseColor:c,themeName:n,theme:TH(cap,leg,cap,leg,accent,leg),keyOv,
-        sw:{...SWX("Qwertykeys",name,"HE"),stock:1,travel:3.4,bottom:45,stem},rgbColor:accent}
+        sw:{...SWX("Qwertykeys",name,"HE"),stock:1,travel:3.4,bottom:45,housing:"c/m",stem},rgbColor:accent}
     }));
   const {n,c,...initial}=vars[0];
   return {...initial,vars,price:159,priceX:0,size:"60",std:"ansi",lang:"en",material:"alu",profile:"cherry",
-    look:{e:"chamfer",u:"left",w:"none",f:17.8,a:5.5},capMat:"JEL",rgb:true,rgbMode:"solid",legStyle:"shine",legendPos:"top",
+    look:{e:"chamfer",u:"left",w:"none",f:17.8,a:5.5},ks:"gaming",capMat:"JEL",rgb:true,rgbMode:"solid",legStyle:"shine",legendPos:"top",
     info:bi("ANSI · 8 kHz · placa de aluminio y montaje de láminas elásticas. PC translúcido, Retroceso metálico. Ambos switches tienen 3,4 mm de recorrido y 45 gf al fondo.",
       "ANSI · 8 kHz · aluminium plate and leaf-spring gasket mount. Translucent PC and metallic Backspace. Both switches have 3.4 mm travel and 45 gf bottom-out.")}
 }
@@ -278,7 +281,7 @@ function addCommunityBoards(){
     switches.map(s=>stockChoice(switches.length>1?n+" · "+s.name:n,c,theme,s,{...STOCK_ANSI,keyOv,...extra}))));
   const first=(list)=>({colour:list[0][1],theme:list[0][2],themeName:list[0][0],keyOv:list[0][3]||{},...list[0][4]});
   function board(brand,name,cfg,palette,switches,base,build,spec,video){
-    if(["Reclusa X Mini 65%","Magger60 HE"].includes(name))
+    if(["Reclusa X Mini 65%","Magger60 HE","BH65","Kafka HE","Hummingbird68"].includes(name))
       for(const row of palette)for(const ov of Object.values(row[3]))ov.stock=1;
     add(brand,name,{...cfg,...first(palette),sw:switches[0]},base,build,spec,video);
     colours(brand+" "+name,spec.src[0],switches,palette)
@@ -550,7 +553,7 @@ function addCommunityBoards(){
   FACTORY_VARIANT_REFS.set("Qwertykeys QK60 HE",SPECS["Qwertykeys QK60 HE"].src[0]);
   const sonicColours=[["Silver","#c6c7ca"],["Black","#222327"],["Grey","#575960"],["Purple","#7951b1"],["Green","#295b44"],["Sand Gold","#c3ab8d"]];
   const sonicCaps=TH("#27292f","#e3e5e9","#202228","#e3e5e9","#22242a","#fcfcff");
-  const nova={...stockSw("Owlab","Nova","HE"),travel:3.5,bottom:50,stem:"#4398b4"};
+  const nova={...stockSw("Owlab","Nova","HE"),travel:3.5,bottom:50,housing:"c/b",stem:"#4398b4"};
   const palette=sonicColours.flatMap(([finish,c])=>["ansi","iso"].map(std=>[
     finish+" · "+(std==="ansi"?"ANSI":"ISO (ES)"),c,sonicCaps,
     {esc:{cap:"#23252a",leg:"#fafafa",txt:"✧",stock:1}},
@@ -558,7 +561,7 @@ function addCommunityBoards(){
   ]));
   board("Qwertykeys","Neo65 Sonic HE+",{
     keys:67,size:"65",price:151.5,material:"alu",capMat:"JEL",profile:"cherry",legendPos:"top",
-    look:{e:"sharp",u:"center",f:17,a:8,w:"none"},rgb:false,hwRGB:true,legStyle:"print",
+    look:{e:"sharp",u:"center",f:17,a:8,w:"none"},rgb:true,rgbMode:"solid",rgbColor:"#28bcb6",hwRGB:true,legStyle:"print",
     info:t("NeoFlux · 8 kHz · placa de carbono, juntas de silicona y luz inferior. Nova de 3,5 mm y 50 gf al fondo. La vista ISO adapta las leyendas al español. Acabados simulados.",
       "NeoFlux · 8 kHz · carbon fibre plate, silicone gaskets and underglow. Nova switches with 3.5 mm travel and 50 gf bottom-out. ISO preview uses Spanish legends. Simulated finishes.")
   },palette,[nova],"sonic round",["cf","gasket",3,1],
@@ -615,6 +618,52 @@ function addCommunityBoards(){
       ...tint(white,ink,"backslash nonus_hash nonus_bslash tab caps bksp lshift rshift lctrl lwin lalt ralt fn rctrl")
     },{std:"iso",lang:"es"}]],[factorySwitch("Razer","Orange","T")],"label flip",["alu","tray",2,1],
     {hs:"3/5",soft:"Razer Synapse",src:["https://www.razer.com/es-es/gaming-keyboards/razer-reclusa-x-mini-65"]});
+  // HE compacts, appended to preserve saved preset indices.
+  const bhInk="#22242c",mint="#a9e3d1",purple="#7664be";
+  board("NuPhyX","BH65",{keys:68,size:"65",material:"alu",price:Math.round(139*USD_EUR),...PRINT,
+    look:{e:"sharp",u:"left",f:20,a:6},sideLight:true,stab:"plate",
+    info:t("ANSI · RGB lateral · montaje tray. Desconecta el cable antes de cambiar switches.",
+      "ANSI · side lighting · tray mount. Disconnect power before replacing switches.")},
+    [["Black Hole","#252733",TH(bhInk,mint,bhInk,mint,purple,mint),
+      {...tint(purple,mint,"esc enter up left down right"),bksp:{txt:"Back",cap:bhInk,leg:mint}}]],
+    [factorySwitch("Gateron","Magnetic Jade Pro","HE",{housing:"c/g"}),
+     sw("Gateron","Magnetic Jade Gaming","HE",36,3.5,null,"#dbe6f5","c/b")],
+    "bh65 none",["alu","tray",2,1],{w:321.5,d:114.8,h:29.9,ang:6,g:1103,hs:"he",poll:8000,mount:"tray",soft:"NuPhyIO",
+      src:["https://nuphy.com/products/bh65","https://www.rtings.com/keyboard/reviews/nuphyx/bh65"]});
+  const kafka=[];
+  for(const [finish,c] of [["Silver","#c4c0bb"],["Warm Gray","#726e68"],["Black","#232324"]])
+    for(const [wood,fc] of [["Maple","#d4b292"],["Walnut","#79533d"]])
+      for(const [caps,bg,fg] of [["Classic Beige","#d8cebb","#262325"],["WoB","#1c1c1e","#f4f3ef"]])
+        kafka.push([finish+" · "+wood+" · "+caps,c,TH(bg,fg,bg,fg,bg,fg),{},
+          {look:{e:"sharp",u:"center",a:6,f:22.4,w:"none",fc}}]);
+  board("Typface","Kafka HE",{keys:67,size:"65",material:"alu",price:Math.round(279*USD_EUR),...PRINT,
+    capMat:"ABS",ks:"kafka",rgb:false,
+    info:t("Venom65 HE · sin RGB. Frontal de arce o nogal, peso de latón y ABS de doble inyección. Montaje gasket u O-ring.",
+      "Venom65 HE · no RGB. Maple or walnut front, brass weight and doubleshot ABS. Gasket or O-ring mount.")},
+    kafka,[factorySwitch("Geon","Raw HE 40","HE")],"kafka strip",["alu","gasket",0,1],
+    {w:313.9,d:111.9,h:29.5,g:1600,ang:6,hs:"he",poll:8000,mount:"gasket",soft:"Venom",
+      src:["https://typface.com/pages/kafka","https://divinikey.com/products/typface-kafka-he-switches-reference-only"]});
+  const hbPaper="#eaeaf0",hbDark="#222435",hbSun="#f5dc3d",hbRed="#f12825";
+  function bird(n,c,mod,special,fg=hbDark){
+    return [n,c,TH(hbPaper,hbDark,mod,"#f4f4f8",special,fg),{
+      ...tint(special,fg,"esc enter space left right up down"),
+      ...tint(mod,"#f4f4f8","bksp ins del pgup pgdn")}]
+  }
+  board("Click Clack × Kochi","Hummingbird68",{keys:68,size:"65",material:"alu",price:Math.round(99*USD_EUR),
+    ...PRINT,ks:"bird",look:{e:"diamond",u:"center",a:7,f:19},rgb:true,
+    info:t("Dimensiones estimadas a partir de la vista cenital. Click Clack desaconseja desmontar el teclado o extraer los switches calibrados.",
+      "Dimensions estimated from the top view. Click Clack advises against disassembly and removal of the calibrated switches.")},[
+      bird("Argent","#c0c1c8","#172242","#92949c","#fafafa"),
+      ["Onyx","#29282b",TH("#19191d","#f0f0f4","#202025","#fb6d59",hbRed,"#262229"),
+        {...tint(hbRed,"#282224","esc enter space left right up down"),...tint("#1c1c20","#f48a73","bksp ins del pgup pgdn")}],
+      bird("Glacial","#b9dbe3","#097b9c","#78ced6"),
+      bird("Gold","#c2ac94","#153b3e",hbSun),
+      bird("Verdant","#193d39","#183637",hbSun),
+      ["Inferno","#962b26",TH("#d84436","#fff9f0","#d6672b","#fff3df","#e4e6e1","#44484a"),
+        {...tint("#e4e6e1","#44484a","esc enter space left right up down"),...tint("#cd592b","#fff8ee","bksp ins del pgup pgdn")}]
+    ],[stockSw("Kochi","Elven Blink","HE",{force:37,bottom:50,travel:3.85,housing:"c/w",stem:"#bcdcd8"})],
+    "bird none",["alu","tray",1,1],{g:1757,poll:8000,soft:"Hummingbird68 Driver",
+      src:["https://clickclack.io/products/click-clack-x-kochi-hummingbird68-magnetic-switch-mechanical-keyboard-kit","https://clickclack.io/pages/hummingbird68-documents"]});
   addCommunityKits()
 }
 
