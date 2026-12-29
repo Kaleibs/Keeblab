@@ -31,7 +31,7 @@ const three=[rd("./vendor/three.min.js"),          // ya viene minificado: no se
   await min(rd("./vendor/OrbitControls.js"),"js"),
   // el escultor va en una sola función cerrada, para poder copiarla a otros hilos
   await min("function sculptor(){\n"+rd("./src/sculptor.js")+rd("./src/artisans3d.js")+"\nreturn{steps}}\n"+
-    ["chassis","mechanics","render3d","sculpt3d","geometry","controls3d"].map(f=>rd("./src/"+f+".js")).join("\n"),"js")].join("\n;");
+    ["chassis","moulds","mechanics","render3d","sculpt3d","geometry","controls3d"].map(f=>rd("./src/"+f+".js")).join("\n"),"js")].join("\n;");
 const tpl=rd("./src/index.html").replace("/*@CREDITS*/",()=>rd("./vendor/audio/LICENSE.txt"));
 // Combine the per-material recordings without changing the PCM prefix or the generic bank.
 const slots={},chunks=[];

@@ -595,7 +595,7 @@ const BOARD_BUILD=new Map([
   ["Glorious GMMK Pro",["alu","gasket",1,0,"v"]],["Glorious GMMK 2 65%",["alu","integrated",1,0,"v"]],
   ["Akko 5075B Plus",["pc","gasket",3,1,"v"]],["Akko 3068B Plus",["steel","tray",2,0,"e"]],
   ["Corsair K70 RGB PRO",["alu","integrated",0,0,"e"]],["Corsair K65 RGB MINI",["steel","integrated",0,0,"e"]],
-  ["Corsair K65 PLUS",["pc","gasket",2,1,"e"]],["Razer BlackWidow V4 75%",["fr4","gasket",2,1,"e"]],
+  ["Corsair K65 PLUS",["steel","gasket",2,1,"e"]],["Razer BlackWidow V4 75%",["fr4","gasket",2,1,"e"]],
   ["Razer BlackWidow V3",["alu","integrated",0,0,"e"]],["Razer Huntsman Mini",["alu","integrated",0,0,"e"]],
   ["Logitech G PRO X TKL",["steel","integrated",0,0,"e"]],["Logitech G512",["alu","integrated",0,0,"e"]],
   ["Mars Gaming MK80",["steel","integrated",0,0,"e"]],["Mars Gaming MK80 Blanco",["steel","integrated",0,0,"e"]],

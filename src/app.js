@@ -1867,25 +1867,34 @@ function drawSwitch(p,k,x,y,U){
     p=el("g",{"data-part":"stabs"},p);
     const off=stabOffset(k)*U,v=k.h>=2;
     for(const sg of[-1,1]){const sx=v?cx:cx+sg*off,sy=v?cy+sg*off:cy;
+      // Cotas reales a 54 px por tecla; el alambre queda hacia el usuario, como en 3D.
+      const g=el("g",{transform:`translate(${sx} ${sy})${v?" rotate(90)":""}`},p);
+      const r=(x,y,width,height,rx,fill,more)=>el("rect",{x,y,width,height,rx,fill,...more},g);
+      const cross=()=>el("path",{d:"M-5.7 -1.7H-1.8V-5.7H1.8V-1.7H5.7V1.7H1.8V5.7H-1.8V1.7H-5.7Z",fill:finish.slider,stroke:shade(finish.slider,-.3),"stroke-width":.6},g);
       if(st.stab==="costar"){ // sin caja: inserto de la keycap y clip de placa que sujeta el alambre
-        el("rect",{x:sx-(v?9:4),y:sy-(v?4:9),width:v?18:8,height:v?8:18,rx:1,fill:"#17181b"},p);
-        el("rect",{x:sx-(v?5:3),y:sy-(v?3:5),width:v?10:6,height:v?6:10,rx:1.2,fill:finish.slider},p);
-        el("path",{d:`M${sx-2.2} ${sy}H${sx+2.2}M${sx} ${sy-2.2}V${sy+2.2}`,stroke:"#9aa0a8","stroke-width":.9},p);
-        const ox=v?sx+9:sx-sg*9,oy=v?sy-sg*9:sy+9;
-        el("rect",{x:ox-(v?2.5:4),y:oy-(v?4:2.5),width:v?5:8,height:v?8:5,rx:1,fill:"#3e4148",stroke:"#7d828a","stroke-width":.7},p);
+        r(-5.4,-13,10.8,26,1,"#17181b");r(-3.3,-5.4,6.6,10.8,1.2,shade(finish.slider,-.12));cross();
+        r(-sg*7.5-4,19.8,8,7,1,"#3e4148",{stroke:"#7d828a","stroke-width":.7});
         continue}
-      el("rect",{x:sx-(v?10:6.5),y:sy-(v?6.5:10),width:v?20:13,height:v?13:20,rx:1.5,fill:"#26282c"},p);
-      el("rect",{x:sx-(v?8:5),y:sy-(v?5:8),width:v?16:10,height:v?10:16,rx:2,fill:finish.body,opacity:finish.alpha,stroke:"#3a3a40","stroke-width":.8},p);
-      el("rect",{x:sx-3,y:sy-3,width:6,height:6,rx:1,fill:finish.slider},p);el("path",{d:`M${sx-2.2} ${sy}H${sx+2.2}M${sx} ${sy-2.2}V${sy+2.2}`,stroke:"#9aa0a8","stroke-width":.9},p);
-      if(st.stab==="screw"){const tx=v?sx+12:sx,ty=v?sy:sy-13;el("circle",{cx:tx,cy:ty,r:2.6,fill:"#c9ccd2",stroke:"#55585e","stroke-width":.6},p);el("line",{x1:tx-1.6,y1:ty,x2:tx+1.6,y2:ty,stroke:"#55585e","stroke-width":.7},p)}
-      else if(st.stab==="plate"){el("rect",{x:sx-(v?9:5.5),y:sy-(v?5.5:9),width:v?18:11,height:v?11:18,rx:2,fill:"none",stroke:"#c9ccd2","stroke-width":.8,"stroke-dasharray":"2 1.5"},p)}
+      r(-10,-18,20,38,1.6,"#1b1c20");
+      const line={stroke:shade(finish.body,lum(finish.body)>.4?-.35:.22),"stroke-width":.7},glass={opacity:finish.alpha,...line};
+      r(-9.4,-16.7,18.8,25.7,1.8,finish.body,glass);
+      for(const q of [-1,1])r(q<0?-9.4:2.9,8.6,6.5,10.4,1,shade(finish.body,-.12),glass);
+      r(-6.6,-14,13.2,3.5,.8,"#101115",{opacity:.8});
+      r(-6.5,-7.7,13,15.6,1,shade(finish.slider,-.1),{stroke:"#121317","stroke-width":.6});cross();
+      if(st.stab==="screw"){
+        el("circle",{cx:0,cy:-21.4,r:5,fill:"#d9a94e",stroke:"#7b5a1f","stroke-width":.7,"stroke-dasharray":"1.1 .6"},g);
+        el("circle",{cx:0,cy:-21.4,r:3.6,fill:"#e3bd6c"},g);el("path",{d:"M-2 -21.4H2M0 -23.4V-19.4",stroke:"#5d4418","stroke-width":1},g)}
+      else if(st.stab==="plate"||st.stab==="low")r(-8.5,-21,17,4,1,shade(finish.body,.1),line);
       else if(st.stab==="top"){ // cuña de bloqueo a la vista, por encima de la placa
-        const tx=v?sx+11:sx,ty=v?sy:sy-11.5;
-        el("rect",{x:tx-(v?2:5),y:ty-(v?5:2),width:v?4:10,height:v?10:4,rx:1,fill:"#e0b24a",stroke:"#6d5521","stroke-width":.6},p);
-        el("path",{d:v?`M${tx} ${ty-2.4}V${ty+2.4}`:`M${tx-2.4} ${ty}H${tx+2.4}`,stroke:"#6d5521","stroke-width":.8},p)}
-      else if(st.stab==="low")el("rect",{x:sx-(v?8:4.2),y:sy-(v?4.2:8),width:v?16:8.4,height:v?8.4:16,rx:1.5,fill:"none",stroke:"#8fb8d8","stroke-width":.9},p)}
-    const wpath=v?`M${cx+2} ${cy-off}Q${cx+11} ${cy-off} ${cx+11} ${cy-off+6}V${cy+off-6}Q${cx+11} ${cy+off} ${cx+2} ${cy+off}`:`M${cx-off} ${cy+2}Q${cx-off} ${cy+11} ${cx-off+6} ${cy+11}H${cx+off-6}Q${cx+off} ${cy+11} ${cx+off} ${cy+2}`;
-    el("path",{d:wpath,fill:"none",stroke:"#55585e","stroke-width":2.4,"stroke-linecap":"round"},p);el("path",{d:wpath,fill:"none",stroke:finish.wire,"stroke-width":1.3,"stroke-linecap":"round"},p);
+        r(-8.8,-24.6,17.6,7.4,1,finish.body,line);r(-3.8,-23,7.6,4,.7,"#e0b24a",{stroke:"#6d5521","stroke-width":.6})}
+      else for(const q of [-1,1])r(q*4.2-1.4,-21,2.8,4.6,.6,finish.body,line)
+    }
+    const under=!["plate","low","costar"].includes(st.stab);
+    // En los de PCB el travesaño va por debajo de la placa: solo se ven los brazos en la ranura.
+    const wire=d=>{el("path",{d,fill:"none",stroke:"#3c3f45","stroke-width":4,"stroke-linecap":"round"},p);el("path",{d,fill:"none",stroke:finish.wire,"stroke-width":2.6,"stroke-linecap":"round"},p)};
+    for(const sg of[-1,1])if(under)wire(v?`M${cx-9.5} ${cy+sg*off}H${cx-18}`:`M${cx+sg*off} ${cy+9.5}V${cy+18}`);
+    if(!under)wire(v?`M${cx-8} ${cy-off}H${cx-19.3}Q${cx-23.3} ${cy-off} ${cx-23.3} ${cy-off+4}V${cy+off-4}Q${cx-23.3} ${cy+off} ${cx-19.3} ${cy+off}H${cx-8}`:
+      `M${cx-off} ${cy+8}V${cy+19.3}Q${cx-off} ${cy+23.3} ${cx-off+4} ${cy+23.3}H${cx+off-4}Q${cx+off} ${cy+23.3} ${cx+off} ${cy+19.3}V${cy+8}`);
     p=p.parentNode;
   }
   const part=el("g",{"data-part":"switches"},p);
@@ -1899,35 +1908,44 @@ function switchDrawing(defs){
   const edge=clear?"#edf6ff":shade(body,.24),sole=base||shade(body,-.45);
   const rect=(x,y,width,height,rx,fill,opacity=1)=>el("rect",{x,y,width,height,rx,fill,opacity},p);
   const path=(d,stroke,w=1,opacity=1)=>el("path",{d,fill:"none",stroke,"stroke-width":w,"stroke-linejoin":"round",opacity},p);
-  rect(-20,-20,40,40,3,sole);
-  rect(-15,-15,30,30,2,shade(sole,-.5));
+  const name=s.brand+" "+s.name,diffused=DIFFUSER_SW.has(name),alpha=clear?tint?.62:.34:1;
+  // Labios de la base, marco, cuerpo, paneles laterales y ventana del LED: las mismas cotas que el molde 3D.
+  for(const x of [-1,1])for(const y of [-1,1])rect(x<0?-22.1:8.2,y<0?-22.1:16.7,13.9,5.4,1.6,sole);
+  for(const y of [-22,18.6])rect(-3,y,6,3.4,.6,shade(sole,.08));
+  rect(-20.7,-20.7,41.4,41.4,3.1,clear?"#8d979c":shade(sole,-.45),clear?.5:1);
   if(clear){
-    for(const r of [7.6,8.9])el("circle",{cx:0,cy:0,r,fill:"none",stroke:"#dae1e2","stroke-width":.9},p);
-    if(!m.optical&&!m.mag)path("M-8 9L-4 12H5L7 9","#e2a35a",2)
+    for(const r of [8.4,10])el("circle",{cx:0,cy:0,r,fill:"none",stroke:"#dae1e2","stroke-width":.9},p);
+    if(!m.optical&&!m.mag)path("M-7 13H7M-4.5 11.3V8M4.5 11.3V8","#e2a35a",1.7)
   }
-  rect(-19.7,-19.5,39.4,39,2.4,body,clear?tint?.59:.31:1);
-  rect(-15.4,-15.1,30.8,30.2,2,shade(body,.09),clear?.36:.93);
-  path("M-15 15L-19 19M15 15L19 19M15 -15L19 -19M-15 -15L-19 -19M-15 14V-15H15",edge,.8,.67);
-  path("M15 -14V15H-15","#121622",1,.41);
-  for(const sign of [-1,1]){
-    rect(19*sign-1.6,-4,3.2,8,.6,sole);
-    for(const y of [-10.5,7.5])rect(16.7*sign-1.6,y,3.2,3,.5,shade(body,-.32));
-    rect(10*sign-.86,-6,1.72,12,.48,edge,.62);
-    rect(12*sign-.65,-4,1.3,6,.45,shade(body,-.42))
+  el("path",{d:"M-17.6 -20.7H17.6Q20.7 -20.7 20.7 -17.6V17.6Q20.7 20.7 17.6 20.7H-17.6Q-20.7 20.7 -20.7 17.6V-17.6Q-20.7 -20.7 -17.6 -20.7ZM-16.7 -16.7V16.7H16.7V-16.7Z",fill:body,"fill-rule":"evenodd",opacity:alpha},p);
+  path("M-18.7 -18.7H18.7V18.7H-18.7Z",edge,.7,.55);
+  for(const q of [-1,1]){
+    for(const y of [-15.8,10.4])rect(q<0?-17.6:15.4,y,2.2,5.6,.4,sole);
+    el("path",{d:`M${14.4*q} -9L${19.2*q} -9.3V9.3L${14.4*q} 9Z`,fill:shade(body,q<0?.1:-.2),opacity:alpha},p);
+    el("path",{d:`M${11.7*q} -11.3L${11.7*q} -18.4H${14.5*q}V-11.3Z`,fill:shade(body,.12),opacity:alpha},p)
   }
-  rect(-6.7,-14,13.4,4.4,.8,"#151924");
-  rect(-5.4,-13.3,10.8,2.9,.55,m.split?"#494747":"currentColor");
-  if(m.split)rect(-1.3,-14,2.6,4.4,.3,body);
-  if(m.optical)rect(-7,9.5,14,2,.75,"#16141e");
-  rect(-19,-19,38,38,2,"url(#capGloss)");
-  rect(-8.5,-8.25,17,16.5,1.6,"#15171a");
-  rect(-6.35,-6.15,12.7,12.3,1.1,shade(s.stem,-.32));
-  if(m.box||m.raw)path("M-6.4 -6.3H6.4V6.3H-6.4Z",s.stem,1.1);
-  else for(const q of [-1,1])for(const a of [-1,1])rect(4*q-1.17,4*a-1,2.34,2,.36,"#121219",.47);
+  el("path",{d:"M-14.5 -11.3H14.5V14.4Q14.5 17.6 11.3 17.6H-11.3Q-14.5 17.6 -14.5 14.4Z",fill:shade(body,.05),opacity:alpha},p);
+  path("M-14.2 14.4V-11H14.2",edge,.8,.7);path("M14.2 -10.6V14.4Q14 17.2 11.3 17.3H-11.3","#121622",.9,.35);
+  if(diffused){
+    rect(-11.5,-18,23,6.7,.6,st.rgb?"currentColor":shade(body,.38),st.rgb?.95:.9);
+    for(let y=-17;y<-11.6;y+=1.5)path(`M-10.8 ${y}H10.8`,"#fff",.5,.28)
+  }else{
+    rect(-11.5,-17.5,23,6.2,.6,"#14161c",clear?.4:.86);
+    rect(-3.8,-15.6,7.6,3.9,.7,m.split?"#494747":"currentColor");
+    for(const q of [-1,1])rect(4.4*q-.4,-17,.8,5.6,.2,edge,.35)
+  }
+  if(m.split)rect(-1.3,-17,2.6,5.4,.3,body);
+  if(m.optical)rect(-7,12.2,14,2,.75,"#16141e");
+  rect(-20.7,-20.7,41.4,41.4,3.1,"url(#capGloss)");
+  rect(-11.3,-8.9,22.6,17.8,1.1,"#15171a");
+  rect(-10.1,-7.8,20.2,15.6,.9,shade(s.stem,-.14));
+  path("M-9.6 7.3V-7.3H9.6",shade(s.stem,.3),.8,.8);
+  if(m.box||m.raw)path("M-7.9 -7.5H7.9V7.5H-7.9Z",s.stem,1.3);
+  else if(/Pumpkin/.test(name))for(const q of [-1,1])path(`M${4.6*q} -6H${8.4*q}V6H${4.6*q}`,s.stem,1.8);
   const cross="M-5.8 -1.6H-1.85V-5.8H1.85V-1.6H5.8V1.6H1.85V5.8H-1.85V1.6H-5.8Z";
   el("path",{d:cross,fill:s.stem,stroke:shade(s.stem,.35),"stroke-width":.48},p);
   path("M-5.5 -1.3H-1.55V-5.5H1.62","#fff",.48,.55);
-  txt(p,0,13.82,s.brand.toUpperCase(),2.85,shade(body,lum(body)>.4?-.5:.44),"middle",800).setAttribute("opacity",".78");
+  txt(p,0,14.4,s.brand.toUpperCase(),2.85,shade(body,lum(body)>.4?-.5:.44),"middle",800).setAttribute("opacity",".78");
 }
 /* pantallita y rueda */
 const SCREEN={img:store.get("keeblab-screenimg",null),el:null};

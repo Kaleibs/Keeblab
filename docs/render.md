@@ -12,6 +12,17 @@ Si el equipo no llega (ni una sola muestra por fotograma llega a tiempo) se qued
 
 En **Ajustes de cámara** hay un deslizador nuevo, *Desenfoque del fondo*, que abre el diafragma alrededor del punto al que miras.
 
+## Switches y estabilizadores
+
+`src/moulds.js` tiene los moldes en milímetros reales y `src/mechanics.js` les pone material y los coloca. La cara superior de la placa es y = 0 y el LED queda hacia −z.
+
+- **Tapa del switch:** faldón, cuatro paredes inclinadas, pestañas, hueco del LED y sello de la marca. Los que en foto llevan difusor macizo están en `DIFFUSER_SW` (`src/parts-2026.js`); el resto lleva la ventana abierta.
+- **Vástagos:** cruz MX suelta, caja y las guías de los magnéticos, cada uno con su molde.
+- **Estabilizadores:** el cable va hacia el usuario. Los de PCB lo llevan por debajo de la placa; los de placa, perfil bajo y Costar, por encima.
+- **Luz desde abajo:** `underLight()` solo la enciende si la cámara mira desde abajo. Antes entraba siempre y dejaba laterales blancos en las keycaps.
+
+Las formas y los colores salen de las fotos de las fichas enlazadas en [switches y estabilizadores](switches-y-stabs-2026.md). Las medidas que no se publican se tomaron a ojo sobre esas fotos.
+
 ## Artisans
 
 - `src/artisans.js`: catálogo (id, nombre, color y tipo) y dibujo en 2D. Los ids antiguos se conservan para que los enlaces guardados sigan abriendo.
