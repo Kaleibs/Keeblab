@@ -223,7 +223,7 @@ function go(id){
   if(was==="compare"&&id!=="compare"){KL.cmp.exit();startCmp.on=0}
   if(m.view&&st.view!==m.view){st.view=m.view;if(m.view==="caps")capsAnim();render()}
   els.keys.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===id)));
-  app.dataset.mode=id;layout();
+  app.dataset.mode=id;if(id==="keys"&&!artSheet.img)KL.artReady(()=>{if(app.isConnected&&mode==="keys")tune()});layout();
   if(id==="compare")startCmp();else{if(m.cam&&!K3.cmp)KL.cam(m.cam);tune();panel()}
 }
 function layout(){
@@ -283,6 +283,7 @@ mount(a,x){
 render(){if(!mode)return;top();if(!mob()||performance.now()>stripLock)tune();else read(model?.bands.flatMap(b=>b.items).find(i=>i.on));if(mode==="caps"&&panel.th!==st.themeName){panel.th=st.themeName;panel()}syncPanel()},
 frame(){off=app.getBoundingClientRect().top;marks()},
 select(){if(mode==="keys"){syncPanel();tune()}marks()},
+area(x){area=x;marks()},
 pick({hit,add}){if(!hit||K3.cmp){if(!hit)KL.select([]);return}
   if(hit.key&&st.view==="caps"&&mode==="keys")KL.select(hit.key,add?"toggle":"set");
   else if(hit.part==="base"||hit.part==="usb")go("base");else if(hit.part==="case"&&!["case","light","sound"].includes(mode))go("case")},

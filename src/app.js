@@ -3024,7 +3024,7 @@ function resize3D(){if(!K3.ok)return;const b=$("#three"),w=b.clientWidth,h=b.cli
   const kp=!K3.autoFrame&&K3.dims?camKeep():null;
   K3.basePR=studioPixelRatio(w,h);K3.lowRes=false;K3.r.setPixelRatio(K3.basePR);
   K3.r.setSize(w,h,false);K3.cam.aspect=w/h;K3.cam.updateProjectionMatrix();
-  if(K3.pair&&K3.cmp.stack!==(w/h<1.84)){
+  if(K3.pair&&K3.cmp.stack!==(pairAspect(w,h)<1.84)){
     K3.autoFrame=true;positionPair();return
   }
   if(K3.autoFrame&&K3.dims){K3.anim=null;K3.cam.position.copy(camPos(K3.view));K3.ctl.target.copy(camTarget());K3.ctl.update()}
@@ -3707,8 +3707,9 @@ function buildCompare(){
   positionPair();
   K3.lastSize="cmp";K3.refit=false
 }
+const pairAspect=(w,h)=>K3.free?K3.free(w,h):w/h;   // proporción de la zona libre donde caben los dos teclados
 function positionPair(){
-  const [a,b]=K3.pair,stack=K3.cam.aspect<1.84,gap=.58;
+  const [a,b]=K3.pair,stack=pairAspect(K3.lw,K3.lh)<1.84,gap=.58;
   K3.cmp.stack=stack;
   if(stack){
     a.group.position.set(0,0,-gap-a.box.max.z);b.group.position.set(0,0,gap-b.box.min.z)

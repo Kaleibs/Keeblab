@@ -50,7 +50,7 @@ async function show(n,push=true){
     stage.slot="stage";host.append(stage);document.body.prepend(host);
     st.mode="3d";K3.view=K3.view||"iso";
     off.push(KL.on("render",()=>def?.render?.()),KL.on("frame",()=>def?.frame?.()),KL.on("select",()=>def?.select?.()),KL.on("toast",m=>def?.toast?.(m)),
-      KL.on("pick",x=>def?.pick?.(x)),KL.on("hover",x=>def?.hover?.(x)),KL.on("history",()=>def?.history?.()),KL.on("builds",()=>def?.builds?.()));
+      KL.on("pick",x=>def?.pick?.(x)),KL.on("hover",x=>def?.hover?.(x)),KL.on("history",()=>def?.history?.()),KL.on("builds",()=>def?.builds?.()),KL.on("area",x=>def?.area?.(x)));
     def.mount(app,{shadow,on:f=>off.push(f),listen(target,type,f,o){target.addEventListener(type,f,o);off.push(()=>target.removeEventListener(type,f,o))}});
     KL.ground(def.floor);K3.autoFrame=true;render()
   }else{Object.assign(CMP_COL,["#a27bff","#ff9f43"]);render()}
@@ -121,11 +121,12 @@ window.addEventListener("touchstart",e=>{if(e.touches.length===3)bar(strip.hasAt
 KL.mirror();
 {const r=render;render=function(...a){r.apply(this,a);KL.track();KL.emit("render")}}
 // drawScene llega con three.js: se engancha al arrancar el visor
-{const i=init3D;init3D=function(){i();if(K3.ok&&!init3D.on){init3D.on=1;KL.ground(KL.ground.op);const d=drawScene;drawScene=function(){d();if(cur)KL.emit("frame")}}}}
+{const i=init3D;init3D=function(){i();if(K3.ok&&!init3D.on){init3D.on=1;KL.ground(KL.ground.op);if(cur&&KL.cam.next)K3.view=KL.cam.next;const d=drawScene;drawScene=function(){d();if(cur)KL.emit("frame")}}}}
 {const f=fitDist;fitDist=function(dir,t){return cur&&K3.box?KL.fit(dir,t):f(dir,t)}}
-{const o=toast;toast=function(m){cur?KL.emit("toast",KL.T(m)):o(m)}}
+{const o=toast;toast=function(m){if(cur&&KL.quiet)return;cur?KL.emit("toast",KL.T(m)):o(m)}}
 {const z=resize3D;resize3D=function(){const w=K3.lw,hh=K3.lh;z();if(cur&&(w!==K3.lw||hh!==K3.lh)){KL.applyInset();if(K3.autoFrame&&K3.dims){K3.cam.position.copy(camPos(K3.view));K3.ctl.target.copy(camTarget());K3.ctl.update()}}}}
 {const w=wzOpen;wzOpen=function(){if(show.boot){show.boot=0;return}w()}}
+K3.free=(w,h)=>cur?KL.free(w,h):w/h;
 KL.track();buildStrip();
 {const q=new URLSearchParams(location.search),n=+q.get("ui")||0;
   const open=q.has("bar")?q.get("bar")!=="0":store.get("keeblab-ui-bar",true);strip.toggleAttribute("off",!open);root.style.setProperty("--sw",open?"32px":"0px");

@@ -14716,7 +14716,7 @@ function resize3D(){if(!K3.ok)return;const b=$("#three"),w=b.clientWidth,h=b.cli
   const kp=!K3.autoFrame&&K3.dims?camKeep():null;
   K3.basePR=studioPixelRatio(w,h);K3.lowRes=false;K3.r.setPixelRatio(K3.basePR);
   K3.r.setSize(w,h,false);K3.cam.aspect=w/h;K3.cam.updateProjectionMatrix();
-  if(K3.pair&&K3.cmp.stack!==(w/h<1.84)){
+  if(K3.pair&&K3.cmp.stack!==(pairAspect(w,h)<1.84)){
     K3.autoFrame=true;positionPair();return
   }
   if(K3.autoFrame&&K3.dims){K3.anim=null;K3.cam.position.copy(camPos(K3.view));K3.ctl.target.copy(camTarget());K3.ctl.update()}
@@ -15399,8 +15399,9 @@ function buildCompare(){
   positionPair();
   K3.lastSize="cmp";K3.refit=false
 }
+const pairAspect=(w,h)=>K3.free?K3.free(w,h):w/h;   // proporción de la zona libre donde caben los dos teclados
 function positionPair(){
-  const [a,b]=K3.pair,stack=K3.cam.aspect<1.84,gap=.58;
+  const [a,b]=K3.pair,stack=pairAspect(K3.lw,K3.lh)<1.84,gap=.58;
   K3.cmp.stack=stack;
   if(stack){
     a.group.position.set(0,0,-gap-a.box.max.z);b.group.position.set(0,0,gap-b.box.min.z)
@@ -16155,7 +16156,7 @@ function boards(){return boardsC??=[
     vars:k.col.map(([n,c])=>({n,c})),color:"#"+hex6(k.col[0][1]),mount:k.mount,kit:k,mat:k.mat}))]}
 const boardState=memo(b=>b.kind==="preset"?presetState(b.i,0,DEFAULT):kitState(b.i,DEFAULT));
 const currentBoard=()=>st.kit?boards().find(b=>b.kind==="kit"&&b.name===st.kit):boards().find(b=>b.kind==="preset"&&b.name===st.caseModel);
-function applyBoard(b,v=0){if(b.kind==="preset")applyPreset(b.i,v);else{KITCOL[b.model]=v;applyKit(b.i)}}
+function applyBoard(b,v=0){if(b.kind==="preset"){KL.quiet=1;applyPreset(b.i,v);KL.quiet=0}else{KITCOL[b.model]=v;applyKit(b.i)}}
 function boardInfo(b){return b.kind==="preset"?presetInfo(PRESETS[b.i]):[b.mount,(b.kit.plates||[]).join(" / "),b.kit.fw,b.kit.conn].filter(Boolean).map(T).join(" · ")}
 /* Planta de un teclado en tres trazos (alfas, mods y acentos): 230 miniaturas sin 20.000 nodos. */
 const plan=memo(b=>planOf(boardState(b)));
@@ -16199,7 +16200,8 @@ const packFill=p=>p.grad?`linear-gradient(90deg,${p.grad.c1},${p.grad.c3?p.grad.
 /* Relieve de un juego de teclas: tres teclas con su leyenda. */
 function packSVG(th,o={}){const c=k=>"#"+hex6(th[k]),key=(x,w,k,s,g)=>`<g transform="translate(${x} 0)"><rect width="${w}" height="20" rx="2.6" fill="${g||shade(c(k),-.2)}"/><rect x="2.2" y="1.2" width="${w-4.4}" height="14.6" rx="2.2" fill="${g||c(k)}"/><text x="4.2" y="8.8" font-size="6.4" font-weight="600" fill="${c(k+"Leg")}" font-family="${o.font||"inherit"}">${s}</text></g>`;
   const G=o.grad,id="g"+(packSVG.n=(packSVG.n||0)+1),f=G?`url(#${id})`:"";
-  return `<svg viewBox="0 0 86 20" aria-hidden="true">${G?`<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="86"><stop stop-color="${G.c1}"/><stop offset=".5" stop-color="${G.c3?G.c2:mixHex(G.c1,G.c2,.5)}"/><stop offset="1" stop-color="${G.c3||G.c2}"/></linearGradient></defs>`:""}${key(0,20,"accent","Esc",f)}${key(21,20,"alpha","Q",f)}${key(42,20,"alpha","W",f)}${key(63,23,"mod","Tab",f)}</svg>`}
+  const two=o.rows===2,r2=two?`<g transform="translate(0 21)">${key(0,28,"mod","Shift",f)}${key(29,20,"alpha","A",f)}${key(50,36,"accent",KL.t("Intro","Enter"),f)}</g>`:"";
+  return `<svg viewBox="0 0 86 ${two?41:20}" aria-hidden="true">${G?`<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="86"><stop stop-color="${G.c1}"/><stop offset=".5" stop-color="${G.c3?G.c2:mixHex(G.c1,G.c2,.5)}"/><stop offset="1" stop-color="${G.c3||G.c2}"/></linearGradient></defs>`:""}${key(0,20,"accent","Esc",f)}${key(21,20,"alpha","Q",f)}${key(42,20,"alpha","W",f)}${key(63,23,"mod","Tab",f)}${r2}</svg>`}
 
 const caseFinishes=()=>modelFinishes(st).map(([n,c,m])=>({name:T(n),color:c,mat:m,on:c.toLowerCase()===st.caseColor.toLowerCase()&&m===st.material,run(){st.caseColor=c;st.material=m;fadeAnim();render()}}));
 const caseColors=()=>CASE_COLORS.map(([n,c])=>({name:T(n),color:c,on:c.toLowerCase()===st.caseColor.toLowerCase(),run(){st.caseColor=c;fadeAnim();render()}}));
@@ -16329,6 +16331,13 @@ const feel=s=>({L:t("Suave de arriba abajo.","Smooth all the way down."),SL:t("S
 /* ---------- escena 3D ---------- */
 Object.assign(VIEWS,{tall:[1,.92,.0],macro:[-.3,.5,.62],lowfront:[-.22,.2,1],flat:[0,1,.18]});
 const cam=v=>{if(!K3.ok){cam.next=v;return}if(v==="port")inspectPort();else camTo(v)};
+/* Acercarse a una pieza concreta del modelo. */
+function close(name,dir=[-.28,.62,1],span=5){
+  const o=K3.ok&&K3.group?.getObjectByName(name);if(!o)return cam("iso");
+  if(K3.auto)$("#autoRot").click();
+  const p=o.getWorldPosition(new THREE.Vector3()),free=Math.max(.3,1-(pad.left+pad.right)/(K3.lw||1)),d=span/free/Math.tan(K3.cam.fov*Math.PI/360)/Math.max(1,K3.cam.aspect)*1.1;
+  K3.autoFrame=false;K3.anim={s:performance.now(),p0:K3.cam.position.clone(),t0:K3.ctl.target.clone(),p1:p.clone().addScaledVector(new THREE.Vector3(...dir).normalize(),d),t1:p,dur:760};K3.dirty=true
+}
 /* Hueco útil del visor: el lienzo ocupa toda la pantalla y la imagen se centra en la zona libre de menús. */
 const pad={top:0,right:0,bottom:0,left:0,to:null,at:0};
 /* Encaje dentro de la zona libre (fitDist original supone el lienzo entero). */
@@ -16345,6 +16354,7 @@ function fit(dir,t){
   }
   return d
 }
+const free=(w,hh)=>{const p=pad.to||pad;return Math.max(80,w-p.left-p.right)/Math.max(80,hh-p.top-p.bottom)};
 function applyInset(){
   if(!K3.ok||!K3.lw)return;const w=K3.lw,hh=K3.lh,c=K3.cam;
   const ox=(pad.right-pad.left)/2,oy=(pad.bottom-pad.top)/2;
@@ -16363,7 +16373,7 @@ function tween(){
   if(!pad.to)return;
   const u=EASE.outCubic(Math.min(1,(performance.now()-pad.at)/420));
   for(const k of ["top","right","bottom","left"])pad[k]=pad.from[k]+(pad.to[k]-pad.from[k])*u;
-  if(u>=1)pad.to=null;refit();if(pad.to)requestAnimationFrame(tween)
+  if(u>=1){pad.to=null;if(K3.pair&&K3.cmp&&K3.cmp.stack!==(free(K3.lw,K3.lh)<1.84)){applyInset();K3.autoFrame=true;positionPair()}}refit();if(pad.to)requestAnimationFrame(tween)
 }
 function refit(){
   if(!K3.ok)return;applyInset();
@@ -16429,9 +16439,12 @@ const cmp={
 const sound={get on(){return keyAudio.on},set:setSound,toggle(){setSound(!keyAudio.on);if(keyAudio.on)previewSwitch(K3.cmp?(K3.cmp.side?K3.cmp.b:K3.cmp.a):st)},
   hear(s){if(!keyAudio.on)setSound(true);previewSwitch(s?{...st,sw:s}:st)},phrase:()=>typePhrase(),typing:()=>typing.timers.size>0,caption:()=>soundCaption(st),build:()=>$("#acHint").textContent};
 
-return {en,t,T,on,emit,h,esc,clone,ctls,mirror,GROUPS,group,lightLooks,focusSpots,boards,boardState,currentBoard,applyBoard,boardInfo,plan,planOf,planSVG,switches,isType,isSw,setSwitch,source,packs,isPack,setPack,removePack,packFill,packSVG,PACK_GROUPS,
+/* Las fotos de los artisans llegan en una sola hoja: avisa cuando se pueden dibujar. */
+const artReady=f=>{if(artSheet.img)f();else loadArtSheet().then(ok=>ok&&f())};
+
+return {artReady,en,t,T,on,emit,h,esc,clone,ctls,mirror,GROUPS,group,lightLooks,focusSpots,boards,boardState,currentBoard,applyBoard,boardInfo,plan,planOf,planSVG,switches,isType,isSw,setSwitch,source,packs,isPack,setPack,removePack,packFill,packSVG,PACK_GROUPS,
   caseFinishes,caseColors,artisans,removeArt,novelties,keys,sel,select,keysets:KEYSETS_SEL,keyName,paint,hist,track,jump,undo,redo,builds,spec,price,eur,count,extras,conflicts,contrastOf,caps,
-  switchSVG,switchTop,curve,feel,cam,inset,applyInset,pad,ground,fit,S,anchor,keyShape,toScreen,hit,cmp,sound}
+  switchSVG,switchTop,curve,feel,cam,close,inset,applyInset,pad,ground,fit,free,S,anchor,keyShape,toScreen,hit,cmp,sound}
 })();
 
 /* ============ UI: selector temporal de propuestas ============
@@ -16486,7 +16499,7 @@ async function show(n,push=true){
     stage.slot="stage";host.append(stage);document.body.prepend(host);
     st.mode="3d";K3.view=K3.view||"iso";
     off.push(KL.on("render",()=>def?.render?.()),KL.on("frame",()=>def?.frame?.()),KL.on("select",()=>def?.select?.()),KL.on("toast",m=>def?.toast?.(m)),
-      KL.on("pick",x=>def?.pick?.(x)),KL.on("hover",x=>def?.hover?.(x)),KL.on("history",()=>def?.history?.()),KL.on("builds",()=>def?.builds?.()));
+      KL.on("pick",x=>def?.pick?.(x)),KL.on("hover",x=>def?.hover?.(x)),KL.on("history",()=>def?.history?.()),KL.on("builds",()=>def?.builds?.()),KL.on("area",x=>def?.area?.(x)));
     def.mount(app,{shadow,on:f=>off.push(f),listen(target,type,f,o){target.addEventListener(type,f,o);off.push(()=>target.removeEventListener(type,f,o))}});
     KL.ground(def.floor);K3.autoFrame=true;render()
   }else{Object.assign(CMP_COL,["#a27bff","#ff9f43"]);render()}
@@ -16557,11 +16570,12 @@ window.addEventListener("touchstart",e=>{if(e.touches.length===3)bar(strip.hasAt
 KL.mirror();
 {const r=render;render=function(...a){r.apply(this,a);KL.track();KL.emit("render")}}
 // drawScene llega con three.js: se engancha al arrancar el visor
-{const i=init3D;init3D=function(){i();if(K3.ok&&!init3D.on){init3D.on=1;KL.ground(KL.ground.op);const d=drawScene;drawScene=function(){d();if(cur)KL.emit("frame")}}}}
+{const i=init3D;init3D=function(){i();if(K3.ok&&!init3D.on){init3D.on=1;KL.ground(KL.ground.op);if(cur&&KL.cam.next)K3.view=KL.cam.next;const d=drawScene;drawScene=function(){d();if(cur)KL.emit("frame")}}}}
 {const f=fitDist;fitDist=function(dir,t){return cur&&K3.box?KL.fit(dir,t):f(dir,t)}}
-{const o=toast;toast=function(m){cur?KL.emit("toast",KL.T(m)):o(m)}}
+{const o=toast;toast=function(m){if(cur&&KL.quiet)return;cur?KL.emit("toast",KL.T(m)):o(m)}}
 {const z=resize3D;resize3D=function(){const w=K3.lw,hh=K3.lh;z();if(cur&&(w!==K3.lw||hh!==K3.lh)){KL.applyInset();if(K3.autoFrame&&K3.dims){K3.cam.position.copy(camPos(K3.view));K3.ctl.target.copy(camTarget());K3.ctl.update()}}}}
 {const w=wzOpen;wzOpen=function(){if(show.boot){show.boot=0;return}w()}}
+K3.free=(w,h)=>cur?KL.free(w,h):w/h;
 KL.track();buildStrip();
 {const q=new URLSearchParams(location.search),n=+q.get("ui")||0;
   const open=q.has("bar")?q.get("bar")!=="0":store.get("keeblab-ui-bar",true);strip.toggleAttribute("off",!open);root.style.setProperty("--sw",open?"32px":"0px");
