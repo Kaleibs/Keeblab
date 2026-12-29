@@ -12,12 +12,21 @@ Si el equipo no llega (ni una sola muestra por fotograma llega a tiempo) se qued
 
 En **Ajustes de cámara** hay un deslizador nuevo, *Desenfoque del fondo*, que abre el diafragma alrededor del punto al que miras.
 
+## Keycaps
+
+`src/keycaps.js` hace la keycap entera en milímetros: `CAP_SHAPE` da a cada perfil su redondeo y la panza de las paredes, y `buildCap` levanta pared, canto y plato en una sola malla.
+
+- **Luz entre teclas:** `capSky` calcula cuánto cielo ve cada punto de la pared y `capFinish` suma la luz que rebota en la tecla vecina, que en plástico claro es mucha. Sin ese rebote, las paredes blancas se veían grises.
+- **Plástico:** el grano se proyecta por los tres ejes, así no se estira en los laterales. El ABS brilla más y el PBT es mate.
+- **Leyendas:** National Park (OFL) en las keycaps normales; las gaming conservan la suya.
+
 ## Switches y estabilizadores
 
 `src/moulds.js` tiene los moldes en milímetros reales y `src/mechanics.js` les pone material y los coloca. La cara superior de la placa es y = 0 y el LED queda hacia −z.
 
 - **Tapa del switch:** faldón, cuatro paredes inclinadas, pestañas, hueco del LED y sello de la marca. Los que en foto llevan difusor macizo están en `DIFFUSER_SW` (`src/parts-2026.js`); el resto lleva la ventana abierta.
 - **Vástagos:** cruz MX suelta, caja y las guías de los magnéticos, cada uno con su molde.
+- **Transparentes:** se dibujan en tres pasos (cara de dentro, profundidad y cara de fuera) para ver el vástago y el muelle sin que quede lechoso. La luz del LED entra por la tapa.
 - **Estabilizadores:** el cable va hacia el usuario. Los de PCB lo llevan por debajo de la placa; los de placa, perfil bajo y Costar, por encima.
 - **Luz desde abajo:** `underLight()` solo la enciende si la cámara mira desde abajo. Antes entraba siempre y dejaba laterales blancos en las keycaps.
 

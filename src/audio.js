@@ -177,7 +177,10 @@ function soundCaption(state,kind=0){
   if(SOURCE_NOTE[name])return en?"Recorded press and release · modeled case":"Pulsación y retorno grabados · carcasa simulada";
   if(name)return en?"Switch samples · modeled case":"Muestras del switch · carcasa simulada";
   if(recordedSwitch(sw))return en?"Recorded press · modeled release":"Pulsación grabada · retorno simulado";
-  return (en?"Simulation":"Simulación")+(state.caseModel?" · "+state.caseModel:"")
+  const measured=BOARD_VOICE[state.caseModel]?.r;
+  return (en?"Simulation":"Simulación")+(state.caseModel?" · "+state.caseModel:"")+
+    (measured===2?(en?" · tuned to recordings of this model":" · ajustada con grabaciones de este modelo"):
+      measured===1?(en?" · tuned to recordings of similar models":" · ajustada con grabaciones de modelos parecidos"):"")
 }
 // Las muestras personales nunca se incluyen en un enlace o un archivo .keeblab.
 const ownAudio=new Map(),pendingRecordings=new Map();
@@ -525,16 +528,17 @@ const CAP_SOUND={
 // Material de la keycap: [frecuencia de los modos, caída, brillo añadido].
 // El ABS y el PC son más finos o rígidos que el PBT: modos más altos y menos amortiguados.
 const CAP_MATERIAL={POM:[.96,.79,-.035],PBT:[1,1,0],ABS:[1.05,.82,.12],PUD:[1.06,.88,.05],JEL:[1.13,.72,.1]};
-function capResponse(data,sr,profile,wide,up,silent,material){
+function capResponse(data,sr,profile,wide,up,silent,material,modes){
   const [hz,ms,mix,brightness0]=profile,[mf,md,mb]=CAP_MATERIAL[material]||CAP_MATERIAL.PBT;
   const brightness=brightness0+mb;
   const base=hz*mf*(wide?Math.sqrt(wide[1]):1)*(up?1.12:1);
-  const seconds=ms*md*.001*(up?.66:1)*(silent?.46:1);
+  const seconds=ms*md*.00045*(up?.8:1)*(silent?.46:1);
   const wet=new Float32Array(data.length);
   // Excitar cuatro modos amortiguados con el propio transitorio. Los agudos
   // se apagan antes. La excitación diferencial evita amplificar continua.
-  for(const [ratio,weight] of [[1,1],[1.43,.78],[2.12,.54],[3.17,.35]]){
-    const w=2*Math.PI*base*ratio/sr,r=Math.exp(-Math.sqrt(ratio)/(sr*seconds));
+  for(const [ratio,weight] of [[1,1],[1.43,.85],[2.12,.68],[3.17,.5]]){
+    // Cada keycap y cada golpe excitan los modos en sitios algo distintos: sin esto todas las teclas daban la misma nota.
+    const w=2*Math.PI*base*ratio*(modes?.84+.32*modes():1)/sr,r=Math.exp(-Math.sqrt(ratio)/(sr*seconds));
     const a=2*r*Math.cos(w),b=r*r;
     let last=0,older=0;
     for(let i=1;i<data.length;i++){
@@ -550,7 +554,7 @@ function capResponse(data,sr,profile,wide,up,silent,material){
   // Conservar la energía de esta toma, incluidos los retornos y switches silenciosos.
   const level=mix*Math.sqrt(dryPower/wetPower),lp=1-Math.exp(-2*Math.PI*2300/sr);
   // Amortiguar la cola de la toma original después del impacto principal.
-  const fade=Math.exp(-1/(seconds*6*sr));
+  const fade=Math.exp(-1/(seconds*13.3*sr));
   let low=0,power=0,envelope=1;
   for(let i=0;i<data.length;i++){
     low+=lp*(data[i]-low);
@@ -867,6 +871,49 @@ function wideBody(data,sr,kind,at,{up,silent,tune,damp,lift,random}){
   addScaled(data,wet,Math.sqrt(Math.max(goal*.04,goal-2.4*depth())))
 }
 // Nivel aproximado al oído: potencia por encima de unos 500 Hz (primer orden, como la curva A).
+// ---------- Timbre medido de cada teclado ----------
+// BOARD_VOICE (src/board-voices.js) guarda lo que hay que sumar, banda a banda, para acercar el sonido de cada
+// premontado a lo medido en grabaciones reales. Son solo números: no se incluye ninguna grabación.
+const VOICE_HZ=[125,200,315,500,800,1250,2000,3150,5000,8000,11000];
+function voiceOfBoard(state){
+  const model=state.caseModel||state.kit||"";
+  return BOARD_VOICE[model]||BOARD_VOICE[state.material==="abs"?"_abs":"_metal"]||null
+}
+// Las medidas incluyen el switch de serie: con otro switch solo se conserva la parte de la caja.
+const stockSwitches=new Map();
+function voiceAmount(state){
+  if(!stockSwitches.size)for(const [brand,model,cfg] of PRESETS)if(cfg.sw)stockSwitches.set(brand+" "+model,cfg.sw);
+  const own=stockSwitches.get(state.caseModel);
+  return !own||own.name===state.sw.name&&own.brand===state.sw.brand?1:.6
+}
+function applyVoice(data,sr,gains,amount){
+  const before=power(data);
+  VOICE_HZ.forEach((hz,i)=>eq(data,sr,i===0?"low":i===10?"high":"peak",hz,i===0||i===10?.7:1.55,gains[i]*amount));
+  const after=power(data);
+  if(before>0&&after>0){const k=Math.sqrt(before/after);for(let i=0;i<data.length;i++)data[i]*=k}
+}
+// Chasquido de aire del golpe: las tomas van a 24 kHz y sin esto todo suena tapado.
+function airBurst(data,sr,at,level,random){
+  const n=Math.round(sr*.018),first=Math.max(0,Math.round(at*sr));
+  let peak=0,low=0,slow=0;for(const x of data)peak=Math.max(peak,Math.abs(x));
+  for(let i=0;i<n&&first+i<data.length;i++){
+    const e=random()*2-1;low+=(e-low)*.42;slow+=(low-slow)*.3;
+    data[first+i]+=(e-low+.5*(low-slow))*peak*level*Math.min(1,i/(sr*.0003))*(Math.exp(-i/(sr*.0016))+.22*Math.exp(-i/(sr*.006)))
+  }
+}
+// Cola difusa de la caja: muchas reflexiones cortas e irregulares en vez de dos notas afinadas.
+function boxBloom(data,sr,ms,level,random){
+  let low=0;const src=new Float32Array(data.length),k=1-Math.exp(-2*Math.PI*2600/sr);
+  for(let i=0;i<src.length;i++){low+=(data[i]-low)*k;src[i]=low}
+  const wet=new Float32Array(data.length),end=ms*.001*4.2,gap=.00052;
+  for(let t=.0011;t<end;t+=gap){
+    const d=Math.round((t+random()*gap)*sr),g=(random()<.5?-1:1)*Math.exp(-t*1000/ms);
+    for(let i=d;i<wet.length;i++)wet[i]+=src[i-d]*g
+  }
+  const a=power(data),b=power(wet);if(!a||!b)return;
+  const g=level*Math.sqrt(a/b);for(let i=0;i<data.length;i++)data[i]+=wet[i]*g
+  const keep=Math.sqrt(a/power(data));for(let i=0;i<data.length;i++)data[i]*=keep
+}
 function heardPower(data,sr){
   const k=1-Math.exp(-2*Math.PI*500/sr);let low=0,sum=0;
   for(const x of data){low+=k*(x-low);sum+=(x-low)*(x-low)}
@@ -1081,7 +1128,7 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
       const recorded=taken?[,,,,,2.25,6.25,2][slot]:1;
       eq(data,sr,"low",380,.7,(up?.5:1)*Math.min(6,4.5*Math.log2(units/recorded)));
     }else if(direct!=="apex")// Resonancia propia del modelo, amortiguada por las espumas y el aislamiento.
-      hit(impact,resonance*pitch,.008*tail*foamDecay*(1-isolation*.35),.037*Math.sqrt(foamCavity),1.15);
+      hit(impact,resonance*pitch*(.88+.24*random()),.006*tail*foamDecay*(1-isolation*.35),.037*Math.sqrt(foamCavity),1.15);
     // Tono del switch, la placa, la carcasa y las espumas.
     // Una toma del propio switch ya contiene su carcasa y su tallo: no se colorea otra vez.
     const genuine=pbt||direct||(cherry&&!up);
@@ -1109,15 +1156,19 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     const cavityHz=caseHz*size*(1-centre*.05)*(wide?.9:1);
     const cavityMs=caseMs*foamDecay*cavityDecay*(1+centre*.18);
     const hollowGain=Math.pow(10,(hollow*(1+centre*.6))/20);
-    const cavity=resonate(data,sr,cavityHz,cavityMs),second=resonate(data,sr,cavityHz*2.27,cavityMs*.55);
-    for(let i=0;i<cavity.length;i++)cavity[i]+=.45*second[i];
+    // Una caja real no canta una nota: varios modos muy amortiguados, distintos en cada zona del teclado.
+    const cavity=new Float32Array(data.length),modes=studioRandom((p.hash^zone*7919^(wide?0:take*104729))>>>0);
+    for(const [ratio,gain] of [[1,.62],[1.31,.5],[1.74,.42],[2.27,.36],[3.05,.26]]){
+      const mode=resonate(data,sr,cavityHz*ratio*(wide?.95+.1*modes():.86+.28*modes()),Math.min(5,cavityMs*.36)/Math.sqrt(ratio));
+      for(let i=0;i<cavity.length;i++)cavity[i]+=gain*mode[i]
+    }
     addScaled(data,cavity,caseLevel*foamCavity*hollowGain*.42*(up?.7:1)*(p.silent?.6:1)*(genuine||wide?1:TAKE_TRIM[p.pack]?.[2]||1));
     eq(data,sr,"peak",cavityHz,.9,caseWall*(1-isolation*.3));
     // Modo de flexión de la placa: corto y amortiguado según el material y las espumas.
-    const ring=resonate(data,sr,plateHz*(1+(take%3-1)*.012),(2+7*(1-plateDamp))*(1-isolation*.4));
+    const ring=resonate(data,sr,plateHz*(wide?1:.9+.2*modes()),(2+7*(1-plateDamp))*(1-isolation*.4));
     addScaled(data,ring,plateStiff*.2*foamPlate*(build.mount==="integrated"?1.6:1)*(1-isolation*.45)*(up?.6:1));
     if(metal&&!p.silent)hit(impact+.001,2520*pitch,.008,.003*foamPlate,1);
-    capResponse(data,sr,CAP_SOUND[state.profile]||CAP_SOUND.cherry,wide,up,p.silent,state.capMat);
+    capResponse(data,sr,CAP_SOUND[state.profile]||CAP_SOUND.cherry,wide,up,p.silent,state.capMat,wide?null:modes);
     if(clean){
       const target=power(data),ref=power(clean);
       if(ref>0&&target>0){
@@ -1140,6 +1191,11 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
       else for(let i=0;i<data.length;i++)data[i]*=trim[0]
     }
     if(p.semi)for(let i=0;i<data.length;i++)data[i]*=.5;
+    // Timbre del teclado: medido en grabaciones reales cuando las hay.
+    const voice=voiceOfBoard(state);
+    airBurst(data,sr,impact,(p.silent?.05:.16)*(up?.8:1),random);
+    boxBloom(data,sr,(voice?.t||9)*(1-.35*isolation)*(.7+.3*foamDecay),(up?.3:.46)*(p.silent?.5:1),random);
+    if(voice)applyVoice(data,sr,wide?(kind.startsWith("space")?voice.s:voice.n):voice.l,(up?.7:1)*voiceAmount(state));
     // Cada banco se grabó con su distancia y su ganancia. Acerca (no iguala) las teclas grandes y los
     // retornos a un nivel común, que conserva fuerza, lubricación y tipo de switch a través de «amp».
     if(wide||up||pbt||cherry){
@@ -1152,18 +1208,29 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
   for(const x of data){if(!Number.isFinite(x)){finite=false;break}peak=Math.max(peak,Math.abs(x))}
   if(!finite)data.fill(0);
   else if(peak>.92)for(let i=0;i<data.length;i++)data[i]*=.92/peak;
-  if(keyAudio.cache.size>=32)keyAudio.cache.delete(keyAudio.cache.keys().next().value);
+  if(keyAudio.cache.size>=96)keyAudio.cache.delete(keyAudio.cache.keys().next().value);
   keyAudio.cache.set(key,buf);return buf
+}
+const keyTones=new Map();
+function keyTone(id){
+  let tone=keyTones.get(id);
+  if(!tone){
+    let hash=2166136261;for(const c of id)hash=Math.imul(hash^c.charCodeAt(0),16777619)>>>0;
+    const random=studioRandom(hash%2147483647||1);for(let i=0;i<4;i++)random();
+    const dB=()=>(random()*2-1)*2.6;
+    tone={rate:.982+random()*.036,bands:[[420+random()*500,1.1,dB()],[1150+random()*900,1.3,dB()],[2700+random()*2200,1.1,dB()]]};
+    keyTones.set(id,tone)
+  }
+  return tone
 }
 function playKey(state,id,stab,up,delay=0,iso=state.std==="iso"){
   if(!keyAudio.on||!keyAudio.ctx)return;
   const {ctx,out,voices}=keyAudio;
   try{
     const v=ctx.createBufferSource(),kind=keyVoice(id,stab,iso),place=keyPlace(state,id,iso);
-    // Mantener el mismo timbre al repetir una tecla y alternar tomas cercanas.
-    let slot=id.charCodeAt(0)%8;
-    if(!up&&id===keyAudio.lastId)slot=(keyAudio.take+1)%8;
-    if(!up){keyAudio.take=slot;keyAudio.lastId=id}
+    // Cada pulsación usa otra toma: ni la misma tecla ni sus vecinas repiten la anterior.
+    let slot=((keyAudio.take??0)+1+(id.charCodeAt(0)%2))%8;
+    if(!up){if(slot%5===(keyAudio.take??0)%5)slot=(slot+1)%8;keyAudio.take=slot;keyAudio.lastId=id}
     // El espacio casi nunca se repite seguido: sin un turno propio sonaría siempre idéntico.
     if(!up&&kind)slot=keyAudio.wideTurn=((keyAudio.wideTurn??-1)+1)%4;
     // A held key can overlap another. Remember its own take until keyup.
@@ -1171,18 +1238,23 @@ function playKey(state,id,stab,up,delay=0,iso=state.std==="iso"){
     if(!up) takes.set(id,slot);
     else {slot=takes.get(id)??slot;takes.delete(id)}
     v.buffer=keyBuffer(ctx,state,kind,up,slot,keyZone(place));
-    v.playbackRate.value=localRecording(state,up,kind)?1:.996+Math.random()*.008;
+    v.playbackRate.value=localRecording(state,up,kind)?1:keyTone(id).rate*(.994+Math.random()*.012);
     if(voices.size>=16){const old=voices.values().next().value;old.stop();voices.delete(old)}
     // Imagen estéreo discreta según la columna, como al escuchar el teclado de frente.
     let tail=v;
     if(ctx.createStereoPanner){const pan=ctx.createStereoPanner();pan.pan.value=(place[0]-.5)*.5;v.connect(pan);tail=pan}
-    // Nadie pulsa siempre igual: hasta ±1 dB, y un golpe más fuerte suena también algo más brillante.
-    const force=localRecording(state,up,kind)?0:Math.random()+Math.random()-1,nodes=[v,tail];
+    // Nadie pulsa siempre igual: hasta ±1,5 dB, los meñiques algo más flojos, y un golpe más fuerte suena también algo más brillante.
+    const force=localRecording(state,up,kind)?0:(Math.random()+Math.random()-1)*1.5-.9*Math.abs(place[0]-.5)*2*(kind?0:1),nodes=[v,tail];
     if(force){
       const level=ctx.createGain(),shine=ctx.createBiquadFilter();
       level.gain.value=Math.pow(10,force*(up?.6:1)/20);
       shine.type="highshelf";shine.frequency.value=2600;shine.gain.value=force*(up?1:1.9);
       tail.connect(shine);shine.connect(level);tail=level;nodes.push(shine,level)
+    }
+    // Cada tecla tiene su sitio en la placa: un color propio y fijo, además de la variación de cada golpe.
+    if(!localRecording(state,up,kind))for(const [hz,q,db] of keyTone(id).bands){
+      const node=ctx.createBiquadFilter();node.type="peaking";node.frequency.value=hz;node.Q.value=q;node.gain.value=db*(kind?.5:1);
+      tail.connect(node);tail=node;nodes.push(node)
     }
     updateSpace();
     tail.connect(out);voices.add(v);
