@@ -407,6 +407,8 @@ function hit(x,y,deep){
 /* ---------- comparar ---------- */
 const cmp={
   options:()=>{const o=[{v:"cur",l:t("Tu build actual","Your current build")+" · "+st.name}];builds.list().forEach(b=>o.push({v:"sv:"+b.i,l:b.name,g:t("Guardados","Saved")}));boards().forEach(b=>o.push({v:b.key,l:b.name,g:b.kind==="kit"?"Kits":t("De serie","Stock")}));return o.filter(x=>x.v==="cur"||cmpState(x.v))},
+  // Rival inicial: que no sea el mismo teclado, aunque el tuyo tenga otro nombre
+  rival(){const same=!CMP.b||CMP.b==='cur'||CMP.b===currentBoard()?.key||cmpInfo(CMP.b)?.name===cmpInfo(CMP.a)?.name;if(same)CMP.b=boards().find(b=>b.name===(currentBoard()?.name==='Wooting 80HE'?'Keychron Q1 Pro':'Wooting 80HE')).key},
   info:cmpInfo,table:cmpTable,shapes:cmpShapes,
   start(a,b){CMP.a=a;CMP.b=b;const A=cmpInfo(a),B=cmpInfo(b);if(A&&B)cmp3DStart(A.s,B.s,A.name,B.name)},
   exit:()=>cmp3DExit(),active:()=>!!K3.cmp,side:cmpSelect,listen:acousticPanel,

@@ -134,7 +134,7 @@ function reel(typed,x){
 function enter(id){
   if(id==="knob")id="board";
   const P=PARTS[id],was=part;part=id;tab="s";query="";filter=P.start?.()||"";
-  if(id==="compare"){if(!CMP.b||cmpInfo(CMP.b)?.name===cmpInfo(CMP.a)?.name)CMP.b=KL.boards().find(b=>b.model===(st.name.includes("80HE")?"Q1 Pro":"80HE")).key;KL.cmp.start(CMP.a,CMP.b)}
+  if(id==="compare"){KL.cmp.rival();KL.cmp.start(CMP.a,CMP.b)}
   else if(K3.cmp)KL.cmp.exit();
   if(P.view&&st.view!==P.view){st.view=P.view;if(P.view==="caps")capsAnim();render()}
   if(id!=="caps")KL.select([]);
@@ -155,7 +155,7 @@ function home(){
 function layout(){
   const m=mob();els.edge=m?0:Math.round(innerWidth>1700?64:36);
   const open=!!part,H=open?(m&&!els.pop.hidden?els.pop:els.tray).offsetHeight:0;
-  KL.inset(open?{top:m?74:96,bottom:H+(m?6:18),left:m?0:40,right:m?0:40}:m?{top:58,bottom:112,left:14,right:14}:tall()?{top:40,bottom:120,left:178,right:166}:{top:64,bottom:104,left:Math.min(260,innerWidth*.17),right:Math.min(230,innerWidth*.15)})
+  KL.inset(open?{top:m?74:96,bottom:H+(m?6:18),left:m?0:40,right:m?0:40}:m?{top:58,bottom:112,left:14,right:14}:tall()?{top:40,bottom:120,left:178,right:166}:{top:64,bottom:104,left:Math.min(260*KL.S()+(KL.S()>1?50:0),innerWidth*.18),right:Math.min(230,innerWidth*.15)})
 }
 
 /* ---------- edición sobre la propia tecla ---------- */

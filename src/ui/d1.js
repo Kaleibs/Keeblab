@@ -106,7 +106,7 @@ let model=null;
 function tune(){
   const m=now(),d=model=m.tune(),was=d.bands.find(b=>b.items.some(i=>i.on)),wk=was&&mode+was.items.find(i=>i.on).key;
   if(wk&&wk!==tune.sel){tune.sel=wk;if(!d.bands.some(b=>b.id===bandNow&&b.items.some(i=>i.on)))bandNow=was.id}
-  if(!d.bands.some(b=>b.id===bandNow&&b.items.length))bandNow=(d.bands.find(b=>b.items.some(i=>i.on))||d.bands.find(b=>b.items.length)||d.bands[0]).id;
+  if(!d.bands.some(b=>b.id===bandNow&&b.items.length))bandNow=(d.bands.find(b=>b.items.some(i=>i.on))||(mode==="board"&&d.bands.find(b=>b.id===st.size.replace(/[ks]$/,"")))||d.bands.find(b=>b.items.length)||d.bands[0]).id;
   if(mob())return strip(d);
   const g=els.glass,Z=KL.S(),lw=126*Z,W=g.clientWidth-lw-24*Z,rows=d.bands.length,H=Math.max(d.tall?26:19,Math.min(34*Z,(innerHeight<820?150:190*Z)/rows)),q=query.trim().toLowerCase();
   g.style.setProperty("--rh",H+"px");
@@ -204,7 +204,7 @@ function panel(){
 function syncPanel(){for(const w of live){if(w.c)w.el.hidden=w.c.hidden();if(!w.el.hidden)w.sync()}els.params.querySelectorAll(".set").forEach(s=>s.hidden=![...s.children].some(x=>!x.hidden))}
 
 /* ---------- comparar y ficha completa ---------- */
-function startCmp(){if(!CMP.b)CMP.b=KL.boards().find(b=>b.model==="Q1 Pro").key;const same=()=>{const A=cmpInfo(CMP.a),B=cmpInfo(CMP.b);return A&&B&&A.name===B.name};if(same()&&!startCmp.on)CMP.b=KL.boards().find(b=>b.model==="80HE").key;startCmp.on=1;KL.cmp.start(CMP.a,CMP.b);tune();panel();if(!els.sheet.hidden)sheet(els.sheet.dataset.k)}
+function startCmp(){if(!startCmp.on||!CMP.b)KL.cmp.rival();startCmp.on=1;KL.cmp.start(CMP.a,CMP.b);tune();panel();if(!els.sheet.hidden)sheet(els.sheet.dataset.k)}
 function keep(k){const id=CMP[k];KL.cmp.load(id);go("board")}
 function sheet(k){
   const s=els.sheet,b=els.sheetB;s.dataset.k=k;b.replaceChildren();s.hidden=false;

@@ -42,7 +42,7 @@ const LAYERS=[
   items:()=>KL.packs().map(p=>({k:p.key,n:p.name,m:p.group,a:p.mat,b:p.price,pic:()=>KL.packSVG(p.th,{grad:p.grad}),on:KL.isPack(p),f:p.g,q:p.id,run:()=>KL.setPack(p),del:p.g==="m"?()=>KL.removePack(p):null})),
   filters:()=>KL.PACK_GROUPS.filter(g=>packList(g[0]).length).map(([g,a,b])=>[g,t(a,b)])},
  {id:"keys",n:["Teclas sueltas","Single keys"],set:[],cam:"desk",view:"caps",keys:["keyOv"],
-  clip:s=>{const k=Object.values(s.keyOv);return {n:k.length?k.length+t(" cambiadas"," changed"):t("Ninguna","None"),s:k.filter(o=>o.art).length?k.filter(o=>o.art).length+" artisans":"",c:k[0]?.cap||"#8d8d8a",c2:k[1]?.cap,c3:k[2]?.cap}},
+  clip:s=>{const k=Object.values(s.keyOv);return {n:k.length?k.length+(k.length>1?t(" cambiadas"," changed"):t(" cambiada"," changed")):t("Ninguna","None"),s:k.filter(o=>o.art).length?k.filter(o=>o.art).length+" artisans":"",c:k[0]?.cap||"#8d8d8a",c2:k[1]?.cap,c3:k[2]?.cap}},
   info:["Artisans y colores de teclas concretas. Selecciona una tecla, o arrastra con Mayús para coger varias.","Artisans and colours for specific keys. Select one, or Shift-drag to pick several."],
   items:()=>KL.artisans().map(a=>({k:a.key,n:a.name,m:a.g,pic:a.thumb,f:a.g,on:[...KL.sel].some(id=>st.keyOv[id]?.art===a.key),run(){if(!KL.sel.size)return say(t("Selecciona antes una tecla del teclado.","Select a key on the keyboard first."));KL.paint({art:a.key})},del:a.mine?()=>KL.removeArt(a):null})),
   filters:()=>[...new Set(KL.artisans().map(a=>a.g))].map(g=>[g,g])},
