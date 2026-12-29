@@ -1117,7 +1117,7 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
         for(let i=from;i<data.length;i++)data[i]-=(bare?.45:.75)*rattle[i]*Math.min(1,(i-from)/(sr*.0015))
       }
       if(dry)for(const [at,g,hz] of [[2.4,1.1,2900],[4.1,.7,3350],[5.6,.4,2700]])
-        hit(impact+gap*at*.001*(up?.8:1),hz*wireHz*pitch,bare?.0034:.0022,tick*g*Math.min(1.6,units/2.5),1.5,cable);
+        hit(impact+gap*at*.001*(up?.8:1),hz*wireHz*pitch,bare?.0034:.0022,tick*g*Math.min(2.1,units/2.5),1.5,cable);
       eq(data,sr,"high",2600,.7,stabTop*(up?.7:1));
       // Una keycap más ancha mueve más aire por debajo de 400 Hz. Un pistón pequeño radia
       // una potencia proporcional al cuadrado de su superficie (+6 dB por cada doble) y la
@@ -1194,7 +1194,7 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     // Timbre del teclado: medido en grabaciones reales cuando las hay.
     const voice=voiceOfBoard(state);
     // El chasquido llega filtrado por la placa, el montaje, las espumas y el lubricante, como el resto del golpe.
-    const crisp=Math.pow(10,(1.6*reach*(plateTop+foamTop-isolation*2.35)+(build.lube==="hand"?-2.4:build.lube==="factory"?-.6:1.8))/20);
+    const crisp=Math.pow(10,(1.6*reach*(plateTop+foamTop-isolation*2.35)+(build.lube==="hand"?-2.4:build.lube==="factory"?-.6:1.8)+(genuine?0:2.6*(p.tilt+p.shell)))/20);
     airBurst(data,sr,impact,(p.silent?.05:.17)*(up?.8:1)*crisp,random);
     // Sin espuma la cola dura más y se oye más; en el centro de un tray mount, también.
     // Una keycap alta y hueca (SA) también alarga la cola.
@@ -1252,8 +1252,8 @@ function playKey(state,id,stab,up,delay=0,iso=state.std==="iso"){
     // Imagen estéreo discreta según la columna, como al escuchar el teclado de frente.
     let tail=v;
     if(ctx.createStereoPanner){const pan=ctx.createStereoPanner();pan.pan.value=(place[0]-.5)*.5;v.connect(pan);tail=pan}
-    // Nadie pulsa siempre igual: hasta ±1,5 dB, los meñiques algo más flojos, y un golpe más fuerte suena también algo más brillante.
-    const force=localRecording(state,up,kind)?0:(Math.random()+Math.random()-1)*1.5,reach=-.9*Math.abs(place[0]-.5)*2*(kind?0:1),nodes=[v,tail];
+    // Nadie pulsa siempre igual: hasta ±1 dB, los meñiques algo más flojos, y un golpe más fuerte suena también algo más brillante.
+    const force=localRecording(state,up,kind)?0:Math.random()+Math.random()-1,reach=-.9*Math.abs(place[0]-.5)*2*(kind?0:1),nodes=[v,tail];
     if(force||reach){
       const level=ctx.createGain(),shine=ctx.createBiquadFilter();
       level.gain.value=Math.pow(10,(force*(up?.6:1)+reach)/20);
