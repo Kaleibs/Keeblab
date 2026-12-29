@@ -13,8 +13,10 @@ function load(n){
     const src=document.getElementById("ui"+n),s=document.createElement("script");
     if(!src)return ko(Error("ui"+n));
     if(src.dataset.src){s.src=src.dataset.src;s.onload=ok;s.onerror=()=>{delete wait[n];ko(Error("red"))}}
-    else s.textContent=src.textContent;
-    document.head.append(s);if(!src.dataset.src)ok()
+    else{ // en el archivo único el código ya está en la página: se ejecuta cuando UI termina de definirse
+      s.textContent=src.textContent;queueMicrotask(()=>{document.head.append(s);ok()});return
+    }
+    document.head.append(s)
   })
 }
 function unmount(){

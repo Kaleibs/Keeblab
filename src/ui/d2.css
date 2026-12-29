@@ -54,6 +54,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:t
 details{border-top:1px solid var(--tl);padding:14px 0}summary{cursor:pointer;font-size:17px}summary b{font-weight:500;margin-right:10px}.buyr{display:grid;grid-template-columns:90px 1fr auto;gap:12px;align-items:center;padding:6px 0}.drvb{display:block}.drvb b,.drvb small{display:block;font-weight:500}.ico{display:none}#fitPanel label{display:flex;justify-content:space-between;align-items:center;max-width:460px}#fitPanel select{width:120px}
 .listen h3{font-size:22px;font-weight:300}.listenGrid{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin:18px 0}.listenGrid>div{border-top:3px solid var(--accent);padding-top:14px;display:grid;gap:10px;align-content:start}.listenGrid .playing{background:#8882}.listenActions{margin:14px 0}
 .say{position:absolute;left:50%;top:26px;transform:translate(-50%,-12px);background:var(--tink);color:var(--tray);padding:9px 18px;opacity:0;pointer-events:none;transition:.25s;font-size:14px;z-index:9;max-width:min(560px,86vw)}.say[data-on="1"]{opacity:1;transform:translate(-50%,0)}
+.pick,.price{min-height:26px}
 /*@FIJO*/
 @media (max-width:1180px){.tag b{font-size:17px}.tools{gap:2px 16px;max-width:430px}.who input{font-size:28px}.title h2{font-size:36px}}
 @media (max-height:820px) and (min-width:760px){.reel{min-height:140px;padding-bottom:10px}.pic{height:74px}.pic svg{max-height:70px}.it{width:134px}.title h2{font-size:34px}.title{top:18px}.tray header{height:46px}.fs button{height:46px}.it.w{height:92px}}

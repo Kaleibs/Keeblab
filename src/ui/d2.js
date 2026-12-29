@@ -200,7 +200,7 @@ function foot(){
 UI.define(2,{css:CSS,fonts:FONTS,floor:0,
 skin:`:root{--bg:#1c1c1d;--panel:#242425;--panel2:#303032;--line:#4a4a4d;--txt:#f3f2ef;--mut:#b4b3b0;--acc:#f3f2ef;--accTxt:#1a1a1a;--sel:#3a3a3c}html[data-ui="2"] body{font-family:Plato,sans-serif}`,
 mount(a,x){
-  app=a;io=x;part=null;Object.assign(CMP_COL,["#d7d4cc","#e8553a"]);els={};
+  app=a;io=x;part=null;Object.assign(CMP_COL,["#d7d4cc","#e8553a"]);els={edge:36};
   els.lines=h("svg.lines",{"aria-hidden":"true"});
   els.tags=TAGS.map(g=>{const e=h("button.tag",{onclick:()=>enter(g[0]),data:{side:g[2]}},h("span",{},g[0]==="knob"?t("Teclado con","Keyboard with"):t(...PARTS[g[0]].n)),h("b"));e.tag=g;return e});
   els.name=h("input",{type:"text",maxlength:60,"aria-label":t("Nombre del build","Build name"),oninput:e=>C.name.set(e.target.value)});

@@ -75,7 +75,7 @@ function catalogue(){
     return [{n:"",cls:"strips",I:F.concat(KL.caseColors().map((c,i)=>({k:c.color,q:c.name,on:()=>KL.caseColors()[i].on&&!KL.caseFinishes().some(f=>f.on),run:()=>KL.caseColors()[i].run(),el:e=>strip(e,c.name,c.color)})))}]}
   return []
 }
-const row=s=>({k:s.key,q:s.key+" "+T(TYPES[s.type]),off:!swCompat(s),on:()=>KL.isSw(s),run:()=>KL.setSwitch(s),el:e=>e.append(h("i",{style:{background:s.stem,borderColor:housingLook(s.housing).hc}}),h("b",{},s.name),h("small",{},s.brand),h("span",{},s.force?nES(s.force)+" gf":""),h("span",{},eur(s.eur)))});
+const row=s=>({k:s.key,q:s.key+" "+T(TYPES[s.type]),off:!swCompat(s),on:()=>KL.isSw(s),run:()=>KL.setSwitch(s),el:e=>e.append(h("i",{style:{background:s.stem,borderColor:housingLook(s.housing).hc}}),h("b",{},T(s.name)),h("small",{},s.brand),h("span",{},s.force?nES(s.force)+" gf":""),h("span",{},eur(s.eur)))});
 const strip=(e,n,c,s)=>{e.style.setProperty("--c",c);e.style.color=contrast(c,"#ffffff")>contrast(c,"#12281f")?"#fff":"#12281f";e.append(h("span",{},n,s&&h("small",{}," "+s)))};
 function lazy(f){const e=h("span.pic");e.pic=f;return e}
 function cat(){

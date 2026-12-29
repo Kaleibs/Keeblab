@@ -13,3 +13,20 @@ html[data-ui] #three:not([hidden]){position:absolute;inset:0;width:100%;height:1
 html[data-ui] #three canvas{border-radius:0}
 html[data-ui] #kb{position:absolute;left:calc(var(--il,0px) + 4%);top:calc(var(--it,0px) + 3%);width:calc(100% - var(--il,0px) - var(--ir,0px) - 8%);height:calc(100% - var(--it,0px) - var(--ib,0px) - 6%);max-width:none;max-height:none;animation:none}
 html[data-ui] .tester,html[data-ui] .wz,html[data-ui] .modal{top:var(--sw)}
+/* El asistente, el probador y los recortes de foto son los de siempre: aquí solo toman los colores y la letra de cada propuesta. */
+html[data-ui]{--grad:var(--acc);--acc2:var(--acc);--hair:var(--line);--font-d:inherit;--r:3px}
+html[data-ui="5"]{--r:7px}html[data-ui="4"]{--r:0px}
+html[data-ui] :is(.wz,.modal){background:color-mix(in srgb,var(--txt) 40%,transparent);backdrop-filter:none;color:var(--txt)}
+html[data-ui="2"] :is(.wz,.modal){background:#000a}
+html[data-ui] :is(.wz .box,.modal .mbox){background:var(--panel);border:0;border-radius:var(--r);box-shadow:0 2px 0 var(--line)}
+html[data-ui] :is(.wz h3,.tester h2,.mhead b,.wz .card b,.tester .st b){font-family:inherit;font-weight:inherit;letter-spacing:0}
+html[data-ui] :is(.wz .x,.wz .card .go,.wzLinks [data-wz=test],.tester h2 .ico){color:var(--txt)}
+html[data-ui] :is(.wz .card,.wz .opt,.wz .ri,.tester .st,.tester .board,.tester .pn,.tester .miss span,.tester .btn,.wz .btn,.modal .btn,.wz select,.tester select,.wz input,.tester .seg,.tester .seg button,.wz .wzImage){border-radius:var(--r);border-color:var(--line);box-shadow:none}
+html[data-ui] :is(.wz .opt:hover,.wz .opt[aria-pressed=true]){background:var(--sel);border-color:var(--txt)}
+html[data-ui] :is(.wz .card,.wz .opt):is(:hover,:focus-visible){transform:none;box-shadow:none;border-color:var(--txt);outline:2px solid var(--txt);outline-offset:0}
+html[data-ui] :is(.wz,.tester,.modal) :is(.seg button[aria-pressed=true],.btn.primary,.btn[aria-pressed=true]){background:var(--acc);color:var(--accTxt);border-color:var(--acc);box-shadow:none}
+html[data-ui] :is(.wz .why>span,.wz .dots i){border-radius:var(--r)}html[data-ui] .wz .warn{color:inherit;font-weight:600}
+html[data-ui] .tester .tk .c{fill:var(--panel2);stroke:var(--line)}html[data-ui] .tester .tk text{fill:var(--txt)}
+html[data-ui] .tester .tk.ok .c{fill:#9ed3ae;stroke:#1f6b38}html[data-ui] .tester .tk.ok text{fill:#0d2414}html[data-ui] .tester .tk.down .c{fill:var(--acc);stroke:var(--acc)}html[data-ui] .tester .tk.down text{fill:var(--accTxt)}html[data-ui] .tester .tk.chat .c{stroke:#c25a00}
+html[data-ui]:not([data-ui="2"]) .tester :is(.done,.touch){color:var(--txt)}html[data-ui]:not([data-ui="2"]) .tester .st.ok b{color:#1f6b38}html[data-ui]:not([data-ui="2"]) .tester :is(.st.warn b,.log .x,.miss span.c){color:#8a3f00}
+html[data-ui] .tester .legend span i{border-color:var(--line)!important;background:var(--panel2)!important}html[data-ui] .tester .legend span:nth-child(2) i{border-color:#1f6b38!important;background:#9ed3ae!important}html[data-ui] .tester .legend span:nth-child(3) i{border-color:var(--acc)!important;background:var(--acc)!important}html[data-ui] .tester .legend span:nth-child(4) i{border-color:#c25a00!important}

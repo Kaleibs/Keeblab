@@ -128,9 +128,9 @@ const focusSpots=()=>[...document.querySelectorAll("#opticsControls [data-focus]
 const memo=(f,c=new Map())=>k=>{const key=typeof k==="object"?k.key:k;if(!c.has(key))c.set(key,f(k));return c.get(key)};
 let boardsC;
 function boards(){return boardsC??=[
-  ...PRESETS.map(([brand,model,c],i)=>({key:"p:"+i,i,kind:"preset",brand,model,name:brand+" "+model,size:c.size||"65",price:c.price||0,exact:!!c.priceX,
+  ...PRESETS.map(([brand,model,c],i)=>({key:"p:"+i,i,kind:"preset",brand,get model(){return T(model)},name:brand+" "+model,size:c.size||"65",price:c.price||0,exact:!!c.priceX,
     he:!!c.sw&&(c.sw.type==="HE"||c.sw.type==="AO"),vars:c.vars||[],color:c.caseColor||c.vars?.[0]?.caseColor||c.vars?.[0]?.c||"#2a2b2e",sw:c.sw?c.sw.brand+" "+c.sw.name:"",mat:c.material||"abs"})),
-  ...KITS.map((k,i)=>({key:"k:"+i,i,kind:"kit",brand:k.b,model:k.m,name:k.b+" "+k.m,size:k.size,price:k.price||0,exact:!!k.px,he:k.defaultPlatform==="he"||/magn/i.test(k.hs||""),
+  ...KITS.map((k,i)=>({key:"k:"+i,i,kind:"kit",brand:k.b,get model(){return T(k.m)},name:k.b+" "+k.m,size:k.size,price:k.price||0,exact:!!k.px,he:k.defaultPlatform==="he"||/magn/i.test(k.hs||""),
     vars:k.col.map(([n,c])=>({n,c})),color:"#"+hex6(k.col[0][1]),mount:k.mount,kit:k,mat:k.mat}))]}
 const boardState=memo(b=>b.kind==="preset"?presetState(b.i,0,DEFAULT):kitState(b.i,DEFAULT));
 const currentBoard=()=>st.kit?boards().find(b=>b.kind==="kit"&&b.name===st.kit):boards().find(b=>b.kind==="preset"&&b.name===st.caseModel);

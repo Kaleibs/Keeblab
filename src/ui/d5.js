@@ -77,7 +77,7 @@ function rival(id){CMP.b=id;KL.cmp.start("cur",id);if(panel)show(panel);deck()}
 /* ---------- teclas del mando ---------- */
 const w0=()=>mob()?10:9;
 function key(o,code,w,cls=""){
-  o=o||{};const c=o.col,leg=c?(o.leg&&contrast(c,o.leg)>=4.2?o.leg:contrast(c,"#ffffff")>contrast(c,"#141414")?"#ffffff":"#141414"):null;
+  o=o||{};const c=o.col,leg=c?(o.leg&&contrast(c,o.leg)>=4.2?o.leg:contrast(c,"#ffffff")>contrast(c,"#000000")?"#ffffff":"#000000"):null;
   const e=h("button.k"+cls+(o.on?".on":"")+(o.dim?".dim":"")+(o.run||o.hold?"":".blank")+(o.big?".big":"")+(o.pic||o.html?".has":""),{disabled:!!o.off||!(o.run||o.hold),style:{"--w":w*4,...(c?{"--c":c,"--l":leg}:{})},title:o.info||null,"aria-pressed":"on" in o?String(!!o.on):null,"aria-label":o.n?o.n+(o.s?", "+o.s:""):null,onclick:o.run?()=>{if(o.run)o.run()}:null},
     h("span.top",{},code&&!mob()?h("span.lg",{},o.lg||LEG(code)):null,o.pic||o.html?h("span.pic",{html:o.html||o.pic()}):null,o.d?h("span.d",{},o.d):null,o.n?h("span.n"+(!o.big&&o.n.split(/[ -]/).some(w=>w.length>(w0(w)))?".sm":""),{},o.n):null,o.s?h("span.s",{},o.s):null,o.chip?h("i",{style:{background:o.chip}}):null,o.more?h("span.mo"):null,o.bar?h("span.bar",{},o.bar.map(c=>h("i",{style:{background:c}}))):null));
   if(o.hold){const up=()=>{e.classList.remove("down");o.hold(false)};e.onpointerdown=ev=>{ev.preventDefault();e.classList.add("down");o.hold(true);e.setPointerCapture(ev.pointerId)};e.onpointerup=e.onpointercancel=up}
@@ -194,7 +194,7 @@ mount(a,x){
   app=a;io=x;els={};layer="base";subs=[];find=null;panel="";said="";outline.s="";Object.assign(CMP_COL,["#141615","#b3261e"]);
   if(!KEYMAP&&navigator.keyboard?.getLayoutMap)navigator.keyboard.getLayoutMap().then(m=>{KEYMAP=m;if(app.isConnected)deck()}).catch(()=>{});
   els.over=h("svg.over",{"aria-hidden":"true"});els.txt=h("span.txt");els.deck=h("div.deck",{role:"group","aria-label":t("Mando","Deck")});els.wrap=h("section.wrap",{},els.deck);els.mtop=h("div.mtop");els.pop=h("div.pop",{role:"status"});
-  els.name=h("input.name",{type:"text",maxlength:60,"aria-label":t("Nombre del build","Build name"),oninput:e=>C.name.set(e.target.value)});els.pick=h("input.pick",{type:"color",tabindex:-1,"aria-hidden":"true"});els.panel=h("section.panel",{hidden:true,"aria-label":t("Datos","Details")});
+  els.name=h("input.name",{type:"text",maxlength:60,"aria-label":t("Nombre del build","Build name"),oninput:e=>C.name.set(e.target.value)});els.pick=h("input.pick",{type:"color",tabindex:-1,"aria-hidden":"true","aria-label":t("Color","Colour")});els.panel=h("section.panel",{hidden:true,"aria-label":t("Datos","Details")});
   app.append(h("slot",{name:"stage"}),els.over,h("header.head",{},els.name,h("span.brand",{},"KeebLab")),els.mtop,els.panel,els.wrap,els.pick,els.pop);
   const vis=(c,d)=>slots.get(c)?.e.classList.toggle("down",d);
   io.listen(window,"keydown",e=>{
