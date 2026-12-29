@@ -5,6 +5,7 @@
 <script>/* idioma: ?lang=en|es > el último elegido > el del navegador. En inglés se oculta la página hasta traducirla (nunca más de 4 s) */
 (function(){var d=document.documentElement,l;try{l=new URLSearchParams(location.search).get("lang");if(l==="en"||l==="es")localStorage.setItem("keeblab-lang",l);else l=localStorage.getItem("keeblab-lang")}catch(e){}
 if(l!=="en"&&l!=="es")l=/^es\b/i.test(navigator.language||"es")?"es":"en";d.dataset.lang=l;d.lang=l;
+if(/[?&]ui=[1-5]/.test(location.search))d.classList.add("ui-load");
 if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remove("i18n-wait")},4000)}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>KeebLab · Configurador de teclados</title>
@@ -462,6 +463,7 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
 ;/*@ORBIT*/
 ;/*@ROOMENV*/
 ;/*@SVGLOADER*/</script>
+<!--@UI-->
 <!-- traducción inglesa (src/i18n-en.json): incrustada aquí en el archivo único; en dist/ va aparte y solo se descarga en inglés -->
 <script type="application/json" id="i18nEn">/*@I18N*/</script>
 <script>/*@APP*/</script>

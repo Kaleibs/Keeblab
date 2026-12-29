@@ -1,0 +1,15 @@
+
+/* ============ propuestas de interfaz (?ui=1…5) ============ */
+html{--sw:0px}
+body{padding-top:var(--sw)}
+aside{top:var(--sw)}
+html.ui-load body>*{visibility:hidden}
+html[data-ui]{overflow:hidden}
+html[data-ui] body{display:block;padding:0;overflow:hidden;background:var(--bg)}
+html[data-ui] body>aside,html[data-ui] body>main,html[data-ui] body>.mnav,html[data-ui] body>.toast,html[data-ui] body>.exitp{display:none!important}
+html[data-ui] #stage{display:block;padding:0;margin:0;background:none!important;animation:none;border:0;border-radius:0;overflow:hidden}
+html[data-ui] #stage::before,html[data-ui] #hint3d,html[data-ui] #cmpBar{display:none!important}
+html[data-ui] #three:not([hidden]){position:absolute;inset:0;width:100%;height:100%;max-width:none;min-height:0;animation:none}
+html[data-ui] #three canvas{border-radius:0}
+html[data-ui] #kb{position:absolute;left:calc(var(--il,0px) + 4%);top:calc(var(--it,0px) + 3%);width:calc(100% - var(--il,0px) - var(--ir,0px) - 8%);height:calc(100% - var(--it,0px) - var(--ib,0px) - 6%);max-width:none;max-height:none;animation:none}
+html[data-ui] .tester,html[data-ui] .wz,html[data-ui] .modal{top:var(--sw)}

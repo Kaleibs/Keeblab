@@ -5,7 +5,7 @@
 //                   la traducción inglesa, assets/en.*.js, solo se descarga si la web está en inglés)
 //   node build.mjs            -> minificado (lo que se sube al servidor)
 //   node build.mjs --dev      -> sin minificar (para depurar)
-import {readFileSync,writeFileSync,mkdirSync,rmSync} from "node:fs";
+import {readFileSync,writeFileSync,mkdirSync,rmSync,existsSync} from "node:fs";
 import {gzipSync,constants} from "node:zlib";
 import {createHash} from "node:crypto";
 const dev=process.argv.includes("--dev");
@@ -23,9 +23,19 @@ const gz=b=>{const data=gzipSync(b,{level:constants.Z_BEST_COMPRESSION});data[9]
 const kb=n=>(n/1024).toFixed(0)+" KB";
 
 // piezas (una sola vez: se usan en las dos versiones)
-const css=await min(rd("./src/styles.css"),"css");
+const css=await min(rd("./src/styles.css")+rd("./src/ui/host.css"),"css");
 // la capa de idioma va delante de la app (la app ya usa T() e I18N al arrancar)
-const appSource=["i18n","optics","viewer","collection","shells","bases","studio","switch-guide","audio","listening","fit","listen","parts-2026","boards-2026","boards-community","prices","drivers","controls","love-story-legends","love-story-r1-legends","novelty-art","novelties","extension-kits","love-art","artisans","app"].map(f=>rd("./src/"+f+".js")).join("\n");
+const appSource=["i18n","optics","viewer","collection","shells","bases","studio","switch-guide","audio","listening","fit","listen","parts-2026","boards-2026","boards-community","prices","drivers","controls","love-story-legends","love-story-r1-legends","novelty-art","novelties","extension-kits","love-art","artisans","app"].map(f=>rd("./src/"+f+".js")).concat(["core","host"].map(f=>rd("./src/ui/"+f+".js"))).join("\n");
+// propuestas de interfaz (src/ui): el puente y el selector van con la app; cada propuesta se descarga solo al abrirla
+const UI_FONTS={1:[["Panel","b612-400",400],["Panel","b612-700",700]],2:[["Plato","saira","300 600","75% 125%"]],3:[["Sesion","archivo","400 700","75% 100%"]],
+  4:[["Cartel","dela",400],["Papel","shippori",400]],5:[["Leyenda","capas",400]]};
+const uiFont=f=>readFileSync(new URL(`./vendor/fonts/ui/${f}.woff2`,import.meta.url));
+const uiSource={};
+for(const n of [1,2,3,4,5])if(existsSync(out(`./src/ui/d${n}.js`))){
+  const style=await min(rd(`./src/ui/d${n}.css`),"css");
+  uiSource[n]=url=>min(`(()=>{const CSS=${JSON.stringify(style)},FONTS=${JSON.stringify(UI_FONTS[n].map(([fam,f,w,wd])=>`@font-face{font-family:"${fam}";src:url(${url(f)}) format("woff2");font-weight:${w};${wd?`font-stretch:${wd};`:""}font-display:swap}`).join(""))};\n${rd(`./src/ui/d${n}.js`)}\n})();`,"js")
+}
+const uiTags=(f)=>Object.keys(uiSource).map(f).join("\n");
 const enJson=JSON.stringify(JSON.parse(rd("./src/i18n-en.json")));   // traducción inglesa, compacta
 const three=[rd("./vendor/three.min.js"),          // ya viene minificado: no se toca
   await min(rd("./vendor/OrbitControls.js"),"js"),
@@ -69,9 +79,11 @@ if(!VENDOR.test(tpl))throw new Error("Falta el bloque vendor3d");
 
 // 1) un solo archivo
 const app=await min(appSource.replace("/*@KANA*/",()=>"data:font/woff2;base64,"+fontBin("kana").toString("base64")),"js");
+const uiInline={};for(const n in uiSource)uiInline[n]=await uiSource[n](f=>"data:font/woff2;base64,"+uiFont(f).toString("base64"));
 const single=tidy(withCards(n=>"data:image/webp;base64,"+card(n).toString("base64")).replace("/*@FONTS*/",()=>fontCss(f=>"data:font/woff2;base64,"+fontBin(f).toString("base64"))).replace("/*@CSS*/",()=>css)
   .replace("/*@SOUND*/","").replace("/*@PCM*/",()=>strikes.toString("base64"))
   .replace(VENDOR,()=>`<script type="text/plain" id="vendor3d">${noClose(three)}</script>`)
+  .replace("<!--@UI-->",()=>uiTags(n=>`<script type="text/plain" id="ui${n}">${noClose(uiInline[n])}</script>`))
   .replace("/*@I18N*/",()=>noClose(enJson))
   .replace("/*@APP*/",()=>noClose(app)));
 writeFileSync(out("./index.html"),single);
@@ -88,12 +100,14 @@ const preload=FONTS.filter(x=>x[3]).map(([,f])=>`<link rel="preload" href="${aFo
 const audio=asset("cherry","bin",strikes);
 const webApp=await min(appSource.replace("/*@KANA*/",asset("kana","woff2",fontBin("kana"))),"js");
 const aCss=asset("styles","css",css),aApp=asset("app","js",webApp),aThree=asset("three","js",three),aEn=asset("en","js","window.I18N_EN="+enJson+";");
+const aUi={};for(const n in uiSource)aUi[n]=asset("ui"+n,"js",await uiSource[n](f=>{uiFont.seen??={};return "./"+(uiFont.seen[f]??=asset(f,"woff2",uiFont(f)))}));
 const multi=tidy(withCards(n=>asset(n,"webp",card(n))).replace(`<style id="fontcss">/*@FONTS*/</style>`,()=>preload+`\n<link rel="preload" href="${aApp}" as="script">\n<style id="fontcss">${fontCss(f=>aFont[f])}</style>`).replace("<style>/*@CSS*/</style>",()=>`<link rel="stylesheet" href="${aCss}">`)
   .replace("/*@SOUND*/",audio).replace("/*@PCM*/","")
   .replace(VENDOR,()=>`<script type="text/plain" id="vendor3d" data-src="${aThree}"></script>`)
+  .replace("<!--@UI-->",()=>uiTags(n=>`<script type="text/plain" id="ui${n}" data-src="${aUi[n]}"></script>`))
   .replace(`<script type="application/json" id="i18nEn">/*@I18N*/</script>`,()=>`<script>if(document.documentElement.dataset.lang==="en")document.write('<script src="${aEn}"><\\/script>')</script>`)
   .replace("<script>/*@APP*/</script>",()=>`<script src="${aApp}"></script>`));
 if(multi.includes("/*@"))throw new Error("dist/index.html: quedó una marca sin sustituir");
 put("index.html",multi);
-const first=files.filter(f=>!f[0].endsWith(".webp")&&!f[0].includes("three.")&&!f[0].includes("cherry.")&&!f[0].includes("kana.")&&!f[0].includes("geist-mono")&&!f[0].includes("/en.")).reduce((a,f)=>a+f[2],0);
+const first=files.filter(f=>!f[0].endsWith(".webp")&&!f[0].includes("three.")&&!f[0].includes("cherry.")&&!f[0].includes("kana.")&&!f[0].includes("geist-mono")&&!/ui\d\.|b612|saira|archivo|dela|shippori|capas/.test(f[0])&&!f[0].includes("/en.")).reduce((a,f)=>a+f[2],0);
 console.log("dist/: "+files.map(([r,n,z])=>`${r} ${kb(n)} (${kb(z)} gzip)`).join(" · ")+` · editor sin asistente ni 3D ≈ ${kb(first)} gzip`);

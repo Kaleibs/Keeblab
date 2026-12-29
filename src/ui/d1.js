@@ -1,0 +1,1 @@
+UI.define(1,{css:CSS,fonts:FONTS,mount(app){app.append(KL.h("slot",{name:"stage"}))}})
