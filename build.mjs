@@ -30,9 +30,12 @@ const appSource=["i18n","optics","viewer","collection","shells","bases","studio"
 const UI_FONTS={1:[["Panel","b612-400",400],["Panel","b612-700",700]],2:[["Plato","saira","300 600","75% 125%"]],3:[["Sesion","archivo","400 700","75% 100%"]],
   4:[["Cartel","dela",400],["Papel","shippori",400]],5:[["Leyenda","capas",400]]};
 const uiFont=f=>readFileSync(new URL(`./vendor/fonts/ui/${f}.woff2`,import.meta.url));
+// Monitores grandes: la misma hoja con las medidas multiplicadas, en vez de zoom (que descolocaría las marcas sobre el 3D)
+const scaled=(css,k)=>css.replace(/(\d*\.?\d+)px/g,(m,n)=>+n<=1?m:Math.round(n*k*10)/10+"px");
+const uiSheet=raw=>{const [big,rest=""]=raw.split("/*@FIJO*/");return big+`@media (min-width:2200px) and (min-height:1100px){${scaled(big,1.32)}}@media (min-width:3400px) and (min-height:1700px){${scaled(big,2)}}`+rest};
 const uiSource={};
 for(const n of [1,2,3,4,5])if(existsSync(out(`./src/ui/d${n}.js`))){
-  const style=await min(rd(`./src/ui/d${n}.css`),"css");
+  const style=await min(uiSheet(rd(`./src/ui/d${n}.css`)),"css");
   uiSource[n]=url=>min(`(()=>{const CSS=${JSON.stringify(style)},FONTS=${JSON.stringify(UI_FONTS[n].map(([fam,f,w,wd])=>`@font-face{font-family:"${fam}";src:url(${url(f)}) format("woff2");font-weight:${w};${wd?`font-stretch:${wd};`:""}font-display:swap}`).join(""))};\n${rd(`./src/ui/d${n}.js`)}\n})();`,"js")
 }
 const uiTags=(f)=>Object.keys(uiSource).map(f).join("\n");

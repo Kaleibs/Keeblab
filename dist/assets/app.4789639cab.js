@@ -16169,9 +16169,9 @@ function planOf(s){return withSt(s,()=>{
   }
   return {W,H,d,theme:s.theme,color:s.caseColor}
 })}
-function planSVG(p,o={}){const m=o.pad??.35,th=p.theme;
+function planSVG(p,o={}){const m=o.pad??.35,th=p.theme,cs=o.case||p.color,edge=lum(cs)<.4?"#fff":"#000";
   return `<svg viewBox="${-m} ${-m} ${p.W+2*m} ${p.H+2*m}" aria-hidden="true"><rect x="${-m}" y="${-m}" width="${p.W+2*m}" height="${p.H+2*m}" rx="${o.r??.3}" fill="${o.case||p.color}"/>`+
-    ["alpha","mod","accent","dev"].map(k=>p.d[k]?`<path d="${p.d[k]}" fill="${k==="dev"?o.dev||"#8886":o[k]||th[k]}"/>`:"").join("")+"</svg>"}
+    ["alpha","mod","accent","dev"].map(k=>p.d[k]?`<path d="${p.d[k]}" fill="${k==="dev"?o.dev||"#8886":o[k]||th[k]}"${k!=="dev"&&contrast(cs,o[k]||th[k])<1.35?` stroke="${edge}" stroke-opacity=".3" stroke-width=".05"`:""}/>`:"").join("")+"</svg>"}
 
 const switches=()=>allSw().map((s,i)=>({...s,i,key:s.brand+" "+s.name}));
 const isType=(s,f)=>!f||f==="all"||(f==="S"?["SL","ST"].includes(s.type):f==="HE"?["HE","AO"].includes(s.type):s.type===f);
@@ -16331,6 +16331,20 @@ Object.assign(VIEWS,{tall:[1,.92,.0],macro:[-.3,.5,.62],lowfront:[-.22,.2,1],fla
 const cam=v=>{if(!K3.ok){cam.next=v;return}if(v==="port")inspectPort();else camTo(v)};
 /* Hueco útil del visor: el lienzo ocupa toda la pantalla y la imagen se centra en la zona libre de menús. */
 const pad={top:0,right:0,bottom:0,left:0,to:null,at:0};
+/* Encaje dentro de la zona libre (fitDist original supone el lienzo entero). */
+const S=()=>innerWidth>=3400&&innerHeight>=1700?2:innerWidth>=2200&&innerHeight>=1100?1.32:1;
+function fit(dir,t){
+  const w=K3.lw||1,hh=K3.lh||1,rw=Math.max(.12,(w-pad.left-pad.right)/w),rh=Math.max(.12,(hh-pad.top-pad.bottom)/hh);
+  const cx=(pad.left-pad.right)/w,cy=(pad.bottom-pad.top)/hh,c=K3.cam.clone(),b=K3.box,pts=[];
+  for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z])pts.push(new THREE.Vector3(x,y,z));
+  let d=b.getSize(new THREE.Vector3()).length()*1.2;
+  for(let i=0;i<14;i++){
+    c.position.copy(t).addScaledVector(dir,d);c.up.set(0,1,0);c.lookAt(t);c.updateMatrixWorld(true);
+    let mx=0;for(const q of pts){const v=q.clone().project(c);mx=Math.max(mx,Math.abs(v.x-cx)/rw,Math.abs(v.y-cy)/rh)}
+    const r=mx/(K3.cmp?.88:.95);if(Math.abs(r-1)<.004)break;d*=1+(r-1)*.85
+  }
+  return d
+}
 function applyInset(){
   if(!K3.ok||!K3.lw)return;const w=K3.lw,hh=K3.lh,c=K3.cam;
   const ox=(pad.right-pad.left)/2,oy=(pad.bottom-pad.top)/2;
@@ -16353,11 +16367,14 @@ function tween(){
 }
 function refit(){
   if(!K3.ok)return;applyInset();
-  if(K3.autoFrame&&K3.dims&&!K3.anim){K3.cam.position.copy(camPos(K3.view));K3.ctl.target.copy(camTarget());K3.ctl.update()}
+  if(K3.autoFrame&&K3.dims&&K3.anim){K3.anim.p1=camPos(K3.view);K3.anim.t1=camTarget()}
+  else if(K3.autoFrame&&K3.dims){K3.cam.position.copy(camPos(K3.view));K3.ctl.target.copy(camTarget());K3.ctl.update()}
   K3.dirty=true
 }
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function toScreen(p){const v=p.clone().project(K3.cam),r=K3.r.domElement.getBoundingClientRect();return {x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height,ok:v.z<1}}
+/* Sobre papel claro el suelo transparente del motor deja ver el grano de su mapa de sombras: basta con la sombra de contacto. */
+const ground=op=>{ground.op=op;if(K3.floor){K3.floor.material.opacity=op??.045;K3.floor.material.depthWrite=op!==0;K3.dirty=true}};
 /* Puntos del teclado a los que se enganchan las etiquetas. */
 function anchor(name){
   if(!K3.ok||!K3.group||!K3.box)return null;const b=K3.box,find=n=>K3.group.getObjectByName(n),at=o=>o&&o.getWorldPosition(new THREE.Vector3());
@@ -16414,7 +16431,7 @@ const sound={get on(){return keyAudio.on},set:setSound,toggle(){setSound(!keyAud
 
 return {en,t,T,on,emit,h,esc,clone,ctls,mirror,GROUPS,group,lightLooks,focusSpots,boards,boardState,currentBoard,applyBoard,boardInfo,plan,planOf,planSVG,switches,isType,isSw,setSwitch,source,packs,isPack,setPack,removePack,packFill,packSVG,PACK_GROUPS,
   caseFinishes,caseColors,artisans,removeArt,novelties,keys,sel,select,keysets:KEYSETS_SEL,keyName,paint,hist,track,jump,undo,redo,builds,spec,price,eur,count,extras,conflicts,contrastOf,caps,
-  switchSVG,switchTop,curve,feel,cam,inset,applyInset,pad,anchor,keyShape,toScreen,hit,cmp,sound}
+  switchSVG,switchTop,curve,feel,cam,inset,applyInset,pad,ground,fit,S,anchor,keyShape,toScreen,hit,cmp,sound}
 })();
 
 /* ============ UI: selector temporal de propuestas ============
@@ -16439,7 +16456,7 @@ function load(n){
 function unmount(){
   off.splice(0).forEach(f=>f());def?.unmount?.();def=null;
   if(K3.cmp)cmp3DExit();
-  KL.sel.clear();KL.tool="orbit";Object.assign(KL.pad,{top:0,right:0,bottom:0,left:0,to:null});KL.applyInset();
+  KL.sel.clear();KL.tool="orbit";KL.ground();Object.assign(KL.pad,{top:0,right:0,bottom:0,left:0,to:null});KL.applyInset();
   stage.removeAttribute("slot");home.parent.insertBefore(stage,home.next);
   host?.remove();host=null;$("#uiSkin")?.remove();delete root.dataset.ui
 }
@@ -16471,7 +16488,7 @@ async function show(n,push=true){
     off.push(KL.on("render",()=>def?.render?.()),KL.on("frame",()=>def?.frame?.()),KL.on("select",()=>def?.select?.()),KL.on("toast",m=>def?.toast?.(m)),
       KL.on("pick",x=>def?.pick?.(x)),KL.on("hover",x=>def?.hover?.(x)),KL.on("history",()=>def?.history?.()),KL.on("builds",()=>def?.builds?.()));
     def.mount(app,{shadow,on:f=>off.push(f),listen(target,type,f,o){target.addEventListener(type,f,o);off.push(()=>target.removeEventListener(type,f,o))}});
-    K3.autoFrame=true;render()
+    KL.ground(def.floor);K3.autoFrame=true;render()
   }else{Object.assign(CMP_COL,["#a27bff","#ff9f43"]);render()}
   if(K3.ok){K3.lw=0;resize3D();K3.autoFrame=true;KL.applyInset();if(K3.dims)camTo(K3.view)}
   sync()
@@ -16540,7 +16557,8 @@ window.addEventListener("touchstart",e=>{if(e.touches.length===3)bar(strip.hasAt
 KL.mirror();
 {const r=render;render=function(...a){r.apply(this,a);KL.track();KL.emit("render")}}
 // drawScene llega con three.js: se engancha al arrancar el visor
-{const i=init3D;init3D=function(){i();if(K3.ok&&!init3D.on){init3D.on=1;const d=drawScene;drawScene=function(){d();if(cur)KL.emit("frame")}}}}
+{const i=init3D;init3D=function(){i();if(K3.ok&&!init3D.on){init3D.on=1;KL.ground(KL.ground.op);const d=drawScene;drawScene=function(){d();if(cur)KL.emit("frame")}}}}
+{const f=fitDist;fitDist=function(dir,t){return cur&&K3.box?KL.fit(dir,t):f(dir,t)}}
 {const o=toast;toast=function(m){cur?KL.emit("toast",KL.T(m)):o(m)}}
 {const z=resize3D;resize3D=function(){const w=K3.lw,hh=K3.lh;z();if(cur&&(w!==K3.lw||hh!==K3.lh)){KL.applyInset();if(K3.autoFrame&&K3.dims){K3.cam.position.copy(camPos(K3.view));K3.ctl.target.copy(camTarget());K3.ctl.update()}}}}
 {const w=wzOpen;wzOpen=function(){if(show.boot){show.boot=0;return}w()}}

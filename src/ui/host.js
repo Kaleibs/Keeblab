@@ -20,7 +20,7 @@ function load(n){
 function unmount(){
   off.splice(0).forEach(f=>f());def?.unmount?.();def=null;
   if(K3.cmp)cmp3DExit();
-  KL.sel.clear();KL.tool="orbit";Object.assign(KL.pad,{top:0,right:0,bottom:0,left:0,to:null});KL.applyInset();
+  KL.sel.clear();KL.tool="orbit";KL.ground();Object.assign(KL.pad,{top:0,right:0,bottom:0,left:0,to:null});KL.applyInset();
   stage.removeAttribute("slot");home.parent.insertBefore(stage,home.next);
   host?.remove();host=null;$("#uiSkin")?.remove();delete root.dataset.ui
 }
@@ -52,7 +52,7 @@ async function show(n,push=true){
     off.push(KL.on("render",()=>def?.render?.()),KL.on("frame",()=>def?.frame?.()),KL.on("select",()=>def?.select?.()),KL.on("toast",m=>def?.toast?.(m)),
       KL.on("pick",x=>def?.pick?.(x)),KL.on("hover",x=>def?.hover?.(x)),KL.on("history",()=>def?.history?.()),KL.on("builds",()=>def?.builds?.()));
     def.mount(app,{shadow,on:f=>off.push(f),listen(target,type,f,o){target.addEventListener(type,f,o);off.push(()=>target.removeEventListener(type,f,o))}});
-    K3.autoFrame=true;render()
+    KL.ground(def.floor);K3.autoFrame=true;render()
   }else{Object.assign(CMP_COL,["#a27bff","#ff9f43"]);render()}
   if(K3.ok){K3.lw=0;resize3D();K3.autoFrame=true;KL.applyInset();if(K3.dims)camTo(K3.view)}
   sync()
@@ -121,7 +121,8 @@ window.addEventListener("touchstart",e=>{if(e.touches.length===3)bar(strip.hasAt
 KL.mirror();
 {const r=render;render=function(...a){r.apply(this,a);KL.track();KL.emit("render")}}
 // drawScene llega con three.js: se engancha al arrancar el visor
-{const i=init3D;init3D=function(){i();if(K3.ok&&!init3D.on){init3D.on=1;const d=drawScene;drawScene=function(){d();if(cur)KL.emit("frame")}}}}
+{const i=init3D;init3D=function(){i();if(K3.ok&&!init3D.on){init3D.on=1;KL.ground(KL.ground.op);const d=drawScene;drawScene=function(){d();if(cur)KL.emit("frame")}}}}
+{const f=fitDist;fitDist=function(dir,t){return cur&&K3.box?KL.fit(dir,t):f(dir,t)}}
 {const o=toast;toast=function(m){cur?KL.emit("toast",KL.T(m)):o(m)}}
 {const z=resize3D;resize3D=function(){const w=K3.lw,hh=K3.lh;z();if(cur&&(w!==K3.lw||hh!==K3.lh)){KL.applyInset();if(K3.autoFrame&&K3.dims){K3.cam.position.copy(camPos(K3.view));K3.ctl.target.copy(camTarget());K3.ctl.update()}}}}
 {const w=wzOpen;wzOpen=function(){if(show.boot){show.boot=0;return}w()}}
