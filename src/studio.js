@@ -101,32 +101,19 @@ function studioGrain(){
 
 // Coordenadas locales en unidades de tecla. El muestreo oblicuo evita costuras
 // en las paredes verticales y no altera los UV reservados a las leyendas.
-// Una pared casi vertical refleja las piezas de al lado, no la caja de luz del
-// estudio, y con luz rasante el grano del plástico se hace sombra a sí mismo.
-function wallReflection(shader,low,lift){
-  shader.fragmentShader=shader.fragmentShader.replace(
-    "vec3 totalSpecular = reflectedLight.directSpecular + reflectedLight.indirectSpecular;",`
-    vec3 bounceDir=inverseTransformDirection(reflect(-geometry.viewDir,geometry.normal),viewMatrix);
-    float openSky=mix(${low.toFixed(2)},1.,smoothstep(-.12,.42,bounceDir.y+${lift}));
-    float graze=mix(${low.toFixed(2)},1.,smoothstep(.02,.6,dot(geometry.normal,geometry.viewDir)));
-    graze=mix(graze,1.,smoothstep(.55,.9,inverseTransformDirection(geometry.normal,viewMatrix).y));
-    #ifdef USE_CLEARCOAT
-      clearcoatSpecular*=openSky*graze;
-    #endif
-    vec3 totalSpecular=reflectedLight.directSpecular*graze+reflectedLight.indirectSpecular*openSky;`)
-}
-function finishSurface(mat,amount,led=null,cap=false){
+function finishSurface(mat,amount,led=null){
   if(!studioDetail())return mat;
-  mat.customProgramCacheKey=()=>"keeblab-finish-v3"+(cap?"c":"");
+  mat.customProgramCacheKey=()=>"keeblab-finish-v4";
   mat.onBeforeCompile=shader=>{
-    shader.uniforms.uFinish={value:new THREE.Vector2(cap?1:0,mat.metalness>.55?1:0)};
+    shader.uniforms.uFinish={value:new THREE.Vector2(0,mat.metalness>.55?1:0)};
     shader.uniforms.uGrain={value:studioGrain()};
     shader.uniforms.uStrength={value:amount};
     shader.uniforms.uSpill={value:led||new THREE.Color(0)};
-    shader.vertexShader="varying vec3 vPiece;\n"+shader.vertexShader.replace(
-      "#include <begin_vertex>","#include <begin_vertex>\n vPiece=position;");
+    shader.vertexShader="varying vec3 vPiece;\nvarying vec3 vFacing;\n"+shader.vertexShader.replace(
+      "#include <begin_vertex>","#include <begin_vertex>\n vPiece=position;vFacing=normal;");
     shader.fragmentShader=`
       varying vec3 vPiece;
+      varying vec3 vFacing;
       uniform sampler2D uGrain;
       uniform float uStrength;
       uniform vec2 uFinish;
@@ -134,9 +121,11 @@ function finishSurface(mat,amount,led=null,cap=false){
     `+shader.fragmentShader
       .replace("#include <roughnessmap_fragment>",`
         #include <roughnessmap_fragment>
-        vec2 surfaceUV=vPiece.xz+vPiece.y*vec2(0.73,0.87);
-        vec3 grain=(texture2D(uGrain,surfaceUV*0.68).rgb+
-          texture2D(uGrain,vPiece.xy*0.73-vPiece.z*vec2(0.61,0.92)).gbr-1.)*0.6;
+        // Proyección por caras: el grano no se estira en las paredes.
+        vec3 face=pow(abs(normalize(vFacing)),vec3(5.));face/=face.x+face.y+face.z;
+        vec4 mould=texture2D(uGrain,vPiece.xz*.82)*face.y+texture2D(uGrain,vPiece.xy*.82)*face.z+texture2D(uGrain,vPiece.zy*.82)*face.x;
+        vec3 grain=mould.rgb-.5;
+        vec2 surfaceUV=vPiece.xz*face.y+vPiece.xy*face.z+vPiece.zy*face.x;
         float fleck=texture2D(uGrain,surfaceUV*0.19).a-0.5;
         roughnessFactor=clamp(roughnessFactor+(grain.b*0.18+fleck*0.038)*uStrength,0.055,1.);
         diffuseColor.rgb*=1.0+(grain.b*0.10+fleck*0.028)*uStrength;
@@ -154,7 +143,6 @@ function finishSurface(mat,amount,led=null,cap=false){
         #include <normal_fragment_maps>
         normal=normalize(normal+mat3(viewMatrix)*vec3(grain.r,grain.b,grain.g)*0.092*uStrength);
       `);
-    if(cap)wallReflection(shader,.12,"max(0.,vPiece.y-.12)*.55");
   };
   return mat;
 }

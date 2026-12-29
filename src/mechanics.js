@@ -1,10 +1,10 @@
-// Mejora los reflejos en los cantos del policarbonato sin un segundo pase de refracción.
+// Policarbonato transparente: se ve por sus cantos, por el reflejo del estudio y por la luz que lo atraviesa.
 function clearMould(shell){
-  shell.customProgramCacheKey=()=>"switch-fresnel-1";
+  shell.customProgramCacheKey=()=>"switch-clear-2";
   shell.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace("#include <output_fragment>",`
-      float edge = 1.0-abs(dot(normal,normalize(vViewPosition)));
-      diffuseColor.a = clamp(diffuseColor.a + 0.53*edge*edge + 0.085*length(outgoingLight),0.0,0.93);
+      float edge=1.-abs(dot(normal,normalize(vViewPosition)));
+      diffuseColor.a=clamp(diffuseColor.a+.55*edge*edge*edge+.8*max(0.,dot(outgoingLight,vec3(.33))-.12),0.,.95);
       #include <output_fragment>`)
   };
 }
@@ -42,18 +42,30 @@ function washMap(){
   const map=new THREE.CanvasTexture(canvas);map.encoding=THREE.sRGBEncoding;
   map.userData.keep=1;return K3.washMap=map
 }
-// Acabado del plástico inyectado: sombra en el fondo de las bolsas, luz que
-// atraviesa los plásticos lechosos y, en algunos modelos, purpurina.
-function mouldFinish(mat,{cavity=.7,soft=0,glitter=null}={}){
+// Acabado del plástico inyectado. El fondo de las bolsas ve menos cielo pero recibe rebotes de su propio
+// color, y el LED (bajo la ventana) ilumina de verdad las caras que lo miran.
+//  clear: la carcasa conduce la luz por dentro · soft: plástico lechoso que deja pasar parte
+function mouldFinish(mat,{cavity=.35,soft=0,glitter=null,clear=false}={}){
   const previous=mat.onBeforeCompile,cache=mat.customProgramCacheKey();
-  mat.customProgramCacheKey=()=>cache+"-mould-"+[cavity,soft,glitter].join();
+  mat.customProgramCacheKey=()=>cache+"-mould2-"+[cavity,soft,glitter,clear].join();
   mat.onBeforeCompile=(sh,r)=>{
     previous.call(mat,sh,r);
-    sh.vertexShader="varying vec3 partPos;\n"+sh.vertexShader.replace(
-      "#include <begin_vertex>","#include <begin_vertex>\n partPos=position;");
-    let code=`outgoingLight*=mix(${cavity.toFixed(2)},1.,smoothstep(.02,.15,partPos.y));\n`;
-    if(soft)code+=`outgoingLight+=diffuseColor.rgb*${soft.toFixed(3)}*(.35+.65*smoothstep(.0,.31,partPos.y));
-      outgoingLight=mix(outgoingLight,vec3(dot(outgoingLight,vec3(.3,.5,.2)))*1.12,${(soft*1.9).toFixed(3)});\n`;
+    sh.vertexShader="varying vec3 partPos;\nvarying vec3 partFace;\n"+sh.vertexShader.replace(
+      "#include <begin_vertex>","#include <begin_vertex>\n partPos=position;partFace=normal;");
+    let code=`
+      #ifdef USE_COLOR
+        // vColor es el color del LED de esta tecla, no un tinte del plástico.
+        vec3 toLed=vec3(0.,.07,-.25)-partPos;
+        float ledFar=dot(toLed,toLed),facing=dot(normalize(partFace),normalize(toLed));
+        float spot=1./(1.+ledFar*${clear?"105.":"95."});
+        ${clear?`float facet=.16+1.5*pow(abs(facing),4.)+.35*smoothstep(.5,1.,1.-abs(facing));
+        vec3 piped=vColor*spot*facet*3.6;
+        outgoingLight+=piped;diffuseColor.a=clamp(diffuseColor.a+dot(piped,vec3(.4)),0.,.96);`
+        :`outgoingLight+=vColor*diffuseColor.rgb*spot*(1.9*max(0.,facing)+${(soft*7).toFixed(2)});`}
+      #endif
+    `;
+    if(soft)code+=`outgoingLight+=diffuseColor.rgb*${(soft*.6).toFixed(3)}*(.35+.65*smoothstep(.0,.31,partPos.y));
+      outgoingLight=mix(outgoingLight,vec3(dot(outgoingLight,vec3(.3,.5,.2)))*1.12,${(soft*1.2).toFixed(3)});\n`;
     if(glitter)code+=`
       vec3 cell=partPos*52.,id=floor(cell);
       vec3 rnd=fract(sin(vec3(dot(id,vec3(127.1,311.7,74.7)),dot(id,vec3(269.5,183.3,246.1)),dot(id,vec3(113.5,271.9,124.6))))*43758.5453);
@@ -61,9 +73,21 @@ function mouldFinish(mat,{cavity=.7,soft=0,glitter=null}={}){
         vec3 fleck=${glitter[1]?"rnd.y<.3?vec3(.5,.06,.05):rnd.y<.6?vec3(.05,.32,.12):vec3(.75,.55,.2)":"vec3(.92,.9,.95)"};
         outgoingLight=mix(outgoingLight,fleck*(.45+.6*rnd.z),.7);diffuseColor.a=max(diffuseColor.a,.8);
       }\n`;
-    sh.fragmentShader="varying vec3 partPos;\n"+sh.fragmentShader.replace(
-      "#include <output_fragment>",code+"#include <output_fragment>");
-    wallReflection(sh,mat.transparent?.45:.08,"partPos.y*.5")
+    sh.fragmentShader="varying vec3 partPos;\nvarying vec3 partFace;\n"+sh.fragmentShader
+      .replace("#include <color_fragment>","")
+      .replace("vec3 totalDiffuse = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;",`
+        float moSky=mix(${cavity.toFixed(2)},1.,smoothstep(.01,.24,partPos.y));
+        vec3 moBounce=1./(1.-min(diffuseColor.rgb*.9,vec3(.88))*(1.-moSky));
+        if(klPass.x<.5)moBounce*=moSky;
+        vec3 totalDiffuse=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*moBounce${clear?"*.2":""};`)
+      .replace("vec3 totalSpecular = reflectedLight.directSpecular + reflectedLight.indirectSpecular;",`
+        vec3 moMirror=inverseTransformDirection(reflect(-geometry.viewDir,geometry.normal),viewMatrix);
+        float moOpen=mix(.42,1.,moSky)*mix(${clear?".7":".42"},1.,smoothstep(-.3,.4,moMirror.y+partPos.y*.5));
+        #ifdef USE_CLEARCOAT
+          clearcoatSpecular*=moOpen;
+        #endif
+        vec3 totalSpecular=(reflectedLight.directSpecular+reflectedLight.indirectSpecular)*moOpen;`)
+      .replace("#include <output_fragment>",code+"#include <output_fragment>")
   };
   return mat
 }
@@ -109,15 +133,15 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
       new THREE.MeshPhysicalMaterial({color:tint||0xd6dcdb,clearcoat:.9,clearcoatRoughness:.09,roughness:.145}):
       plastic(clear?tint||0xdbe0df:hc,.30);
     // Un plástico teñido absorbe más luz que el transparente limpio.
-    if(clear)Object.assign(shell,{transparent:true,opacity:tint?.46:.17,depthWrite:false,envMapIntensity:.97});
+    if(clear)Object.assign(shell,{transparent:true,opacity:tint?.5:.1,depthWrite:false,envMapIntensity:1.15});
     if(clear&&studio&&detailed)clearMould(shell);
     if(studio&&detailed){
       finishSurface(stem,.17);
       if(!clear)finishSurface(shell,.37);
       const mats=st.sw.mats||SW_MAT.get(brand+" "+st.sw.name)||[];
       const soft={pa12:.085,pc:.07,pe:.06,abs:.05,blend:.04}[mats[0]]||0;
-      mouldFinish(stem,{cavity:.62,soft:.03});
-      mouldFinish(shell,{cavity:clear?1:.66,soft:clear?0:soft,glitter:GLITTER_SW.get(brand+" "+st.sw.name)});
+      mouldFinish(stem,{cavity:.4,soft:.03});
+      mouldFinish(shell,{cavity:clear?.8:.34,clear,soft:clear?0:soft,glitter:GLITTER_SW.get(brand+" "+st.sw.name)});
     }
     if(!detailed){shell.color.multiplyScalar(.14);shell.envMapIntensity=.1}
     const part=(name,w,d,h,b=.006)=>KG(name,()=>ext(rrShape(w,d,Math.min(w,d)*.13),h,b));
@@ -134,7 +158,7 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
     if(finish.alpha<1&&detailed)Object.assign(housing,{transparent:true,opacity:finish.alpha,depthWrite:false});
     if(studio&&detailed)finishSurface(housing,.29);
     const slide=plastic(finish.slider,.29);
-    if(studio&&detailed){mouldFinish(housing,{cavity:.72});mouldFinish(slide,{cavity:.7,soft:.03})}
+    if(studio&&detailed){mouldFinish(housing,{cavity:.4});mouldFinish(slide,{cavity:.45,soft:.03})}
     const brass=new THREE.MeshStandardMaterial({color:0xd9a94e,metalness:.92,roughness:.27,envMapIntensity:1.4});
     const wedge=top?plastic(0xe0b24a,.36):null;
     const hole=KG("hole",()=>new THREE.PlaneGeometry(.76,.76).rotateX(-Math.PI/2));
@@ -231,12 +255,21 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
       return
     }
     const base=plastic(baseCol||(box?0xe8e5de:clear?tint?shade(tint,-.25):mag?0xb9c2c4:0x6b7072:shade(hc,-.28)),.38);
-    if(studio){finishSurface(base,.29);if(detailed)mouldFinish(base,{cavity:.6})}
+    if(studio){finishSurface(base,.29);if(detailed)mouldFinish(base,{cavity:.4})}
     const floor=plastic(shade(baseCol||(clear?"#5b6770":hc),-.45),.6);
     add(part("foot",.7,.7,.012),floor,.003);
     add(KG("flange",mouldFlange),clear&&!baseCol&&!mag&&!box?shell:base,0);
     // Tapa moldeada: marco, cuerpo, paneles laterales y ventana del LED.
-    add(KG(box?"boxCover":"roof",()=>mouldTop(box)),shell,0);
+    const roof=KG(box?"boxCover":"roof",()=>mouldTop(box));
+    if(clear&&studio){
+      // Una pieza transparente es un solo cuerpo: primero su cara interior y luego solo la superficie más cercana.
+      const inside=shell.clone();
+      Object.assign(inside,{side:THREE.BackSide,opacity:shell.opacity*.6,envMapIntensity:.5,customProgramCacheKey:shell.customProgramCacheKey,onBeforeCompile:shell.onBeforeCompile});
+      add(roof,inside,0).renderOrder=0;
+      const depth=add(roof,new THREE.MeshBasicMaterial({colorWrite:false,transparent:true}),0);
+      depth.renderOrder=1;depth.castShadow=false;
+    }
+    add(roof,shell,0).renderOrder=2;
     const name=brand+" "+st.sw.name,diffused=DIFFUSER_SW.has(name),glow=st.rgb;
     const stamp=KG("stamp",()=>new THREE.PlaneGeometry(.29,.0725).rotateX(-Math.PI/2));
     add(stamp,mouldStamp(brand,clear,hc),.3128,.243).renderOrder=3;
@@ -296,6 +329,12 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
     add(crossG,stem,0,0,1);
     const guard=raw?"raw":box?"box":/Pumpkin/.test(name)?"hp":"";
     if(guard)add(KG("guard"+guard,()=>mouldGuard(guard)),stem,0,0,1);
+    if(glow&&studio)for(const m of K3.swInst)if(/-mould2-/.test(m.material.customProgramCacheKey?.()||"")){
+      // Cada pieza conoce el color de su LED.
+      const n=m.userData.np;
+      if(m.count===LEDs.count)m.instanceColor=LEDs.instanceColor;
+      else for(let i=0,c=new THREE.Color();i<LEDs.count;i++){LEDs.getColorAt(i,c);for(let q=0;q<n;q++)m.setColorAt(i*n+q,c)}
+    }
     if(clear&&studio)inst(part("sliderLeg",.042,.033,.11,.004),stem,[[-.06,.1,.126],[.06,.1,.126]],false,1)
 }
 

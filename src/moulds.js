@@ -32,7 +32,7 @@ function mouldMesh(){
       if(area<0)R.reverse();
       return m.loft(R,{top:true,bottom:true})
     },
-    geo(crease=.62){return creased(pos.map(v=>v*MM),crease)}
+    geo(crease=.87){return creased(pos.map(v=>v*MM),crease)}
   };
   return m
 }
