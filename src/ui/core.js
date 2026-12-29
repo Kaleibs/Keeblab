@@ -176,8 +176,8 @@ const setPack=p=>applyPack(packList(p.g)[p.i]);
 function removePack(p){if(p.g!=="m"||!confirm(I18N.T(`¿Borrar el pack "${p.id}"?`)))return;myPacks.splice(p.i,1);store.set("keeblab-packs",myPacks);renderThemes();render()}
 const packFill=p=>p.grad?`linear-gradient(90deg,${p.grad.c1},${p.grad.c3?p.grad.c2+","+p.grad.c3:p.grad.c2})`:"";
 /* Relieve de un juego de teclas: tres teclas con su leyenda. */
-function packSVG(th,o={}){const c=k=>"#"+hex6(th[k]),key=(x,w,k,s,g)=>`<g transform="translate(${x} 0)"><rect width="${w}" height="20" rx="2.6" fill="${g||shade(c(k),-.2)}"/><rect x="2.2" y="1.2" width="${w-4.4}" height="14.6" rx="2.2" fill="${g||c(k)}"/><text x="4.2" y="8.8" font-size="6.4" font-weight="600" fill="${c(k+"Leg")}" font-family="${o.font||"inherit"}">${s}</text></g>`;
-  const G=o.grad,id="g"+(packSVG.n=(packSVG.n||0)+1),f=G?`url(#${id})`:"";
+function packSVG(th,o={}){const c=k=>"#"+hex6(th[k]);const key=(x,w,k,s,g)=>`<g transform="translate(${x} 0)"><rect width="${w}" height="20" rx="2.6" fill="${g||shade(c(k),-.2)}"/><rect x="2.2" y="1.2" width="${w-4.4}" height="14.6" rx="2.2" fill="${g||c(k)}"/><text x="4.2" y="8.8" font-size="6.4" font-weight="600" fill="${g?legOn(x):c(k+"Leg")}" font-family="${o.font||"inherit"}">${s}</text></g>`;
+  const G=o.grad,legOn=x=>{const b=x<30?G.c1:x<60?(G.c3?G.c2:mixHex(G.c1,G.c2,.5)):G.c3||G.c2;return contrast(b,"#ffffff")>3?"#fff":"#26262a"},id="g"+(packSVG.n=(packSVG.n||0)+1),f=G?`url(#${id})`:"";
   const two=o.rows===2,r2=two?`<g transform="translate(0 21)">${key(0,28,"mod","Shift",f)}${key(29,20,"alpha","A",f)}${key(50,36,"accent",KL.t("Intro","Enter"),f)}</g>`:"";
   return `<svg viewBox="0 0 86 ${two?41:20}" aria-hidden="true">${G?`<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="86"><stop stop-color="${G.c1}"/><stop offset=".5" stop-color="${G.c3?G.c2:mixHex(G.c1,G.c2,.5)}"/><stop offset="1" stop-color="${G.c3||G.c2}"/></linearGradient></defs>`:""}${key(0,20,"accent","Esc",f)}${key(21,20,"alpha","Q",f)}${key(42,20,"alpha","W",f)}${key(63,23,"mod","Tab",f)}${r2}</svg>`}
 
