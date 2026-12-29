@@ -163,7 +163,13 @@ function caption(){
 function title(){
   const s=ch==="cover"?st.name:t(...CH[ch].n),b=els.back;b.textContent="";
   const W=ch==="cover"?s.split(" "):[s];
-  if(ch==="cover"){const L=[];let l="";for(const w of W){if((l+" "+w).trim().length>Math.max(9,...W.map(x=>x.length))){L.push(l);l=w}else l=(l+" "+w).trim()}L.push(l);b.append(...L.slice(0,3).map(x=>h("span",{},x)));const n=Math.max(...L.map(x=>x.length)),w=app.clientWidth-(mob()?56:150),f=Math.min(w/n/.66,app.clientHeight*(mob()?.13/Math.min(L.length,3):.27/Math.min(L.length,2)),mob()?64:300);b.style.fontSize=Math.round(f)+"px"}
+  if(ch==="cover"){
+    const m=mob(),L=[];let l="";for(const w of W){if((l+" "+w).trim().length>Math.max(m?13:9,...W.map(x=>x.length))){L.push(l);l=w}else l=(l+" "+w).trim()}L.push(l);
+    const R=L.filter(Boolean).slice(0,3);b.append(...R.map(x=>h("span",{},x)));
+    // El nombre ocupa lo que deja libre el índice; en móvil, la figura empieza donde acaba el nombre
+    const n=Math.max(...R.map(x=>x.length)),H=app.clientHeight,free=m?H*.13:H-els.text.offsetHeight-132*KL.S(),f=Math.round(Math.max(30,Math.min((m?app.clientWidth-70:app.clientWidth*.49)/n/.66,free/(R.length*.95+(m?0:.3)),m?60:H*.2)));
+    b.style.fontSize=f+"px";app.style.setProperty("--tt",Math.max(44,R.length*f*.95+4)+"px")
+  }
   else{b.append(s);b.style.fontSize=""}
 }
 function go(id,first){
@@ -178,7 +184,8 @@ function go(id,first){
   if(first||RM.matches)done();else{const a=s.animate([{clipPath:back?"inset(0 100% 0 0)":"inset(0 0 0 100%)"},{clipPath:"inset(0)"}],{duration:460,easing:"cubic-bezier(.65,0,.2,1)"});a.onfinish=done;els.page.animate([{opacity:0,transform:`translateX(${back?-28:28}px)`},{opacity:1,transform:"none"}],{duration:380,delay:120,fill:"backwards",easing:"cubic-bezier(.2,.7,.2,1)"});els.back.animate([{opacity:0},{opacity:1}],{duration:300,delay:220,fill:"backwards"})}
   if(id==="cmp"){KL.cmp.rival();KL.cmp.start(CMP.a,CMP.b)}
   els.tabs.forEach(b=>b.setAttribute("aria-current",b.dataset.ch===id?"page":"false"));
-  title();text();["cmp","spec","cover","sound","light"].includes(id)?extra():cat();caption();layout();els.body.scrollTop=0;
+  if(id==="keys"&&!artSheet.img)KL.artReady(()=>{if(app.isConnected&&ch==="keys")cat()}); // la hoja de artisans solo se baja al entrar aquí
+  text();title();["cmp","spec","cover","sound","light"].includes(id)?extra():cat();caption();layout();els.body.scrollTop=0;
   if(!first||id!=="cover")!K3.cmp&&KL.cam(c.cam);
   if(!first)els.tabs.find(b=>b.dataset.ch===id).scrollIntoView({block:"nearest"})
 }
@@ -223,10 +230,9 @@ mount(a,x){
   let tx=null;io.listen(els.body,"touchstart",e=>{tx=e.touches.length===1&&!e.target.closest(".strips,input,.cmpv,.anch")?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
   io.listen(els.body,"touchend",e=>{if(!tx)return;const p=e.changedTouches[0],dx=p.clientX-tx[0],dy=p.clientY-tx[1];tx=null;if(Math.abs(dx)>70&&Math.abs(dy)<40){const n=ORDER[ORDER.indexOf(ch)+(dx<0?1:-1)];if(n)go(n)}},{passive:true});
   const ro=new ResizeObserver(()=>{app.dataset.mob=mob();title();layout()});ro.observe(app);ro.observe(els.fig);io.on(()=>{ro.disconnect();pics?.disconnect();clearTimeout(sayT)});
-  app.dataset.mob=mob();foot();go(ch,1);KL.cam(CH[ch].cam||"iso");
-  KL.artReady(()=>{if(app.isConnected&&ch==="keys")cat()})
+  app.dataset.mob=mob();foot();go(ch,1);document.fonts?.ready.then(()=>{if(app.isConnected&&ch==="cover"){title();layout()}});KL.cam(CH[ch].cam||"iso");
 },
-render(){foot();if(ch==="cover")title();if(text.key!==stamp())text();else sync();if(ch==="spec")extra();else if(els.anch.childElementCount||ch==="shell")cat();caption()},
+render(){foot();if(text.key!==stamp())text();else sync();if(ch==="cover"){title();layout()}if(ch==="spec")extra();else if(els.anch.childElementCount||ch==="shell")cat();caption()},
 frame(){outline();if(K3.view!==caption.v){caption.v=K3.view;caption()}},select(){if(ch==="keys")text(),mark();outline()},area(r){mq=r;if(r&&ch!=="keys"&&!K3.cmp){const s=r;go("keys");mq=s}outline()},
 pick({hit,add}){if(K3.cmp){if(hit?.side!=null)KL.cmp.side(hit.side);return}if(!hit){if(KL.sel.size)KL.select([]);return}
   if(hit.part==="switch"){KL.sound.hear();return}

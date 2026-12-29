@@ -166,6 +166,7 @@ function go(id){
   if(L.view&&st.view!==L.view){st.view=L.view;if(L.view==="caps")capsAnim();render()}
   if(id==="cmp"){CMP.a="cur";KL.cmp.rival();KL.cmp.start("cur",CMP.b)}
   else if(L.cam)KL.cam(L.cam);
+  if(id==="keys"&&!artSheet.img)KL.artReady(()=>{if(app.isConnected&&layer==="keys")deck()});
   app.dataset.layer=id;deck();
   if(was!==id&&!RM.matches)els.deck.querySelectorAll(".k:not(.mod):not(.num)").forEach((e,i)=>e.animate([{transform:"translateY(5px)"},{transform:"none"}],{duration:170,delay:(i%13)*9,easing:"cubic-bezier(.2,1.6,.4,1)",fill:"backwards"}))
 }
@@ -213,7 +214,7 @@ mount(a,x){
   io.listen(els.deck,"wheel",e=>{if(mob()||!cur||Math.abs(e.deltaY)<8)return;e.preventDefault();const n=performance.now();if(n-(deck.w||0)<160)return;deck.w=n;slots.get(e.deltaY>0?"ArrowRight":"ArrowLeft")?.o.run?.()},{passive:false});
   let tx=null;io.listen(els.deck,"touchstart",e=>{tx=e.target.closest(".items")?e.touches[0].clientX:null},{passive:true});io.listen(els.deck,"touchend",e=>{if(tx==null||!cur)return;const d=e.changedTouches[0].clientX-tx,n=Math.ceil(cur.items.length/(innerHeight<500?8:12));tx=null;if(Math.abs(d)>50&&n>1){page=(page+(d<0?1:-1)+n)%n;deck()}},{passive:true});
   const ro=new ResizeObserver(()=>{const m=String(mob());if(app.dataset.mob!==m){app.dataset.mob=m;deck()}size()});ro.observe(app);ro.observe(els.wrap);io.on(()=>{ro.disconnect();clearTimeout(sayT);stopListening()});
-  app.dataset.mob=mob();wear();go("base");KL.artReady(()=>{if(app.isConnected&&layer==="keys")deck()})
+  app.dataset.mob=mob();wear();go("base");
 },
 render(){wear();deck();if(panel==="spec")show("spec")},frame(){outline();if(K3.view!==deck.v){deck.v=K3.view;if(layer==="view"||layer==="base")deck()}
   if(layer==="base"&&!deck.typed&&K3.keyMap?.size&&!mob()){deck.typed=1;deck()}},
