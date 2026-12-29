@@ -20,7 +20,9 @@
     check(!info.keys||keys.length===info.keys,"keys "+name);
     check(SPECS[name].src.length&&(i>=0?BOARD_BUILD.has(name):buildOf(s).source==="kit")&&modelBase(s).approx,"sources "+name);
     check(new Set(keys.map(k=>k.id)).size===keys.length,"duplicate "+name);
-    const flat=g.keys.filter(k=>!k.on); // las piezas montadas sobre otra comparten sitio
+    // The ISO return occupies 1.5u on the upper row and 1.25u below it.
+    const flat=g.keys.filter(k=>!k.on).flatMap(k=>k.iso&&k.id==="enter"?
+      [{...k,h:1},{...k,x:k.x+.25,y:k.y+1,w:k.w-.25,h:1}]:[k]); // las piezas montadas sobre otra comparten sitio
     for(const a of flat)for(const b of flat)if(a!==b)
       check(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,"overlap "+name+" "+a.id+"/"+b.id);
   }

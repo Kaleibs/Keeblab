@@ -81,6 +81,12 @@ const ARTISANS=[
 ];
 const PK="#e9a3b2";
 const PRINT_ARTS=[
+  {id:"p_boba",n:"Vaso de boba (impreso)",base:"#61c6d2",k:"flat",print:1,L:[
+    ["M25 29H75L68 83H32L25 29M22 30H78M31 46H70M48 62L59 13","#21364c"],
+    [[[43,73,3],[53,67,3],[61,75,3],[49,79,2.5]].map(([x,y,r])=>AP.c(x,y,r)).join(""),"#21364c"]]},
+  {id:"p_tako",n:"Tentáculo (impreso)",base:"#e9aa4a",k:"flat",print:1,wide:1,vb:[200,100],L:[
+    ["M10 61C34 87 61 48 94 48C124 48 149 76 189 38C173 77 143 84 108 68C66 49 30 88 10 61Z","#31263d"],
+    [[[55,64,3],[69,58,4],[84,55,4],[101,57,4],[118,64,4],[134,69,4],[150,67,3],[165,60,3]].map(([x,y,r])=>AP.c(x,y,r)).join(""),"#e9aa4a"]]},
   {id:"p_fuji",n:"Monte Fuji (impreso)",base:"#3a3b41",k:"flat",print:1,wide:1,vb:[200,100],L:[
     ["M14 80L74 30Q100 14 126 30L186 80",PK],
     ["M64 39L76 47L86 39L94 48L104 39L114 48L124 39L136 47",PK],
@@ -93,8 +99,19 @@ const PRINT_ARTS=[
   {id:"p_torii",n:"Torii (impreso)",base:"#3a3b41",k:"flat",print:1,L:[["M14 26Q50 18 86 26L84 34Q50 27 16 34Z",PK],["M22 40H78V46H22Z",PK],["M30 30H38V84H30ZM62 30H70V84H62Z",PK]]}
 ];
 const ART_SHOTS=ARTISANS.slice();
-ARTISANS.push(...PRINT_ARTS);
-const ART_IDS=new Set(ARTISANS.map(a=>a.id));
+const loveStoryPrints=(name,artwork)=>Object.entries(artwork).map(([id,[base,vb,L]])=>
+  ({id:name+id,n:"Love Story · "+id,base,k:"pack",print:1,portrait:id==="isoenter"||id==="kpenter",vb,L}));
+// Retained IDs keep saved builds compatible; use sourced paths for these motifs.
+for(const a of PRINT_ARTS){
+  const traced=NOVELTY_ART[a.id];
+  if(traced){a.vb=traced[1];a.L=traced[2];}
+}
+const PRINT_IDS=new Set(PRINT_ARTS.map(a=>a.id));
+ARTISANS.push(...PRINT_ARTS,...loveStoryPrints("love_",LOVE_STORY_LEGENDS),
+  ...loveStoryPrints("love_r1_",LOVE_STORY_R1_LEGENDS),
+  ...Object.entries(NOVELTY_ART).filter(([id])=>!PRINT_IDS.has(id)).map(([id,[base,vb,L,portrait]])=>({id,n:id,base,k:"pack",print:1,vb,L,portrait})));
+for(const a of ARTISANS)if(/^(nv_)?love_/.test(a.id))reinkLove(a);
+const ART_BY_ID=new Map(ARTISANS.map(a=>[a.id,a]));
 
 // Hoja de fotos: casillas de 160 px de ocho en ocho; las largas llevan dos fotos (barra y tecla de 2,25u).
 const ART_SHEET=(()=>{
@@ -146,3 +163,21 @@ function drawSculpt2D(p,a,k,x,y,U){
   if(tall)im.setAttribute("transform",`rotate(-90 ${cx} ${cy})`);
   im.setAttribute("href",cut.url)
 }
+
+// Factory prints use the same path renderer as the packs, but do not appear
+// as loose artisan options. The spacebar's offset is part of the design.
+function maggerGraphic(id,base,width,L){
+  ART_BY_ID.set(id,{id,n:"Magger60 HE",k:"pack",print:1,base,vb:[width,100],L})
+}
+maggerGraphic("mag_escape","#1d1c1e",100,[
+  ["M15 12H85V88H15ZM25 26L50 49L75 26V43L50 67L25 43ZM25 53L40 68L25 78ZM75 53L60 68L75 78Z","#fcfbf7"]
+]);
+maggerGraphic("mag_bar","#1e1d20",830,Array.from({length:7},(_,i)=>
+  ["M"+(625+25*i)+" 68l24 -40h15l-24 40Z","#fafaf8"]));
+maggerGraphic("mag_enter","#211f22",280,[
+  ["M1 1H279V99H1ZM6 7H273V93H6Z","#b6422c"],
+  ["M24 72L41 27H55L61 49L82 27H94L77 72H62L73 46L55 65L49 46L38 72ZM90 72L108 27H121L103 72Z","#fffaf8"],
+  ["M138 36V55M150 36V55M138 45H150M171 36H159V55H171M159 45H168M181 36V55H191M201 36V55H211M140 66H246","#fafaf8"]
+]);
+maggerGraphic("mag_enter_amber","#211f22",280,ART_BY_ID.get("mag_enter").L.map(([d,c])=>[d,c==="#b6422c"?"#cf7829":c]));
+maggerGraphic("mag_enter_black","#211f22",280,ART_BY_ID.get("mag_enter").L.slice(1));

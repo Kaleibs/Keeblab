@@ -2,9 +2,15 @@
 
 [Español](README.es.md) · **English** · [Download the offline app](https://github.com/Kaleibs/Keeblab/raw/refs/heads/main/index.html) · [Watch the sound demo](docs/media/keeblab-switches.mp4)
 
+See the [novelty keycap audit](docs/novelties.md) for source kits, editions, and original vs. reproduction differences.
+
 Design a mechanical keyboard in 2D, inspect it in 3D and compare two builds before buying parts. Start with a budget, pick a prebuilt keyboard or put together a custom build.
 
-**156 prebuilt keyboards · 443 configurations · 70 kits · 229 switches · 74 artisan designs**
+**162 prebuilt keyboards · 489 factory configurations · 75 kits and cases · 234 switches**
+
+## Compact Hall effect keyboards
+
+Search **Build** for QK60 HE, BH65, Kafka HE or Hummingbird68. Choose a factory configuration, then open **3D → Switches → Detail**. The [case inventory](docs/catalogo-carcasas.md) links to the references for each board.
 
 ## What changed on 21 December 2026
 

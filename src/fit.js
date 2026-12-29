@@ -22,7 +22,10 @@ function physicalFit(s,available={}){
     if(s.profile!=="low")add("warn","low",t("Verifica altura, recorrido y vástago antes de usar teclas de perfil normal.","Check clearance, travel and stem before fitting full-height keycaps."));
     if(s.sw.name!==preset.sw.name)add("warn","low-switch",t("Comprueba la altura del switch y el zócalo de perfil bajo.","Check switch height and the low-profile socket."))
   }
-  if(platform==="he")add("warn","polarity",t("Comprueba polaridad, recorrido y soporte del firmware HE.","Check polarity, travel and HE firmware support."));
+  if(s.caseModel==="Click Clack × Kochi Hummingbird68")
+    add("warn","calibration",t("Simulación visual. Click Clack desaconseja extraer los Elven Blink calibrados de fábrica.",
+      "Visual simulation. Click Clack advises against removing the factory-calibrated Elven Blink switches."));
+  else if(platform==="he")add("warn","polarity",t("Comprueba polaridad, recorrido y soporte del firmware HE.","Check polarity, travel and HE firmware support."));
   if(platform==="optical"||platform==="ec")add("warn","sensor",t("Verifica el sensor y el vástago específicos de esta serie.","Check the sensor and stem for this series."));
   if(hs==="no")add("warn","solder",t("Sin hot-swap. Comprueba el montaje antes de cambiar switches.","No hot-swap. Check the mounting method before replacing switches."));
   else if(platform==="mx"&&family==="mx"){

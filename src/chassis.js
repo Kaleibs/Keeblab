@@ -1,7 +1,7 @@
 // Coordenadas del frontal de cada pieza: +Z apunta al observador.
 // El puerto usa la misma unidad de 19,05 mm que los interruptores.
 function buildRear(G,{cw,cd,pad,hF,backH,bvs,cmat,fmats}){
-  const L=st.look,high=studioDetail();
+  const L=st.look,high=studioDetail(),mag=maggerCase(st),section=shellSpec(st);
   const metal=(color,roughness=.24,metalness=.88)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
   const rubber=metal(0x28282d,.83,0),black=metal(0x0b0b10,.64,0);
   const nickel=metal(0xcfd2da),steel=metal(0x797e89,.32),resin=metal(0x32353e,.32,.05);
@@ -31,7 +31,8 @@ function buildRear(G,{cw,cd,pad,hF,backH,bvs,cmat,fmats}){
   }
   else{
     usb.rotation.y=Math.PI;
-    usb.position.set(L.u==="center"?0:(L.u==="right"?1:-1)*(cw/2-pad-1.4),backH*(bodyOf().fx?.includes("backpiece")?.74:.55),-cd/2-bvs)
+    const inset=mag?MAGGER.usbX/19.05-bvs:section?.usb?section.usb-bvs:pad+1.4;
+    usb.position.set(L.u==="center"?0:(L.u==="right"?1:-1)*(cw/2-inset),mag?backH-.43:backH*(bodyOf().fx?.includes("backpiece")?.74:.55),-cd/2-bvs)
   }
   // Cerco fresado, blindaje hueco y lengüeta de doble cara.
   // Recorte local en la pared. No afecta al material compartido de la placa.
@@ -71,13 +72,90 @@ function buildRear(G,{cw,cd,pad,hF,backH,bvs,cmat,fmats}){
     if(high)for(let k=-2;k<=2;k++)slab(usb,steel,x+s*.087+k*.03,0,.08,.008,.085,.003,.009,.002)
   }
 
+  if(st.caseModel==="Weikav Nut65"&&section){
+    const lens=new THREE.Group();lens.name="nut65-front";G.add(lens);
+    lens.position.set(0,hF*.26,cd/2+bvs);
+    const span=cw*.93;
+    slab(lens,black,0,0,-.006,span+.18,.193,.054,.014,.003);
+    for(let i=0;i<4;i++){
+      const glow=st.rgb?new THREE.MeshBasicMaterial({map:rgbTexture(),toneMapped:false}):resin;
+      if(st.rgb){glow.map.repeat.x=.25;glow.map.offset.x=i*.25;glow.userData.led=1.6}
+      add(lens,new THREE.BoxGeometry(span/4-.08,.078,.012),glow,(i-1.5)*span/4,0,.012)
+    }
+    const bridge=new THREE.Mesh(new THREE.BoxGeometry(.49,.36,1.08),cmat);
+    bridge.name="nut65-blocker";
+    bridge.position.set(-cw/2+pad+12.75,hF-.16,2);
+    bridge.rotation.x=Math.atan((backH-hF)/cd);bridge.position.y+=(cd/2-bridge.position.z)*Math.tan(bridge.rotation.x);
+    G.add(bridge)
+  }
+  if(section){
+    // Local XY is the sloped top deck. +Y points to the USB edge.
+    const slope=(backH-hF)/cd,top=new THREE.Group();
+    top.rotation.x=-Math.PI/2+Math.atan(slope);
+    top.position.y=(backH+hF)/2+section.b;
+    top.name="trim-"+section.line;
+    const trim=(mat,x,y,w,h,r=.025,z=.004,depth=.009)=>slab(top,mat,x,y,z,w,h,r,depth,.002);
+    const print=(text,x,y,w,h,color)=>{
+      const cv=document.createElement("canvas");cv.width=512;cv.height=Math.round(512*h/w);
+      const c=cv.getContext("2d");c.fillStyle=color;c.textAlign="center";c.textBaseline="middle";
+      c.font="italic 900 "+Math.round(cv.height*.86)+"px sans-serif";c.fillText(text,256,cv.height/2,504);
+      const map=new THREE.CanvasTexture(cv);map.encoding=THREE.sRGBEncoding;map.anisotropy=4;
+      add(top,new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map,transparent:true,depthWrite:false}),x,y,.039)
+    };
+    if(section.line==="kafka"){
+      // A concave lower edge, with the same grain across the top and front.
+      const fc=st.look.fc||"#79533d",map=woodTexture();
+      const oak=new THREE.MeshStandardMaterial({color:fc,map,roughness:.55});
+      const w=cw/2,y=-cd/2+.166;
+      trim(oak,0,y,cw,.344,.024,.002,.019);
+      const outline=new THREE.Shape();
+      outline.moveTo(-w,hF+section.b+.02);outline.lineTo(-w,.026);
+      outline.quadraticCurveTo(0,hF*.65,w,.026);outline.lineTo(w,hF+section.b+.02);outline.closePath();
+      add(G,new THREE.ExtrudeGeometry(outline,{depth:.052,curveSegments:36,bevelEnabled:false}),
+        oak,0,0,cd/2+bvs-.047).name="kafka-wood";
+      print("kafka",0,cd/2-.155,.72,.127,"#83817b")
+    }
+    if(section.line==="bh"){
+      const glow=st.rgb&&st.sideLight?new THREE.MeshBasicMaterial({map:rgbTexture(),toneMapped:false}):resin;
+      if(st.rgb&&st.sideLight)glow.userData.led=1.6;
+      for(const q of [-1,1]){
+        const face=new THREE.Group();G.add(face);face.rotation.y=q*Math.PI/2;
+        face.position.set(q*(cw/2+bvs),hF*.57,0);
+        slab(face,black,0,0,.001,cd*.79,.191,.09,.009);
+        slab(face,glow,0,0,.012,cd*.755,.105,.05,.009).name="bh-side";
+        trim(resin,q*(cw/2-.186),0,.027,cd-.06,.011)
+      }
+      trim(glow,-cw/2+.73,cd/2-.23,.88,.14,.054);
+      print("NuPhyX",cw/2-1.11,cd/2-.23,1.31,.2,"#a3afbf");
+      print("BH65",cw/2-1.04,-cd/2+.23,1.09,.21,"#a3afbf")
+    }
+    if(section.line==="qk"){
+      const y=cd/2-.304;
+      trim(cmat,-cw/2+2.01,y,3.44,.43,.06,.003,.029);
+      print("QK60 ᴴᴱ",-cw/2+1.024,y,1.25,.25,"#151720");
+      trim(resin,-cw/2+2.72,y,1.68,.112,.014,.033);
+      trim(resin,0,-y,10.05,.081);
+      for(const sign of [-1,1]){
+        const side=new THREE.Group();side.rotation.y=sign*Math.PI/2;G.add(side);
+        side.position.set(sign*(cw/2+bvs),backH*.58,-cd*.288);
+        slab(side,black,0,0,0,1.32,.62,.06,.025);
+        slab(side,metal(qkTrim()),0,0,.026,.81,.45,.04,.071);
+      }
+      for(let i=0;i<3;i++){
+        trim(resin,cw*.384-i*.21,y,.038,.34,.009);
+        slab(G,resin,1.2,.61+i*.12,-cd/2-bvs-.018,10.12,.048,.014,.018)
+      }
+    }
+    if(top.children.length)G.add(top)
+  }
   const bottom=new THREE.Group();bottom.rotation.x=Math.PI/2;bottom.name="underside";G.add(bottom);
   const model=st.customBase?null:modelBase(st);
   const shell=bottomMat(bodyOf(),cmat).clone();
   if(model?.design==="mode"&&!L.c2){shell.color.set(0xbe7755);shell.metalness=.87;shell.roughness=.32}
   if(!shell.map)finishSurface(shell,.58);
-  const baseR=bvs===.025?.16:bvs===.09||bodyOf().top?.5:.31;
-  slab(bottom,shell,0,0,-.026,cw+2*bvs-.107,cd+2*bvs-.107,baseR,.028,.008);
+  const baseR=section?Math.max(.035,section.r-section.step):bvs===.025?.16:bvs===.09||bodyOf().top?.5:.31;
+  const recess=mag?.39:section?section.step*2:.107;
+  slab(bottom,shell,0,0,-.026,cw+2*bvs-recess,cd+2*bvs-recess,mag?.064:baseR,.028,.008);
   const screw=new THREE.CylinderGeometry(.067,.07,.009,high?32:12).rotateX(Math.PI/2);
   const socket=new THREE.CircleGeometry(.032,6);
   if(model){

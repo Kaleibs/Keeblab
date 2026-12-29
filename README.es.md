@@ -2,9 +2,15 @@
 
 **Español** · [English](README.md) · [Descargar la web para usarla sin conexión](https://github.com/Kaleibs/Keeblab/raw/refs/heads/main/index.html) · [Ver el vídeo con sonido](docs/media/keeblab-switches.mp4)
 
+Consulta la [auditoría de novelties](docs/novelties.md) para ver ediciones, fuentes y diferencias entre originales y clones.
+
 Diseña tu teclado mecánico en 2D, comprueba cómo queda en 3D y compara dos configuraciones antes de comprar las piezas. Puedes empezar por el asistente de presupuesto, elegir un teclado de serie o montar uno desde cero.
 
-**156 teclados de serie · 443 configuraciones · 70 kits · 229 switches · 74 diseños de artisan**
+**162 teclados de serie · 489 configuraciones · 75 kits y carcasas · 234 switches**
+
+## Teclados magnéticos compactos
+
+En **Build**, busca QK60 HE, BH65, Kafka HE o Hummingbird68. Elige la variante de fábrica y abre **3D → Switches → Detalle**. El [inventario de carcasas](docs/catalogo-carcasas.md) enlaza las referencias por modelo.
 
 ## Novedades del 21 de diciembre de 2026
 

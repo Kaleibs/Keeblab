@@ -28,25 +28,30 @@ function roundPoly(poly,r,m,ne){
 const rectPoly=(w,d,cz=0)=>[[w/2,-d/2+cz],[w/2,d/2+cz],[-w/2,d/2+cz],[-w/2,-d/2+cz]];
 // niveles de la pared de la keycap (de abajo arriba): más niveles = canto superior redondeado y suave
 const CAP_FX=[0,.18,.42,.66,.79,.855,.902,.95,.98,1],CAP_FY=[0,.2,.46,.7,.84,.91,.957,.985,.997,1],CAP_AO=[.2,.33,.5,.68,.82,.9,.95,.98,1,1];
+// Keep the original contour, profile heights and slope; only reshape the
+// moulded crown. One sampler feeds the mesh and details attached to its top.
+function capCrown(x,z,x0,x1,z0,z1,c,H,tt,dish,cyl,space){
+  const u=Math.min(1,Math.abs((x-c[0])/(x<c[0]?c[0]-x0:x1-c[0])));
+  const v=Math.min(1,Math.abs((z-c[1])/(z<c[1]?c[1]-z0:z1-c[1])));
+  const side=1-u*u,end=1-v*v;
+  // The thumb surface is convex across its depth, with a gentler crown at
+  // the stabilised ends. Cylindrical caps are unchanged front to back.
+  const inset=space?-.052*end*(.82+.18*side):dish*side*(cyl?1:end);
+  return H+tt*(c[1]-z)-inset;
+}
 // malla de keycap: paredes desde la base hasta la cara superior + cara superior con dish (cilíndrico o esférico)
 function buildCap(bot,top,c,H,tilt,dish,cyl,space=false){
   const N=bot.length,pos=[],uv=[],idx=[];
   let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;top.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)});
-  const hw=(x1-x0)/2,xc=(x0+x1)/2,tt=Math.tan(tilt);
-  const hd=(z1-z0)/2;
-  const yTop=(x,z,s)=>{
-    const dx=(x-xc)/hw,dz=(z-c[1])/hd;
-    // La barra espaciadora se curva hacia fuera de delante a atrás.
-    const inset=space?-.052*(1-dz*dz):cyl?dish*(1-dx*dx):dish*(1-s*s);
-    return H+tt*(c[1]-z)-inset;
-  };
+  const tt=Math.tan(tilt);
+  const yTop=(x,z)=>capCrown(x,z,x0,x1,z0,z1,c,H,tt,dish,cyl,space);
   const UV=(x,z)=>[(x-x0)/(x1-x0),1-(z-z0)/(z1-z0)];
-  const FX=CAP_FX,FY=CAP_FY,AO=CAP_AO,ty=top.map(([x,z])=>yTop(x,z,1)),col=[];
+  const FX=CAP_FX,FY=CAP_FY,AO=CAP_AO,ty=top.map(([x,z])=>yTop(x,z)),col=[];
   for(let j=0;j<FX.length;j++)for(let i=0;i<N;i++){const [bx,bz]=bot[i],[tx,tz]=top[i];pos.push(bx+(tx-bx)*FX[j],ty[i]*FY[j],bz+(tz-bz)*FX[j]);uv.push(i/N,FY[j]);col.push(AO[j],AO[j],AO[j])}
   for(let j=0;j<FX.length-1;j++)for(let i=0;i<N;i++){const a=j*N+i,b=j*N+(i+1)%N,u=(j+1)*N+i,v=(j+1)*N+(i+1)%N;idx.push(a,u,b,b,u,v)}
   const wallN=idx.length,base=pos.length/3,S=dish===0?[1]:!studioDetail()?[1,.8,.55,.28]:[1,.95,.88,.79,.68,.57,.46,.35,.25,.16,.08,.03];
-  for(const sc of S)for(let i=0;i<N;i++){const x=c[0]+(top[i][0]-c[0])*sc,z=c[1]+(top[i][1]-c[1])*sc;pos.push(x,yTop(x,z,sc),z);uv.push(...UV(x,z));const a=1;col.push(a,a,a)}
-  const ci=pos.length/3;pos.push(c[0],yTop(c[0],c[1],0),c[1]);uv.push(...UV(c[0],c[1]));col.push(1,1,1);
+  for(const sc of S)for(let i=0;i<N;i++){const x=c[0]+(top[i][0]-c[0])*sc,z=c[1]+(top[i][1]-c[1])*sc;pos.push(x,yTop(x,z),z);uv.push(...UV(x,z));const a=1;col.push(a,a,a)}
+  const ci=pos.length/3;pos.push(c[0],yTop(c[0],c[1]),c[1]);uv.push(...UV(c[0],c[1]));col.push(1,1,1);
   for(let r=0;r<S.length-1;r++)for(let i=0;i<N;i++){const o=base+r*N+i,o2=base+r*N+(i+1)%N,n=base+(r+1)*N+i,n2=base+(r+1)*N+(i+1)%N;idx.push(o,n,o2,o2,n,n2)}
   const lr=base+(S.length-1)*N;for(let i=0;i<N;i++)idx.push(lr+i,ci,lr+(i+1)%N);
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setAttribute("color",new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);
@@ -59,8 +64,8 @@ function buildCap(bot,top,c,H,tilt,dish,cyl,space=false){
     v.fromBufferAttribute(normals,wall).add(w.fromBufferAttribute(normals,face)).normalize();
     normals.setXYZ(wall,v.x,v.y,v.z);normals.setXYZ(face,v.x,v.y,v.z)
   }
-  return{geo:g,rim:N,topY:yTop(c[0],c[1],0),topW:x1-x0,topD:z1-z0,c,
-    surface:(x,z)=>yTop(c[0]+x,c[1]+z,Math.hypot(x/hw,z/hd))};
+  return{geo:g,rim:N,topY:yTop(c[0],c[1]),topW:x1-x0,topD:z1-z0,c,
+    surface:(x,z)=>yTop(c[0]+x,c[1]+z)};
 }
 function capGeo(k,row){
   const P=PROF3[st.profile]||PROF3.cherry,g=.025,mm=1/19.05;
@@ -75,7 +80,7 @@ function capGeo(k,row){
     const depth=.024,angle=tilt*.3;
     const cg=buildCap(ring(.463),ring(.411),[0,0],.46,angle,depth,false,isSpace(k.id));
     // Keep front legends usable when the user changes their position.
-    const front={xc:0,zb:.463,zt:.411,yt:.46-Math.tan(angle)*.411,w:k.w-.44,wb:k.w-.38,wt:k.w-.5};
+    const front={xc:0,zb:.463,zt:.411,yt:cg.surface(0,.411),w:k.w-.44,wb:k.w-.38,wt:k.w-.5};
     return Object.assign(cg,{round:true,front,isoTopD:0,tilt:angle,dishD:isSpace(k.id)?0:depth,cyl:false})
   }
   let bot,top,c,isoTopD=0;
@@ -88,9 +93,19 @@ function capGeo(k,row){
   }
   const cg=buildCap(bot,top,c,H,tilt,dish,P.cyl&&!k.iso&&k.h<2,isSpace(k.id));cg.isoTopD=isoTopD;cg.tilt=tilt;cg.dishD=isSpace(k.id)?0:dish;cg.cyl=P.cyl&&!k.iso&&k.h<2;
   { // geometría de la cara frontal (para las leyendas impresas en el frontal)
-    const zb=(k.iso?1:k.h/2)-g,zt=zb-P.fr,yt=H+Math.tan(tilt)*(c[1]-zt)-(isSpace(k.id)?0:(P.cyl&&!k.iso&&k.h<2)?dish:0);
-    const wb=(k.iso?1.25:k.w)-2*g,wt=wb-2*P.ix;cg.front={xc:k.iso?.125:0,zb,zt,yt,w:(wb+wt)/2,wb,wt}}
+    const xc=k.iso?.125:0,zb=(k.iso?1:k.h/2)-g,zt=zb-P.fr,yt=cg.surface(xc-c[0],zt-c[1]);
+    const wb=(k.iso?1.25:k.w)-2*g,wt=wb-2*P.ix;cg.front={xc,zb,zt,yt,w:(wb+wt)/2,wb,wt}}
   return cg;
+}
+// A satin POM shell sits between textured PBT and the glossier ABS fit.
+// Reuse the current materials/shaders; this does not add a rendered layer.
+function moldedCapFinish(shell,params,led){
+  const m=capFinish(shell==="ABS",params,led);
+  if(shell==="POM"){
+    m.roughness=.40;m.envMapIntensity=.49;
+    if(m.isMeshPhysicalMaterial){m.clearcoat=.08;m.clearcoatRoughness=.36}
+  }
+  return m;
 }
 // Double injection: use wall height (not world Y) so the boundary follows
 // the sculpted crown, including the ISO return. One existing wall draw call.
@@ -157,9 +172,28 @@ function legendTexture(k,top,leg,cg,art){
     c.restore()
   }
   if(!art&&top!=="#000000"&&st.pat.id!=="none"){const PP=128,pc=patCanvas(KB_WH[0],KB_WH[1],PP);if(pc){const w2=k.iso?1.5:k.w,h2=k.iso?2:k.h;c.globalAlpha=st.pat.op;c.drawImage(pc,k.x*PP,k.y*PP,w2*PP,h2*PP,0,0,cw,ch);c.globalAlpha=1}}
-  if(art&&art.print){const [vw,vh]=art.vb||[100,100],ah=k.iso?Math.round(cg.isoTopD*PX):ch,sc=Math.min(cw/vw,ah/vh)*.9;
-    c.save();c.translate((cw-vw*sc)/2,(ah-vh*sc)/2);c.scale(sc,sc);c.lineCap="round";c.lineJoin="round";
-    art.L.forEach(([d,col,o])=>{const p2=new Path2D(d);c.globalAlpha=o||1;if(/Z/i.test(d)){c.fillStyle=col;c.fill(p2,"evenodd")}else{c.strokeStyle=col;c.lineWidth=4;c.stroke(p2)}});c.restore();c.globalAlpha=1}
+  if(art&&art.print){const [vw,vh]=art.vb||[100,100],left=k.iso&&art.portrait?.25*PX:0,ah=k.iso&&!art.portrait?Math.round(cg.isoTopD*PX):ch,sc=Math.min((cw-left)/vw,ah/vh)*.9;
+    // Rasterise Love Story at 4x per axis (2x on constrained devices).
+    // Only the reduced texture enters the GPU cache. Wide bars are capped.
+    const love=/^(nv_)?love_/.test(art.id);
+    const scale=love?Math.min(LOWMEM?2:4,Math.floor(8192/Math.max(cw,ch))||1):1;
+    const tmp=scale>1?document.createElement("canvas"):cv;
+    if(tmp!==cv){tmp.width=cw*scale;tmp.height=ch*scale}
+    const pen=tmp.getContext("2d");
+    pen.save();pen.scale(scale,scale);
+    pen.translate(left+(cw-left-vw*sc)/2,(ah-vh*sc)/2);pen.scale(sc,sc);
+    pen.lineCap="round";pen.lineJoin="round";
+    for(const [d,col,o] of art.L){
+      const path=new Path2D(d);pen.globalAlpha=o??1;
+      if(/Z/i.test(d)){pen.fillStyle=col;pen.fill(path,"evenodd")}
+      else{pen.strokeStyle=col;pen.lineWidth=4;pen.stroke(path)}
+    }
+    pen.restore();
+    if(tmp!==cv){
+      c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";
+      c.drawImage(tmp,0,0,cw,ch);tmp.width=tmp.height=1
+    }
+  }
   else if(art){if(art.img&&art.el){const m=Math.max(cw/art.el.width,ch/art.el.height),w=art.el.width*m,h=art.el.height*m;c.drawImage(art.el,(cw-w)/2,(ch-h)/2,w,h)}}
   const L=art?null:keyLegend(k);
   if(L){
@@ -384,11 +418,22 @@ function rrRing(cx,cz,w,d,r,NC){r=Math.max(.008,Math.min(r,w/2-.001,d/2-.001));c
 function sweepShell(o){const NC=o.NC||10,pos=[],uv=[],col=[],byM=new Map(),rings=[];
   const ringOf=p=>p.k==="h"?rrRing((o.hole.x0+o.hole.x1)/2,(o.hole.z0+o.hole.z1)/2,o.hole.x1-o.hole.x0+2*p.d,o.hole.z1-o.hole.z0+2*p.d,o.hole.r+p.d,NC)
                              :rrRing(0,0,o.W0-2*p.d,o.D0-2*p.d,o.R-p.d,NC);
-  const addRing=(pts,y,top,ao)=>{const base=pos.length/3;let s=0;pts.forEach((q,i)=>{if(i)s+=Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]);pos.push(q[0],y,q[1]);uv.push(top?q[0]:s,top?q[1]:y);col.push(ao,ao,ao)});return base};
+  function contour(p){
+    const pts=ringOf(p);
+    if(o.facets&&p.k!=="h"){
+      // Straight chamfers with a wider diamond facet on each end.
+      for(let j=0;j<4;j++){
+        const a=j*(NC+1),b=a+NC;
+        for(let i=1;i<NC;i++)pts[a+i]=pts[a].map((v,d)=>v+(pts[b][d]-v)*i/NC)
+      }
+    }
+    return pts
+  }
+  const addRing=(pts,y,top,ao,lift)=>{const base=pos.length/3;let s=0;pts.forEach((q,i)=>{if(i)s+=Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]);pos.push(q[0],y+(lift?lift(q[1]):0),q[1]);uv.push(top?q[0]:s,top?q[1]:y);col.push(ao,ao,ao)});return base};
   const n=4*(NC+1);let prev=null;
-  o.prof.forEach((p,j)=>{const pts=ringOf(p),flat=j>0&&Math.abs(p.y-o.prof[j-1].y)<1e-6&&p.k!==o.prof[j-1].k;
+  o.prof.forEach((p,j)=>{const pts=contour(p),flat=j>0&&Math.abs(p.y-o.prof[j-1].y)<1e-6&&p.k!==o.prof[j-1].k;
     // anillo "de entrada" (cierra el tramo anterior) y "de salida" (abre el siguiente): si el punto es suave se comparten y la normal se promedia
-    const ao=p.ao==null?1:p.ao,inR=addRing(pts,p.y,flat,ao),outR=p.s?inR:addRing(pts,p.y,!!(o.prof[j+1]&&Math.abs(o.prof[j+1].y-p.y)<1e-6&&o.prof[j+1].k!==p.k),ao);
+    const ao=p.ao==null?1:p.ao,inR=addRing(pts,p.y,flat,ao,p.lift),outR=p.s?inR:addRing(pts,p.y,!!(o.prof[j+1]&&Math.abs(o.prof[j+1].y-p.y)<1e-6&&o.prof[j+1].k!==p.k),ao,p.lift);
     if(prev!==null){const idx=byM.get(p.m)||[];byM.set(p.m,idx);
       for(let i=0;i<n;i++){const i2=(i+1)%n,a=prev+i,b=prev+i2,c=inR+i,d=inR+i2;idx.push(a,c,b,b,c,d)}}
     rings.push(inR);prev=outR});
@@ -397,7 +442,63 @@ function sweepShell(o){const NC=o.NC||10,pos=[],uv=[],col=[],byM=new Map(),rings
 // cizalla de la inclinación: por encima de yT (la parte superior) todo se inclina igual que la placa; por debajo, en proporción
 function shearDeck(g,yT,zF,tanA){const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);if(y<=0)continue;p.setY(i,y+Math.min(1,y/yT)*(zF-p.getZ(i))*tanA)}p.needsUpdate=true;g.computeVertexNormals()}
 // perfil lateral según el diseño: alturas en unidades de tecla (1 u = 19,05 mm)
-function caseProfile(edge,B,hF,bvt,well,fl){const P=[],top=hF+bvt,o=(d,y,m,s,ao)=>P.push({k:"o",d,y,m,s:!!s,ao});
+// Constant-thickness upper shell, fine separation line, recessed lower
+// wedge. The plate sits above the wedge throughout the seven-degree slope.
+function maggerShell(hF,bevel,well,zF,slope){
+  const top=hF+bevel,lip=MAGGER.lip/19.05;
+  const P=[
+    {d:.198,y:0,m:0,ao:.48},{d:.17,y:.025,m:0,ao:.72},
+    {d:.17,y:.055,m:0,ao:.68},{d:.036,y:.055,m:3,ao:.75},
+    {d:.006,y:.083,m:0,ao:.85},{d:.006,y:hF*.475,m:0},
+    {d:.018,y:hF*.49,m:3},{d:0,y:hF*.501,m:3},
+    {d:0,y:top-bevel,m:0},{d:bevel,y:top,m:2},
+    {k:"h",d:lip,y:top,m:0},{k:"h",d:0,y:top-lip,m:2},
+    {k:"h",d:0,y:hF-well-.004,m:4,ao:.36}
+  ];
+  // Front is nearly flush. The tapered ledge opens toward the back.
+  for(let i=2;i<P.length;i++){
+    const ring=P[i];
+    ring.lift=z=>i<5?Math.max(0,(zF-z)*slope-.204):(zF-z)*slope
+  }
+  return P
+}
+// Separate the milled rim from the lower return, keeping the inner
+// reveal inside the minimum width of the walls.
+function stockProfile(section,B,edge,hF,well,fl){
+  const {step,b,lip,line,metal}=section,top=hF+b,P=[];
+  const two=B.seam==="groove"||(!B.seam&&!fl&&
+    ["qk","gmmk","keyQ","mons","yun","zoom","classic","soft","resin"].includes(line)&&
+    !/FUN60|AL66|AL71/.test(st.caseModel));
+  const split=two?hF*(B.split||(["soft","resin"].includes(line)?.56:.39)):0;
+  const ring=(d,y,m=0,ao=1,s=false)=>P.push({d,y,m,ao,s});
+  const base=two?1:0;
+  ring(step,0,base,.43);ring(step*.76,.019,base,.63);
+  ring(step*.76,.041,base,.72);ring(step*.37,.044,base,.73);
+  ring(two?.014:0,.08,base,.89);
+  if(two){
+    ring(.014,split-.023,1);ring(.032,split-.009,1,.6);
+    ring(.032,split+.003,3);ring(.012,split+.007,3);ring(0,split+.021);
+  }
+  const fillet=edge==="round"||(!metal&&edge!=="sharp")||line==="timber";
+  const polish=edge==="diamond"||(metal&&st.material!=="ecoat"&&["yun","nut","zoom","gmmk","neo"].includes(line));
+  if(line==="bird"){
+    ring(0,hF*.54);
+    ring(.154,hF*.95,0,.92);ring(.168,hF)
+  }else ring(0,hF);
+  if(line==="bird")ring(.19,top,2);
+  else if(fillet)for(let i=1;i<=6;i++){
+    const a=i*Math.PI/12;ring(b*(1-Math.cos(a)),hF+b*Math.sin(a),0,1,i<6)
+  }else{
+    ring(b*.16,hF+b*.23);ring(b*.88,hF+b*.94,polish?2:0);ring(b,top)
+  }
+  const l=fl?Math.min(lip,.012):lip;
+  P.push({k:"h",d:l,y:top,m:0},{k:"h",d:0,y:top-l,m:polish?2:4},
+    {k:"h",d:0,y:Math.max(.018,hF-well-.004),m:4,ao:.33});
+  return {P,split}
+}
+function caseProfile(edge,B,hF,bvt,well,fl){
+  const shape=shellSpec(st);
+  if(shape&&!B.top&&!["scoop","halo"].includes(B.seam))return stockProfile(shape,B,edge,hF,well,fl);const P=[],top=hF+bvt,o=(d,y,m,s,ao)=>P.push({k:"o",d,y,m,s:!!s,ao});
   const split=B.seam?Math.min(top-.2,Math.max(.18,(B.split||.42)*hF)):0,mb=B.seam?1:0;
   o(.05,0,mb,false,.45);o(0,.05,mb,false,.72);{const ya=Math.min(.22,B.seam?split-.12:top-.32);if(ya>.08)o(0,ya,mb,false,.95)} // canto inferior achaflanado (más oscuro donde toca la mesa)
   if(B.seam==="groove"){o(0,split-.035,mb);o(.04,split,3);o(0,split+.035,3)}
@@ -436,6 +537,11 @@ function buildBodyFx(G,deck,d){const B=bodyOf(),fx=B.fx||[];if(!fx.length)return
       const g=new THREE.Group(),bar=new THREE.Mesh(new THREE.BoxGeometry(2.7,.06,.62),chrome());bar.castShadow=true;g.add(bar);
       for(let i=0;i<3;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.012,20),st.rgb?new THREE.MeshBasicMaterial({color:new THREE.Color(rgbAt((up.x+i)/W,.6)),toneMapped:false}):new THREE.MeshStandardMaterial({color:0x2a2c31,roughness:.3}));l.position.set((i-1)*.6,.036,0);g.add(l)}
       g.position.set(X(up.x+.5),-well+.04,DZ(Z(up.y-.5)));deck.add(g)}}
+  if(has("tofuRear")){
+    // Acento visible en la cara del USB, no un peso externo ni un LED.
+    const inset=new THREE.Mesh(new THREE.BoxGeometry(cw*.43,.105,.032),
+      new THREE.MeshStandardMaterial({color:new THREE.Color("#aeb0b6"),metalness:.82,roughness:.36}));
+    inset.name="tofu-rear-accent";inset.position.set(0,backH*.53,-cd/2-bvs-.009);G.add(inset)}
   if(has("backpiece")){ // trasera aparte con las baterías, en otro color (Evo)
     const w=Math.min(cw*.62,11),dz=.5,h=Math.max(.35,backH*.5),geo=new THREE.ExtrudeGeometry(rrShape(w,dz,.14),{depth:h-.06,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:3,curveSegments:12});
     geo.rotateX(-Math.PI/2);geo.translate(0,.03,0);const m2=caseMaterial();m2.color=new THREE.Color(bodyC2());
@@ -526,30 +632,48 @@ function assembleModel(){
   const G0=new THREE.Group();K3.group=G0;K3.scene.add(G0);K3.legUsed=new Set();K3.swInst=[];K3.stabG=[];K3.press&&K3.press.clear();
   const G=new THREE.Group();G.position.y=.07;G0.add(G);
   const {keys,W,H}=buildLayout(st.size,st.std==="iso");
-  setBoard(keys,W,H);const LK=st.look||DEFAULT.look,fl=st.floating,{pad,padT,padB}=boardMargins(st,W,H),cw=W+2*pad,cd=H+padT+padB,hF=LK.f?Math.max(.6,Math.min(1.6,LK.f/19.05)):(fl?.7:.9),tanA=Math.tan((LK.a||6)*Math.PI/180),zF=cd/2,well=fl?.03:.36;
+  setBoard(keys,W,H);const LK=st.look||DEFAULT.look,fl=st.floating,mag=maggerCase(st),section=shellSpec(st),{pad,padT,padB}=boardMargins(st,W,H),cw=W+2*pad,cd=H+padT+padB,hF=section?section.height:mag?((LK.f||MAGGER.front)-MAGGER.bevel)/19.05:LK.f?Math.max(.6,Math.min(1.6,LK.f/19.05)):(fl?.7:.9),tanA=Math.tan((LK.a||6)*Math.PI/180),zF=cd/2,well=fl?.03:.36;
   const first=K3.size===undefined;K3.size=cw;
   {const sc=K3.sun.shadow.camera,m=Math.hypot(cw,cd)/2+1.1;Object.assign(sc,{left:-m,right:m,top:m,bottom:-m});sc.updateProjectionMatrix()}
   G0.add(contactShadow(cw+.12,cd+.12,.32,st.sideLight&&st.rgb));
   const cmat=caseMaterial();
   // marco con hueco para las teclas
   const edge=LK.e==="auto"?(["alu","brass","ecoat"].includes(st.material)?"chamfer":"round"):LK.e;
-  const bvt=edge==="round"?.1:edge==="sharp"?.025:.07,bvs=edge==="round"?.09:edge==="sharp"?.025:.07,B=bodyOf();
-  const {P:prof,split}=caseProfile(edge,B,hF,bvt,well,fl);
+  const bvt=section?section.b:mag?MAGGER.bevel/19.05:edge==="round"?.1:edge==="sharp"?.025:.07,bvs=section?section.b:mag?bvt:edge==="round"?.09:edge==="sharp"?.025:.07,B=bodyOf();
+  const {P:prof,split}=mag?{P:maggerShell(hF,bvt,well,zF,tanA),split:hF*.49}:caseProfile(edge,B,hF,bvt,well,fl);
   const cut=openingGap(st);
-  const fg=sweepShell({W0:cw+2*bvs,D0:cd+2*bvs,R:(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,NC:12,prof,
-    hole:{x0:-cw/2+pad-cut,x1:-cw/2+pad+W+cut,z0:-cd/2+padT-cut,z1:-cd/2+padT+H+cut,r:.12}});
-  shearDeck(fg,Math.max(.02,hF-well-.004),zF,tanA);
+  const fg=sweepShell({facets:section?.line==="bird",W0:cw+2*bvs,D0:cd+2*bvs,R:section?section.r:mag?MAGGER.r/19.05:(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,NC:studioDetail()?(mag?24:16):12,prof,
+    hole:{x0:-cw/2+pad-cut,x1:-cw/2+pad+W+cut,z0:-cd/2+padT-cut,z1:-cd/2+padT+H+cut,r:section?Math.min(.09,section.r*.36):mag?.06:.12}});
+  if(mag)fg.computeVertexNormals();else shearDeck(fg,Math.max(.02,hF-well-.004),zF,tanA);
   const cmV=cmat.clone();cmV.vertexColors=true;const fmats=[cmV,bottomMat(B,cmV),polishMat(st.caseColor),seamMat(B),cmV];fmats.forEach(m=>m.vertexColors=true);
   if(["alu","ecoat","abs","brass"].includes(st.material)){
     const grain=st.material==="alu"?.8:st.material==="brass"?.24:.56;
     for(const mat of new Set(fmats.slice(0,2)))finishSurface(mat,grain);
   }
-  const frame=new THREE.Mesh(fg,fmats);frame.castShadow=true;frame.receiveShadow=true;G.add(frame);
+  if(section){
+    fmats[2].color.set(mixHex(st.caseColor,"#ffffff",.22));
+    fmats[2].roughness=st.material==="ecoat"?.41:.21;
+    if(split&&!B.seam){
+      fmats[1]=cmV.clone();fmats[1].color.set(st.look.c2||shade(st.caseColor,-.068));
+      fmats[3].color.set(shade(st.caseColor,-.64));
+    }
+  }
+  if(mag){
+    fmats[2].roughness=.235;
+    fmats[2].metalness=st.material==="ecoat"?.25:.84;
+    fmats[2].color.set(mixHex(st.caseColor,"#ffffff",st.material==="ecoat"?.09:.21));
+    fmats[3].color.set(shade(st.caseColor,-.46));
+  }
+  const frame=new THREE.Mesh(fg,fmats);if(mag)frame.name="magger-shell";else if(section)frame.name="shell-"+section.line;frame.castShadow=true;frame.receiveShadow=true;G.add(frame);
   // fondo + placa
   const sw=st.view==="switches";
-  const plateCol=sw||MATERIALS[st.material].translucent?"#7d838b":shade(st.caseColor,-.45);
-  const pg=new THREE.ExtrudeGeometry(rrShape(cw-.2,cd-.2,.25),{depth:hF-well,bevelEnabled:false});
-  pg.rotateX(-Math.PI/2);wedge(pg,hF-well,zF,tanA);
+  const plateCol=sw||MATERIALS[st.material].translucent||mag||st.caseModel==="Wooting 80HE"?plateFinish():shade(st.caseColor,-.45);
+  const plateDepth=mag?.08:hF-well;
+  const pg=new THREE.ExtrudeGeometry(rrShape(mag?W+.09:cw-.2,cd-.2,mag?.07:.25),{depth:plateDepth,bevelEnabled:false});
+  pg.rotateX(-Math.PI/2);
+  if(mag){
+    pg.translate(0,hF-well-plateDepth,0);shearDeck(pg,hF-well-plateDepth,zF,tanA);
+  }else wedge(pg,hF-well,zF,tanA);
   const trans=!!MATERIALS[st.material].translucent;
   if(!trans){const aoT=plateAO(keys,W,H,cw,cd,pad,padT,plateCol);
     const plate=new THREE.Mesh(pg,[new THREE.MeshStandardMaterial({map:aoT,metalness:sw?.35:.3,roughness:sw?.55:.6,envMapIntensity:.35}),cmat]);
@@ -562,6 +686,17 @@ function assembleModel(){
   // cubierta inclinada donde van las teclas
   const deck=new THREE.Group();const a=Math.atan(tanA);
   deck.position.set(0,hF,zF);deck.rotation.x=a;G.add(deck);
+  if(mag){
+    const tag=document.createElement("canvas");tag.width=384;tag.height=84;
+    const ctx=tag.getContext("2d");ctx.font="600 64px sans-serif";
+    ctx.fillStyle=lum(st.caseColor)>.4?"#38373a":"#eeeeef";ctx.fillText("Magger",6,62);
+    const map=new THREE.CanvasTexture(tag);map.encoding=THREE.sRGBEncoding;map.anisotropy=8;
+    const label=new THREE.Mesh(new THREE.PlaneGeometry(1.02,.224),new THREE.MeshStandardMaterial({
+      map,transparent:true,opacity:.58,roughness:.48,metalness:.28,depthWrite:false
+    }));
+    label.rotation.x=-Math.PI/2;label.name="magger-etch";
+    label.position.set(-cw/2+pad+.57,bvt+.006,(-cd+padT*.47)/Math.cos(a));deck.add(label)
+  }
   if(isQL75(st))typewriterRest(deck,cw,cd,padT,a,cmat);
   const ys=capRows(keys);
   // An offset arrow cluster is not an extra sculpted keycap row.
@@ -577,7 +712,7 @@ function assembleModel(){
   }
   if(st.rgb&&!sw){ // brillo RGB bajo las teclas (se ve entre keycaps y a través de carcasas translúcidas)
     const gt=new THREE.CanvasTexture(rgbKeyCanvas(keys,W,H,40));gt.encoding=THREE.sRGBEncoding;
-    const glow=new THREE.Mesh(new THREE.PlaneGeometry(W,H).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:gt,transparent:true,opacity:trans?.82:.61,toneMapped:false,depthWrite:false}));
+    const glow=new THREE.Mesh(new THREE.PlaneGeometry(W,H).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:gt,transparent:true,opacity:trans?.82:mag?.29:st.capMat==="JEL"?.33:.45,toneMapped:false,depthWrite:false}));
     glow.material.userData.led=1.7;glow.position.set(0,-well+.012,zc);deck.add(glow);
     if(trans){ // tira LED alrededor del PCB: se ve a través de las paredes
       const lm=new THREE.MeshBasicMaterial({map:rgbTexture(),toneMapped:false});
@@ -624,7 +759,7 @@ function assembleModel(){
   if(!sw){
     for(const k of keys){
       if(k.dev)continue;
-      const cg=cachedCap(k,rowOf(k.y)),{cap,leg}=capColors(k),ov=st.keyOv[k.id],art=ov&&loadArtImg(artById(ov.art));
+      const cg=cachedCap(k,rowOf(k.y)),{cap,leg}=capColors(k),ov=keyOverride(k),art=ov&&loadArtImg(artById(ov.art));
       const made=art&&!art.img&&!art.print; // pieza esculpida: resina, pintada a mano o impresa en 3D
       const place=m=>{
         // ninguna tecla real queda perfectamente alineada: holgura del stem de ±0,1 mm y ±0,2°
@@ -635,20 +770,19 @@ function assembleModel(){
         m.userData.kid=k.id;deck.add(m)
       };
       if(made){place(artisanKey(k,art,cap,cg,st.rgb?rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H):null));continue}
-      const lc=art?leg:legColor(k,leg),tx=legendTextureC(k,cap,lc,cg,art),abs=st.capMat==="ABS";
+      const lc=art?leg:legColor(k,leg),tx=legendTextureC(k,cap,lc,cg,art),shell=capShell(k);
       const resinKey=art&&!art.print; // foto propia: keycap entera de resina pulida
       let top=resinKey?new THREE.MeshPhysicalMaterial({map:tx,roughness:.1,clearcoat:1,clearcoatRoughness:.03,ior:1.5,specularIntensity:1,envMapIntensity:.95,vertexColors:true})
-        :capFinish(abs,{map:tx});
+        :moldedCapFinish(shell,{map:tx});
       let sideOverride=resinKey?new THREE.MeshPhysicalMaterial({color:new THREE.Color(shade(cap,-.1)),roughness:.1,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:.95,vertexColors:true}):null;
-      const shell=capShell(k);
       if(!resinKey&&!ov?.metal&&(shell==="PUD"||shell==="JEL")){
         const led=st.rgb?new THREE.Color(rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H)):null;
         if(shell==="PUD")sideOverride=puddingWall(cap,led);
         else{
-          const pass=.22+.78*Math.min(1,lum(cap)/.6);
+          const pass=.14+.74*Math.min(1,lum(cap)/.72);
           Object.assign(top,{transparent:true,opacity:.72+(1-pass)*.24,roughness:.18,envMapIntensity:.6});
           sideOverride=new THREE.MeshStandardMaterial({color:shade(cap,-.04),transparent:true,
-            opacity:.62+(1-pass)*.3,roughness:.22,envMapIntensity:.5,vertexColors:true});
+            opacity:.67+(1-pass)*.29,roughness:.22,envMapIntensity:.5,vertexColors:true});
           if(led){
             top.emissive=led;top.emissiveIntensity=.35*pass;
             sideOverride.emissive=led;sideOverride.emissiveIntensity=.4*pass
@@ -660,8 +794,8 @@ function assembleModel(){
         sideOverride=new THREE.MeshStandardMaterial({color:new THREE.Color(shade(cap,-.08)),metalness:.92,roughness:.3,envMapIntensity:1.25})}
       if(!metal&&!art&&lc!==leg&&lum(lc)>lum(cap)){top.emissive=new THREE.Color(0xffffff);top.emissiveMap=legendTextureC(k,"#000000",lc,cg,null);top.emissiveIntensity=.9}
       const led=st.rgb&&studioDetail()?rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H):null;
-      const sk=cap+"|"+abs+"|"+led;
-      if(!sideOverride&&!sideM.has(sk))sideM.set(sk,capFinish(abs,{color:new THREE.Color(shade(cap,-.045))},led?new THREE.Color(led):null));
+      const sk=cap+"|"+shell+"|"+led;
+      if(!sideOverride&&!sideM.has(sk))sideM.set(sk,moldedCapFinish(shell,{color:new THREE.Color(shade(cap,-.045))},led?new THREE.Color(led):null));
       const side=sideM.get(sk);
       const m=new THREE.Mesh(cg.geo,[top,sideOverride||side]);
       if(!art&&["f","j","kp5"].includes(k.id))addHomingBar(m,cg,cap);
@@ -669,10 +803,15 @@ function assembleModel(){
       m.castShadow=shell!=="JEL";m.receiveShadow=true;place(m)
     }
   }
-  if(st.sideLight&&bodyOf().seam!=="halo"){for(const sg of[-1,1]){const col=st.rgb?rgbAt(sg>0?1:0,.5):"#d9dce2";
+  if(st.sideLight&&section?.line!=="bh"&&bodyOf().seam!=="halo"){for(const sg of[-1,1]){const col=st.rgb?rgbAt(sg>0?1:0,.5):"#d9dce2";
+    const diffuser=st.caseModel==="Yunzii AL66"||st.caseModel?.startsWith("Glorious GMMK Pro");
     const occupied=LK.u===(sg<0?"sl":"sr");
     const start=occupied?Math.max(-cd*.31,-cd/2+1.52+LK.t*.51):-cd*.31,end=cd*.31;
-    const m=new THREE.Mesh(new THREE.BoxGeometry(.05,.16,end-start),st.rgb?new THREE.MeshBasicMaterial({color:new THREE.Color(col),toneMapped:false}):new THREE.MeshStandardMaterial({color:0xd9dce2,roughness:.3,transparent:true,opacity:.7}));
+    if(diffuser){
+      const cover=new THREE.Mesh(new THREE.BoxGeometry(.043,.195,end-start+.12),new THREE.MeshStandardMaterial({color:0xbabfc5,roughness:.48}));
+      cover.position.set(sg*(cw/2+bvs),hF*.42,(start+end)/2);G.add(cover)
+    }
+    const m=new THREE.Mesh(new THREE.BoxGeometry(.05,.16,end-start),st.rgb?new THREE.MeshBasicMaterial({color:diffuser?new THREE.Color(col).lerp(new THREE.Color(0xffffff),.18):new THREE.Color(col),toneMapped:false}):new THREE.MeshStandardMaterial({color:0xd9dce2,roughness:.3,transparent:true,opacity:.7}));
     m.position.set(sg*(cw/2+bvs+.005),hF*.42,(start+end)/2);G.add(m)}}
   if(st.wrist){const wc=wristColor(),wd=1.75,gap=LK.u==="front"?.57:.3,wh=.42,ws=rrShape(cw-.4,wd,.45);
     const wg=new THREE.ExtrudeGeometry(ws,{depth:wh-.16,bevelEnabled:true,bevelThickness:.08,bevelSize:.12,bevelSegments:6,curveSegments:20});

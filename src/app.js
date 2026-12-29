@@ -10,7 +10,7 @@ const KANA={"1":"ぬ","2":"ふ","3":"あ","4":"う","5":"え","6":"お","7":"や
   q:"た",w:"て",e:"い",r:"す",t:"か",y:"ん",u:"な",i:"に",o:"ら",p:"せ",lbracket:"゛",rbracket:"゜",backslash:"む",nonus_hash:"む",
   a:"ち",s:"と",d:"し",f:"は",g:"き",h:"く",j:"ま",k:"の",l:"り",semicolon:"れ",quote:"け",
   z:"つ",x:"さ",c:"そ",v:"ひ",b:"こ",n:"み",m:"も",comma:"ね",period:"る",slash:"め"};
-const KANA_SETS=/samurai|night sakura/i; // sets con kit de hiragana conocido
+const KANA_SETS=/samurai|night sakura|^gmk tako$/i; // sets con kit de hiragana conocido
 function loadKana(){try{if(loadKana.pending)return;loadKana.pending=true;if(!window.FontFace||!document.fonts)return;
   const ff=new FontFace("KeebKana","url(/*@KANA*/)",{weight:"100 900"});document.fonts.add(ff);
   ff.load().then(()=>{if(typeof st!=="undefined"&&st.kana&&st.kana!=="off"){K3.dirty=true;render.lastKana=null;render()}}).catch(()=>{loadKana.pending=false})}catch(e){loadKana.pending=false}}
@@ -67,21 +67,35 @@ const GMK=[
   ["BoW",{alpha:"#f2f2f2",alphaLeg:"#111111",mod:"#f2f2f2",modLeg:"#111111",accent:"#f2f2f2",accentLeg:"#111111"}],
   ["Godspeed",{alpha:"#f2ead8",alphaLeg:"#4a6fa5",mod:"#b6c9e2",modLeg:"#2e3f5c",accent:"#f0c45a",accentLeg:"#2e3f5c"}],
   ["Mizu",{alpha:"#eef3f6",alphaLeg:"#2e5e85",mod:"#a9c7dd",modLeg:"#2e5e85",accent:"#2e5e85",accentLeg:"#eef3f6"}],
-  ["Taro",{alpha:"#e3dde6",alphaLeg:"#3a2d4a",mod:"#6b5b80",modLeg:"#f0ecf3",accent:"#ad7fbf",accentLeg:"#ffffff"}],
+  // Taro: montaje de referencia (base + acentos + novelty de boba).
+  ["Taro",{alpha:"#a9add2",alphaLeg:"#24304f",mod:"#171c2e",modLeg:"#b5bdd4",accent:"#e6c63c",accentLeg:"#362b16"},
+    {profile:"cherry",capMat:"ABS",legStyle:"print",accEsc:false,accEnter:false,accArrows:false,spaceColor:"alpha",
+     keyOv:{esc:{cap:"#61c6d2",leg:"#21364c",art:"p_boba"},enter:{cap:"#e6c63c",leg:"#362b16"},
+       ...Object.fromEntries(["up","down","left","right"].map(id=>[id,{cap:"#61c6d2",leg:"#21364c"}]))}}],
+  ["Tako",{alpha:"#e9e5db",alphaLeg:"#37264e",mod:"#31263d",modLeg:"#e9aa4a",accent:"#e9aa4a",accentLeg:"#31263d"},
+    {profile:"cherry",capMat:"ABS",legStyle:"print",kana:"sub",accEsc:true,accEnter:false,accArrows:false,spaceColor:"alpha",
+     keyOv:{enter:{cap:"#e9aa4a",leg:"#31263d",art:"p_tako",iso:{cap:"#31263d",leg:"#e9aa4a"}},...Object.fromEntries([1,2,3,4,9,10,11,12].map(i=>["f"+i,{cap:"#e9e5db",leg:"#37264e"}]))}}],
   ["Nautilus",{alpha:"#1f2b46",alphaLeg:"#f6b33d",mod:"#2c3e63",modLeg:"#6fc6d9",accent:"#f6b33d",accentLeg:"#1f2b46"}],
-  ["Hennessey",{alpha:"#2f2723",alphaLeg:"#e3a24a",mod:"#3d332d",modLeg:"#e3a24a",accent:"#e3a24a",accentLeg:"#2f2723"}],
-  ["Striker",{alpha:"#f2f2f2",alphaLeg:"#1d3c7a",mod:"#1d3c7a",modLeg:"#f2f2f2",accent:"#e0b23b",accentLeg:"#1d3c7a"}],
-  ["Metropolis",{alpha:"#e9e9e9",alphaLeg:"#222222",mod:"#555555",modLeg:"#f2f2f2",accent:"#c0392b",accentLeg:"#f2f2f2"}],
-  ["Shoko",{alpha:"#e7d5b8",alphaLeg:"#6b4630",mod:"#6b4630",modLeg:"#e7d5b8",accent:"#c96b6b",accentLeg:"#ffffff"}],
+  ["Hennessey",{alpha:"#eeede8",alphaLeg:"#202126",mod:"#eeede8",modLeg:"#202126",accent:"#eeede8",accentLeg:"#202126"}],
+  ["Striker",{alpha:"#203d72",alphaLeg:"#edf2fd",mod:"#203d72",modLeg:"#edf2fd",accent:"#d3d9e3",accentLeg:"#1d3971"}],
+  ["Metropolis",{alpha:"#15212c",alphaLeg:"#67cdb9",mod:"#15212c",modLeg:"#ec8e50",accent:"#e76c4c",accentLeg:"#10232d"}],
+  ["Shoko",{alpha:"#e7eef1",alphaLeg:"#3c5a67",mod:"#657e89",modLeg:"#f2f5f3",accent:"#9fbfcb",accentLeg:"#355564"}],
   ["Café",{alpha:"#e8dcc8",alphaLeg:"#5a3e2b",mod:"#8c6a4f",modLeg:"#f2eadb",accent:"#5a3e2b",accentLeg:"#e8dcc8"}],
-  ["Pulse",{alpha:"#1f1f1f",alphaLeg:"#f2f2f2",mod:"#2a2a2a",modLeg:"#ff8a1f",accent:"#ff8a1f",accentLeg:"#1f1f1f"}],
+  ["Pulse",{alpha:"#171a1c",alphaLeg:"#24b8c5",mod:"#171a1c",modLeg:"#24b8c5",accent:"#28b5c3",accentLeg:"#171a1c"}],
   ["Arctic",{alpha:"#f4f7f9",alphaLeg:"#6f8aa0",mod:"#d5e1ea",modLeg:"#4c6a82",accent:"#8fb3cf",accentLeg:"#ffffff"}],
   ["Jamon",{alpha:"#f3ead9",alphaLeg:"#7a2e2e",mod:"#7a2e2e",modLeg:"#f3ead9",accent:"#d9a441",accentLeg:"#3a1a1a"}],
   // 2026 (group buys CYL). Colores aproximados a partir de las fichas de Divinikey y KBDfans.
   ["CYL Ramune",{alpha:"#f2efe8",alphaLeg:"#1f3f8f",mod:"#9fd3ec",modLeg:"#1f3f8f",accent:"#f2a7c3",accentLeg:"#1f3f8f"}],
   ["CYL Orange Alert",{alpha:"#e6dccb",alphaLeg:"#3b3b3d",mod:"#8a8c90",modLeg:"#f2efe8",accent:"#f07c1e",accentLeg:"#2b2b2d"}],
-  ["CYL Chocolatier 2",{alpha:"#4a2e22",alphaLeg:"#e8c66a",mod:"#3a241b",modLeg:"#e8c66a",accent:"#3f6fa8",accentLeg:"#f2e6c8"}]
-].map(([n,t,x])=>x?["GMK "+n,t,x]:["GMK "+n,t]);
+  ["CYL Chocolatier 2",{alpha:"#4a2e22",alphaLeg:"#e8c66a",mod:"#3a241b",modLeg:"#e8c66a",accent:"#e7b85b",accentLeg:"#392419"}]
+].map(([n,t,x])=>["GMK "+n,t,{profile:"cherry",capMat:"ABS",legStyle:"print",...x}]);
+const KAP=[
+  ["KAP Ghost",{alpha:"#63309b",alphaLeg:"#f22969",mod:"#26252b",modLeg:"#f22969",accent:"#ed255e",accentLeg:"#291a33"},
+    {profile:"cherry",capMat:"PBT",legStyle:"print",accEsc:true,accEnter:true,accArrows:false,spaceColor:"alpha",
+     hint:"KAP Ghost · kit Base ANSI de Keyreative. Las novelties se venden aparte.",
+     keyOv:{esc:{cap:"#ed255e",leg:"#291a33",txt:"↻"},
+       ...Object.fromEntries([1,2,3,4,9,10,11,12].map(i=>["f"+i,{cap:"#63309b",leg:"#f22969"}]))}}]
+];
 let myPacks=store.get("keeblab-packs",[]);
 const PROF3={ // medidas reales aproximadas (mm) por fila: [F, R1, R2, R3, R4, inferior]; ix/ib/fr en u
   msa:{n:"mSA",d:"NuPhy esférico de altura media (aprox.)",ix:.14,ib:.135,fr:.17,rb:.09,rt:.17,dish:.95,cyl:false,h:[11.8,11.8,10.6,9.7,10.4,10.4],tl:[9,9,5,0,-5,-5]},
@@ -101,7 +115,7 @@ const PROF3={ // medidas reales aproximadas (mm) por fila: [F, R1, R2, R3, R4, i
   dsa:{n:"DSA",d:"Plano y bajito, superficie pequeña",ix:.17,ib:.17,fr:.17,rb:.06,rt:.07,dish:1.1,cyl:false,h:[7.6,7.6,7.6,7.6,7.6,7.6],tl:[0,0,0,0,0,0]}
 };
 let myArt=store.get("keeblab-artimgs",[]);
-function artById(id){if(!id)return null;if(id.startsWith("img:")){const m=myArt.find(a=>"img:"+a.id===id);return m?{id,n:m.name||"Tu artisan",base:"#1a1a1d",img:m.data}:null}return ARTISANS.find(a=>a.id===id)||null}
+function artById(id){if(!id)return null;if(id.startsWith("img:")){const m=myArt.find(a=>"img:"+a.id===id);return m?{id,n:m.name||"Tu artisan",base:"#1a1a1d",img:m.data}:null}return ART_BY_ID.get(id)||null}
 const PROFILES={};for(const k in PROF3){const q=PROF3[k];PROFILES[k]={n:q.n,l:q.ix*54,r:q.ix*54,t:q.ib*54,b:q.fr*54,ro:q.rb*54,ri:q.rt*54,cyl:q.cyl}}
 const BGS=[["Morado noche","#1f1633","#0b0910"],["Grafito","#202226","#121315"],["Estudio claro","#f1f0ec","#d9d7d1","studio"],["Escritorio madera","#7a5538","#4a3220","wood"],["Noche neón","#2a1b4a","#0f1a3a"],["Arena","#e8dcc6","#c9b896"],["Verde mesa","#2f4a3a","#1b2b22","felt"],["Alfombrilla negra","#26272a","#0d0d0f","mat"],["Mármol blanco","#ecebe8","#c8c5bf","marble"],["Escritorio nogal oscuro","#3a2518","#1c120b","walnut"]];
 const TYPES={L:"Lineal",T:"Táctil",C:"Clicky",SL:"Silencioso lineal",ST:"Silencioso táctil",HE:"Magnético (HE)",AO:"Óptico analógico",EC:"Capacitivo (EC)"};
@@ -217,14 +231,14 @@ const SW_RAW=[
 ["Everglide","Oreo","T",45,4,2,"#222222","w",55,0],
 ["Gazzew","Boba U4","ST",45,3.6,null,"#f5f5f5","k",62,1],
 ["Gazzew","Boba U4T","T",null,4,2,"#f5f5f5","k",62,1],
-["Wooting","Lekker L60","HE",40,4,null,"#ef6c00","c",60,1,"40 gf inicio – 60 gf final"],
-["Wooting","Lekker L45","HE",30,4,null,"#ef6c00","c",45,1,"30 gf inicio – 45 gf final"],
+["Wooting","Lekker L60","HE",40,4,null,"#56bec1","c/g",60,1,"40 gf inicio – 60 gf final"],
+["Wooting","Lekker L45","HE",30,4,null,"#eabc39","c/y",45,1,"30 gf inicio – 45 gf final"],
 ["Keychron","K Pro Red","L",45,4,2,"#e53935","c",null,0],
 ["Keychron","K Pro Brown","T",50,4,2,"#795548","c",null,1],
 ["Keychron","K Pro Banana","T",57,3.3,2.2,"#fdd835","c",null,1],
 ["Keychron","K Pro Mint","T",67,3.3,2.2,"#7fd6b0","c",null,1],
 ["Topre","Realforce 45g","EC",45,4,2.2,"#e0e0e0","k",null,1],
-["Geon","Raptor MX","L",42,3,1,"#ff7a1a","k",48,1],
+["Geon","Raptor MX","L",42,3,1,"#161517","o/k",48,1],
 ["Geon","Raptor HE","HE",42,4,null,"#ff7a1a","k",52,1],
 ["Glorious","Raptor (clicky)","C",55,3.9,1.8,"#ff7a1a","k",70,1],
 ["Glorious","Fox","L",45,4,2,"#f28c28","c",60,1],
@@ -255,7 +269,7 @@ const SW_RAW=[
 ["Gateron x Sillyworks","Type R","T",55,3,2.2,"#d62828","pk",60,1,"táctil 55 gf, recorrido corto 3 mm, todo rojo"],
 ["TTC","Silent Frozen V2 (Silent Glacier)","SL",39,3.5,2,"#a8d8f0","c",43,1,"silencioso lineal 39 gf, muy ligero, 3 pines, carcasa PC (color tallo sin confirmar)"],
 ["Akko","Penguin Silent","ST",50,3.3,2,"#f2c230","w",65,1,"silencioso táctil 50 gf, bump en P marcado; top blanco, base negra, tallo amarillo"],
-["Gateron","Magnetic Jade Pro","HE",36,3.5,null,"#7fd1b0","c",null,1,"magnético lineal 36 gf, actuación ajustable, 2 pines"],
+["Gateron","Magnetic Jade Pro","HE",36,3.5,null,"#7fd1b0","c/g",null,1,"magnético lineal 36 gf, actuación ajustable, 2 pines"],
 ["TTC","KOM POM","HE",40,3.4,null,"#2ec4b6","w",55,1,"magnético lineal 40→55 gf, todo POM, casi sin bamboleo; exclusivo Wooting (2025)"],
 ["Akko","V3 Creamy Purple Pro","T",30,3,2,"#9b7fd4","p",50,1,"táctil con bump de 55 gf arriba del todo; recorrido corto 3 mm"],
 ["Akko","V3 Lavender Purple Pro","T",40,3.8,1.9,"#b39ddb","p",55,1,"táctil, bump de 55 gf a 0,5 mm; tallo POM"],
@@ -322,7 +336,7 @@ const BASE_SW=SW_RAW.map((r,i)=>Object.assign(toSw(r),{eur:SW_PRICE[i][0],ex:SW_
 const STAB_EUR={screw:17.95,clip:9.9,plate:11.0,...STAB_EUR_2026}; // juego completo 4×2u + 1×6,25u (screw: Durock V2 real; clip/plate estimados)
 const USD_EUR=0.889;
 const NF2=new Intl.NumberFormat(I18N.loc,{minimumFractionDigits:2,maximumFractionDigits:2}),NF0=new Intl.NumberFormat(I18N.loc,{maximumFractionDigits:0});
-const fmtE=x=>x==null?"—":(x<10?NF2.format(Math.round(x*100)/100):NF0.format(Math.round(x)))+" €";
+const fmtE=x=>x==null?"—":(x<10||!Number.isInteger(x)?NF2.format(Math.round(x*100)/100):NF0.format(Math.round(x)))+" €";
 let customSw=store.get("keeblab-custom-sw",[]);
 const allSw=()=>BASE_SW.concat(customSw);
 
@@ -356,6 +370,9 @@ function legendFor(id,lang,iso){
    Las fuentes de marca no se distribuyen: se aproximan con Geist Mono (rótulos cuadrados de teclado gaming) o Geist. */
 const MONO="'Geist Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace";
 const LEG_ICONS={ // trazos en una caja de 100×100 (rellenos con la regla evenodd)
+  upCap:"M50 10L95 55H73V91H27V55H5ZM50 23L26 47H36V82H64V47H74Z",
+  downCap:"M50 90L95 45H73V9H27V45H5ZM50 77L26 53H36V18H64V53H74Z",
+  tabPair:"M6 9H13V43H6ZM16 26L37 9V22H89V30H37V43ZM94 57V91H87V57ZM84 74L63 57V70H11V78H63V91Z",
   win:"M22 22h26v26H22ZM52 22h26v26H52ZM22 52h26v26H22ZM52 52h26v26H52Z",
   menu:"M26 18h48v64H26ZM33 25v50h34V25ZM38 33h24v5H38ZM38 45h24v5H38ZM38 57h24v5H38Z",
   bksp:"M10 50 30 34v12h60v8H30v12Z",
@@ -363,6 +380,8 @@ const LEG_ICONS={ // trazos en una caja de 100×100 (rellenos con la regla eveno
   bulb:"M50 14a26 26 0 0 0-15 47c4 3 5 6 5 11h20c0-5 1-8 5-11a26 26 0 0 0-15-47ZM41 76h18v5H41ZM44 84h12v5H44Z",
   dash:"M30 47h40v6H30Z"};
 const KEYSETS={
+  bird:{n:"Kochi",font:"sans",en:{lshift:"⇧ Shift",rshift:"⇧ Shift",pgup:"Pg Up",pgdn:"Pg Dn",bksp:"← Backspace",enter:"↵ Enter",ins:"Insert",del:"Delete"}},
+  kafka:{n:"Typface Kafka",font:"sans",icons:{tab:"tabPair",caps:"downCap",lshift:"upCap",rshift:"upCap",bksp:"bksp",enter:"enter"},en:{lwin:"Code",pgup:"Pg Up",pgdn:"Pg Dn"}},
   al71:{n:"Yunzii AL71",font:"sans",icons:{menu:"menu"},en:{lwin:"Super",enter:"↵ Enter",bksp:"← Backspace"}},
   logi:{n:"Logitech G",font:"mono",upper:1,icons:{lwin:"win",rwin:"win",menu:"menu",bksp:"bksp",enter:"enter",space:"dash"},
     en:{caps:"Caps",prtsc:"Prnt",scrlk:"Lock",pause:"P/B",pgup:"Pg▲",pgdn:"Pg▼"}},
@@ -414,11 +433,30 @@ function roundStockKey(k){
 }
 // These slim frames use a narrower plate opening. Maintain a wall on
 // every side even at 15u on a 290 mm case. Units are switch pitches.
+// Shared by the 2D plan, dimensions panel and 3D assembly. On the Magger
+// the measured 291 mm leaves only 2.625 mm outside each end of 15 pitches.
+const maggerCase=s=>s.caseModel==="Luminkey Magger60 HE"&&s.size==="60"&&!s.customBase&&!s.floating&&!s.media;
+const MAGGER={w:291,d:110,r:4.7,bevel:.65,lip:.56,cut:.32,front:17.5,usbX:17.5};
 function openingGap(s){
+  if(maggerCase(s))return MAGGER.cut/19.05;
+  const shape=shellSpec(s);if(shape)return shape.cut;
   return !s.customBase&&s.size===STOCK_SHELLS[s.caseModel]&&s.look?.e==="sharp"&&
     ["Mars Gaming MK80","Mars Gaming MK80 Blanco","Tempest K20 Beast","Logitech G PRO X 60"].includes(s.caseModel)?.035:.1
 }
 function boardMargins(s,W,H){
+  if(maggerCase(s)){
+    const pad=(MAGGER.w/19.05-W)/2-MAGGER.bevel/19.05;
+    const end=(MAGGER.d/19.05-H)/2-MAGGER.bevel/19.05;
+    return {pad,padT:end-.025,padB:end+.025}
+  }
+  const shape=shellSpec(s),measured=measuredMargins(s,W,H,shape);
+  if(measured)return measured;
+  const kit=s.kit&&!s.customBase&&s.caseModel===s.kit?kitByName(s.kit):null;
+  if(kit?.footprint&&kit.size===s.size){
+    const bevel=s.look?.e==="sharp"?.025:s.look?.e==="round"?.09:.07;
+    const [w,d]=kit.footprint,pad=(w/19.05-W)/2-bevel,end=(d/19.05-H)/2-bevel;
+    if(pad>.08&&end>.08)return {pad,padT:end,padB:end};
+  }
   const fresh=NEW_BOARDS.get(s.caseModel);
   // Use measured envelopes only on the matching layout. Keep space for the
   // switch opening and avoid resizing custom builds or the media strip.
@@ -759,7 +797,7 @@ function buildLayout(size,iso,board=st){
     alpha4(k,0,y,iso,1.75);if(size==="65")escRow(k);
     (size==="75"||size==="75k"?["home","pgup","pgdn"]:size==="75s"&&screenMode==="under"?["screen","pgup","pgdn"]:size==="75s"&&(screenMode==="end"||screenMode==="key")?["home","pgup","pgdn"]:["del","pgup","pgdn"]).forEach((id,i)=>k.push(id==="screen"?{id,x:15,y:y+i,w:1,h:1,dev:1}:{id,x:15,y:y+i,w:1,h:1}));
     k.push({id:"up",x:14,y:y+3,w:1,h:1},size==="75s"&&screenMode==="end"?{id:"screen",x:15,y:y+3,w:1,h:1,dev:1}:{id:"end",x:15,y:y+3,w:1,h:1});
-    const narrow=size==="65"&&model==="Glorious GMMK 2 65%";
+    const narrow=size==="65"&&(model==="Glorious GMMK 2 65%"||model==="Weikav Nut65"&&!board.customBase);
     R(k,y+4,0,[...(narrow?[...twoMods,.5]:BOT_65),["left"],["down"],["right"]]);
     W=16;H=y+5;
   }
@@ -993,9 +1031,7 @@ const PRESETS=[
   ["ATK","RS6+",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"65% ANSI magnético con carcasa de aluminio; montaje tray; placa de aluminio y espuma de silicona en la versión estándar (la Ultra lleva placa de FR4 dorada, switches Ice Blade PRO y espuma Poron); solo cable.",price:110,priceX:0,size:"65",material:"alu",caseColor:"#1e1f23",
     sw:Object.assign(SWX("ATK","Snowblade PRO de serie","HE"),{travel:3.5,stem:"#eef2f6",note:"Magnético lineal de ATK (versión estándar)."}),theme:TH_GAME,themeName:"Negro de serie",profile:"cherry",capMat:"PBT",rgb:true,stab:"plate",
     info:"Desde 119,98 $ en la tienda de ATK (≈ 110 €). Fuente: atk.store, ficha del RS6+."}],
-  ["Qwertykeys","QK60 HE",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"60% ANSI magnético de aluminio, solo cable y 8K de polling; gaskets de lámina (leaf-spring) con junta tórica y placa de aluminio; sin hot-swap. 1,12 kg.",price:146,priceX:0,size:"60",material:"alu",caseColor:"#232427",
-    sw:Object.assign(SWX("Qwertykeys","Pumpkin magnético de serie","HE"),{stem:"#f08a24",note:"Magnético con vástago tipo box para difundir el RGB (también Gray Crystal)."}),theme:TH("#2f3034","#e8e8e8","#4a4b50","#e8e8e8","#f08a24","#1d1e21"),themeName:"Gris de serie",profile:"cherry",capMat:"PBT",rgb:true,
-    info:"159 $ (≈ 146 €) según techxreviews.com; keeb-finder lo da a 173 $."}],
+  ["Qwertykeys","QK60 HE",qk60Stock()],
   ["Womier","SK75 TMR",{look:{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":0,"k":""},lookInfo:"75% de 81 teclas con carcasa de aluminio y sensores TMR (magnetorresistencia túnel); actuación 0,1–3,5 mm; tri-modo con 8K. 321 × 140 × 38 mm, 2 kg. Womier no publica el tipo de montaje: se estima gasket.",price:138,priceX:0,size:"75",material:"alu",caseColor:"#1f2024",
     sw:Object.assign(SWX("Womier","Void magnético de serie","HE"),{travel:3.5,stem:"#2b2b2e",note:"Magnético de Womier; sustituyó al Outemu Tea magnético en los pedidos desde el 3-11-2025."}),theme:TH_GAME,themeName:"Negro de serie",profile:"cherry",capMat:"PBT",rgb:true,
     info:"149,99 $ en la tienda de Womier (PVP 179,99 $; ≈ 138 €)."}],
@@ -1161,7 +1197,7 @@ const kbVariants=(options,switches,extra={})=>options.flatMap(([label,palette])=
     kbVariants([["K2 V2 hot-swap · RGB ABS",[k2.caseColor,k2.theme]]],[G("Brown","T"),G("Red"),G("Blue","C")],STOCK_ANSI));
   const woot=PRESETS.find(p=>p[0]==="Wooting"&&p[1]==="80HE")[2];
   auditedStock("Wooting 80HE","https://wooting.io/wooting-80he",
-    [stockChoice("PCR Black · Lekker L60 V2",woot.caseColor,woot.theme,stockSw("Wooting","Lekker L60 V2","HE",{force:40,bottom:60,stem:"#ef6c00"}),STOCK_ANSI)]);
+    [stockChoice("PCR Black · Lekker L60 V2",woot.caseColor,woot.theme,stockSw("Wooting","Lekker L60 V2","HE",{force:40,bottom:60,stem:"#56bec1",housing:"c/g",travel:4}),STOCK_ANSI)]);
 }
 
 {
@@ -1339,8 +1375,9 @@ const KITS=[{"b":"Zuoya","m":"GMK67 (V2 VIA)","lay":"65+knob","keys":67,"size":"
 {"b":"Mode Designs","m":"Envoy","lay":"65","keys":null,"size":"65","mat":"alu","matN":"aluminium","fin":null,"col":[["Black","#1f1f21"],["White","#f2f2ef"],["Green","#3f5e4a"],["Mirage","#8b8f97"],["Polycarbonate (clear)","#dfe6ea"]],"mount":"block mount (Lattice / Solid blocks)","plates":["FR4","POM","aluminio","fibra de carbono","cobre"],"hs":"hotswap (tipo de pin no especificado) o no (solder)","leds":"solo underglow","flex":null,"conn":"cable","bat":"n/a","knob":false,"screen":false,"rgb":"underglow","fw":"QMK/VIA","ang":5.8,"kg":null,"front":19.5,"stab":{"inc":false,"brand":"Durock V2 (solo en Full Kits)","type":"screw","lube":null},"foam":["Poron de placa (opcional)","Poron de carcasa (opcional)","lámina PE (opcional)"],"price":203.0,"cur":"€","note":"65% de Mode con chasis de aluminio o policarbonato y montaje por bloques; 0,6-1,5 kg sin montar según peso/acento.","src":["https://green-keys.info/en/keyboard/mode-design-envoy","https://green-keys.info/en/mode-designs-keyboard-envoy-review-a-mechanical-keyboard-with-a-unique-keystroke-feel/","https://web.archive.org/web/20250714184847/https://modedesigns.com/products/anthracite-envoy-prebuilt","https://web.archive.org/web/20260618021857/https://modedesigns.com/products/envoy","https://modedesigns.com/products/envoy-foam-kit"],"v":1,"px":0,"pb":"189 $ sin IVA → +21% IVA (Envoy en stock final)","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"bar","wf":"mirror","t":0,"ind":"none","e":"round","f":19.5,"a":5.8,"k":"abefw"},"det":"Carcasa de una pieza con bordes suaves; acento a lo largo del borde trasero (gris, oro, nogal, cobre, multicolor, espejo plata); peso de cobre en la base; base discreta con patas empotradas; underglow RGB; 317x112 mm."},
 {"b":"CannonKeys","m":"Bakeneko65 CNC","lay":"65","keys":67,"size":"65","mat":"alu","matN":"aluminium","fin":"anodized","col":[["Black","#1f1f21"],["Silver","#c4c6c9"],["Navy","#24314f"],["Lilac","#c3b1db"],["Rose Gold","#d9a99a"]],"mount":"o-ring","plates":["FR4"],"hs":"hotswap (tipo de pin no especificado) o no (solder, add-on)","leds":"LEDs sur","flex":null,"conn":"cable","bat":"n/a","knob":false,"screen":false,"rgb":"none","fw":"QMK/VIA","ang":6,"kg":0.942,"front":null,"stab":{"inc":true,"brand":"Cherry","type":"clip","lube":null},"foam":[],"price":210.0,"cur":"€","note":"65% open-source con montaje O-ring (sin tornillos de montaje) y peso de zinc; LEDs blancos por tecla, no RGB; no admite stabs screw-in en espacio/backspace.","src":["https://cannonkeys.com/products/bakeneko65-cnc","https://www.tomshardware.com/reviews/cannonkeys-bakeneko65","https://nextrift.com/?p=18387"],"v":1,"px":0,"pb":"195 $ sin IVA → +21% IVA importación","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"chamfer","f":0,"a":6,"k":"ae"},"det":"Aluminio CNC anodizado (navy, lila, negro, plata, oro rosa) con peso de zinc; base sin agujeros; chaflanes en esquinas."},
 {"b":"KBDfans","m":"Tofu60 2.0","lay":"60 (WK / WKL / HHKB)","keys":61,"size":"60","mat":"alu","matN":"aluminium","fin":"anodized / e-coat","col":[["Black","#1c1c1e"],["Snow","#f2f2ef"],["Anodized Gray","#7d7f82"],["Azure (E-coat)","#3a7bd5"],["Lavender (E-coat)","#b9a6d9"],["Red (E-coat)","#b3202a"],["Silver","#c7c9cc"]],"mount":"top mount / silicone socks / silicone bowl (3 opciones)","plates":["PC","aluminio","FR4","fibra de carbono"],"hs":"hotswap (tipo de pin no especificado) o no (solder)","leds":"sin LEDs","flex":true,"conn":"cable (USB-C por daughterboard)","bat":"n/a","knob":false,"screen":false,"rgb":"none","fw":"QMK/VIA (mismo firmware que OG60)","ang":7,"kg":1.4,"front":18.5,"stab":{"inc":true,"brand":"Cherry","type":"screw","lube":null},"foam":["Poron de placa","Poron inferior","pad EVA bajo switches"],"price":191.0,"cur":"€","note":"Rediseño 2.0 del clásico 60% de KBDfans: aluminio con peso de latón, montaje top/socks/bowl y PCB 1.2 mm flex-cut sin RGB; 109 USD carcasa + 50 PCB hotswap + 19 placa. 1,4 kg sin montar. Descatalogado en KBDfans (quedan existencias en tiendas).","src":["https://kbdfans.com/products/tofu60-2-0","https://divinikey.com/collections/frontpage/products/kbdfans-tofu60-2-0-keyboard-kit","https://green-keys.info/en/keyboard/kbdfan-tofu-60-2-0/"],"v":1,"px":0,"pb":"KBDfans 178 $ sin IVA → +21% IVA","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":18.5,"a":7,"k":"af"},"det":"Aluminio anodizado o con recubrimiento electrostático; incluye peso de latón; daughterboard USB-C; trasera 32.5 mm; 294.7x115.7 mm.","caseOnly":1,"parts":[["Carcasa (con stabs y peso)",117],["PCB hot-swap flex-cut",54],["Placa",20]]},
-{"b":"KBDfans","m":"Tofu60 Redux V2 (solo carcasa)","lay":"60 (GH60)","keys":61,"size":"60","mat":"alu","matN":"aluminium","fin":"anodized / e-coat / raw (y versión de acrílico)","col":[["E-coat White","#f1f1ee"],["Pink","#f2b9c8"],["Grey","#8a8d91"],["Black","#1c1c1e"],["Purple","#8a77a6"],["Raw","#b9bbbe"],["Acrílico","#dfe6ea"]],"mount":"tray / OG / O-ring (anillo de silicona CSR)","plates":["PC","aluminio","FR4"],"hs":"según la PCB GH60 que elijas (DZ60RGB V2: hot-swap 5 pines)","leds":"según la PCB","flex":null,"conn":"cable (según la PCB)","bat":"n/a","knob":false,"screen":false,"rgb":"según la PCB","fw":"según la PCB (DZ60RGB V2: QMK/VIA)","ang":7,"kg":0.74,"front":19.7,"stab":{"inc":false,"brand":null,"type":"screw","lube":null},"foam":["Poron de carcasa 1,5 mm","PET 0,05 mm","relleno de silicona"],"price":148.0,"cur":"€","note":"La carcasa 60% más versátil de KBDfans: compatible con PCB GH60 normales y con módulos magnéticos (Wooting 60HE V1/V2, Rakka…). USB ajustable y 3 montajes. Se vende SOLO la carcasa: la PCB, la placa y los stabs van aparte.","src":["https://kbdfans.com/collections/new-arrival/products/tofu60-redux-v2-keyboard-case","https://divinikey.com/products/kbdfans-tofu60-redux-v2-keyboard-case","https://divinikey.com/products/kbdfans-dz60-rgb-v2-hot-swap-pcb"],"v":1,"px":0,"pb":"carcasa 65 $ + PCB DZ60RGB V2 59,95 $ (+21 % IVA) + placa ~15 €","caseOnly":1,"parts":[["Carcasa",70],["PCB DZ60RGB V2 hot-swap",63],["Placa GH60 (PC/alu)",15]],"look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":19.7,"a":7,"k":"af"},"det":"294,8 × 112,25 × 32,82 mm; peso de latón opcional (+25 $, 243 g); bisel fino típico de Tofu."},
-{"b":"KBDfans","m":"Tofu60 3.0","lay":"60 (WK / WKL / HHKB)","keys":61,"size":"60","mat":"alu","matN":"aluminium","fin":"anodized / e-coat / raw (trasera de aluminio, cobre o acero)","col":[["E-Coating U9","#e9e3d3"],["Anodized Lavender","#b9a6d9"],["Black","#1c1c1e"],["Grey","#8a8d91"],["Pink","#f2b9c8"]],"mount":"top mount / PCB gasket (sin placa opcional)","plates":["PC","FR4","aluminio","PEI","fibra de carbono"],"hs":"PCB a elegir: solder, hot-swap con cable, hot-swap dual-mode o HE","leds":null,"flex":null,"conn":"cable o dual-mode (según la PCB)","bat":1000,"knob":false,"screen":false,"rgb":"según la PCB","fw":"Tofix (web)","ang":7,"kg":null,"front":null,"stab":{"inc":false,"brand":null,"type":"screw","lube":null},"foam":["pads de silicona 'force break'","kit de espumas opcional"],"price":250.0,"cur":"€","note":"La Tofu de nueva generación (2026): acento trasero a la vista, pads de silicona entre carcasas y opción sin placa. La PCB y la placa se eligen y pagan aparte: hot-swap con cable +35 €, dual-mode +44 €, solder +29 €; placa +15–23 €.","src":["https://monacokeys.de/en/products/kbdfans-tofu60-3-0-60-mechanical-aluminium-keyboard-kit","https://divinikey.com/products/kbdfans-tofu60-3-0-keyboard","https://kbdfans.com/blogs/news/tofu60-3-0-vs-tofu65-3-0"],"v":1,"px":1,"pb":"MonacoKeys: kit 200 € + PCB hot-swap 35 € + placa 15 €","caseOnly":1,"parts":[["Kit de carcasa (con peso)",200],["PCB hot-swap con cable",35],["Placa PC/FR4/alu",15]],"look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":7,"k":"afw"},"det":"Trasera con acento expuesto; incluye funda de transporte; compatible con el módulo Wooting 60HE usando la placa HE y el cable FPC de KBDfans."},
+{"b":"KBDfans","m":"Tofu60 Redux (solo carcasa)","lay":"60 (GH60)","keys":61,"size":"60","mat":"alu","matN":"aluminium","fin":"anodized","col":[["Black","#1c1c1e"],["Anodized Purple","#755a91"]],"mount":"tray mount","plates":["PC","aluminio","FR4"],"hs":"según la PCB GH60 que elijas (DZ60RGB V2: hot-swap 5 pines)","leds":"según la PCB","flex":null,"conn":"cable (según la PCB)","bat":"n/a","knob":false,"screen":false,"rgb":"según la PCB","fw":"según la PCB (DZ60RGB V2: QMK/VIA)","ang":7,"kg":null,"front":18.6,"stab":{"inc":false,"brand":null,"type":"screw","lube":null},"foam":[],"price":148.0,"cur":"€","note":"Redux original: montaje tray, apertura USB ajustable, dos postes de latón desmontables y peso interno opcional. PCB, placa y estabilizadores aparte.","src":["https://kbdfans.com/products/tofu60-redux-case"],"v":1,"px":0,"pb":"estimación orientativa de carcasa, PCB y placa","caseOnly":1,"parts":[["Carcasa",70],["PCB DZ60RGB V2 hot-swap",63],["Placa GH60 (PC/alu)",15]],"look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":18.6,"a":7,"k":"af"},"det":"294,8 × 109,3 mm; frontal 18,6 mm; trasera 34,9 mm; 7°. Peso interno opcional, no es una placa exterior.","defaultPlatform":"mx","footprint":[294.8,109.3]},
+{"b":"KBDfans","m":"Tofu60 Redux V2 (solo carcasa)","lay":"60 (GH60)","keys":61,"size":"60","mat":"alu","matN":"aluminium","fin":"anodized / e-coat / raw (y versión de acrílico)","col":[["E-coat White","#f1f1ee"],["Pink","#f2b9c8"],["Grey","#8a8d91"],["Black","#1c1c1e"],["Purple","#8a77a6"],["Raw","#b9bbbe"],["Acrílico","#dfe6ea"],["Anodized Mocha","#a58777"],["Anodized Pine Green","#285e59"],["Anodized Dark Purple","#5b557b"]],"mount":"tray / OG / O-ring (anillo de silicona CSR)","plates":["PC","aluminio","FR4"],"hs":"según la PCB GH60 que elijas (DZ60RGB V2: hot-swap 5 pines)","leds":"según la PCB","flex":null,"conn":"cable (según la PCB)","bat":"n/a","knob":false,"screen":false,"rgb":"según la PCB","fw":"según la PCB (DZ60RGB V2: QMK/VIA)","ang":7,"kg":0.74,"front":19.7,"stab":{"inc":false,"brand":null,"type":"screw","lube":null},"foam":["Poron de carcasa 1,5 mm","PET 0,05 mm","relleno de silicona"],"price":148.0,"cur":"€","note":"La carcasa 60% más versátil de KBDfans: compatible con PCB GH60 normales y con módulos magnéticos (Wooting 60HE V1/V2, Rakka…). USB ajustable y 3 montajes. Se vende SOLO la carcasa: la PCB, la placa y los stabs van aparte.","src":["https://kbdfans.com/products/tofu60-redux-v2-keyboard-case","https://divinikey.com/products/kbdfans-tofu60-redux-v2-keyboard-case","https://divinikey.com/products/kbdfans-dz60-rgb-v2-hot-swap-pcb"],"v":1,"px":0,"pb":"carcasa 65 $ + PCB DZ60RGB V2 59,95 $ (+21 % IVA) + placa ~15 €","caseOnly":1,"parts":[["Carcasa",70],["PCB DZ60RGB V2 hot-swap",63],["Placa GH60 (PC/alu)",15]],"look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":19.7,"a":7,"k":"af"},"det":"294,8 × 112,26 × 32,82 mm; peso de latón opcional (+25 $, 243 g); bisel fino típico de Tofu.","defaultPlatform":"mx","footprint":[294.8,112.26]},
+{"b":"KBDfans","m":"Tofu60 3.0","lay":"60 (WK / WKL / HHKB)","keys":61,"size":"60","mat":"alu","matN":"aluminium","fin":"anodized / e-coat / raw (trasera de aluminio, cobre o acero)","col":[["E-Coating U9","#e9e3d3"],["Anodized Lavender","#b9a6d9"],["Black","#1c1c1e"],["Grey","#8a8d91"],["Pink","#f2b9c8"]],"mount":"top mount / PCB gasket (sin placa opcional)","plates":["PC","FR4","aluminio","PEI","fibra de carbono"],"hs":"PCB a elegir: solder, hot-swap con cable, hot-swap dual-mode o HE","leds":null,"flex":null,"conn":"cable o dual-mode (según la PCB)","bat":1000,"knob":false,"screen":false,"rgb":"según la PCB","fw":"Tofix (web)","ang":9,"kg":null,"front":null,"stab":{"inc":false,"brand":null,"type":"screw","lube":null},"foam":["pads de silicona 'force break'","kit de espumas opcional"],"price":250.0,"cur":"€","note":"Kit de aluminio con acento trasero, montaje superior o PCB gasket, placa opcional y elección de PCB. Las barras de peso internas son opcionales; el configurador muestra una combinación orientativa.","src":["https://kbdfans.com/products/tofu60-3-0","https://monacokeys.de/en/products/kbdfans-tofu60-3-0-60-mechanical-aluminium-keyboard-kit","https://divinikey.com/products/kbdfans-tofu60-3-0-keyboard","https://kbdfans.com/blogs/news/tofu60-3-0-vs-tofu65-3-0"],"v":1,"px":1,"pb":"MonacoKeys: kit 200 € + PCB hot-swap 35 € + placa 15 €","caseOnly":1,"parts":[["Kit de carcasa (con peso)",200],["PCB hot-swap con cable",35],["Placa PC/FR4/alu",15]],"look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":0,"ind":"none","e":"auto","f":0,"a":9,"k":"afw","sh":"tofu3"},"det":"Trasera con acento expuesto; incluye funda de transporte; compatible con el módulo Wooting 60HE usando la placa HE y el cable FPC de KBDfans.","defaultPlatform":"mx"},
 {"b":"Wuque Studio","m":"Zoom98","lay":"98","keys":103,"size":"98s","mat":"alu","matN":"aluminium","fin":"electrostatic spray (EE) / e-coat o anodizado (SE)","col":[["Black","#1b1b1d"],["White","#eeeeea"],["Milk Tea","#d9c3a5"],["Sky Blue","#8fc1e6"],["Milky Green","#bcd9b8"],["Plum","#6b3a5a"],["Red","#b3202a"],["Cool Gray","#8a8c8f"]],"mount":"gasket (sleeve)","plates":["PC"],"hs":"hotswap multi-layout (tipo de pin no especificado)","leds":null,"flex":true,"conn":"tri-modo (cable, Bluetooth y 2,4 GHz) o versión solo cable","bat":4500,"knob":false,"screen":true,"rgb":"per-key","fw":"VIA (tri-mode) / QMK+VIA (cable)","ang":7.7,"kg":2.9,"front":22,"stab":{"inc":true,"brand":"WS 3.1","type":"screw","lube":null},"foam":["kit de Poron"],"price":276.95,"cur":"€","note":"98% de aluminio gasket con módulo intercambiable (LCD de serie, knob, 2 teclas o badge), tri-mode con 2 baterías de 2250 mAh y RGB por tecla; PCB 1.2 mm con o sin flex-cut. 2,9 kg (EE/SE con peso de aluminio, sin switches ni keycaps).","src":["https://cannonkeys.com/products/zoom98-keyboard","https://www.maxgaming.com/en/barebone/zoom98-essential-edition-barebone-hotswap-white"],"v":1,"px":1,"pb":"Computer Orbit EU Zoom98 EE 276,95 € (agotado); SE 300,95–325,95 €","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"plate","wf":"pvd","t":1,"ind":"none","e":"auto","f":22,"a":7.7,"k":"afw","scr":"fr"},"det":"Zona modular con opciones LCD, knob, badge magnético o 2 teclas; peso externo de aluminio anodizado o acero PVD (negro, dorado, prisma...); 2.9-3.4 kg."},
 {"b":"Keychron","m":"Q5 Max (Barebone, knob)","lay":"96","keys":100,"size":"98k","mat":"alu","matN":"aluminium","fin":"anodized (CNC 6063, polished + sandblasted)","col":[["Carbon Black","#2b2c2e"],["Shell White","#e9e7e1"]],"mount":"gasket (double gasket)","plates":["PC"],"hs":"5-pin","leds":"LEDs sur","flex":null,"conn":"tri-modo (cable, Bluetooth y 2,4 GHz)","bat":4000,"knob":true,"screen":false,"rgb":"per-key","fw":"QMK/VIA (Keychron Launcher)","ang":5.2,"kg":2.215,"front":22.6,"stab":{"inc":true,"brand":"Keychron (propios)","type":"screw","lube":true},"foam":["espuma absorbente","IXPE bajo switches","lámina PET","látex","espuma acústica inferior","almohadilla inferior"],"price":189.0,"cur":"€","note":"96% de aluminio con doble gasket, knob y tri-modo con 4000 mAh y 1000 Hz en 2.4G; el peso de 2,215 kg es el de la versión montada.","src":["https://www.keychron.com/products/keychron-q5-max-qmk-via-wireless-custom-mechanical-keyboard"],"v":1,"px":0,"pb":"175,99 $ sin IVA → ~189 € IVA incl.","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":22.6,"a":5.2,"k":"af"},"det":"Aluminio CNC 6063 pulido y chorreado (Carbon Black / Shell White); knob; trasera 35.8 mm."},
 {"b":"Keychron","m":"Q6 Max (Barebone, knob)","lay":"100","keys":108,"size":"100","mat":"alu","matN":"aluminium","fin":"anodized (CNC 6063, polished + sandblasted)","col":[["Carbon Black","#2b2c2e"],["Shell White","#e9e7e1"]],"mount":"gasket (double gasket)","plates":["PC"],"hs":"5-pin","leds":"LEDs sur","flex":null,"conn":"tri-modo (cable, Bluetooth y 2,4 GHz)","bat":4000,"knob":true,"screen":false,"rgb":"per-key","fw":"QMK/VIA (Keychron Launcher)","ang":5.2,"kg":2.184,"front":20.1,"stab":{"inc":true,"brand":"Keychron (propios)","type":"screw","lube":true},"foam":["espuma absorbente","IXPE bajo switches","lámina PET","látex","espuma acústica inferior","almohadilla inferior"],"price":189.0,"cur":"€","note":"Full size 100% de aluminio con gasket, knob y tri-modo; uno de los pocos 100% premium inalámbricos con QMK/VIA. El peso de 2,184 kg es el de la versión montada.","src":["https://www.keychron.com/products/keychron-q6-max-qmk-via-wireless-custom-mechanical-keyboard"],"v":1,"px":0,"pb":"175,99 $ sin IVA → ~189 € IVA incl.","look":{"b":"none","bs":"silver","bt":"","u":"left","w":"none","wf":"mirror","t":1,"ind":"none","e":"auto","f":20.1,"a":5.2,"k":"af"},"det":"100% de aluminio CNC pulido y chorreado; knob; trasera 32.6 mm."},
@@ -1416,14 +1453,33 @@ function renderKitCard(){const k=KITS[+$("#kitSel").value];const box=$("#kitCard
   const cn=document.createElement("small");cn.textContent=k.col[KITCOL[k.m]||0][0];cs.appendChild(cn);box.appendChild(cs);
   const dl=document.createElement("dl");for(const [a,b] of kitRows(k)){const dt=document.createElement("dt");dt.textContent=a;const dd=document.createElement("dd");dd.textContent=b;dl.append(dt,dd)}box.appendChild(dl);
   {const bl=document.createElement("div");bl.className="buyk";bl.append("Buscar: ");bl.appendChild(buyLinks(`${k.b} ${k.m} barebone`,"sm"));box.appendChild(bl)}
+  if(k.m==="Tofu60 Redux V2 (solo carcasa)"){
+    const examples=document.createElement("div");examples.className="presets";
+    const title=document.createElement("p");title.className="hint";title.textContent=I18N.T("Montajes de ejemplo · colores aproximados");examples.appendChild(title);
+    for(const [finish,label,pack] of [
+      ["Anodized Mocha","Mocha + Love Story R3","Love Story"],
+      ["Anodized Pine Green","Pine Green + Love Story R1","Love Story R1"],
+      ["Anodized Dark Purple","Dark Purple + GMK Tako","GMK Tako"]]){
+      const button=document.createElement("button");button.type="button";button.className="btn";button.textContent=label;
+      button.dataset.tofuCombo=pack;
+      button.addEventListener("click",()=>{
+        const color=k.col.findIndex(([n])=>n===finish),p=[...ALI,...GMK].find(([n])=>n===pack);
+        if(color<0||!p)return;
+        KITCOL[k.m]=color;
+        applyKit(KITS.indexOf(k));applyPack(p);renderKitCard();
+      });examples.appendChild(button)
+    }
+    box.appendChild(examples)
+  }
   box.appendChild(driverBlock(`${k.b} ${k.m}`,st.std));
   if(k.src.length){const sr=document.createElement("div");sr.className="hint";sr.append("Fuentes: ");k.src.forEach((u,i)=>{const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";a.textContent=urlHost(u);sr.append(a);if(i<k.src.length-1)sr.append(" · ")});box.appendChild(sr)}}
 const KITCOL={};
-function kitState(i,base){const k=KITS[i];if(!k)return null;const col=k.col[KITCOL[k.m]||0][1],s=cloneSt(base||DEFAULT);
-  Object.assign(s,{size:k.size,material:k.mat,caseColor:"#"+hex6(col),floating:false,media:false,wrist:false,sideLight:k.rgb==="side light",rgb:k.rgb!=="none",caseModel:`${k.b} ${k.m}`,customBase:false,kit:`${k.b} ${k.m}`,name:`${k.b} ${k.m}`,retail:0,retailKey:"",acPlate:"",acMount:"",acFoam:"",acLube:"",acStab:""});
+function kitState(i,base){const k=KITS[i];if(!k)return null;const [finish,col]=k.col[KITCOL[k.m]||0],s=cloneSt(base||DEFAULT);
+  Object.assign(s,{size:k.size,material:finishMaterial(finish,k.mat),caseColor:"#"+hex6(col),floating:false,media:false,wrist:false,sideLight:k.rgb==="side light",rgb:k.rgb!=="none",caseModel:`${k.b} ${k.m}`,customBase:false,kit:`${k.b} ${k.m}`,name:`${k.b} ${k.m}`,retail:0,retailKey:"",acPlate:"",acMount:"",acFoam:"",acLube:"",acStab:""});
   s.look=Object.assign({},DEFAULT.look,{w:"none"},k.look||{});delete s.look.k;
+  if(k.ansiOnly||s.caseModel==="Weikav Nut65"){s.std="ansi";s.lang="en"}
   if(k.stab.type)s.stab=k.stab.type;s.stabModel="";
-  s.plat=/magn/i.test(k.hs||"")?"he":"mx";withSt(s,()=>ensureCompat(true));return s}
+  s.plat=k.defaultPlatform||(/magn/i.test(k.hs||"")?"he":"mx");withSt(s,()=>ensureCompat(true));return s}
 function applyKit(i){const k=KITS[i];if(!k)return;const old=`${st.sw.brand} ${st.sw.name}`;replaceSt(kitState(i,st));const nw=`${st.sw.brand} ${st.sw.name}`;
   K3.refit=true;render();const back=st.look.w!=="none"||st.look.b==="back";
   toast(I18N.lang==="en"?`${k.b} ${I18N.T(k.m)} built: ${old!==nw?`${old} doesn't work on this keyboard, changed to ${nw}; `:"your switches and "}keycaps are kept${back?" · choose Underside or USB-C in 3D for details":""}`
@@ -1453,9 +1509,9 @@ function applyPreset(i,vi){
 function presetInfo(pr){const c=pr[2],f=[],t=I18N.T,en=I18N.lang==="en",prof=PROFILES[c.profile||"cherry"].n;
   f.push(en?`${c.capMat||"PBT"} keycaps${c.legStyle==="shine"?" with backlit legends":""}, ${prof} profile`:`Keycaps ${c.capMat||"PBT"}${c.legStyle==="shine"?" con leyendas retroiluminadas":""}, perfil ${prof}`);
   if(c.floating)f.push("teclas flotantes");if(c.media)f.push("multimedia con rueda");if(c.sideLight)f.push("luces laterales");if(c.wrist)f.push("reposamuñecas");
-  if(!c.rgb)f.push("sin RGB");else if(c.rgbMode==="rows")f.push("luz fija por filas");else if(c.rgbMode==="solid")f.push("luz de un color");
-  if(en)return`Stock: ${f.map(t).join(", ")}.${c.info?" "+t(c.info):""}${c.lookInfo?" "+t(c.lookInfo):""} Price in Spain ${c.priceX?"":"approx. "}${fmtE(c.price)}. Colors approximated from photos and official spec sheets.`;
-  return`De serie: ${f.join(", ")}.${c.info?" "+c.info:""}${c.lookInfo?" "+c.lookInfo:""} Precio en España ${c.priceX?"":"aprox. "}${fmtE(c.price)}. Colores aproximados a partir de fotos y fichas oficiales.`}
+  if(!c.rgb&&c.hwRGB!==true)f.push("sin RGB");else if(c.rgbMode==="rows")f.push("luz fija por filas");else if(c.rgbMode==="solid")f.push("luz de un color");
+  if(en)return`Stock: ${f.map(t).join(", ")}.${c.info?" "+t(c.info):""}${c.lookInfo?" "+t(c.lookInfo):""} Reference price ${c.priceX?"":"approx. "}${fmtE(c.price)}. Colors approximated from photos and official spec sheets.`;
+  return`De serie: ${f.join(", ")}.${c.info?" "+c.info:""}${c.lookInfo?" "+c.lookInfo:""} Precio de referencia ${c.priceX?"":"aprox. "}${fmtE(c.price)}. Colores aproximados a partir de fotos y fichas oficiales.`}
 function retailKey(){return [st.size,st.std,st.material,st.caseColor,st.sw.brand,st.sw.name].join("|")}
 
 /* ============ estado ============ */
@@ -1533,11 +1589,34 @@ function sanitize(o){
   if(/^6[05]/.test(n.size)&&n.keyOv.grave){n.keyOv.esc=n.keyOv.esc||n.keyOv.grave;delete n.keyOv.grave}
   return n;
 }
+function cleanKeyOverride(v){
+  const o={cap:"#"+hex6(v.cap),leg:"#"+hex6(v.leg)};
+  if(v.txt)o.txt=String(v.txt).slice(0,12);
+  if(typeof v.art==="string"&&(ART_BY_ID.has(v.art)||/^img:[a-z0-9]{1,14}$/.test(v.art)))o.art=v.art;
+  if(v.metal)o.metal=1;if(v.stock)o.stock=1;
+  if(o.art&&v.nov===o.art)o.nov=o.art;
+  if(v.novIso===true)o.novIso=true;
+  return o
+}
 function cleanOv(src){
   const out={};if(!src||typeof src!=="object")return out;let c=0;
   for(const id in src){if(c>=250)break;const v=src[id];if(!v||typeof v!=="object"||!/^[a-z0-9_]{1,16}$/.test(id))continue;
-    out[id]={cap:"#"+hex6(v.cap),leg:"#"+hex6(v.leg)};if(v.txt)out[id].txt=String(v.txt).slice(0,12);if(typeof v.art==="string"&&(ART_IDS.has(v.art)||/^img:[a-z0-9]{1,14}$/.test(v.art)))out[id].art=v.art;if(v.metal)out[id].metal=1;if(v.stock)out[id].stock=1;c++}
+    const o=out[id]=cleanKeyOverride(v);
+    if(id==="enter"&&v.iso&&typeof v.iso==="object")o.iso=cleanKeyOverride(v.iso);
+    c++
+  }
   return out;
+}
+function selectedCatalogPack(){
+  return [GMK,ALI,KAP].flat().find(p=>p[0]===st.themeName);
+}
+function keyOverride(k){
+  const ov=st.keyOv?.[k.id],active=k.iso&&ov?.iso?ov.iso:ov?.novIso?null:ov;
+  if(!active?.nov)return active;
+  const kits=NOVELTY_KITS[st.themeName]||[];
+  if(kits.some(kit=>kit.keys.some(key=>key[0]===active.nov&&noveltyFits(key,k))))return active;
+  const fallback=selectedCatalogPack()?.[2]?.keyOv?.[k.id];
+  return k.iso&&fallback?.iso?fallback.iso:fallback
 }
 
 /* ============ dibujo ============ */
@@ -1609,7 +1688,7 @@ function gradAt(k){const g=st.grad,W=KB_WH[0],H=KB_WH[1],fx=(k.x+(k.w||1)/2)/W,f
   let t=g.dir==="v"?fy:g.dir==="d"?(fx*.7+fy*.3):g.dir==="c"?Math.min(1,Math.hypot(fx-.5,(fy-.5)*.6)*2.2):fx;t=Math.max(0,Math.min(1,t));
   return g.c3?(t<.5?mixHex(g.c1,g.c2,t*2):mixHex(g.c2,g.c3,(t-.5)*2)):mixHex(g.c1,g.c2,t)}
 function capColors(k){
-  const ov=st.keyOv&&st.keyOv[k.id];if(ov)return{cap:ov.cap,leg:ov.leg};
+  const ov=keyOverride(k);if(ov)return{cap:ov.cap,leg:ov.leg};
   if(st.grad&&st.grad.on){const cap=gradAt(k),T0=st.theme;let c0=keyClass(k.id);
     const leg=st.grad.leg==="theme"?(c0==="mod"?T0.modLeg:T0.alphaLeg):(lum(cap)>.55?"#2a2a2e":"#f6f6f6");return{cap,leg}}
   const T=st.theme;let c=keyClass(k.id);
@@ -1625,7 +1704,7 @@ function capShell(k){
     keyClass(k.id)==="mod"&&!isSpace(k.id)&&!st.keyOv[k.id]?"JEL":st.capMat
 }
 function drawKey(p,k,x,y,U){
-  const P=roundStockKey(k)?{...PROFILES[st.profile],l:4,r:4,t:4,b:4,ri:24,ro:26,cyl:false}:PROFILES[st.profile],g=1.5,{cap:cap0,leg}=capColors(k),ov0=st.keyOv[k.id],ra=ov0&&ov0.art&&artById(ov0.art),resin2=ra?.k==="resin";
+  const P=roundStockKey(k)?{...PROFILES[st.profile],l:4,r:4,t:4,b:4,ri:24,ro:26,cyl:false}:PROFILES[st.profile],g=1.5,{cap:cap0,leg}=capColors(k),ov0=keyOverride(k),ra=ov0&&ov0.art&&artById(ov0.art),resin2=ra?.k==="resin";
   const cap=resin2?mixHex(cap0,"#e6edf2",.42):cap0; // artisan de resina: el color queda en el fondo
   const shell=resin2||ov0?.metal?"":capShell(k);
   const grp=el("g",{"data-id":k.id,opacity:shell==="JEL"?.82:1},p),top=shade(cap,.06);
@@ -1663,7 +1742,7 @@ function drawKey(p,k,x,y,U){
     if(!ra&&["f","j","kp5"].includes(k.id))el("rect",{x:ix+iw/2-5,y:iy+ih-6,width:10,height:1.55,rx:.7,fill:shade(cap,.22),stroke:shade(cap,-.16),"stroke-width":.6},grp);
     if(st.pat.id!=="none"&&!(st.keyOv[k.id]&&st.keyOv[k.id].art))el("rect",{x:ix,y:iy,width:iw,height:ih,rx:P.ri,fill:"url(#kbPat)",opacity:st.pat.op},grp);
   }
-  const ov=st.keyOv[k.id],art=ov&&artById(ov.art);
+  const ov=ov0,art=ov&&artById(ov.art);
   if(resin2){const cvv=resinCloud(cap0,(k.id.length*131)%997+1,k.iso?1.25:k.w,k.iso?1:k.h);cvv._u=cvv._u||cvv.toDataURL();
     const id="rc"+(++CLIPN),cp=el("clipPath",{id},grp);if(k.iso)el("polygon",{points:isoPts(x,y,U,g,g,g,g)},cp);else el("rect",{x:x+g,y:y+g,width:k.w*U-2*g,height:k.h*U-2*g,rx:P.ro},cp);
     const im=el("image",{x:x+g,y:y+g,width:(k.iso?1.5:k.w)*U-2*g,height:(k.iso?2:k.h)*U-2*g,preserveAspectRatio:"none","clip-path":`url(#${id})`},grp);im.setAttribute("href",cvv._u)}
@@ -1674,7 +1753,11 @@ function drawKey(p,k,x,y,U){
     }
     return
   }
-  if(art){drawArt2D(grp,art,ix,iy,iw,ih);return}
+  if(art){
+    if(k.iso&&art.portrait)drawArt2D(grp,art,ix+.25*U,iy,iw-.25*U,ih+U);
+    else drawArt2D(grp,art,ix,iy,iw,ih);
+    return
+  }
   const lc=legColor(k,leg);
   if(st.legendPos==="front"){drawFront(grp,k,x,y,U,ix,iw,iy+ih,lc);return}
   drawLegend(grp,k,ix,iy,iw,ih,lc);
@@ -1696,7 +1779,7 @@ function drawArt2D(p,a,ix,iy,iw,ih){
   if(a.img){const id="ac"+(++CLIPN),cp=el("clipPath",{id},p);el("rect",{x:ix,y:iy,width:iw,height:ih,rx:5},cp);
     const im=el("image",{x:ix,y:iy,width:iw,height:ih,preserveAspectRatio:"xMidYMid slice","clip-path":`url(#${id})`},p);im.setAttribute("href",a.img);
     el("rect",{x:ix,y:iy,width:iw,height:ih,rx:5,fill:"url(#capGloss)"},p);return}
-  const [vw,vh]=a.vb||[100,100],rot=!!a.vb&&ih>iw*1.2,sc=(rot?Math.min(ih/vw,iw/vh):Math.min(iw/vw,ih/vh))*.96;
+  const [vw,vh]=a.vb||[100,100],rot=!!a.vb&&!a.portrait&&ih>iw*1.2,sc=(rot?Math.min(ih/vw,iw/vh):Math.min(iw/vw,ih/vh))*.96;
   const g=el("g",{transform:`translate(${(ix+iw/2).toFixed(2)} ${(iy+ih/2).toFixed(2)})${rot?" rotate(-90)":""} scale(${sc.toFixed(4)}) translate(${-vw/2} ${-vh/2})`},p);
   a.L.forEach(([d,c,o])=>{
     const e=/Z/i.test(d)?el("path",{d,fill:c,"fill-rule":"evenodd"},g):el("path",{d,fill:"none",stroke:c,"stroke-width":4,"stroke-linecap":"round","stroke-linejoin":"round"},g);
@@ -1704,7 +1787,7 @@ function drawArt2D(p,a,ix,iy,iw,ih){
   })
 }
 function keyLegend(k){
-  const ov=st.keyOv&&st.keyOv[k.id];
+  const ov=keyOverride(k);
   if(ov&&ov.txt==="💡")return{t:"icon",m:"bulb"};
   if(ov&&ov.txt){const t=ov.txt;return [...t].length<=3?{t:"art",m:t}:{t:"mod",m:t}}
   const L=stockLegend(k,legendFor(k.id,st.lang,st.std==="iso")),kn=st.kana!=="off"&&KANA[k.id];
@@ -1745,25 +1828,55 @@ function drawLegend(p,k,ix,iy,iw,ih,c){
   const longest=Math.max(...lines.map(s=>wid(s,fs)));if(longest>maxW)fs=Math.max(6.5,fs*maxW/longest);
   lines.forEach((s,i)=>{if(ctr)ltxt(p,cx,cy+fs*.35+(i-(lines.length-1)/2)*(fs+2),s,fs,c,"middle");else ltxt(p,ix+pad,iy+11+i*(fs+2),s,fs,c)});
 }
+// Shared by the SVG and instanced WebGL views. Only use a product-specific
+// mould when the switch name identifies it. Custom housing colours still win.
+function southFacing(s){
+  if(s.customBase)return false;
+  return ["Yunzii AL66","Glorious GMMK Pro","Glorious GMMK Pro (Barebone 75%)",
+    "MonsGeek FUN60 Pro","MonsGeek FUN60 Ultra"].includes(s.caseModel)
+}
+function switchMould(s){
+  const box=/\bbox\b/i.test(s.name);
+  return {box,raw:s.brand==="Geon"&&/^Raw HE/.test(s.name),
+    split:/oil king/i.test(s.name),optical:platOfSw(s)==="optical",mag:platOfSw(s)==="he"}
+}
+function stabFinish(){
+  const p=stabProd(),id=p?.id,plate=st.stab==="plate";
+  const [body,slider,alpha]=({
+    durock_v2:["#cdd4da","#f4f3ec",.62],durock_v3:["#bac0c7","#eeeeea",.65],
+    zeal_v2:["#e1e9ee","#e9eeee",.59],gateron_ink:["#433e4d","#61545f",.78],
+    tx_ap_clip:["#25252a","#323238",1],tx_ap_screw:["#25252a","#323238",1],
+    everglide_panda_v3:["#21232a","#f6f4f1",1],cherry_clip:["#28272a","#333237",1]
+  })[id]||[plate?"#3e4148":"#2d2e35","#e9e5d8",1];
+  return {body,slider,alpha,wire:/gold|oro/i.test((p?.n||"")+" "+(p?.note||""))?"#eabc63":"#d9dce1"}
+}
+function plateFinish(){
+  const plate=buildOf(st).plate;
+  if(st.caseModel==="Wooting 80HE"&&!st.acPlate)return "#d9dbe1";
+  if(maggerCase(st)&&!st.acPlate)return "#d5d3cf";
+  return ({alu:"#777d85",steel:"#93979d",brass:"#b39965",fr4:"#3a3f45",pc:"#acb6bd",
+    pom:"#d6d5cb",cf:"#35383d",carbon:"#35383d"})[plate]||"#7d838b"
+}
 function drawSwitch(p,k,x,y,U){
   p=el("g",{"data-id":k.id},p);
   const s=st.sw;let cx=x+k.w*U/2,cy=y+k.h*U/2;
   if(k.iso){cx=x+.875*U;cy=y+U}
   const co=.735*U;el("rect",{x:cx-co/2,y:cy-co/2,width:co,height:co,rx:1.2,fill:"#26282c"},p); // hueco de la placa
   if(hasStab(k)){ // stabs con su alambre
+    const finish=stabFinish();
     p=el("g",{"data-part":"stabs"},p);
     const off=stabOffset(k)*U,v=k.h>=2;
     for(const sg of[-1,1]){const sx=v?cx:cx+sg*off,sy=v?cy+sg*off:cy;
       if(st.stab==="costar"){ // sin caja: inserto de la keycap y clip de placa que sujeta el alambre
         el("rect",{x:sx-(v?9:4),y:sy-(v?4:9),width:v?18:8,height:v?8:18,rx:1,fill:"#17181b"},p);
-        el("rect",{x:sx-(v?5:3),y:sy-(v?3:5),width:v?10:6,height:v?6:10,rx:1.2,fill:"#e9e9ec"},p);
+        el("rect",{x:sx-(v?5:3),y:sy-(v?3:5),width:v?10:6,height:v?6:10,rx:1.2,fill:finish.slider},p);
         el("path",{d:`M${sx-2.2} ${sy}H${sx+2.2}M${sx} ${sy-2.2}V${sy+2.2}`,stroke:"#9aa0a8","stroke-width":.9},p);
         const ox=v?sx+9:sx-sg*9,oy=v?sy-sg*9:sy+9;
         el("rect",{x:ox-(v?2.5:4),y:oy-(v?4:2.5),width:v?5:8,height:v?8:5,rx:1,fill:"#3e4148",stroke:"#7d828a","stroke-width":.7},p);
         continue}
       el("rect",{x:sx-(v?10:6.5),y:sy-(v?6.5:10),width:v?20:13,height:v?13:20,rx:1.5,fill:"#26282c"},p);
-      el("rect",{x:sx-(v?8:5),y:sy-(v?5:8),width:v?16:10,height:v?10:16,rx:2,fill:"#1d1d21",stroke:"#3a3a40","stroke-width":.8},p);
-      el("rect",{x:sx-3,y:sy-3,width:6,height:6,rx:1,fill:"#e9e9ec"},p);el("path",{d:`M${sx-2.2} ${sy}H${sx+2.2}M${sx} ${sy-2.2}V${sy+2.2}`,stroke:"#9aa0a8","stroke-width":.9},p);
+      el("rect",{x:sx-(v?8:5),y:sy-(v?5:8),width:v?16:10,height:v?10:16,rx:2,fill:finish.body,opacity:finish.alpha,stroke:"#3a3a40","stroke-width":.8},p);
+      el("rect",{x:sx-3,y:sy-3,width:6,height:6,rx:1,fill:finish.slider},p);el("path",{d:`M${sx-2.2} ${sy}H${sx+2.2}M${sx} ${sy-2.2}V${sy+2.2}`,stroke:"#9aa0a8","stroke-width":.9},p);
       if(st.stab==="screw"){const tx=v?sx+12:sx,ty=v?sy:sy-13;el("circle",{cx:tx,cy:ty,r:2.6,fill:"#c9ccd2",stroke:"#55585e","stroke-width":.6},p);el("line",{x1:tx-1.6,y1:ty,x2:tx+1.6,y2:ty,stroke:"#55585e","stroke-width":.7},p)}
       else if(st.stab==="plate"){el("rect",{x:sx-(v?9:5.5),y:sy-(v?5.5:9),width:v?18:11,height:v?11:18,rx:2,fill:"none",stroke:"#c9ccd2","stroke-width":.8,"stroke-dasharray":"2 1.5"},p)}
       else if(st.stab==="top"){ // cuña de bloqueo a la vista, por encima de la placa
@@ -1772,29 +1885,49 @@ function drawSwitch(p,k,x,y,U){
         el("path",{d:v?`M${tx} ${ty-2.4}V${ty+2.4}`:`M${tx-2.4} ${ty}H${tx+2.4}`,stroke:"#6d5521","stroke-width":.8},p)}
       else if(st.stab==="low")el("rect",{x:sx-(v?8:4.2),y:sy-(v?4.2:8),width:v?16:8.4,height:v?8.4:16,rx:1.5,fill:"none",stroke:"#8fb8d8","stroke-width":.9},p)}
     const wpath=v?`M${cx+2} ${cy-off}Q${cx+11} ${cy-off} ${cx+11} ${cy-off+6}V${cy+off-6}Q${cx+11} ${cy+off} ${cx+2} ${cy+off}`:`M${cx-off} ${cy+2}Q${cx-off} ${cy+11} ${cx-off+6} ${cy+11}H${cx+off-6}Q${cx+off} ${cy+11} ${cx+off} ${cy+2}`;
-    el("path",{d:wpath,fill:"none",stroke:"#55585e","stroke-width":2.4,"stroke-linecap":"round"},p);el("path",{d:wpath,fill:"none",stroke:"#dfe2e6","stroke-width":1.3,"stroke-linecap":"round"},p);
+    el("path",{d:wpath,fill:"none",stroke:"#55585e","stroke-width":2.4,"stroke-linecap":"round"},p);el("path",{d:wpath,fill:"none",stroke:finish.wire,"stroke-width":1.3,"stroke-linecap":"round"},p);
     p=p.parentNode;
   }
-  p=el("g",{"data-part":"switches"},p);
-  const {hc,clear,tint,base}=housingLook(s.housing);
-  const fill=tint?tint+"b8":clear?"rgba(222,230,238,0.62)":hc,edge=clear?"rgba(255,255,255,0.9)":shade(hc,-.4);
-  const hs=.8*U,c=4.5,h2=hs/2;
-  // carcasa superior con esquinas achaflanadas y pestañas laterales
-  el("polygon",{points:[[-h2+c,-h2],[h2-c,-h2],[h2,-h2+c],[h2,h2-c],[h2-c,h2],[-h2+c,h2],[-h2,h2-c],[-h2,-h2+c]].map(([a,b])=>(cx+a)+","+(cy+b)).join(" "),fill,stroke:edge,"stroke-width":1},p);
-  for(const sg of[-1,1])el("rect",{x:cx+sg*h2-(sg>0?2.2:0),y:cy-6,width:2.2,height:12,fill:base?shade(base,-.12):shade(clear?tint||"#c8d0d8":hc,-.35)},p);
-  if(base)el("path",{d:`M${cx-h2+c} ${cy+h2-1.1}H${cx+h2-c}M${cx-h2+c} ${cy-h2+1.1}H${cx+h2-c}`,stroke:base,"stroke-width":2.2},p);
-  const ts=.6*U;
-  el("rect",{x:cx-ts/2,y:cy-ts/2,width:ts,height:ts,rx:5,fill:tint?shade(tint,.12)+"cc":clear?"rgba(255,255,255,0.32)":shade(hc,.1),stroke:clear?"rgba(255,255,255,0.7)":shade(hc,-.15),"stroke-width":.8},p);
-  el("rect",{x:cx-6,y:cy-ts/2+2.5,width:12,height:5,rx:1.2,fill:"rgba(0,0,0,0.42)"},p); // ventana LED
-  if(clear)el("circle",{cx,cy,r:9.5,fill:"none",stroke:"#c9ccd2","stroke-width":1.2,"stroke-dasharray":"2.2 1.2",opacity:.85},p); // muelle a la vista
-  // stem: columna + cruz
-  el("rect",{x:cx-h2,y:cy-h2,width:hs,height:hs,rx:4,fill:"url(#capGloss)"},p);
-  el("rect",{x:cx-9,y:cy-8.5,width:18,height:17,rx:2,fill:"#10121b",stroke:edge,"stroke-width":1},p);
-  const st0=shade(s.stem,lum(s.stem)<.2?.22:-.18);
-  el("rect",{x:cx-8,y:cy-7,width:16,height:14,rx:2,fill:st0},p);
-  el("rect",{x:cx-8,y:cy-7,width:16,height:14,rx:2,fill:"url(#artShine)"},p);
-  el("rect",{x:cx-1.9,y:cy-6,width:3.8,height:12,rx:.6,fill:s.stem},p);
-  el("rect",{x:cx-6,y:cy-1.9,width:12,height:3.8,rx:.6,fill:s.stem},p);
+  const part=el("g",{"data-part":"switches"},p);
+  const led=st.rgb?rgbAt((k.x+k.w/2)/KB_WH[0],(k.y+k.h/2)/KB_WH[1]):"#46505c";
+  el("use",{href:"#switchMould",x:cx,y:cy,color:led},part)
+}
+// Draw the mould once per keyboard. Each use retains its LED and hit target.
+function switchDrawing(defs){
+  const s=st.sw,m=switchMould(s),p=el("g",{id:"switchMould",transform:southFacing(st)?"rotate(180)":"rotate(0)"},defs);
+  const {hc,clear,tint,base}=housingLook(s.housing),body=clear?tint||"#d1dee4":hc;
+  const edge=clear?"#edf6ff":shade(body,.24),sole=base||shade(body,-.45);
+  const rect=(x,y,width,height,rx,fill,opacity=1)=>el("rect",{x,y,width,height,rx,fill,opacity},p);
+  const path=(d,stroke,w=1,opacity=1)=>el("path",{d,fill:"none",stroke,"stroke-width":w,"stroke-linejoin":"round",opacity},p);
+  rect(-20,-20,40,40,3,sole);
+  rect(-15,-15,30,30,2,shade(sole,-.5));
+  if(clear){
+    for(const r of [7.6,8.9])el("circle",{cx:0,cy:0,r,fill:"none",stroke:"#dae1e2","stroke-width":.9},p);
+    if(!m.optical&&!m.mag)path("M-8 9L-4 12H5L7 9","#e2a35a",2)
+  }
+  rect(-19.7,-19.5,39.4,39,2.4,body,clear?tint?.59:.31:1);
+  rect(-15.4,-15.1,30.8,30.2,2,shade(body,.09),clear?.36:.93);
+  path("M-15 15L-19 19M15 15L19 19M15 -15L19 -19M-15 -15L-19 -19M-15 14V-15H15",edge,.8,.67);
+  path("M15 -14V15H-15","#121622",1,.41);
+  for(const sign of [-1,1]){
+    rect(19*sign-1.6,-4,3.2,8,.6,sole);
+    for(const y of [-10.5,7.5])rect(16.7*sign-1.6,y,3.2,3,.5,shade(body,-.32));
+    rect(10*sign-.86,-6,1.72,12,.48,edge,.62);
+    rect(12*sign-.65,-4,1.3,6,.45,shade(body,-.42))
+  }
+  rect(-6.7,-14,13.4,4.4,.8,"#151924");
+  rect(-5.4,-13.3,10.8,2.9,.55,m.split?"#494747":"currentColor");
+  if(m.split)rect(-1.3,-14,2.6,4.4,.3,body);
+  if(m.optical)rect(-7,9.5,14,2,.75,"#16141e");
+  rect(-19,-19,38,38,2,"url(#capGloss)");
+  rect(-8.5,-8.25,17,16.5,1.6,"#15171a");
+  rect(-6.35,-6.15,12.7,12.3,1.1,shade(s.stem,-.32));
+  if(m.box||m.raw)path("M-6.4 -6.3H6.4V6.3H-6.4Z",s.stem,1.1);
+  else for(const q of [-1,1])for(const a of [-1,1])rect(4*q-1.17,4*a-1,2.34,2,.36,"#121219",.47);
+  const cross="M-5.8 -1.6H-1.85V-5.8H1.85V-1.6H5.8V1.6H1.85V5.8H-1.85V1.6H-5.8Z";
+  el("path",{d:cross,fill:s.stem,stroke:shade(s.stem,.35),"stroke-width":.48},p);
+  path("M-5.5 -1.3H-1.55V-5.5H1.62","#fff",.48,.55);
+  txt(p,0,13.82,s.brand.toUpperCase(),2.85,shade(body,lum(body)>.4?-.5:.44),"middle",800).setAttribute("opacity",".78");
 }
 /* pantallita y rueda */
 const SCREEN={img:store.get("keeblab-screenimg",null),el:null};
@@ -1833,23 +1966,47 @@ function renderKeyboard(){
     el("rect",{x:U*.25,y:wy,width:cw-U*.5,height:wrH,rx:22,fill:"url(#caseGloss)",opacity:.45},svg);
     el("rect",{x:U*.25+8,y:wy+8,width:cw-U*.5-16,height:wrH-16,rx:16,fill:"none",stroke:shade(wc,lum(wc)>.5?-.12:.12),"stroke-width":1.2,"stroke-dasharray":"3 3"},svg)}
   const cg=el("g",{},svg);
+  const mag=maggerCase(st),section=shellSpec(st);
+  if(mag){
+    const bevel=MAGGER.bevel*U/19.05,r=MAGGER.r*U/19.05;
+    const ramp=(id,stops)=>{
+      const g=el("linearGradient",{id,x1:0,y1:0,x2:1,y2:.32},defs);
+      for(const [offset,v] of stops)el("stop",{offset,"stop-color":shade(cc,v)},g)
+    };
+    ramp("magFace",[[0,.26],[.24,.08],[.63,-.09],[.94,-.25],[1,-.15]]);
+    ramp("magCut",[[0,.72],[.17,-.37],[.38,.21],[.61,-.47],[.84,.63],[1,-.29]]);
+    const box=(n,y,fill)=>el("rect",{x:n,y:y+n,width:cw-2*n,height:ch-2*n,rx:r-n,fill},cg);
+    box(1,10,shade(cc,-.67));box(0,6,shade(cc,-.39));
+    box(-bevel,0,"url(#magCut)");box(.5,0,"url(#magFace)");
+    const brand=el("text",{x:pad+4,y:padT*.62,"font-size":7,"font-family":"sans-serif","font-weight":600,fill:lum(cc)>.4?"#222":"#eee",opacity:.54},cg);
+    brand.textContent="Magger";
+    const rim=(MAGGER.cut+MAGGER.lip)*U/19.05;
+    el("rect",{x:pad-rim,y:padT-rim,width:W*U+2*rim,height:H*U+2*rim,rx:5,fill:"url(#magCut)"},cg);
+  }else if(section){
+    shellDrawing(cg,defs,section,U,cw,ch,pad,padT,W,H,cc,M)
+  }else{
   el("rect",{x:0,y:0,width:cw,height:ch,rx:16,fill:cc,"fill-opacity":M.translucent?(st.material==="acr"?.35:.6):1,stroke:shade(cc,-.32),"stroke-width":1.5},cg);
   if(M.wood)el("rect",{x:0,y:0,width:cw,height:ch,rx:16,fill:"url(#wood)"},cg);
   el("rect",{x:0,y:0,width:cw,height:ch,rx:16,fill:"url(#caseGloss)",opacity:Math.min(1,M.gloss)},cg);
   if(st.material==="brass")el("rect",{x:6,y:4,width:cw-12,height:3,rx:1.5,fill:"#fff",opacity:.35},cg);
   el("rect",{x:2.5,y:2.5,width:cw-5,height:ch-5,rx:14,fill:"none",stroke:"#ffffff","stroke-opacity":["alu","brass"].includes(st.material)?.22:.1,"stroke-width":1.2},cg);
   if(!fl)el("rect",{x:pad-7,y:padT-7,width:W*U+14,height:H*U+14,rx:8,fill:"none",stroke:shade(cc,-.6),"stroke-width":2,opacity:.8},cg);
+  }
   const inset=openingGap(st)*U;
-  const kw={x:pad-inset,y:padT-inset,width:W*U+2*inset,height:H*U+2*inset,rx:6};
-  if(st.view==="switches")el("rect",Object.assign({fill:"#5f656d"},kw),cg);
+  const kw={x:pad-inset,y:padT-inset,width:W*U+2*inset,height:H*U+2*inset,rx:section?Math.min(5,section.r*U*.36):6};
+  if(st.view==="switches")el("rect",Object.assign({fill:plateFinish()},kw),cg);
+  else if(mag)el("rect",{...kw,fill:st.rgb?"#bdbbb9":"#454549",stroke:"#202025","stroke-width":1.1,rx:3.5},cg);
   else if(M.translucent)el("rect",Object.assign({fill:"#b4b9c0"},kw),cg);
   else el("rect",Object.assign({fill:shade(cc,fl?-.18:-.45)},kw),cg);
   if(st.rgb&&st.view!=="switches"){const url=M.translucent?rgbCanvas(128,32).toDataURL():"";
-    const gg=el("g",{opacity:M.translucent?.85:.75,filter:"url(#ledGlow)"},cg); // halo de cada LED bajo su tecla
+    const gg=el("g",{opacity:M.translucent?.85:mag?.42:st.capMat==="JEL"?.44:.61,filter:"url(#ledGlow)"},cg); // halo de cada LED bajo su tecla
     for(const k of keys){if(k.dev)continue;const col=rgbAt((k.x+(k.w||1)/2)/W,(k.y+(k.h||1)/2)/H),r=k.iso?[[k.x,k.y,1.5,1],[k.x+.25,k.y+1,1.25,1]]:[[k.x,k.y,k.w,k.h]];
       for(const [x,y,w,h] of r)el("rect",{x:pad+x*U+1,y:padT+y*U+1,width:w*U-2,height:h*U-2,rx:5,fill:col},gg)}
     if(M.translucent){const cp=el("clipPath",{id:"ringClip"},defs);el("path",{d:`M3 3H${cw-3}V${ch-3}H3Z M8 8V${ch-8}H${cw-8}V8Z`,"clip-rule":"evenodd"},cp);
       const im2=el("image",{x:0,y:0,width:cw,height:ch,preserveAspectRatio:"none",opacity:.6,"clip-path":"url(#ringClip)"},cg);im2.setAttribute("href",url)}}
+  if(section&&st.caseModel==="Weikav Nut65"){
+    el("rect",{x:pad+12.5*U,y:padT+4*U,width:.5*U,height:U+inset+section.lip*U,rx:1.6,fill:"url(#millFace)"},cg)
+  }
   if(st.sideLight){for(const sg of[0,1]){const col=st.rgb?rgbAt(sg,.5):"#d9dce2",x=sg?cw-4.5:-.5;
     if(st.rgb)el("rect",{x:x-2,y:ch*.18,width:7,height:ch*.64,rx:3,fill:col,opacity:.8,filter:"url(#ledGlow)"},cg);
     el("rect",{x,y:ch*.2,width:5,height:ch*.6,rx:2.5,fill:col,opacity:st.rgb?.95:.5},cg)}}
@@ -1866,6 +2023,7 @@ function renderKeyboard(){
   if(st.size==="98s"&&scrMode()==="top"){const tw=U*2.7,th=U*1.5;el("rect",{x:pad,y:-th+8,width:tw,height:th,rx:8,fill:"#5a3d2b",stroke:"#2b1d14"},cg);
     const im=el("image",{x:pad+8,y:-th+16,width:tw-16,height:th-16,preserveAspectRatio:"none"},cg);im.setAttribute("href",screenDataURL(2.4,1.1))}
   const kg=el("g",{},svg);
+  if(st.view==="switches")switchDrawing(defs);
   drawControlTiles(kg,keys,W,H,pad,padT,U);
   for(const k of keys){const x=pad+k.x*U,y=padT+k.y*U;if(k.dev)drawDevice(kg,k,x,y,U);else st.view==="switches"?drawSwitch(kg,k,x,y,U):drawKey(kg,k,x,y,U)}
   return keyCount(keys);
@@ -1917,7 +2075,7 @@ function specItems(n){
     ...(st.kit?[["Kit",(()=>{const k=kitByName(st.kit);return k?`${st.kit} · ${k.mount||"barebone"}`:st.kit})(),null]]:[]),
     ["Switches",`${s.brand} ${s.name}`,s.stem],
     ["Stabs",`${STABS[st.stab].c}${stabProd()?" · "+stabProd().n:""} · ${stabLine()}`,null],
-    (()=>{const p=priceInfo(),kc=st.kcPrice,gp=gmkInfo(st.themeName);return[kc||st.retail?"Precio aprox.":"Precio aprox. (sin keycaps)",`≈ ${fmtE(p.total+kc)} · ${p.txt}${kc?` + keycaps ~${fmtE(kc)}${gp&&kc!==gp.c?` (con el clon de AliExpress: ≈ ${fmtE(p.total+gp.c)})`:""}`:""}`,null]})(),
+    (()=>{const p=priceInfo(),kc=st.kcPrice,gp=gmkInfo(st.themeName);return[kc||st.retail?"Precio aprox.":"Precio aprox. (sin keycaps)",`≈ ${fmtE(p.total+kc)} · ${p.txt}${kc?` + keycaps ~${fmtE(kc)}${gp?.c&&kc!==gp.c?` (con el clon de AliExpress: ≈ ${fmtE(p.total+gp.c)})`:""}`:""}`,null]})(),
     ["Sensación",swLine(s),null],
     ["Keycaps",`${st.themeName}${gmkInfo(st.themeName)?" · "+gmkLabel(st.themeName):""} · ${{PBT:"PBT",ABS:"ABS",POM:"POM",PUD:"pudding",JEL:"gelatina translúcida"}[st.capMat]}${st.legStyle==="shine"?" retroiluminadas":""}${st.grad.on?" · degradado":""}${st.pat.id!=="none"?" · "+PATTERNS[st.pat.id].toLowerCase():""}${st.kcPrice?` · ~${fmtE(st.kcPrice)}${packKind(st.themeName)==="ali"?" en AliExpress":""}`:""} · perfil ${PROFILES[st.profile].n}${st.legendPos==="front"?" · leyendas frontales":""}${customCount()?` · ${customCount()} custom`:""}`,st.theme.alpha]
   ];
@@ -2147,7 +2305,7 @@ function buildStaticUI(){
   cs.addEventListener("click",e=>{const b=e.target.closest(".sw");if(!b)return;st.caseColor=b.dataset.c;render()});
   $("#caseColor").addEventListener("input",e=>{st.caseColor=e.target.value;renderSoon(true)});
   const th=$("#themes");
-  lazyPanel("secCaps",()=>{renderThemes();syncThemes()});
+  initNovelties();lazyPanel("secCaps",()=>{renderThemes();syncThemes()});
   th.addEventListener("click",e=>{
     const x=e.target.closest(".x");
     if(x){const i=+x.dataset.i,pk=myPacks[i];if(pk&&confirm(I18N.T(`¿Borrar el pack "${pk.name}"?`))){myPacks.splice(i,1);store.set("keeblab-packs",myPacks);renderThemes();render()}return}
@@ -2194,6 +2352,34 @@ function buildStaticUI(){
     v.forEach((x,j)=>{const b=document.createElement("button");b.dataset.v=j;b.setAttribute("aria-pressed",String(j===pvar.i));
       b.innerHTML=`<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${x.c};border:1px solid rgba(255,255,255,.35);margin-right:6px;vertical-align:-1px"></span>`;b.append(x.n);box.appendChild(b)})};
   $("#preset").addEventListener("change",()=>{pvar.i=0;drawVars()});
+  const search=$("#presetSearch"),picker=$("#preset");
+  if(I18N.lang==="en")search.setAttribute("aria-label","Search keyboards");
+  const fold=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");
+  const modelNames=PRESETS.map(([b,m])=>fold(b+m));
+  search.addEventListener("input",()=>{
+    const query=fold(search.value),value=picker.value;
+    let first=null;
+    for(const group of picker.children){
+      let show=false;
+      for(const opt of group.children){
+        opt.hidden=opt.disabled=!modelNames[+opt.value].includes(query);
+        if(!opt.hidden){show=true;first??=opt}
+      }
+      group.hidden=!show
+    }
+    const empty=!first;
+    picker.disabled=$("#presetB").disabled=empty;
+    if(empty){
+      picker.selectedIndex=-1;$("#presetVarBox").hidden=true;
+      $("#presetCfg").textContent=bi("Sin coincidencias","No matches");return
+    }
+    if(!value||!modelNames[+value].includes(query)){
+      picker.value=first.value;pvar.i=0;drawVars()
+    }
+  });
+  search.addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&!picker.disabled){e.preventDefault();$("#presetB").click()}
+  });
   $("#presetVar").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;pvar.i=+b.dataset.v;drawVars();applyPreset(+$("#preset").value,pvar.i)});
   $("#presetB").addEventListener("click",()=>applyPreset(+$("#preset").value,pvar.i));drawVars();
   $("#fileSave").addEventListener("click",saveFile);
@@ -2273,11 +2459,35 @@ function addCustom(){
   st.sw=Object.assign({},s);fillBrands();renderSwList();render();
 }
 /* packs de keycaps */
-const ALI=[["Taro Paste (CyberHole, degradado lavanda y rosa)",{"alpha":"#d7b9e6","alphaLeg":"#ffffff","mod":"#b497df","modLeg":"#ffffff","accent":"#b497df","accentLeg":"#ffffff"},{"grad":{"on":true,"c1":"#ad8fdc","c2":"#e8a9c3","c3":"#efbdb5","dir":"h","leg":"theme"},"profile":"cherry","price":39.99,"keyOv":{"esc":{"cap":"#ad8fdc","leg":"#ffffff"},"bksp":{"cap":"#ad8fdc","leg":"#ffffff"},"tab":{"cap":"#ad8fdc","leg":"#ffffff"},"caps":{"cap":"#ad8fdc","leg":"#ffffff"},"lshift":{"cap":"#ad8fdc","leg":"#ffffff"},"rshift":{"cap":"#ad8fdc","leg":"#ffffff"},"lctrl":{"cap":"#ad8fdc","leg":"#ffffff"},"lwin":{"cap":"#ad8fdc","leg":"#ffffff"},"lalt":{"cap":"#ad8fdc","leg":"#ffffff"},"ralt":{"cap":"#ad8fdc","leg":"#ffffff"},"fn":{"cap":"#ad8fdc","leg":"#ffffff"},"menu":{"cap":"#ad8fdc","leg":"#ffffff"},"rwin":{"cap":"#ad8fdc","leg":"#ffffff"},"rctrl":{"cap":"#ad8fdc","leg":"#ffffff"},"up":{"cap":"#ad8fdc","leg":"#ffffff"},"down":{"cap":"#ad8fdc","leg":"#ffffff"},"left":{"cap":"#ad8fdc","leg":"#ffffff"},"right":{"cap":"#ad8fdc","leg":"#ffffff"},"f9":{"cap":"#ad8fdc","leg":"#ffffff"},"f10":{"cap":"#ad8fdc","leg":"#ffffff"},"f11":{"cap":"#ad8fdc","leg":"#ffffff"},"f12":{"cap":"#ad8fdc","leg":"#ffffff"},"prtsc":{"cap":"#ad8fdc","leg":"#ffffff"},"scrlk":{"cap":"#ad8fdc","leg":"#ffffff"},"pause":{"cap":"#ad8fdc","leg":"#ffffff"},"ins":{"cap":"#ad8fdc","leg":"#ffffff"},"del":{"cap":"#ad8fdc","leg":"#ffffff"},"home":{"cap":"#ad8fdc","leg":"#ffffff"},"end":{"cap":"#ad8fdc","leg":"#ffffff"},"pgup":{"cap":"#ad8fdc","leg":"#ffffff"},"pgdn":{"cap":"#ad8fdc","leg":"#ffffff"},"numlk":{"cap":"#ad8fdc","leg":"#ffffff"},"kpenter":{"cap":"#ad8fdc","leg":"#ffffff"}}}],
+const ALI=[
+  ["Love Story",{alpha:"#242326",alphaLeg:"#c3ada0",mod:"#665045",modLeg:"#261d1e",accent:"#e49a5e",accentLeg:"#432b25"},
+    {profile:"cherry",capMat:"PBT",legStyle:"print",accEsc:false,accEnter:false,accArrows:false,spaceColor:"alpha",
+     label:"Love Story R3",hint:"Love Story R3 · PBT sublimado, perfil Cherry. Precio y stock de AliExpress sin confirmar.",
+     keyOv:Object.fromEntries(Object.entries(LOVE_STORY_LEGENDS).filter(([id])=>!["isoenter","heart"].includes(id)).map(([id,[cap]])=>
+       [id,{cap,leg:"#eee6da",art:"love_"+id,...(id==="enter"?{iso:{cap:LOVE_STORY_LEGENDS.isoenter[0],leg:"#2c2423",art:"love_isoenter"}}:{})}]))}],
+  ["Love Story R1",{alpha:"#263b34",alphaLeg:"#eee6da",mod:"#665045",modLeg:"#261d1e",accent:"#d6a564",accentLeg:"#432b25"},
+    {profile:"cherry",capMat:"PBT",legStyle:"print",accEsc:false,accEnter:false,accArrows:false,spaceColor:"mod",
+     hint:"Love Story R1 · alfanuméricas verdes, barra marrón y modificadores mostaza. Vista aproximada del kit Base.",
+     keyOv:Object.fromEntries(Object.entries(LOVE_STORY_R1_LEGENDS).map(([id,[cap]])=>
+       [id,{cap,leg:"#eee6da",art:"love_r1_"+id,...(id==="enter"?{iso:{cap:"#665045",leg:"#eee6da"}}:{})}]))}],
+  ["Taro Paste (CyberHole, degradado lavanda y rosa)",{"alpha":"#d7b9e6","alphaLeg":"#ffffff","mod":"#b497df","modLeg":"#ffffff","accent":"#b497df","accentLeg":"#ffffff"},{"grad":{"on":true,"c1":"#ad8fdc","c2":"#e8a9c3","c3":"#efbdb5","dir":"h","leg":"theme"},"profile":"cherry","price":39.99,"keyOv":{"esc":{"cap":"#ad8fdc","leg":"#ffffff"},"bksp":{"cap":"#ad8fdc","leg":"#ffffff"},"tab":{"cap":"#ad8fdc","leg":"#ffffff"},"caps":{"cap":"#ad8fdc","leg":"#ffffff"},"lshift":{"cap":"#ad8fdc","leg":"#ffffff"},"rshift":{"cap":"#ad8fdc","leg":"#ffffff"},"lctrl":{"cap":"#ad8fdc","leg":"#ffffff"},"lwin":{"cap":"#ad8fdc","leg":"#ffffff"},"lalt":{"cap":"#ad8fdc","leg":"#ffffff"},"ralt":{"cap":"#ad8fdc","leg":"#ffffff"},"fn":{"cap":"#ad8fdc","leg":"#ffffff"},"menu":{"cap":"#ad8fdc","leg":"#ffffff"},"rwin":{"cap":"#ad8fdc","leg":"#ffffff"},"rctrl":{"cap":"#ad8fdc","leg":"#ffffff"},"up":{"cap":"#ad8fdc","leg":"#ffffff"},"down":{"cap":"#ad8fdc","leg":"#ffffff"},"left":{"cap":"#ad8fdc","leg":"#ffffff"},"right":{"cap":"#ad8fdc","leg":"#ffffff"},"f9":{"cap":"#ad8fdc","leg":"#ffffff"},"f10":{"cap":"#ad8fdc","leg":"#ffffff"},"f11":{"cap":"#ad8fdc","leg":"#ffffff"},"f12":{"cap":"#ad8fdc","leg":"#ffffff"},"prtsc":{"cap":"#ad8fdc","leg":"#ffffff"},"scrlk":{"cap":"#ad8fdc","leg":"#ffffff"},"pause":{"cap":"#ad8fdc","leg":"#ffffff"},"ins":{"cap":"#ad8fdc","leg":"#ffffff"},"del":{"cap":"#ad8fdc","leg":"#ffffff"},"home":{"cap":"#ad8fdc","leg":"#ffffff"},"end":{"cap":"#ad8fdc","leg":"#ffffff"},"pgup":{"cap":"#ad8fdc","leg":"#ffffff"},"pgdn":{"cap":"#ad8fdc","leg":"#ffffff"},"numlk":{"cap":"#ad8fdc","leg":"#ffffff"},"kpenter":{"cap":"#ad8fdc","leg":"#ffffff"}}}],
 ["Carbon Purple (morado y crema)",{"alpha":"#29223f","alphaLeg":"#f2f0f5","mod":"#5a4f7e","modLeg":"#f2f0f5","accent":"#ece7dc","accentLeg":"#29223f"},{"accEsc":true,"accEnter":true,"accArrows":true,"spaceColor":"accent","profile":"cherry","keyOv":{"f1":{"cap":"#29223f","leg":"#f2f0f5"},"f2":{"cap":"#29223f","leg":"#f2f0f5"},"f3":{"cap":"#29223f","leg":"#f2f0f5"},"f4":{"cap":"#29223f","leg":"#f2f0f5"},"f9":{"cap":"#29223f","leg":"#f2f0f5"},"f10":{"cap":"#29223f","leg":"#f2f0f5"},"f11":{"cap":"#29223f","leg":"#f2f0f5"},"f12":{"cap":"#29223f","leg":"#f2f0f5"}}}],
 ["TAPTEMPO negro (kana rojo)",{"alpha":"#151517","alphaLeg":"#f2f2f2","mod":"#151517","modLeg":"#f2f2f2","accent":"#ecebe7","accentLeg":"#151517"},{"kana":"sub","kanaCol":"#d81f2a","price":28.39,"accEsc":true,"accEnter":true,"accArrows":true,"spaceColor":"accent","profile":"cherry"}],
 ["MoonLight (morado y rosa)",{"alpha":"#f1eee9","alphaLeg":"#5f5675","mod":"#5f5675","modLeg":"#f1eee9","accent":"#d9b2b1","accentLeg":"#5f5675"},{"price":31.39,"accEsc":true,"accEnter":true,"accArrows":true,"spaceColor":"accent","profile":"cherry","keyOv":{"f1":{"cap":"#f1eee9","leg":"#5f5675"},"f2":{"cap":"#f1eee9","leg":"#5f5675"},"f3":{"cap":"#f1eee9","leg":"#5f5675"},"f4":{"cap":"#f1eee9","leg":"#5f5675"},"f9":{"cap":"#f1eee9","leg":"#5f5675"},"f10":{"cap":"#f1eee9","leg":"#5f5675"},"f11":{"cap":"#f1eee9","leg":"#5f5675"},"f12":{"cap":"#f1eee9","leg":"#5f5675"}}}],
 ["Degradado atardecer",{"alpha":"#ff9a5a","alphaLeg":"#3a2030","mod":"#ff6f91","modLeg":"#3a2030","accent":"#8a5cff","accentLeg":"#ffffff"},{"grad":{"on":true,"c1":"#ffb35c","c2":"#ff6f91","c3":"#8a5cff","dir":"h","leg":"auto"},"price":13.0}],["Degradado océano",{"alpha":"#5fd3e6","alphaLeg":"#0d2238","mod":"#2f7fd8","modLeg":"#ffffff","accent":"#123a6b","accentLeg":"#ffffff"},{"grad":{"on":true,"c1":"#9ff0f2","c2":"#3d9be0","c3":"#13306b","dir":"v","leg":"auto"},"price":13.0}],["Degradado aurora",{"alpha":"#6ee7b7","alphaLeg":"#0f2a2a","mod":"#3bb4c9","modLeg":"#0f2a2a","accent":"#7b5cff","accentLeg":"#ffffff"},{"grad":{"on":true,"c1":"#7cf0b0","c2":"#38b6d8","c3":"#7b5cff","dir":"d","leg":"auto"},"price":13.0}],["Degradado sakura",{"alpha":"#ffffff","alphaLeg":"#a8546f","mod":"#f7c6d6","modLeg":"#a8546f","accent":"#e88aa8","accentLeg":"#ffffff"},{"grad":{"on":true,"c1":"#ffffff","c2":"#f4a7c0","c3":"","dir":"v","leg":"theme"},"price":12.0}],["Degradado fuego",{"alpha":"#ffd23f","alphaLeg":"#3a1a10","mod":"#ff7a2f","modLeg":"#3a1a10","accent":"#d7263d","accentLeg":"#ffffff"},{"grad":{"on":true,"c1":"#ffe14d","c2":"#ff7a2f","c3":"#c81d3a","dir":"h","leg":"auto"},"price":13.0}],["Degradado menta y lima",{"alpha":"#d8f8b8","alphaLeg":"#1f3a2a","mod":"#8fe3c0","modLeg":"#1f3a2a","accent":"#2fbf9b","accentLeg":"#ffffff"},{"grad":{"on":true,"c1":"#e9ff9e","c2":"#7fe0c4","c3":"","dir":"d","leg":"auto"},"price":12.0}],["Degradado lavanda",{"alpha":"#efe6ff","alphaLeg":"#3c2a6b","mod":"#b9a0f0","modLeg":"#3c2a6b","accent":"#6b46c1","accentLeg":"#ffffff"},{"grad":{"on":true,"c1":"#f5efff","c2":"#9b7be8","c3":"#4c2a9e","dir":"v","leg":"auto"},"price":13.0}],["Degradado de color (elige tú)",{"alpha":"#ff7a59","alphaLeg":"#ffffff","mod":"#8a5cff","modLeg":"#ffffff","accent":"#8a5cff","accentLeg":"#ffffff"},{"grad":{"on":true,"c1":"#ff7a59","c2":"#8a5cff","c3":"","dir":"h","leg":"auto"},"price":12.0}],["Casita de caramelo (MOA pastel)",{"alpha":"#fff6ea","alphaLeg":"#6b5a50","mod":"#cdeedd","modLeg":"#4f6b5a","accent":"#f6b7c8","accentLeg":"#6b3a4a"},{"grad":{"on":true,"c1":"#f8d7e3","c2":"#d3eedf","c3":"#fbe8b6","dir":"v","leg":"theme"},"profile":"moa","price":33.0}],["Macarons pastel",{"alpha":"#fdf1e6","alphaLeg":"#7a6a62","mod":"#bfe3f2","modLeg":"#4a6a7a","accent":"#f7c1d9","accentLeg":"#7a3a55"},{"profile":"moa","price":25.0}],["Pudding blanco",{"alpha":"#f6f6f4","alphaLeg":"#2a2a2e","mod":"#f6f6f4","modLeg":"#2a2a2e","accent":"#f6f6f4","accentLeg":"#2a2a2e"},{"capMat":"PUD","price":11.5}],["Pudding negro",{"alpha":"#1d1e21","alphaLeg":"#e8e8e8","mod":"#1d1e21","modLeg":"#e8e8e8","accent":"#1d1e21","accentLeg":"#e8e8e8"},{"capMat":"PUD","price":11.5}],["Pudding rosa",{"alpha":"#f7c6d6","alphaLeg":"#5a2a3a","mod":"#f7c6d6","modLeg":"#5a2a3a","accent":"#f7c6d6","accentLeg":"#5a2a3a"},{"capMat":"PUD","price":11.5}],["Cristal transparente",{"alpha":"#e9eef3","alphaLeg":"#ffffff","mod":"#e9eef3","modLeg":"#ffffff","accent":"#e9eef3","accentLeg":"#ffffff"},{"capMat":"JEL","price":11.4}],["Gelatina morada",{"alpha":"#b49cff","alphaLeg":"#ffffff","mod":"#8a6ae8","modLeg":"#ffffff","accent":"#6a48d8","accentLeg":"#ffffff"},{"capMat":"JEL","price":11.4}],["Gelatina verde",{"alpha":"#8fe8a8","alphaLeg":"#ffffff","mod":"#4fc97a","modLeg":"#ffffff","accent":"#2a9e58","accentLeg":"#ffffff"},{"capMat":"JEL","price":11.4}],["Gelatina blanca",{"alpha":"#f4f6f8","alphaLeg":"#9aa3ad","mod":"#f4f6f8","modLeg":"#9aa3ad","accent":"#f4f6f8","accentLeg":"#9aa3ad"},{"capMat":"JEL","price":16.3}],["Gelatina arcoíris",{"alpha":"#ff9aa2","alphaLeg":"#ffffff","mod":"#a0c4ff","modLeg":"#ffffff","accent":"#bdb2ff","accentLeg":"#ffffff"},{"capMat":"JEL","grad":{"on":true,"c1":"#ff9aa2","c2":"#ffe08a","c3":"#9ad0ff","dir":"h","leg":"auto"},"price":14.0}],["Mecha morado y verde",{"alpha":"#5b2a86","alphaLeg":"#9cf05a","mod":"#2a1840","modLeg":"#9cf05a","accent":"#8ee04a","accentLeg":"#2a1840"},{"price":12.3}],["Mecha rojo",{"alpha":"#c4262e","alphaLeg":"#f4f4f4","mod":"#2a2a2e","modLeg":"#f08a24","accent":"#f08a24","accentLeg":"#1d1e21"},{"price":12.3}],["Neón cyberpunk",{"alpha":"#fcee0a","alphaLeg":"#111111","mod":"#141418","modLeg":"#00f0ff","accent":"#ff2a6d","accentLeg":"#111111"},{"pat":{"id":"glitch","col":"#00f0ff","op":0.5},"price":20.0}],["Noche cyberpunk",{"alpha":"#14111f","alphaLeg":"#ff2a6d","mod":"#0d0b16","modLeg":"#05d9e8","accent":"#ff2a6d","accentLeg":"#0d0b16"},{"pat":{"id":"circuit","col":"#05d9e8","op":0.45},"legStyle":"shine","price":20.0}],["Perla blanca y negra (tipo skin)",{"alpha":"#f4f3f1","alphaLeg":"#1d1e21","mod":"#1d1e21","modLeg":"#f4f3f1","accent":"#e8a0c8","accentLeg":"#1d1e21"},{"pat":{"id":"marble","col":"#1d1e21","op":0.55},"price":28.0}],["Perla negra",{"alpha":"#1d1e21","alphaLeg":"#f4f3f1","mod":"#f4f3f1","modLeg":"#1d1e21","accent":"#6fd6d0","accentLeg":"#1d1e21"},{"pat":{"id":"marble","col":"#f4f3f1","op":0.5},"price":28.0}],["Telaraña",{"alpha":"#121214","alphaLeg":"#f2f2f2","mod":"#121214","modLeg":"#f2f2f2","accent":"#121214","accentLeg":"#f2f2f2"},{"pat":{"id":"web","col":"#e9e9e9","op":0.8},"price":10.5}],["Telaraña neón",{"alpha":"#0e0e10","alphaLeg":"#ffffff","mod":"#0e0e10","modLeg":"#ffffff","accent":"#0e0e10","accentLeg":"#ffffff"},{"pat":{"id":"web","col":"#d8d8ff","op":0.65},"legStyle":"shine","price":35.4}],["Fantasma morado",{"alpha":"#6a4c9c","alphaLeg":"#f4e8ff","mod":"#3a2a5c","modLeg":"#f4e8ff","accent":"#e0457b","accentLeg":"#ffffff"},{"pat":{"id":"stars","col":"#b89cff","op":0.35},"price":22.0}],["Runas azules",{"alpha":"#ecebe6","alphaLeg":"#2a5bd7","mod":"#1f3a68","modLeg":"#e9eefc","accent":"#2a5bd7","accentLeg":"#ffffff"},{"pat":{"id":"circuit","col":"#2a5bd7","op":0.25},"price":21.0}],["Retro anime rojo",{"alpha":"#f6efe6","alphaLeg":"#c4262e","mod":"#c4262e","modLeg":"#f6efe6","accent":"#f2a0b0","accentLeg":"#c4262e"},{"price":16.5}],["Carmesí",{"alpha":"#c81d3a","alphaLeg":"#f4f4f4","mod":"#1d1e21","modLeg":"#c81d3a","accent":"#f4f4f4","accentLeg":"#c81d3a"},{"price":20.8}],["Luz de luna",{"alpha":"#f2eefb","alphaLeg":"#5b4a8a","mod":"#8a78c8","modLeg":"#ffffff","accent":"#5b4a8a","accentLeg":"#ffffff"},{"price":26.0}],["Galaxia",{"alpha":"#1a1f4a","alphaLeg":"#e9e6ff","mod":"#0f1230","modLeg":"#c9c2ff","accent":"#ff7ad9","accentLeg":"#0f1230"},{"pat":{"id":"stars","col":"#ffffff","op":0.75},"price":24.0}],["Ola japonesa",{"alpha":"#f3ecdc","alphaLeg":"#1f3a68","mod":"#1f3a68","modLeg":"#f3ecdc","accent":"#c4262e","accentLeg":"#f3ecdc"},{"pat":{"id":"waves","col":"#2d5a9c","op":0.4},"price":26.0}],["Pétalos de sakura",{"alpha":"#fff3f6","alphaLeg":"#a8546f","mod":"#f7c6d6","modLeg":"#7a3a55","accent":"#e88aa8","accentLeg":"#ffffff"},{"pat":{"id":"sakura","col":"#f08aaa","op":0.6},"price":24.0}],["Camuflaje",{"alpha":"#6b7a4a","alphaLeg":"#f1f0e6","mod":"#3e4a2c","modLeg":"#f1f0e6","accent":"#c2a46a","accentLeg":"#2a2a1e"},{"pat":{"id":"camo","col":"#2f3a22","op":0.6},"price":22.0}],["Vaporwave",{"alpha":"#ff9ad5","alphaLeg":"#2a1450","mod":"#7ae7ff","modLeg":"#2a1450","accent":"#b28dff","accentLeg":"#ffffff"},{"grad":{"on":true,"c1":"#ff9ad5","c2":"#b28dff","c3":"#7ae7ff","dir":"d","leg":"auto"},"pat":{"id":"grid","col":"#ffffff","op":0.35},"price":18.0}],["Circuito PCB",{"alpha":"#1f5a3a","alphaLeg":"#e9d58a","mod":"#123a26","modLeg":"#e9d58a","accent":"#d9a43a","accentLeg":"#123a26"},{"pat":{"id":"circuit","col":"#d9a43a","op":0.5},"price":20.0}],["Minimalista blanco",{"alpha":"#f6f6f4","alphaLeg":"#9aa0a8","mod":"#f6f6f4","modLeg":"#9aa0a8","accent":"#f6f6f4","accentLeg":"#9aa0a8"},{"price":15.2}],["Café latte",{"alpha":"#efe2cf","alphaLeg":"#5a3e2b","mod":"#8a5e3c","modLeg":"#f6ecdd","accent":"#c08552","accentLeg":"#ffffff"},{"price":19.0}],["Matcha",{"alpha":"#e9efd8","alphaLeg":"#4a5a2c","mod":"#9cb36b","modLeg":"#2f3a1c","accent":"#5a7a2c","accentLeg":"#f4f0e2"},{"price":19.0}],["Rayas diagonales",{"alpha":"#f4f4f4","alphaLeg":"#1d1e21","mod":"#1d1e21","modLeg":"#f4f4f4","accent":"#ffcc00","accentLeg":"#1d1e21"},{"pat":{"id":"stripes","col":"#ffcc00","op":0.35},"price":16.0}]]; // packs típicos de AliExpress (nombres propios; precios orientativos de AliExpress España, oct. 2026)
+// These are distinct PBT reproductions with their own photographed kit, not GMK/JTK editions.
+for(const [n,original,extra,palette] of [
+  ["WoB PBT · Jaycomia","WoB"],["BoW PBT · Jaycomia","BoW"],
+  ["Red Samurai PBT · Jaycomia","Red Samurai",{kana:"sub"}],
+  ["Blue Samurai PBT · Jaycomia","Blue Samurai",{kana:"sub"}],
+  ["Olivia Light PBT · Jaycomia","Olivia Light",null,{alpha:"#efe8e5",alphaLeg:"#252324",mod:"#252324",modLeg:"#eba6bb",accent:"#efb3bf",accentLeg:"#252324"}],
+  ["Night Sakura PBT · Jaycomia","Night Sakura",{kana:"sub"}],
+  ["Botanical PBT · Jaycomia","Botanical"],
+  ["8008-1 PBT · CyberHole ES","8008"]
+]){
+  const originalTheme=GMK.find(p=>p[0]==="GMK "+original)[1];
+  ALI.push([n,palette||originalTheme,{profile:"cherry",capMat:"PBT",legStyle:"print",accEsc:true,accEnter:true,accArrows:true,spaceColor:"accent",...extra}]);
+}
 /* precio real de cada set (kit base) y del clon de AliExpress. Los GMK de la lista son group buys ya cerrados:
    el "real" es la estimación de reventa del kit base en Milktooth (o el precio en tienda si hay existencias), pasado a euros (~0,87 €/$).
    El clon (PBT sublimado, ~129 teclas) es orientativo: en AliExpress varía entre ~20 y 45 € según vendedor y número de teclas. */
@@ -2287,7 +2497,7 @@ const GMK_PRICE={
   "9009":{u:150,r:130,k:"reventa (R3)",c:28},"Bento":{u:140,r:120,k:"reventa (R2)",c:28},"Red Samurai":{u:120,r:105,k:"reventa (R2)",c:32},
   "Night Sakura":{u:120,r:105,k:"reventa",c:30,m:"JTK"},"Blue Samurai":{u:75,r:65,k:"reventa",c:32},"Dracula":{u:110,r:95,k:"reventa",c:28},
   "WoB":{u:158,r:135,k:"nuevo en tienda (GMK CYL WoB)",c:25},"BoW":{u:80,r:70,k:"reventa (CYL BoW)",c:25},"Godspeed":{u:90,r:80,k:"reventa",c:30},
-  "Mizu":{u:150,r:130,k:"reventa",c:28},"Taro":{u:200,r:175,k:"reventa (R2)",c:28},"Nautilus":{u:150,r:130,k:"reventa (R2)",c:28},
+  "Mizu":{u:150,r:130,k:"reventa",c:28},"Taro":{u:null,r:null,k:"sin precio actual verificado",c:null,archive:true},"Tako":{u:null,r:null,k:"sin precio actual verificado",c:null},"Nautilus":{u:150,r:130,k:"reventa (R2)",c:28},
   "Hennessey":{u:70,r:60,k:"reventa",c:25},"Striker":{u:120,r:105,k:"reventa (R2)",c:28},"Metropolis":{u:100,r:85,k:"reventa (R2)",c:30},
   "Shoko":{u:null,r:null,k:"sin datos fiables",c:28},"Café":{u:250,r:215,k:"reventa",c:28},"Pulse":{u:80,r:70,k:"reventa",c:28},
   "Arctic":{u:100,r:85,k:"reventa",c:28},"Jamon":{u:115,r:100,k:"nuevo en tienda (GMK CYL Jamon)",c:30},
@@ -2296,26 +2506,164 @@ const GMK_PRICE={
   "CYL Chocolatier 2":{u:null,r:null,k:"group buy marzo-abril 2026",c:null}};
 const gmkKey=n=>String(n||"").replace(/^GMK /,"");
 function gmkInfo(n){const p=GMK_PRICE[gmkKey(n)];return p&&GMK.some(g=>gmkKey(g[0])===gmkKey(n))?p:null}
-function gmkLabel(n){const p=gmkInfo(n);if(!p)return"";return`${p.m||"GMK"} original ${p.r?"≈ "+fmtE(p.r):"sin precio fiable"} (${p.m==="JTK"?"ABS":"ABS doble inyección"}; ${p.c?"clon PBT en AliExpress ~"+fmtE(p.c):"sin clon conocido en AliExpress"})`}
-function packList(g){return g==="b"?THEMES:g==="g"?GMK:g==="a"?ALI:myPacks.map(p=>[p.name,p.theme,p])}
+function gmkLabel(n){const p=gmkInfo(n);if(!p)return"";return`${p.m||"GMK"} original ${p.r?"≈ "+fmtE(p.r):"sin precio fiable"} (${p.m==="JTK"?"ABS":"ABS doble inyección"}; ${p.c?"clon PBT en AliExpress ~"+fmtE(p.c):p.archive?"ficha histórica del clon; disponibilidad sin verificar":"sin clon conocido en AliExpress"})`}
+function packList(g){return g==="b"?THEMES:g==="g"?GMK:g==="a"?ALI:g==="k"?KAP:myPacks.map(p=>[p.name,p.theme,p])}
+const novText=(es,en)=>I18N.lang==="en"?en:es;
+const noveltyState={slot:"esc",stamp:""};
+function noveltyLayout(){
+  const stamp=JSON.stringify([st.size,st.std,st.caseModel,st.media,st.look?.scr,st.customBase]);
+  if(noveltyLayout.stamp!==stamp){
+    noveltyLayout.stamp=stamp;
+    noveltyLayout.keys=buildLayout(st.size,st.std==="iso").keys.filter(k=>!k.dev);
+  }
+  return noveltyLayout.keys
+}
+function noveltyRow(k,keys){
+  if(k.iso)return "a";
+  const q=keys.find(v=>v.id==="q"),a=keys.find(v=>v.id==="a");
+  if(!q||!a)return null;
+  if(k.y<q.y-.4)return "top";
+  if(k.y<a.y-.4)return "q";
+  if(k.y<a.y+.55)return "a";
+  return "lower";
+}
+function noveltyFits(opt,k,keys){
+  const [, , ,w,row,h=1,iso=false]=opt;
+  return !!k&&k.w===w&&k.h===h&&!!k.iso===iso&&(!row||row===noveltyRow(k,keys||noveltyLayout()));
+}
+function renderNovelties(){
+  const panel=$("#novPanel"),kits=NOVELTY_KITS[st.themeName]||[];
+  panel.hidden=!kits.length;if(panel.hidden)return;
+  const keys=noveltyLayout(),slot=$("#novSlot");
+  const usable=keys.filter(k=>kits.some(g=>g.keys.some(n=>noveltyFits(n,k,keys))));
+  if(!usable.some(k=>k.id===noveltyState.slot))noveltyState.slot=usable[0]?.id||"";
+  const k=usable.find(k=>k.id===noveltyState.slot),ov=k&&keyOverride(k);
+  const stamp=JSON.stringify([st.themeName,noveltyLayout.stamp,I18N.lang,noveltyState.slot,ov?.art,ov?.nov]);
+  if(noveltyState.stamp===stamp)return;
+  noveltyState.stamp=stamp;
+  const count=kits.reduce((n,g)=>n+g.keys.length,0);
+  $("#novCount").textContent=String(count);
+  slot.replaceChildren();
+  slot.disabled=!usable.length;
+  for(const key of usable){
+    const labels={esc:"Esc",enter:key.iso?"Enter ISO":"Enter ANSI",bksp:novText("Retroceso","Backspace"),
+      space:novText("Espacio","Space"),lshift:novText("Mayús izq.","Left Shift"),rshift:novText("Mayús der.","Right Shift"),
+      kpenter:novText("Intro numérico","Numpad Enter")};
+    const name=labels[key.id]||keyLegend(key)?.m||key.id;
+    slot.add(new Option(name+" · "+key.w+"u",key.id));
+  }
+  slot.value=noveltyState.slot;
+  const box=$("#novOptions");box.replaceChildren();
+  $("#novReset").disabled=!ov?.nov;
+  if(!usable.length){const p=document.createElement("p");p.className="hint";p.textContent=novText("Ninguna de estas teclas encaja en esta distribución.","None of these keys fit this layout.");box.append(p)}
+  for(const kit of kits){
+    const head=document.createElement("div");head.className="nov-source";
+    const title=document.createElement("strong");title.textContent=novText(kit.es,kit.en);head.append(title);
+    const link=document.createElement("a");link.href=kit.source;link.rel="noopener noreferrer";link.target="_blank";
+    link.textContent=novText("Referencia","Reference");head.append(link);box.append(head);
+    if(kit.image&&kit.image!==kit.source){const imageLink=link.cloneNode();imageLink.href=kit.image;imageLink.textContent=novText("Kit completo","Full kit");head.append(imageLink)}
+    const grid=document.createElement("div");grid.className="nov-grid";
+    kit.keys.forEach(v=>{
+      const [art,es,en,w, ,h=1,iso=false]=v,a=artById(art);if(!a)return;
+      const b=document.createElement("button");b.type="button";b.className="btn";b.dataset.nov=art;
+      b.disabled=!noveltyFits(v,k,keys);b.setAttribute("aria-pressed",String(ov?.art===art));
+      b.title=novText(es,en)+" · "+w+"u"+(iso?" ISO":h===2?" × 2u":"");
+      if(b.disabled)b.title+=" · "+novText("No encaja en la tecla elegida","Does not fit the selected key");
+      b.innerHTML=artThumb(a);
+      const label=document.createElement("span");label.textContent=novText(es,en)+" · "+w+"u"+(iso?" ISO":"");b.append(label);
+      b.addEventListener("click",()=>{
+        const key=noveltyLayout().find(x=>x.id===noveltyState.slot);
+        if(!noveltyFits(v,key))return;
+        const patch={cap:a.base,leg:a.L[0]?.[1]||"#ffffff",art:a.id,nov:a.id};
+        if(kit.metal)patch.metal=1;
+        const base=st.keyOv[key.id]||selectedCatalogPack()?.[2]?.keyOv?.[key.id];
+        if(key.iso)st.keyOv[key.id]={...(base||{...capColors(key),novIso:true}),iso:patch};
+        else st.keyOv[key.id]={...patch,...(base?.iso?{iso:base.iso}:{})};
+        render()
+      });grid.append(b);
+    });box.append(grid)
+  }
+}
+function filterAlternatives(){
+  const box=$("#filterNov"),active=box.checked;
+  box.nextElementSibling.textContent=novText("Solo packs con alternativas","Only packs with alternatives");
+  for(const b of document.querySelectorAll("#themes .theme"))b.hidden=active&&!b.dataset.options;
+  for(const title of document.querySelectorAll("#themes .tgroup")){
+    let found=false;
+    for(let b=title.nextElementSibling;b?.classList.contains("theme");b=b.nextElementSibling)if(!b.hidden){found=true;break}
+    title.hidden=!found
+  }
+}
+function initNovelties(){
+  $("#filterNov").addEventListener("change",filterAlternatives);
+  $("#novSlot").addEventListener("change",e=>{noveltyState.slot=e.target.value;renderNovelties()});
+  $("#novReset").addEventListener("click",()=>{
+    const k=noveltyLayout().find(q=>q.id===noveltyState.slot);
+    if(!k||!keyOverride(k)?.nov)return;
+    const base=cleanOv(selectedCatalogPack()?.[2]?.keyOv)[k.id],current=st.keyOv[k.id];
+    if(k.iso){
+      if(base?.iso)current.iso=base.iso;
+      else if(current.novIso)delete st.keyOv[k.id];
+      else delete current.iso;
+    }else if(current.iso?.nov){
+      st.keyOv[k.id]={...(base||{cap:current.cap,leg:current.leg,novIso:true}),iso:current.iso};
+    }else if(base)st.keyOv[k.id]=base;
+    else delete st.keyOv[k.id];
+    render()
+  });
+}
+function clearCatalogueNovelties(){
+  const overrides=cleanOv(selectedCatalogPack()?.[2]?.keyOv);
+  for(const [id,key] of Object.entries(st.keyOv)){
+    if(key.nov||key.iso?.nov){delete st.keyOv[id];continue}
+    if(overrides[id]&&JSON.stringify(key)===JSON.stringify(overrides[id]))delete st.keyOv[id];
+  }
+}
 function syncThemes(){
   $("#themes").querySelectorAll(".theme").forEach(b=>{const pk=packList(b.dataset.g)[+b.dataset.i];b.setAttribute("aria-pressed",String(!!pk&&pk[0]===st.themeName))});
+  $("#filterNov").nextElementSibling.textContent=novText("Solo packs con alternativas","Only packs with alternatives");
+  renderNovelties();
 }
 function renderThemes(){
   const th=$("#themes");th.textContent="";
   const add=(title,g,list)=>{if(!list.length)return;const h=document.createElement("div");h.className="tgroup";h.textContent=title;th.appendChild(h);
     list.forEach(([n,t],i)=>{const b=document.createElement("div");b.className="theme";b.dataset.g=g;b.dataset.i=i;b.setAttribute("role","button");b.tabIndex=0;
-      const ex=g==="a"?list[i][2]:null,gr=ex&&ex.grad;
+      const ex=(g==="a"||g==="k")?list[i][2]:null,gr=ex&&ex.grad;
+      if(ex?.hint)b.title=I18N.T(ex.hint);
       b.innerHTML=gr?`<div class="bar" style="background:linear-gradient(90deg,${gr.c1},${gr.c3?gr.c2+","+gr.c3:gr.c2})"></div>`:`<div class="bar"><i style="background:#${hex6(t.alpha)}"></i><i style="background:#${hex6(t.mod)}"></i><i style="background:#${hex6(t.accent)}"></i></div>`;
       if(ex&&ex.price)b.title=`${n} · ~${fmtE(ex.price)} en AliExpress${ex.capMat==="PUD"?" · pudding":ex.capMat==="JEL"?" · translúcidas":""}`;
-      if(g==="g"){const gp=gmkInfo(n);if(gp){b.title=`${gp.m||"GMK"} ${gmkKey(n)} · kit base ${gp.r?"≈ "+fmtE(gp.r)+" ("+gp.k+")":gp.k} · ${gp.c?"clon en AliExpress ~"+fmtE(gp.c):"sin clon conocido"}`;const pr=document.createElement("small");pr.className="tprice";pr.textContent=`${gp.r?fmtE(gp.r):"—"}${gp.c?` (clon ${fmtE(gp.c)})`:""}`;b._pr=pr}}
+      if(g==="g"){const gp=gmkInfo(n);if(gp){b.title=`${gp.m||"GMK"} ${gmkKey(n)} · kit base ${gp.r?"≈ "+fmtE(gp.r)+" ("+gp.k+")":gp.k} · ${gp.c?"estimación genérica de clon ~"+fmtE(gp.c):gp.archive?"ficha histórica del clon; disponibilidad sin verificar":"sin clon conocido"}`;const pr=document.createElement("small");pr.className="tprice";pr.textContent=`${gp.r?fmtE(gp.r):"—"}${gp.c?` (clon ${fmtE(gp.c)})`:""}`;b._pr=pr}}
       b.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target===b){e.preventDefault();b.click()}});
-      const sp=document.createElement("span");sp.textContent=n.replace(/^GMK /,"");b.appendChild(sp);if(b._pr)sp.appendChild(b._pr);
+      const sp=document.createElement("span");sp.textContent=(ex?.label||n).replace(/^GMK /,"");b.appendChild(sp);if(b._pr)sp.appendChild(b._pr);
       if(g==="m"){const x=document.createElement("button");x.className="x";x.dataset.i=i;x.textContent="×";x.title="Borrar pack";x.setAttribute("aria-label","Borrar pack "+n);b.appendChild(x)}
       th.appendChild(b)})};
-  add("Mis packs","m",packList("m"));add("Estilo AliExpress","a",ALI);add("Estilo GMK","g",GMK);add("Básicos","b",THEMES);
+  add("Mis packs","m",packList("m"));add("PBT, clones y estilos","a",ALI);add("Estilo GMK","g",GMK);add("KAP / Keyreative","k",KAP);add("Básicos","b",THEMES);
+  // Keep the original data-i so the pack picker, novelty reset and links
+  // all refer to the same entry on every board.
+  const cards=["Love Story R1","Love Story"].map(name=>{
+    const i=ALI.findIndex(p=>p[0]===name);
+    const card=th.querySelector('.theme[data-g="a"][data-i="'+i+'"]');
+    card.classList.add("love-card");
+    const strip=document.createElement("div");strip.className="love-print";
+    const ids=name==="Love Story R1"?
+      ["love_r1_w","love_r1_lwin","love_r1_enter"]:["love_w","love_bksp","love_l"];
+    strip.innerHTML=ids.map(id=>artThumb(artById(id))).join("");
+    card.querySelector(".bar").replaceWith(strip);
+    return card
+  });
+  th.prepend(...cards);
+  for(const card of th.querySelectorAll(".theme")){
+    if(card.dataset.g==="m")continue;
+    const kits=NOVELTY_KITS[packList(card.dataset.g)[+card.dataset.i]?.[0]];
+    if(!kits?.length)continue;
+    const count=kits.reduce((n,g)=>n+g.keys.length,0);
+    card.dataset.options=count;
+    const tag=document.createElement("small");tag.className="nov-total";tag.textContent="+"+count;
+    tag.title=novText("Opciones de teclas","Key options");card.append(tag);
+  }
+  filterAlternatives();
 }
-function applyPack(pk){if(!pk)return;const [n,t,full]=pk;st.ks="";for(const id in st.keyOv)if(st.keyOv[id].stock)delete st.keyOv[id];st.theme={};for(const c in DEFAULT.theme)st.theme[c]="#"+hex6(t[c]||DEFAULT.theme[c]);st.themeName=String(n).slice(0,50);
+function applyPack(pk){if(!pk)return;const [n,t,full]=pk;clearCatalogueNovelties();st.ks="";for(const id in st.keyOv)if(st.keyOv[id].stock)delete st.keyOv[id];st.theme={};for(const c in DEFAULT.theme)st.theme[c]="#"+hex6(t[c]||DEFAULT.theme[c]);st.themeName=String(n).slice(0,50);
   { // degradado, estampado, material y perfil del pack (o se quitan si el pack no los trae)
     const ex=full||{};st.grad=Object.assign({},DEFAULT.grad,ex.grad||{on:false});st.pat=Object.assign({},DEFAULT.pat,ex.pat||{});st.kcPrice=ex.price||(gmkInfo(n)&&gmkInfo(n).r)||0;
     if(ex.capMat)st.capMat=ex.capMat;else if(st.capMat==="PUD"||st.capMat==="JEL")st.capMat="PBT";
@@ -2328,7 +2676,9 @@ function applyPack(pk){if(!pk)return;const [n,t,full]=pk;st.ks="";for(const id i
 function savePack(){
   const def=st.themeName&&st.themeName!=="Personalizado"&&!/^GMK /.test(st.themeName)&&!THEMES.some(t=>t[0]===st.themeName)?st.themeName:"";
   const name=(prompt(I18N.T("Nombre del pack:"),def)||"").trim().slice(0,40);if(!name)return;
-  const pk={name,theme:Object.assign({},st.theme),keyOv:JSON.parse(JSON.stringify(st.keyOv)),accEsc:st.accEsc,accEnter:st.accEnter,accArrows:st.accArrows,spaceColor:st.spaceColor};
+  const keyOv=cleanOv(st.keyOv);
+  for(const entry of Object.values(keyOv)){delete entry.nov;if(entry.iso)delete entry.iso.nov;}
+  const pk={name,theme:Object.assign({},st.theme),keyOv,profile:st.profile,capMat:st.capMat,legStyle:st.legStyle,accEsc:st.accEsc,accEnter:st.accEnter,accArrows:st.accArrows,spaceColor:st.spaceColor};
   const i=myPacks.findIndex(p=>p.name===name);if(i>=0)myPacks[i]=pk;else myPacks.unshift(pk);
   st.themeName=name;
   toast(store.set("keeblab-packs",myPacks)?"Pack guardado":"No se pudo guardar en este navegador");renderThemes();render();
@@ -2765,6 +3115,7 @@ const BODIES={
   "":{n:"Una pieza (bañera)"},
   split:{n:"Dos piezas con junta",seam:"groove"},
   evo:{n:"Evo80: filete convexo, LED frontal, acento espejo y trasera aparte",seam:"scoop",top:"fillet",fx:["frontLed","mirror","backpiece"]},
+  tofu3:{n:"Tofu60 3.0: junta de dos piezas y acento trasero",seam:"groove",fx:["tofuRear"]},
   evo75:{n:"Evo75: marco superior elevado y trasera aparte",seam:"scoop",top:"raised",fx:["backpiece"]},
   halo:{n:"Halo: tapa de aluminio y base translúcida con barra de luz",seam:"halo",bottom:"frost",split:.52},
   skel:{n:"Exoesqueleto con patas traseras (Mercury K1 Pro)",top:"fillet",fx:["ribs","claws"]},
@@ -2869,7 +3220,7 @@ function render(skipInputs,backgroundOnly=false){
   $("#screenBox").hidden=!hasScreen();
   const is3=st.mode==="3d";
   if(!is3){$("#lightPanel").hidden=true;$("#lightButton").setAttribute("aria-expanded","false")}
-  syncBase();
+  syncBase();syncFinishes();
   $("#macro").hidden=!is3||st.view!=="switches"||!!K3.cmp;
   syncAssemblyOptions();
   $("#kb").style.display=is3?"none":"";$("#three").hidden=!is3;$("#ctl3d").hidden=!is3;$("#acoustic").hidden=!is3; // el sonido solo existe en 3D
@@ -2906,8 +3257,8 @@ function loadFromHash(){const m=location.hash.match(/#b=([^&]+)/);if(m){const s=
 
 /* fichas técnicas de los teclados de serie para el comparador. Con 'src': sacadas de fichas oficiales o reseñas (enlazadas);
    con 'kn': datos generales de la marca sin medir aquí. Lo que no está, no se ha podido confirmar y sale como «sin datos». */
-const SPECS={"Yunzii AL80":{"w":314.5,"d":137.7,"h":41.1,"g":1440,"conn":"tri","hs":"3/5","fw":"QMK/VIA","soft":"VIA (web) + app de la pantalla (Windows)","poll":1000,"bat":6000,"mount":"gasket","src":["https://root-nation.com/es/pc-es/pc-accessories-es/es-yunzii-al80-review/","https://lumekeebs.com/collections/yunzii-keyboards/products/yunzii-al80-qmk-via-aluminum-lcd-mechanical-keyboard"]},"Yunzii B75 Pro":{"w":330,"d":140,"h":45,"g":900,"conn":"tri","hs":"3/5","fw":"propio","soft":"app propia (Windows)","bat":4000,"mount":"gasket","src":["https://root-nation.com/en/pc-en/pc-accessories-en/en-yunzii-b75pro-review","https://keeb-finder.com/keyboards/yunzii-b75-pro"]},"Glorious GMMK Pro":{"w":332,"d":134.8,"h":32,"g":1510,"ang":6,"conn":"cable","hs":"3/5","fw":"QMK/VIA","soft":"Glorious CORE (Windows) o QMK","poll":1000,"mount":"gasket","src":["https://gloriousgaming.com/en-de/products/glorious-gmmk-pro-75-barebone-black","https://www.tomshardware.com/reviews/glorious-gmmk-pro-keyboard-barebones-kit"]},"Akko 5075B Plus":{"w":335,"d":146,"h":42,"conn":"tri","hs":"3/5","fw":"propio","soft":"Akko Cloud Driver (Windows)","poll":1000,"bat":3000,"mount":"gasket","angs":"5° / 7,5° / 11°","src":["https://akkogear.de/en/pages/spec-5075b-en"]},"Akko 3068B Plus":{"w":316,"d":107,"h":39,"g":700,"conn":"tri","hs":"3/5","hsn":"5 pines salvo las teclas 1 y 2 (3 pines)","fw":"propio","soft":"Akko Cloud Driver (Windows)","bat":1800,"src":["https://www.pccasegear.com/products/58002/akko-3068b-plus-black-gold-rgb-hot-swap-wireless-cs-jelly-purple","https://ozbargain.com.au/node/739870"]},"Corsair K70 RGB PRO":{"w":444,"d":166,"h":40,"g":1150,"conn":"cable","hs":"no","fw":"propio","soft":"iCUE (Windows/macOS)","poll":8000,"src":["https://web.archive.org/web/20250117174402/https://www.overclockers.co.uk/corsair-k70-rgb-pro-usb-mechanical-gaming-keyboard-cherry-mx-red-uk-ch-910-kb-0bj-cs.html","https://www.techspot.com/news/93360-corsair-updated-k70-rgb-pro-keyboard-features-8000.html"]},"Corsair K65 PLUS":{"conn":"tri","hs":"5","fw":"propio","soft":"iCUE","poll":1000,"bat":4200,"mount":"top mount","src":["https://www.corsair.com/explorer/gamer/keyboards/corsair-k65-plus-wireless-everything-you-need-to-know/","https://www.corsair.com/eu/et/explorer/gamer/keyboards/corsair-k65-plus-wireless-everything-you-need-to-know/"]},"Corsair K65 RGB MINI":{"w":294,"d":105,"h":44,"g":580,"conn":"cable","hs":"no","fw":"propio","soft":"iCUE","poll":8000,"src":["https://www.guru3d.com/review/corsair-k65-rgb-mini-keyboard-review/page-2/","https://www.corsair.com/us/en/p/keyboards/ch-9194010-na/k65-rgb-mini-60-mechanical-gaming-keyboard-cherry-mx-red-black-ch-9194010-na"]},"Razer BlackWidow V4 75%":{"w":321,"d":155.5,"h":24,"g":815,"conn":"cable","hs":"3/5","fw":"propio","soft":"Razer Synapse","poll":8000,"src":["https://www.tomshardware.com/reviews/razer-blackwidow-v4-75","https://razer.com/mena-en/gaming-keyboards/razer-blackwidow-v4-75"]},"Razer Huntsman Mini":{"d":103.3,"h":36.8,"g":523,"conn":"cable","hs":"no","fw":"propio","soft":"Razer Synapse","src":["https://mysupport.razer.com/app/answers/detail/a_id/2723","https://www.highgroundgaming.com/razer-huntsman-mini-60-keyboard-review/"]},"Glorious GMMK 2 65%":{"g":900,"conn":"cable","hs":"si","fw":"propio","soft":"Glorious CORE","kn":1},"Razer BlackWidow V3":{"conn":"cable","hs":"no","fw":"propio","soft":"Razer Synapse","kn":1},"Logitech G PRO X TKL":{"conn":"tri","hs":"no","fw":"propio","soft":"Logitech G HUB","kn":1,"connn":"LIGHTSPEED 2,4 GHz, Bluetooth y cable"},"Logitech G512":{"conn":"cable","hs":"no","fw":"propio","soft":"Logitech G HUB","kn":1},"Mars Gaming MK80":{"w":348,"d":119,"h":35,"conn":"cable"},"Mars Gaming MK80 Blanco":{"w":348,"d":119,"h":35,"conn":"cable"},"Newskill Serike V2 TKL":{"conn":"cable"},"Newskill Serike V2 Ivory":{"conn":"cable"},"Redragon K552 Kumara":{"conn":"cable","hf":30},"Redragon K617 Fizz":{"conn":"cable"},"Redragon K556 Devarajas":{"conn":"cable"},"Keychron Q1 Pro":{"g":1736,"conn":"bt","hs":"3/5","fw":"QMK/VIA","soft":"VIA / Keychron Launcher (web)","bat":4000,"mount":"gasket","kn":1},"Ajazz AK820 Pro":{"conn":"tri","hs":"si","fw":"propio","soft":"driver de Ajazz","kn":1},"Keychron K2":{"conn":"bt","hs":"opc","fw":"none","soft":"sin software (atajos de teclado)","kn":1},"Keychron K8":{"conn":"bt","hs":"opc","fw":"none","soft":"sin software (atajos de teclado)","kn":1},"Keychron K6":{"conn":"bt","hs":"opc","fw":"none","soft":"sin software (atajos de teclado)","kn":1},"Keychron V1 (con rueda)":{"conn":"cable","hs":"3/5","fw":"QMK/VIA","soft":"VIA / Keychron Launcher (web)","kn":1},"Keychron Q2":{"conn":"cable","hs":"3/5","fw":"QMK/VIA","soft":"VIA / Keychron Launcher (web)","mount":"gasket","kn":1},"Ducky One 3 Mini":{"conn":"cable","hs":"si","kn":1},"Ducky One 3 SF":{"conn":"cable","hs":"si","kn":1},"Ducky One 3 TKL":{"conn":"cable","hs":"si","kn":1},"Ducky One 3":{"conn":"cable","hs":"si","kn":1},"HyperX Alloy Origins 60":{"w":296,"d":105,"h":37,"conn":"cable","hs":"no","fw":"propio","soft":"HyperX NGENUITY","kn":1},"HyperX Alloy Origins Core":{"conn":"cable","hs":"no","fw":"propio","soft":"HyperX NGENUITY","kn":1,"angs":"3°, 7° y 11°"},"SteelSeries Apex Pro TKL":{"conn":"cable","hs":"no","fw":"propio","soft":"SteelSeries GG","kn":1},"Wooting 60HE":{"conn":"cable","hs":"he","fw":"propio","soft":"Wootility (web y app)","kn":1,"hf":18},"Wooting 80HE":{"conn":"cable","hs":"he","fw":"propio","soft":"Wootility (web y app)","poll":8000,"kn":1},"ASUS ROG Azoth":{"conn":"tri","hs":"si","fw":"propio","soft":"Armoury Crate","mount":"gasket","kn":1},"Epomaker TH80 Pro":{"w":328,"d":142,"h":40,"conn":"tri","hs":"si","fw":"propio","soft":"driver de Epomaker","kn":1},"Epomaker RT100":{"conn":"tri","hs":"si","fw":"propio","soft":"driver de Epomaker","kn":1},"AULA F75":{"w":322.7,"d":143.2,"h":43.1,"conn":"tri","hs":"si","fw":"propio","soft":"driver de AULA","mount":"gasket","kn":1},"MonsGeek FUN60 Pro":{"hs":"he","fw":"propio","soft":"driver web de MonsGeek","poll":8000,"mount":"tray","kn":1},"MonsGeek FUN60 Ultra":{"conn":"inal","hs":"he","hsn":"la versión TMR admite también switches mecánicos de 5 pines","fw":"propio","soft":"driver web de MonsGeek","poll":8000,"kn":1},"Gamakay TK75 Pro":{"conn":"tri","hs":"3/5","bat":4000,"mount":"gasket"},"Gamakay LK75":{"g":847,"conn":"tri","bat":5000,"mount":"top mount"},"Royal Kludge R75":{"hs":"3/5","fw":"QMK/VIA","soft":"VIA","mount":"gasket"},"AULA F75 Max":{"conn":"tri","hs":"si","fw":"propio","soft":"driver de AULA","hf":20,"kn":1},"Royal Kludge RK61":{"fw":"propio","soft":"software de Royal Kludge","kn":1},"Royal Kludge RK84":{"h":44,"conn":"tri","fw":"propio","soft":"software de Royal Kludge","kn":1},"Logitech G PRO X 60":{"conn":"tri","fw":"propio","soft":"Logitech G HUB","kn":1,"connn":"LIGHTSPEED 2,4 GHz, Bluetooth y cable"},"Corsair K100 RGB":{"conn":"cable","hs":"no","fw":"propio","soft":"iCUE","poll":8000,"kn":1},"Razer Huntsman V3 Pro TKL":{"conn":"cable","hs":"no","fw":"propio","soft":"Razer Synapse","kn":1},"Glorious GMMK 3 Pro 75%":{"hs":"si","fw":"propio","soft":"Glorious CORE","kn":1},"Leopold FC900R":{"conn":"cable","hs":"no","fw":"none","soft":"sin software (DIP switches)","kn":1},"Leopold FC750R":{"conn":"cable","hs":"no","fw":"none","soft":"sin software (DIP switches)","kn":1},"Varmilo VA87M":{"conn":"cable","hs":"no","fw":"none","soft":"sin software","kn":1},"Krom Kasic":{"w":425,"d":135,"g":770,"conn":"cable"},"Tempest K20 Beast":{"w":310,"d":101,"h":36},"Trust GXT 865 Asta":{"w":444,"d":133,"h":41,"conn":"cable"},"Keychron Q1 HE":{"conn":"tri","hs":"he","fw":"QMK/VIA","soft":"Keychron Launcher (web)","kn":1},"MonsGeek M1W V3":{"w":333,"d":146,"h":32.6,"g":1900,"conn":"tri","hs":"3/5","kn":1},"Corsair K70 MAX":{"w":442,"d":166,"h":39.2,"conn":"cable","fw":"propio","soft":"iCUE","poll":8000,"kn":1},"Ajazz AK680 MAX":{"w":324,"d":115,"h":42.5,"conn":"cable","fw":"propio","soft":"driver web de Ajazz","kn":1},"NuPhy Halo75 V2":{"w":320,"d":135,"hf":21.1,"h":32.8,"conn":"tri","hs":"3/5","fw":"QMK/VIA","soft":"VIA (web)","mount":"gasket","kn":1,"src":["https://www.tomshardware.com/peripherals/mechanical-keyboards/nuphy-halo75-v2-review"]},"Razer Huntsman V3 Pro Mini":{"conn":"cable","hs":"no","fw":"propio","soft":"Razer Synapse","kn":1},"Yunzii AL71 (68%)":{"w":310,"d":100,"h":38,"conn":"tri"},"Newskill Gungnyr TKL Pro":{"conn":"cable"},"GravaStar Mercury K1 Pro":{"w":415,"d":178.6,"h":57.6,"g":1180,"conn":"tri","hs":"si","fw":"propio","soft":"software de GravaStar","bat":8000,"kn":1,"dimn":"con las patas"},"GravaStar Mercury K1":{"conn":"tri","hs":"si","fw":"propio","soft":"software de GravaStar","bat":8000,"mount":"gasket","kn":1},"ATK 68 V2":{"conn":"cable","hs":"he","fw":"propio","soft":"ATK Hub (web)","poll":8000,"mount":"tray","kn":1},"ATK RS6 Ultra":{"hs":"he","fw":"propio","soft":"ATK Hub (web)","poll":8000,"kn":1},"ATK Edge 75 HE":{"conn":"cable","hs":"he","fw":"propio","soft":"ATK Hub (web)","poll":8000,"mount":"gasket","src":["https://www.atk.store/en-fr/products/atk-edge-75-he-esports-magnetic-keyboard"]},"8BitDo Retro Mechanical Keyboard":{"conn":"tri","hs":"si","fw":"propio","soft":"8BitDo Ultimate Software","kn":1},"8BitDo Retro 108":{"conn":"tri","hs":"si","fw":"propio","soft":"8BitDo Ultimate Software","kn":1},"Qwertykeys Evo80":{"w":357,"d":136.4,"g":1900,"ang":7,"conn":"tri","hs":"si","fw":"QMK/VIA","soft":"VIA (web)","bat":8000,"mount":"leaf-spring gasket","src":["https://www.igorslab.de/en/qwertykeys-evo-80-premium-tkl-keyboard-mit-wireless-features-zum-top-preis/","https://keeb-finder.com/keyboards/compare/evo80-80-percent-tkl-fully-built-mechanical-keyboard-preorder-vs-keychron-q3-he-qmk-wireless-custom-keyboard"]},"Evoworks Evo75":{"w":323,"d":143,"g":2000,"ang":8,"conn":"tri","hs":"si","bat":8000,"batn":"dos baterías de 4000 mAh","mount":"butterfly leaf-spring","src":["https://keeb-finder.com/keyboards/compare/evo80-80-percent-tkl-fully-built-mechanical-keyboard-preorder-vs-evoworks-evo75-keyboard","https://kbd.news/Evoworks-Evo75-review-2725.html"]},"IQUNIX EZ80":{"ang":6.5,"conn":"cable","hs":"he","fw":"propio","soft":"software EZ de IQUNIX","poll":8000,"mount":"gasket","src":["https://www.notebookcheck.net/Iqunix-launches-EZ80-TKL-Hall-effect-gaming-keyboard-with-8-kHz-polling-0-005-mm-RT-and-an-eye-watering-price.1016622.0.html","https://www.rtings.com/keyboard/tools/compare/iqunix-ez80-ez75-qwertykeys-hex80/101121/109857"]},"IQUNIX ZX75":{"conn":"tri","hs":"si","kn":1},"Yunzii AL66":{"w":322,"d":113,"h":42,"g":1145,"conn":"tri","hs":"si","bat":4600,"mount":"gasket","src":["https://www.parkablogs.com/content/review-yunzii-al66-cnc-aluminium-wireless-mechanical-keyboard","https://web.archive.org/web/20260402010313/https://drop.com/buy/yunzii-al66-knob-cnc-aluminum-wireless-mechanical-keyboard/details"]},"MelGeek Viva63 HE":{"w":330,"d":115,"h":43,"g":890,"conn":"cable","hs":"he","mount":"gasket de silicona","src":["https://digitaltrends.com/computing/melgeek-viva63-he-keyboard-review","https://prosettings.net/reviews/melgeek-viva63/"]},"ATK RS6+":{"conn":"cable","hs":"he","mount":"tray","src":["https://www.atk.store/nl/products/atk-rs6-plus-series-aluminum-magnetic-switch-keyboard"]},"Qwertykeys QK60 HE":{"g":1123,"conn":"cable","hs":"no","hsn":"switches magnéticos soldados","poll":8000,"mount":"gasket de lámina (leaf-spring) con junta tórica","src":["https://techxreviews.com/qwertykeys-qk60-he-review/","https://keeb-finder.com/keyboards/qk60-he-prebuilt-60-ansi-hall-effect-aluminium-keyboard"]},"Womier SK75 TMR":{"w":321,"d":140,"h":38,"g":2000,"conn":"tri","hs":"he","poll":8000,"src":["https://womierkeyboard.com/products/womier-sk75-tmr-magnetic-keyboard","https://wccftech.com/review/womier-sk75-tmr-review/"]},"PMO Wave 75 Pro":{"g":1880,"conn":"tri","hs":"si","bat":8000,"mount":"gasket doble (funda y bolitas de silicona)","src":["https://thephrasemaker.com/2026/06/22/pmo-wave-75-review/","https://keeb-finder.com/keyboards/pmokey-wave-75-pro-aluminum-wireless-keyboard"]},"Luminkey Luminkey80 MK II":{"conn":"tri","mount":"gasket","src":["https://mechanicalkeyboards.com/products/createkeebs-luminkey80-mk-ii-tri-mode-keyboard"]},"Yunzii Wood68":{"conn":"tri","hs":"3/5","bat":4000,"mount":"tray","src":["https://www.yunzii.com/blogs/news/yunzii-wood68-wireless-mechanical-keyboard-launch-a-new-chapter-of-the-wood-series","https://keeb-finder.com/keyboards/yunzii-wood68-wireless-mechanical-keyboard"]},"IQUNIX EC75":{"conn":"cable","hs":"he","poll":8000,"src":["https://iqunix.com/products/iqunix-ec75-hall-effect-keyboard","https://www.tweaktown.com/reviews/11641/iqunix-ec75-hall-effect-gaming-keyboard-peak-gaming-performance/index.html"]},"MelGeek Real81":{"g":1100,"conn":"cable","hs":"he","poll":8000,"mount":"gasket","src":["https://www.pcgamer.com/hardware/gaming-keyboards/melgeek-real81-review/","https://www.hlplanet.com/melgeek-real81-review/"]},"Weikav EG75":{"w":316.4,"d":136.3,"h":33.8,"hf":18,"g":1680,"conn":"tri","connn":"Tri-modo según el manual (algunas tiendas lo listan solo con cable)","hs":"he","poll":8000,"mount":"gasket","src":["https://manuals.plus/ae/3256811862926472","https://www.keylabdb.com/en/keyboard/c2bd8c21-6201-4584-8095-3febd007dd41","https://www.ozokeyboards.com/products/weikav-eg75-magnetic-switch-mechanical-keyboard"]},"Yunzii AL68":{"conn":"tri","src":["https://root-nation.com/en/pc-en/pc-accessories-en/en-yunzii-al68-review/","https://nikktech.com/main/articles/peripherals/keyboards/15452-yunzii-al68-wireless-aluminum-mechanical-keyboard-review"]},"Akko MOD68 HE":{"conn":"tri","hs":"he","poll":8000,"bat":10000,"src":["https://akkogear.de/en/products/mod68-he-iso-de","https://akkogear.eu/products/mod68-he-magnetic-keyboard-white-transparent"]},"Akko 5075 V5 TMR":{"hs":"he","src":["https://akkogear.eu/products/5075-v5-tmr-magnetic-keyboard"]},"ATK RS7 V3":{"hs":"he","src":["https://www.atk.store/products/atk-rs7-v3-aluminum-hall-effect-keyboard"]},"ATK RS7 Turbo":{"hs":"he","src":["https://www.atk.store/products/atk-rs7-turbo-semi-aluminum-esports-hall-effect-keyboard"]},"MonsGeek M1 V5 HE":{"hs":"he","mount":"gasket","src":["https://monsgeek.eu/products/monsgeek-m3-v5-he-magnetic-keyboard","https://www.newegg.com/MonsGeek/BrandStore/ID-225602"]},"MonsGeek M3 V5 HE":{"w":366,"d":146,"h":34,"g":1900,"dimn":"peso 1,8–2 kg según la tienda","conn":"tri","hs":"he","poll":8000,"mount":"gasket","src":["https://www.thockking.com/products/monsgeek-m3-v5-he-80-mechanical-keyboard","https://monsgeek.eu/products/monsgeek-m3-v5-he-magnetic-keyboard"]},"Glorious GMMK 3 HE 75%":{"conn":"cable","hs":"he","hsn":"también admite switches MX de 3 y 5 pines","poll":8000,"mount":"gasket modular","src":["https://www.gloriousgaming.com/en-fr/products/gmmk-3-he-prebuilt-keyboard","https://www.tomsguide.com/computing/peripherals/glorious-gmmk-3-he-review"]},"Glorious GMMK 3 Pro HE 75%":{"conn":"inal","connn":"Inalámbrico y cable","hs":"he","hsn":"solo switches magnéticos de Glorious","mount":"gasket modular","src":["https://www.gloriousgaming.com/products/gmmk-3-pro-he-barebones-keyboard","https://www.bestbuy.com/site/6586718.p"]},"Qwertykeys QK100 Mk2":{"conn":"tri","bat":8000,"mount":"gasket","src":["https://www.techpowerup.com/350344/qwertykeys-debuts-qk100-mk2-mechanical-keyboard-with-functional-retro-touches","https://divinikey.com/collections/qwertykey-keyboards/products/qwertykeys-qk100-mk2-keyboard"]},"Qwertykeys Neo75":{"mount":"gasket de Poron (también silicona o top mount)","src":["https://divinikey.com/collections/frontpage/products/qwertykeys-neo75-prebuilt-keyboard","https://www.qwertykeys.com/en-be/products/neo75-custom-mechanical-keyboard"]},"Wobkey Rainy 75 Standard":{"w":317.5,"d":139.7,"h":37.6,"g":1800,"ang":7,"conn":"tri","hs":"si","poll":1000,"bat":3500,"mount":"gasket","src":["https://wiki.wobkey.com/en/Products/Rainy-75/Specs","https://www.tomshardware.com/peripherals/keyboards/wobkey-rainy-75-pro-review"]},"Wobkey Rainy 75 Pro":{"w":317.5,"d":139.7,"h":37.6,"g":2000,"ang":7,"conn":"tri","hs":"si","poll":1000,"bat":7000,"mount":"gasket","src":["https://wiki.wobkey.com/en/Products/Rainy-75/Specs","https://www.tomshardware.com/peripherals/keyboards/wobkey-rainy-75-pro-review"]},"Yunzii B75 Pro Max":{"conn":"tri","hs":"3/5","fw":"QMK/VIA","soft":"VIA (web)","bat":8000,"mount":"gasket","kn":1,"src":["https://www.techpowerup.com/343666/yunzii-launches-b75-pro-max-knob-tft-screen-wireless-mechanical-keyboard","https://www.keengamer.com/articles/reviews/hardware-reviews/yunzii-b75-pro-max-keyboard-review-budget-price-pro-max-energy"]},"Yunzii QL75":{"w":328.1,"d":214.5,"h":64.1,"g":1462,"dimn":"con el soporte de tableta","conn":"tri","hs":"3/5","fw":"QMK/VIA","soft":"VIA (web)","bat":4000,"mount":"top","kn":1,"src":["https://www.tweaktown.com/news/105184/yunziis-new-ql75-mechanical-keyboard-is-designed-to-look-like-retro-typewriter/index.html","https://root-nation.com/en/pc-en/pc-accessories-en/en-yunzii-ql75-retro-typewriter-review/"]},"ATK RS8 Air":{"conn":"cable","hs":"he","fw":"propio","soft":"ATK Hub 3.0","poll":8000,"mount":"gasket","src":["https://www.techpowerup.com/354303/atk-reveals-affordable-rs8-air-he-and-neo-mechanical-aluminium-gaming-keyboards"]},"ATK RS8 Neo":{"conn":"tri","poll":8000,"bat":12000,"mount":"gasket blando","src":["https://www.techpowerup.com/354303/atk-reveals-affordable-rs8-air-he-and-neo-mechanical-aluminium-gaming-keyboards"]},"ATK Hex 80 V2":{"conn":"cable","hs":"he","fw":"propio","soft":"ATK Hub (web)","poll":8000,"mount":"gasket","src":["https://www.techpowerup.com/355229/atk-reveals-hex-80-v2-hall-effect-gaming-keyboard-in-collaboration-with-qwertykeys"]},"ATK RS6 V2":{"hs":"he","poll":8000,"mount":"gasket","src":["https://www.techpowerup.com/354541/atk-launches-rs6-v2-aluminium-65-hall-effect-gaming-keyboard-with-dual-led-positions-and-8-khz-polling","https://www.atk.store/products/atk-rs6-v2-aluminum-hall-effect-gaming-keyboard/"]},"Attack Shark X85":{"conn":"tri","hs":"si","mount":"gasket","kn":1,"src":["https://attackshark.com/products/attack-shark-x85"]},"Attack Shark X68 HE":{"conn":"cable","hs":"he","poll":8000,"src":["https://attackshark.com/products/attack-shark-x68-he-rapid-trigger-keyboard-magnetic-switch"]}};
-addBoards();addCommunityBoards();
+const SPECS={"Yunzii AL80":{"w":314.5,"d":137.7,"h":41.1,"g":1440,"conn":"tri","hs":"3/5","fw":"QMK/VIA","soft":"VIA (web) + app de la pantalla (Windows)","poll":1000,"bat":6000,"mount":"gasket","src":["https://root-nation.com/es/pc-es/pc-accessories-es/es-yunzii-al80-review/","https://lumekeebs.com/collections/yunzii-keyboards/products/yunzii-al80-qmk-via-aluminum-lcd-mechanical-keyboard"]},"Yunzii B75 Pro":{"w":330,"d":140,"h":45,"g":900,"conn":"tri","hs":"3/5","fw":"propio","soft":"app propia (Windows)","bat":4000,"mount":"gasket","src":["https://root-nation.com/en/pc-en/pc-accessories-en/en-yunzii-b75pro-review","https://keeb-finder.com/keyboards/yunzii-b75-pro"]},"Glorious GMMK Pro":{"w":332,"d":134.8,"h":32,"g":1510,"ang":6,"conn":"cable","hs":"3/5","fw":"QMK/VIA","soft":"Glorious CORE (Windows) o QMK","poll":1000,"mount":"gasket","src":["https://gloriousgaming.com/en-de/products/glorious-gmmk-pro-75-barebone-black","https://www.tomshardware.com/reviews/glorious-gmmk-pro-keyboard-barebones-kit"]},"Akko 5075B Plus":{"w":335,"d":146,"h":42,"conn":"tri","hs":"3/5","fw":"propio","soft":"Akko Cloud Driver (Windows)","poll":1000,"bat":3000,"mount":"gasket","angs":"5° / 7,5° / 11°","src":["https://akkogear.de/en/pages/spec-5075b-en"]},"Akko 3068B Plus":{"w":316,"d":107,"h":39,"g":700,"conn":"tri","hs":"3/5","hsn":"5 pines salvo las teclas 1 y 2 (3 pines)","fw":"propio","soft":"Akko Cloud Driver (Windows)","bat":1800,"src":["https://www.pccasegear.com/products/58002/akko-3068b-plus-black-gold-rgb-hot-swap-wireless-cs-jelly-purple","https://ozbargain.com.au/node/739870"]},"Corsair K70 RGB PRO":{"w":444,"d":166,"h":40,"g":1150,"conn":"cable","hs":"no","fw":"propio","soft":"iCUE (Windows/macOS)","poll":8000,"src":["https://web.archive.org/web/20250117174402/https://www.overclockers.co.uk/corsair-k70-rgb-pro-usb-mechanical-gaming-keyboard-cherry-mx-red-uk-ch-910-kb-0bj-cs.html","https://www.techspot.com/news/93360-corsair-updated-k70-rgb-pro-keyboard-features-8000.html"]},"Corsair K65 PLUS":{"conn":"tri","hs":"5","fw":"propio","soft":"iCUE","poll":1000,"bat":4200,"mount":"top mount","src":["https://www.corsair.com/explorer/gamer/keyboards/corsair-k65-plus-wireless-everything-you-need-to-know/","https://www.corsair.com/eu/et/explorer/gamer/keyboards/corsair-k65-plus-wireless-everything-you-need-to-know/"]},"Corsair K65 RGB MINI":{"w":294,"d":105,"h":44,"g":580,"conn":"cable","hs":"no","fw":"propio","soft":"iCUE","poll":8000,"src":["https://www.guru3d.com/review/corsair-k65-rgb-mini-keyboard-review/page-2/","https://www.corsair.com/us/en/p/keyboards/ch-9194010-na/k65-rgb-mini-60-mechanical-gaming-keyboard-cherry-mx-red-black-ch-9194010-na"]},"Razer BlackWidow V4 75%":{"w":321,"d":155.5,"h":24,"g":815,"conn":"cable","hs":"3/5","fw":"propio","soft":"Razer Synapse","poll":8000,"src":["https://www.tomshardware.com/reviews/razer-blackwidow-v4-75","https://razer.com/mena-en/gaming-keyboards/razer-blackwidow-v4-75"]},"Razer Huntsman Mini":{"d":103.3,"h":36.8,"g":523,"conn":"cable","hs":"no","fw":"propio","soft":"Razer Synapse","src":["https://mysupport.razer.com/app/answers/detail/a_id/2723","https://www.highgroundgaming.com/razer-huntsman-mini-60-keyboard-review/"]},"Glorious GMMK 2 65%":{"g":900,"conn":"cable","hs":"si","fw":"propio","soft":"Glorious CORE","kn":1},"Razer BlackWidow V3":{"conn":"cable","hs":"no","fw":"propio","soft":"Razer Synapse","kn":1},"Logitech G PRO X TKL":{"conn":"tri","hs":"no","fw":"propio","soft":"Logitech G HUB","kn":1,"connn":"LIGHTSPEED 2,4 GHz, Bluetooth y cable"},"Logitech G512":{"conn":"cable","hs":"no","fw":"propio","soft":"Logitech G HUB","kn":1},"Mars Gaming MK80":{"w":348,"d":119,"h":35,"conn":"cable"},"Mars Gaming MK80 Blanco":{"w":348,"d":119,"h":35,"conn":"cable"},"Newskill Serike V2 TKL":{"conn":"cable"},"Newskill Serike V2 Ivory":{"conn":"cable"},"Redragon K552 Kumara":{"conn":"cable","hf":30},"Redragon K617 Fizz":{"conn":"cable"},"Redragon K556 Devarajas":{"conn":"cable"},"Keychron Q1 Pro":{"g":1736,"conn":"bt","hs":"3/5","fw":"QMK/VIA","soft":"VIA / Keychron Launcher (web)","bat":4000,"mount":"gasket","kn":1},"Ajazz AK820 Pro":{"conn":"tri","hs":"si","fw":"propio","soft":"driver de Ajazz","kn":1},"Keychron K2":{"conn":"bt","hs":"opc","fw":"none","soft":"sin software (atajos de teclado)","kn":1},"Keychron K8":{"conn":"bt","hs":"opc","fw":"none","soft":"sin software (atajos de teclado)","kn":1},"Keychron K6":{"conn":"bt","hs":"opc","fw":"none","soft":"sin software (atajos de teclado)","kn":1},"Keychron V1 (con rueda)":{"conn":"cable","hs":"3/5","fw":"QMK/VIA","soft":"VIA / Keychron Launcher (web)","kn":1},"Keychron Q2":{"conn":"cable","hs":"3/5","fw":"QMK/VIA","soft":"VIA / Keychron Launcher (web)","mount":"gasket","kn":1},"Ducky One 3 Mini":{"conn":"cable","hs":"si","kn":1},"Ducky One 3 SF":{"conn":"cable","hs":"si","kn":1},"Ducky One 3 TKL":{"conn":"cable","hs":"si","kn":1},"Ducky One 3":{"conn":"cable","hs":"si","kn":1},"HyperX Alloy Origins 60":{"w":296,"d":105,"h":37,"conn":"cable","hs":"no","fw":"propio","soft":"HyperX NGENUITY","kn":1},"HyperX Alloy Origins Core":{"conn":"cable","hs":"no","fw":"propio","soft":"HyperX NGENUITY","kn":1,"angs":"3°, 7° y 11°"},"SteelSeries Apex Pro TKL":{"conn":"cable","hs":"no","fw":"propio","soft":"SteelSeries GG","kn":1},"Wooting 60HE":{"conn":"cable","hs":"he","fw":"propio","soft":"Wootility (web y app)","kn":1,"hf":18},"Wooting 80HE":{"conn":"cable","hs":"he","fw":"propio","soft":"Wootility (web y app)","poll":8000,"kn":1},"ASUS ROG Azoth":{"conn":"tri","hs":"si","fw":"propio","soft":"Armoury Crate","mount":"gasket","kn":1},"Epomaker TH80 Pro":{"w":328,"d":142,"h":40,"conn":"tri","hs":"si","fw":"propio","soft":"driver de Epomaker","kn":1},"Epomaker RT100":{"conn":"tri","hs":"si","fw":"propio","soft":"driver de Epomaker","kn":1},"AULA F75":{"w":322.7,"d":143.2,"h":43.1,"conn":"tri","hs":"si","fw":"propio","soft":"driver de AULA","mount":"gasket","kn":1},"MonsGeek FUN60 Pro":{"hs":"he","fw":"propio","soft":"driver web de MonsGeek","poll":8000,"mount":"tray","kn":1},"MonsGeek FUN60 Ultra":{"conn":"inal","hs":"he","hsn":"la versión TMR admite también switches mecánicos de 5 pines","fw":"propio","soft":"driver web de MonsGeek","poll":8000,"kn":1},"Gamakay TK75 Pro":{"conn":"tri","hs":"3/5","bat":4000,"mount":"gasket"},"Gamakay LK75":{"g":847,"conn":"tri","bat":5000,"mount":"top mount"},"Royal Kludge R75":{"hs":"3/5","fw":"QMK/VIA","soft":"VIA","mount":"gasket"},"AULA F75 Max":{"conn":"tri","hs":"si","fw":"propio","soft":"driver de AULA","hf":20,"kn":1},"Royal Kludge RK61":{"fw":"propio","soft":"software de Royal Kludge","kn":1},"Royal Kludge RK84":{"h":44,"conn":"tri","fw":"propio","soft":"software de Royal Kludge","kn":1},"Logitech G PRO X 60":{"conn":"tri","fw":"propio","soft":"Logitech G HUB","kn":1,"connn":"LIGHTSPEED 2,4 GHz, Bluetooth y cable"},"Corsair K100 RGB":{"conn":"cable","hs":"no","fw":"propio","soft":"iCUE","poll":8000,"kn":1},"Razer Huntsman V3 Pro TKL":{"conn":"cable","hs":"no","fw":"propio","soft":"Razer Synapse","kn":1},"Glorious GMMK 3 Pro 75%":{"hs":"si","fw":"propio","soft":"Glorious CORE","kn":1},"Leopold FC900R":{"conn":"cable","hs":"no","fw":"none","soft":"sin software (DIP switches)","kn":1},"Leopold FC750R":{"conn":"cable","hs":"no","fw":"none","soft":"sin software (DIP switches)","kn":1},"Varmilo VA87M":{"conn":"cable","hs":"no","fw":"none","soft":"sin software","kn":1},"Krom Kasic":{"w":425,"d":135,"g":770,"conn":"cable"},"Tempest K20 Beast":{"w":310,"d":101,"h":36},"Trust GXT 865 Asta":{"w":444,"d":133,"h":41,"conn":"cable"},"Keychron Q1 HE":{"conn":"tri","hs":"he","fw":"QMK/VIA","soft":"Keychron Launcher (web)","kn":1},"MonsGeek M1W V3":{"w":333,"d":146,"h":32.6,"g":1900,"conn":"tri","hs":"3/5","kn":1},"Corsair K70 MAX":{"w":442,"d":166,"h":39.2,"conn":"cable","fw":"propio","soft":"iCUE","poll":8000,"kn":1},"Ajazz AK680 MAX":{"w":324,"d":115,"h":42.5,"conn":"cable","fw":"propio","soft":"driver web de Ajazz","kn":1},"NuPhy Halo75 V2":{"w":320,"d":135,"hf":21.1,"h":32.8,"conn":"tri","hs":"3/5","fw":"QMK/VIA","soft":"VIA (web)","mount":"gasket","kn":1,"src":["https://www.tomshardware.com/peripherals/mechanical-keyboards/nuphy-halo75-v2-review"]},"Razer Huntsman V3 Pro Mini":{"conn":"cable","hs":"no","fw":"propio","soft":"Razer Synapse","kn":1},"Yunzii AL71 (68%)":{"w":310,"d":100,"h":38,"conn":"tri"},"Newskill Gungnyr TKL Pro":{"conn":"cable"},"GravaStar Mercury K1 Pro":{"w":415,"d":178.6,"h":57.6,"g":1180,"conn":"tri","hs":"si","fw":"propio","soft":"software de GravaStar","bat":8000,"kn":1,"dimn":"con las patas"},"GravaStar Mercury K1":{"conn":"tri","hs":"si","fw":"propio","soft":"software de GravaStar","bat":8000,"mount":"gasket","kn":1},"ATK 68 V2":{"conn":"cable","hs":"he","fw":"propio","soft":"ATK Hub (web)","poll":8000,"mount":"tray","kn":1},"ATK RS6 Ultra":{"hs":"he","fw":"propio","soft":"ATK Hub (web)","poll":8000,"kn":1},"ATK Edge 75 HE":{"conn":"cable","hs":"he","fw":"propio","soft":"ATK Hub (web)","poll":8000,"mount":"gasket","src":["https://www.atk.store/en-fr/products/atk-edge-75-he-esports-magnetic-keyboard"]},"8BitDo Retro Mechanical Keyboard":{"conn":"tri","hs":"si","fw":"propio","soft":"8BitDo Ultimate Software","kn":1},"8BitDo Retro 108":{"conn":"tri","hs":"si","fw":"propio","soft":"8BitDo Ultimate Software","kn":1},"Qwertykeys Evo80":{"w":357,"d":136.4,"g":1900,"ang":7,"conn":"tri","hs":"si","fw":"QMK/VIA","soft":"VIA (web)","bat":8000,"mount":"leaf-spring gasket","src":["https://www.igorslab.de/en/qwertykeys-evo-80-premium-tkl-keyboard-mit-wireless-features-zum-top-preis/","https://keeb-finder.com/keyboards/compare/evo80-80-percent-tkl-fully-built-mechanical-keyboard-preorder-vs-keychron-q3-he-qmk-wireless-custom-keyboard"]},"Evoworks Evo75":{"w":323,"d":143,"g":2000,"ang":8,"conn":"tri","hs":"si","bat":8000,"batn":"dos baterías de 4000 mAh","mount":"butterfly leaf-spring","src":["https://keeb-finder.com/keyboards/compare/evo80-80-percent-tkl-fully-built-mechanical-keyboard-preorder-vs-evoworks-evo75-keyboard","https://kbd.news/Evoworks-Evo75-review-2725.html"]},"IQUNIX EZ80":{"ang":6.5,"conn":"cable","hs":"he","fw":"propio","soft":"software EZ de IQUNIX","poll":8000,"mount":"gasket","src":["https://www.notebookcheck.net/Iqunix-launches-EZ80-TKL-Hall-effect-gaming-keyboard-with-8-kHz-polling-0-005-mm-RT-and-an-eye-watering-price.1016622.0.html","https://www.rtings.com/keyboard/tools/compare/iqunix-ez80-ez75-qwertykeys-hex80/101121/109857"]},"IQUNIX ZX75":{"conn":"tri","hs":"si","kn":1},"Yunzii AL66":{"w":322,"d":113,"h":42,"g":1145,"conn":"tri","hs":"si","bat":4600,"mount":"gasket","src":["https://www.parkablogs.com/content/review-yunzii-al66-cnc-aluminium-wireless-mechanical-keyboard","https://web.archive.org/web/20260402010313/https://drop.com/buy/yunzii-al66-knob-cnc-aluminum-wireless-mechanical-keyboard/details"]},"MelGeek Viva63 HE":{"w":330,"d":115,"h":43,"g":890,"conn":"cable","hs":"he","mount":"gasket de silicona","src":["https://digitaltrends.com/computing/melgeek-viva63-he-keyboard-review","https://prosettings.net/reviews/melgeek-viva63/"]},"ATK RS6+":{"conn":"cable","hs":"he","mount":"tray","src":["https://www.atk.store/nl/products/atk-rs6-plus-series-aluminum-magnetic-switch-keyboard"]},"Qwertykeys QK60 HE":{"g":1123,"h":31,"conn":"cable","poll":8000,"mount":"leaf spring gasket","src":["https://www.qwertykeys.com/products/qk60he","https://eloquentclicks.com/products/qwertykeys-qk60-he-magnetic-keyboard"]},"Womier SK75 TMR":{"w":321,"d":140,"h":38,"g":2000,"conn":"tri","hs":"he","poll":8000,"src":["https://womierkeyboard.com/products/womier-sk75-tmr-magnetic-keyboard","https://wccftech.com/review/womier-sk75-tmr-review/"]},"PMO Wave 75 Pro":{"g":1880,"conn":"tri","hs":"si","bat":8000,"mount":"gasket doble (funda y bolitas de silicona)","src":["https://thephrasemaker.com/2026/06/22/pmo-wave-75-review/","https://keeb-finder.com/keyboards/pmokey-wave-75-pro-aluminum-wireless-keyboard"]},"Luminkey Luminkey80 MK II":{"conn":"tri","mount":"gasket","src":["https://mechanicalkeyboards.com/products/createkeebs-luminkey80-mk-ii-tri-mode-keyboard"]},"Yunzii Wood68":{"conn":"tri","hs":"3/5","bat":4000,"mount":"tray","src":["https://www.yunzii.com/blogs/news/yunzii-wood68-wireless-mechanical-keyboard-launch-a-new-chapter-of-the-wood-series","https://keeb-finder.com/keyboards/yunzii-wood68-wireless-mechanical-keyboard"]},"IQUNIX EC75":{"conn":"cable","hs":"he","poll":8000,"src":["https://iqunix.com/products/iqunix-ec75-hall-effect-keyboard","https://www.tweaktown.com/reviews/11641/iqunix-ec75-hall-effect-gaming-keyboard-peak-gaming-performance/index.html"]},"MelGeek Real81":{"g":1100,"conn":"cable","hs":"he","poll":8000,"mount":"gasket","src":["https://www.pcgamer.com/hardware/gaming-keyboards/melgeek-real81-review/","https://www.hlplanet.com/melgeek-real81-review/"]},"Weikav EG75":{"w":316.4,"d":136.3,"h":33.8,"hf":18,"g":1680,"conn":"tri","connn":"Tri-modo según el manual (algunas tiendas lo listan solo con cable)","hs":"he","poll":8000,"mount":"gasket","src":["https://manuals.plus/ae/3256811862926472","https://www.keylabdb.com/en/keyboard/c2bd8c21-6201-4584-8095-3febd007dd41","https://www.ozokeyboards.com/products/weikav-eg75-magnetic-switch-mechanical-keyboard"]},"Yunzii AL68":{"conn":"tri","src":["https://root-nation.com/en/pc-en/pc-accessories-en/en-yunzii-al68-review/","https://nikktech.com/main/articles/peripherals/keyboards/15452-yunzii-al68-wireless-aluminum-mechanical-keyboard-review"]},"Akko MOD68 HE":{"conn":"tri","hs":"he","poll":8000,"bat":10000,"src":["https://akkogear.de/en/products/mod68-he-iso-de","https://akkogear.eu/products/mod68-he-magnetic-keyboard-white-transparent"]},"Akko 5075 V5 TMR":{"hs":"he","src":["https://akkogear.eu/products/5075-v5-tmr-magnetic-keyboard"]},"ATK RS7 V3":{"hs":"he","src":["https://www.atk.store/products/atk-rs7-v3-aluminum-hall-effect-keyboard"]},"ATK RS7 Turbo":{"hs":"he","src":["https://www.atk.store/products/atk-rs7-turbo-semi-aluminum-esports-hall-effect-keyboard"]},"MonsGeek M1 V5 HE":{"hs":"he","mount":"gasket","src":["https://monsgeek.eu/products/monsgeek-m3-v5-he-magnetic-keyboard","https://www.newegg.com/MonsGeek/BrandStore/ID-225602"]},"MonsGeek M3 V5 HE":{"w":366,"d":146,"h":34,"g":1900,"dimn":"peso 1,8–2 kg según la tienda","conn":"tri","hs":"he","poll":8000,"mount":"gasket","src":["https://www.thockking.com/products/monsgeek-m3-v5-he-80-mechanical-keyboard","https://monsgeek.eu/products/monsgeek-m3-v5-he-magnetic-keyboard"]},"Glorious GMMK 3 HE 75%":{"conn":"cable","hs":"he","hsn":"también admite switches MX de 3 y 5 pines","poll":8000,"mount":"gasket modular","src":["https://www.gloriousgaming.com/en-fr/products/gmmk-3-he-prebuilt-keyboard","https://www.tomsguide.com/computing/peripherals/glorious-gmmk-3-he-review"]},"Glorious GMMK 3 Pro HE 75%":{"conn":"inal","connn":"Inalámbrico y cable","hs":"he","hsn":"solo switches magnéticos de Glorious","mount":"gasket modular","src":["https://www.gloriousgaming.com/products/gmmk-3-pro-he-barebones-keyboard","https://www.bestbuy.com/site/6586718.p"]},"Qwertykeys QK100 Mk2":{"conn":"tri","bat":8000,"mount":"gasket","src":["https://www.techpowerup.com/350344/qwertykeys-debuts-qk100-mk2-mechanical-keyboard-with-functional-retro-touches","https://divinikey.com/collections/qwertykey-keyboards/products/qwertykeys-qk100-mk2-keyboard"]},"Qwertykeys Neo75":{"mount":"gasket de Poron (también silicona o top mount)","src":["https://divinikey.com/collections/frontpage/products/qwertykeys-neo75-prebuilt-keyboard","https://www.qwertykeys.com/en-be/products/neo75-custom-mechanical-keyboard"]},"Wobkey Rainy 75 Standard":{"w":317.5,"d":139.7,"h":37.6,"g":1800,"ang":7,"conn":"tri","hs":"si","poll":1000,"bat":3500,"mount":"gasket","src":["https://wiki.wobkey.com/en/Products/Rainy-75/Specs","https://www.tomshardware.com/peripherals/keyboards/wobkey-rainy-75-pro-review"]},"Wobkey Rainy 75 Pro":{"w":317.5,"d":139.7,"h":37.6,"g":2000,"ang":7,"conn":"tri","hs":"si","poll":1000,"bat":7000,"mount":"gasket","src":["https://wiki.wobkey.com/en/Products/Rainy-75/Specs","https://www.tomshardware.com/peripherals/keyboards/wobkey-rainy-75-pro-review"]},"Yunzii B75 Pro Max":{"conn":"tri","hs":"3/5","fw":"QMK/VIA","soft":"VIA (web)","bat":8000,"mount":"gasket","kn":1,"src":["https://www.techpowerup.com/343666/yunzii-launches-b75-pro-max-knob-tft-screen-wireless-mechanical-keyboard","https://www.keengamer.com/articles/reviews/hardware-reviews/yunzii-b75-pro-max-keyboard-review-budget-price-pro-max-energy"]},"Yunzii QL75":{"w":328.1,"d":214.5,"h":64.1,"g":1462,"dimn":"con el soporte de tableta","conn":"tri","hs":"3/5","fw":"QMK/VIA","soft":"VIA (web)","bat":4000,"mount":"top","kn":1,"src":["https://www.tweaktown.com/news/105184/yunziis-new-ql75-mechanical-keyboard-is-designed-to-look-like-retro-typewriter/index.html","https://root-nation.com/en/pc-en/pc-accessories-en/en-yunzii-ql75-retro-typewriter-review/"]},"ATK RS8 Air":{"conn":"cable","hs":"he","fw":"propio","soft":"ATK Hub 3.0","poll":8000,"mount":"gasket","src":["https://www.techpowerup.com/354303/atk-reveals-affordable-rs8-air-he-and-neo-mechanical-aluminium-gaming-keyboards"]},"ATK RS8 Neo":{"conn":"tri","poll":8000,"bat":12000,"mount":"gasket blando","src":["https://www.techpowerup.com/354303/atk-reveals-affordable-rs8-air-he-and-neo-mechanical-aluminium-gaming-keyboards"]},"ATK Hex 80 V2":{"conn":"cable","hs":"he","fw":"propio","soft":"ATK Hub (web)","poll":8000,"mount":"gasket","src":["https://www.techpowerup.com/355229/atk-reveals-hex-80-v2-hall-effect-gaming-keyboard-in-collaboration-with-qwertykeys"]},"ATK RS6 V2":{"hs":"he","poll":8000,"mount":"gasket","src":["https://www.techpowerup.com/354541/atk-launches-rs6-v2-aluminium-65-hall-effect-gaming-keyboard-with-dual-led-positions-and-8-khz-polling","https://www.atk.store/products/atk-rs6-v2-aluminum-hall-effect-gaming-keyboard/"]},"Attack Shark X85":{"conn":"tri","hs":"si","mount":"gasket","kn":1,"src":["https://attackshark.com/products/attack-shark-x85"]},"Attack Shark X68 HE":{"conn":"cable","hs":"he","poll":8000,"src":["https://attackshark.com/products/attack-shark-x68-he-rapid-trigger-keyboard-magnetic-switch"]}};
+addBoards();addCommunityBoards();reviewPrices();prepareShells();
 const STOCK_SHELLS={
   "Mars Gaming MK80":"tkl",
   "Mars Gaming MK80 Blanco":"tkl",
@@ -3125,9 +3476,9 @@ function cmpState(id){if(id==="cur")return cloneSt(st);const [t,n]=String(id).sp
 // geometría de la carcasa tal y como la dibuja el 3D (misma fórmula que build3D), en milímetros
 function caseGeom(s){return withSt(s,()=>{const {keys,W,H}=buildLayout(s.size,s.std==="iso"),LK=s.look||DEFAULT.look,fl=s.floating;
   const {pad,padT,padB}=boardMargins(s,W,H),cw=W+2*pad,cd=H+padT+padB;
-  const hF=LK.f?Math.max(.6,Math.min(1.6,LK.f/U_MM)):(fl?.7:.9),ang=LK.a||6,tanA=Math.tan(ang*Math.PI/180);
-  const edge=LK.e==="auto"?(["alu","brass","ecoat"].includes(s.material)?"chamfer":"round"):LK.e,bvt=edge==="round"?.1:edge==="sharp"?.025:.07,bvs=edge==="round"?.09:edge==="sharp"?.025:.07;
-  const B=bodyOf(),R=(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,well=fl?.03:.36,P=PROF3[s.profile]||PROF3.cherry,capTop=-well+.33+P.h[5]/U_MM,cap=capTop-bvt; // lo que asoma la keycap sobre la tapa
+  const mag=maggerCase(s),section=shellSpec(s),hF=section?section.height:mag?((LK.f||MAGGER.front)-MAGGER.bevel)/U_MM:LK.f?Math.max(.6,Math.min(1.6,LK.f/U_MM)):(fl?.7:.9),ang=LK.a||6,tanA=Math.tan(ang*Math.PI/180);
+  const edge=LK.e==="auto"?(["alu","brass","ecoat"].includes(s.material)?"chamfer":"round"):LK.e,bvt=section?section.b:mag?MAGGER.bevel/U_MM:edge==="round"?.1:edge==="sharp"?.025:.07,bvs=section?section.b:mag?bvt:edge==="round"?.09:edge==="sharp"?.025:.07;
+  const B=bodyOf(),R=section?section.r:mag?MAGGER.r/U_MM:(edge==="round"||B.top?.5:edge==="sharp"?.14:.32)+bvs,well=fl?.03:.36,P=PROF3[s.profile]||PROF3.cherry,capTop=-well+.33+P.h[5]/U_MM,cap=capTop-bvt; // lo que asoma la keycap sobre la tapa
   return{keys,W,H,capTop:capTop*U_MM,bvt:bvt*U_MM,w:(cw+2*bvs)*U_MM,d:(cd+2*bvs)*U_MM,hf:(hF+bvt)*U_MM,hb:(hF+bvt+cd*tanA)*U_MM,cap:cap*U_MM,ang,r:R*U_MM,fl,
     hole:{x:(bvs+pad-openingGap(s))*U_MM,y:(bvs+padT-openingGap(s))*U_MM,w:(W+2*openingGap(s))*U_MM,h:(H+2*openingGap(s))*U_MM},knob:keys.some(k=>k.id==="knob"),screen:hasScreen()}})}
 const parseDims=t=>{const m=String(t||"").match(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(mm|cm)/i);if(!m)return null;const f=m[4].toLowerCase()==="cm"?10:1,v=[1,2,3].map(i=>parseFloat(m[i].replace(",","."))*f).sort((a,b)=>b-a);return{w:v[0],d:v[1],h:v[2]}};
@@ -3139,7 +3490,7 @@ function cmpInfo(id){const s=cmpState(id);if(!s)return null;const [t,ni]=String(
   const stock=pr&&withSt(s,stockBuild),kind=t==="p"?"De serie":t==="k"?(kit&&kit.caseOnly?"Carcasa suelta":"Kit barebone"):(id==="cur"?"Tu build":"Guardado")+(stock&&stockAppearance(s)?" · tal cual viene de serie":kit?" · sobre el kit "+kit.b+" "+kit.m:"");
   const spec=pr?(SPECS[`${pr[0]} ${pr[1]}`]||{}):{},geo=caseGeom(s),n=keyCount(geo.keys);
   const real={};
-  if(spec.w)Object.assign(real,{w:spec.w,d:spec.d,h:spec.h});else if(kit){const p=parseDims(kit.det);if(p)Object.assign(real,p)}
+  if(spec.w)Object.assign(real,{w:spec.w,d:spec.d,h:spec.h});else if(kit){const p=kit.footprint?{w:kit.footprint[0],d:kit.footprint[1]}:parseDims(kit.det);if(p)Object.assign(real,p)}
   real.g=spec.g||(kit&&kit.kg?kit.kg*1000:0);real.hf=spec.hf||(kit&&kit.front)||(s.look&&s.look.f)||0;real.ang=spec.ang||(kit&&kit.ang)||(s.look&&s.look.a)||0;
   const price=withSt(s,()=>{if(stock)return{v:s.retail,txt:pr[2].priceX?"precio en tienda":"precio aproximado"};
     const p=priceInfo(),kc=s.kcPrice||0;return{v:p.total+kc,txt:p.txt+(kc?` + keycaps ~${fmtE(kc)}`:"")}});
@@ -3882,7 +4233,7 @@ const SWM={M:null,Q:null,P:null,S:null,Z:null};
 function swSet(im,i,dy,sx,sy,press){if(!SWM.M){SWM.M=new THREE.Matrix4();SWM.Q=new THREE.Quaternion();SWM.P=new THREE.Vector3();SWM.S=new THREE.Vector3();SWM.Z=new THREE.Vector3(0,0,1)}
   const q=im.userData.items[i],mv=im.userData.mv;let oy=q.oy*sy,scy=sy;
   if(press){if(mv===1)oy-=press;else if(mv===2){const k=Math.max(.13,1-press/.25);oy=q.oy;scy=k}} // stem baja; muelle se comprime
-  SWM.P.set(q.x+q.ox*sx,q.y+dy+oy,q.z+q.oz*sx);SWM.Q.setFromAxisAngle(SWM.Z,q.rz);SWM.S.set(sx,scy,sx);SWM.M.compose(SWM.P,SWM.Q,SWM.S);im.setMatrixAt(i,SWM.M)}
+  SWM.P.set(q.x+q.ox*sx,q.y+dy+oy,q.z+q.oz*sx);SWM.Q.setFromAxisAngle(SWM.Z,q.rz);if(im.userData.south)SWM.Q.premultiply(im.userData.south);SWM.S.set(sx,scy,sx);SWM.M.compose(SWM.P,SWM.Q,SWM.S);im.setMatrixAt(i,SWM.M)}
 /* pulsar teclas en 3D: clic en una keycap o escribir con tu teclado real; baja el recorrido del switch y vuelve con rebote */
 function press3D(id,down,side=K3.cmp?.side||0){
   if(!K3.ok||!K3.group||st.mode!=="3d")return;

@@ -82,8 +82,7 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
     const crossG=KG("cross",()=>{const a=.105,t1=.0307,t2=.0344,sh=new THREE.Shape();[[-a,-t1],[-t2,-t1],[-t2,-a],[t2,-a],[t2,-t1],[a,-t1],[a,t1],[t2,t1],[t2,a],[-t2,a],[-t2,t1],[-a,t1]].forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));return ext(sh,.115,.006)});
 
     const detailed=sw||trans||fl,studio=studioDetail();
-    const box=/\bbox\b/i.test(st.sw.name),mag=st.plat==="he";
-    const oil=/oil king/i.test(st.sw.name),brand=st.sw.brand;
+    const {box,mag,raw,optical,split:oil}=switchMould(st.sw),brand=st.sw.brand;
     const {hc,clear,tint,base:baseCol}=housingLook(st.sw.housing);
     const plastic=(color,roughness=.43)=>new THREE.MeshStandardMaterial({color,roughness,envMapIntensity:studio?.57:.41});
     const dark=plastic(0x111217,.69),seat=plastic(0x26272e),stem=plastic(st.sw.stem,.39);
@@ -118,13 +117,12 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
       return ext(shape,h,.005)
     });
     const plate=st.stab==="plate",costar=st.stab==="costar",top=st.stab==="top",low=st.stab==="low",prod=stabProd();
-    const gold=/gold|oro/i.test((prod?.n||"")+" "+(prod?.note||""));
-    const metal=new THREE.MeshStandardMaterial({color:gold?0xeabc63:0xd9dce1,metalness:.93,roughness:.2,envMapIntensity:1.55});
-    const housing=plastic(plate?0x3e4148:0x2d2e35,.36),lining=plastic(0x171820,.47);
-    if(studio&&detailed){
-      finishSurface(housing,.29);
-    }
-    const slide=plastic(prod?.id==="gateron_ink"?0x61545f:0xe9e5d8,.29);
+    const finish=stabFinish();
+    const metal=new THREE.MeshStandardMaterial({color:finish.wire,metalness:.93,roughness:.2,envMapIntensity:1.55});
+    const housing=plastic(finish.body,.36),lining=plastic(0x171820,.47);
+    if(finish.alpha<1&&detailed)Object.assign(housing,{transparent:true,opacity:finish.alpha,depthWrite:false});
+    if(studio&&detailed)finishSurface(housing,.29);
+    const slide=plastic(finish.slider,.29);
     const wedge=top?plastic(0xe0b24a,.36):null;
     const hole=KG("hole",()=>new THREE.PlaneGeometry(.76,.76).rotateX(-Math.PI/2));
     const wirePath=(P,r)=>{const cp=new THREE.CurvePath();let prev=P[0];for(let i=1;i<P.length-1;i++){const a=P[i-1],bb=P[i],c=P[i+1],d1=bb.clone().sub(a),d2=c.clone().sub(bb),rr=Math.min(r,d1.length()/2,d2.length()/2);
@@ -215,8 +213,15 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
     if(mode==="stabs")return;
     const M4=new THREE.Matrix4(),Qz=new THREE.Quaternion(),Pv=new THREE.Vector3(),S1=new THREE.Vector3(1,1,1),ZA=new THREE.Vector3(0,0,1);
     // cada pieza guarda el centro del switch y su desplazamiento: el montaje y la pulsación mueven el switch entero como una unidad
+    const south=southFacing(st)?new THREE.Quaternion(0,1,0,0):null;
     const inst=(geo,mat,parts,shadow,mv)=>{const im=new THREE.InstancedMesh(geo,mat,pos.length*parts.length),items=[];let n=0;
-      for(const [x,z] of pos)for(const [ox,oy,oz,rz] of parts){items.push({x,y:-well,z,ox,oy,oz,rz:rz||0});Qz.setFromAxisAngle(ZA,rz||0);Pv.set(x+ox,-well+oy,z+oz);M4.compose(Pv,Qz,S1);im.setMatrixAt(n++,M4)}
+      im.userData.south=south;
+      for(const [x,z] of pos)for(const [dx,oy,dz,rz=0] of parts){
+        const ox=south?-dx:dx,oz=south?-dz:dz;
+        items.push({x,y:-well,z,ox,oy,oz,rz});
+        Qz.setFromAxisAngle(ZA,rz);if(south)Qz.premultiply(south);
+        Pv.set(x+ox,-well+oy,z+oz);M4.compose(Pv,Qz,S1);im.setMatrixAt(n++,M4)
+      }
       im.instanceMatrix.needsUpdate=true;im.castShadow=!!shadow;im.receiveShadow=true;im.userData.items=items;im.userData.np=parts.length;im.userData.mv=mv||0;deck.add(im);K3.swInst.push(im);return im};
 
     const add=(g,m,y,z=0,mv=0)=>inst(g,m,[[0,y,z]],!m.transparent,mv);
@@ -279,6 +284,9 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
       inst(part("mouldRib",.021,.067,.117,.003),clear?shell:rim,
         [-1,1].flatMap(q=>[[q*.239,.163,.261],[q*.239,.163,-.261]]))
     }
+    if(studio&&raw){
+      inst(part("rawLip",.069,.115,.016,.005),rim,[[0,.312,-.245],[0,.312,.245]]);
+    }
     if(clear&&studio){
       inst(part("lowerWall",.034,.336,.116,.005),base,[[-.183,.055,0],[.183,.055,0]]);
       add(KG("springGuide",()=>new THREE.CylinderGeometry(.062,.069,.113,16)),base,.107);
@@ -296,7 +304,7 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
       add(spring,new THREE.MeshStandardMaterial({color:0xcac1ab,metalness:.95,roughness:.19,envMapIntensity:1.32}),.055,0,2);
       add(KG("springSeat",()=>new THREE.TorusGeometry(.098,.014,7,24).rotateX(Math.PI/2)),base,.066);
       if(mag){
-        add(KG("magnet",()=>new THREE.CylinderGeometry(.051,.051,.097,16)),metal,.172,0,1)
+        add(KG("magnet",()=>new THREE.CylinderGeometry(.051,.051,.097,16)),plastic(0x6c7077,.24),.172,0,1).name="he-magnet"
       }else if(box&&st.sw.type==="C"){
         add(KG("clickBar",()=>new THREE.CylinderGeometry(.01,.01,.46,8).rotateZ(Math.PI/2)),metal,.16,-.18)
       }
@@ -309,13 +317,18 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
           [[-.051,.143,.179],[.051,.143,.179]])
       }
     }
+    if(optical){
+      // Optical shutters travel with the stem, without the MX contact leaf.
+      add(part("opticalGate",.165,.028,.132,.002),dark,.118,.074,1).name="optical-gate";
+      inst(part("opticalRail",.022,.069,.128,.002),base,[[-.104,.083,.073],[.104,.083,.073]])
+    }
     add(part("stem",.229,.224,.17,.009),stem,.231,0,1);
     add(crossG,stem,.41,0,1);
     if(studio){
-      if(box)add(bezel("dustGuard",.264,.252,.093,.224,.219,.05),stem,.409,0,1);
+      if(box||raw)add(bezel("dustGuard",.264,.252,.093,.224,.219,.05),stem,.409,0,1);
       inst(part("rail",.024,.12,.117,.002),stem,[[-.125,.27,0],[.125,.27,0]],false,1);
       const slot=plastic(shade(st.sw.stem,-.38));
-      if(!box){
+      if(!box&&!raw){
         inst(part("stemRecess",.047,.042,.002,.001),slot,
           [-1,1].flatMap(q=>[[q*.074,.411,-.073],[q*.074,.411,.073]]),false,1);
         inst(part("stemEar",.019,.172,.028,.002),stem,[[-.107,.388,0],[.107,.388,0]],false,1)

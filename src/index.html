@@ -45,6 +45,7 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
     </div>
     <p class="hint">Genera un archivo <b>.keeblab</b> con todo el build (incluidas tus fotos de artisans y de la pantalla). También puedes arrastrarlo encima de la web.</p>
     <label class="lbl">Partir de un teclado de marca</label>
+    <input type="search" id="presetSearch" aria-label="Buscar teclado" placeholder="QK60 HE, BH65, Kafka…" aria-controls="preset" style="margin-bottom:6px">
     <select id="preset" aria-label="Teclados de marca"></select>
     <div id="presetVarBox" hidden><label class="lbl">Variante de serie</label><div class="chips" id="presetVar"></div></div>
     <button class="btn primary" id="presetB" style="width:100%;margin-top:8px">Cargar este teclado</button>
@@ -104,6 +105,11 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
   <details class="ctl" id="secCase">
     <summary><h2><span class="n">2</span>Carcasa</h2></summary>
     <div class="body">
+    <div id="modelFinish" data-noi18n hidden>
+      <strong></strong><div class="mf-size"></div>
+      <div class="swatches"></div><select aria-label="Acabado del modelo"></select>
+      <div class="mf-note"></div><div class="mf-links"></div>
+    </div>
     <label class="lbl">Material / acabado</label>
     <select id="material" aria-label="Material de la carcasa"></select>
     <label class="lbl">Color</label>
@@ -221,6 +227,13 @@ if(l==="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remo
     <details class="sub" open>
       <summary><span>Packs</span></summary>
       <div class="sb">
+        <label class="filter-nov" data-noi18n><input type="checkbox" id="filterNov"><span></span></label>
+        <details id="novPanel" class="nov-panel" hidden>
+          <summary><span>Teclas alternativas (novelties)</span> <small id="novCount"></small></summary>
+          <div class="nov-pick"><label for="novSlot">Tecla del teclado</label> <select id="novSlot"></select></div>
+          <div id="novOptions"></div>
+          <button class="btn" type="button" id="novReset" disabled>Restaurar tecla del pack</button>
+        </details>
         <div class="themes" id="themes"></div>
         <div class="row" style="margin-top:10px">
           <button class="btn" id="packSave">Guardar como pack</button>
