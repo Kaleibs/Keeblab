@@ -135,7 +135,7 @@ function sculptSwatches(){
   if(K3.swatches){K3.scene.remove(K3.swatches);dispose3D(K3.swatches)}
   const g=K3.swatches=new THREE.Group(),tri=new THREE.BufferGeometry();g.fine=fine;g.visible=false;
   for(const [name,n] of [["position",3],["normal",3],["color",3],["bake",3]])tri.setAttribute(name,new THREE.BufferAttribute(new Float32Array(9),n));
-  for(const kind of ["paint","gloss","metal","jelly","glass","base","pla","silk","glow"]){
+  for(const kind of ["paint","gloss","metal","jelly","glass","base","pla","silk","glow","beam"]){
     const m=new THREE.Mesh(tri,sculptMaterial(kind,"#ffffff",fine));m.receiveShadow=kind!=="glow";g.add(m)
   }
   K3.scene.add(g);lightSurfaces(g)

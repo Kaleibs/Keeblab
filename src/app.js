@@ -3065,7 +3065,8 @@ function loop3D(){ // solo dibuja cuando algo cambia (cámara, animación, giro 
     a.frame=now;
   }
   if(K3.group&&K3.group!==warm.group)warmShaders();
-  if(!shadersReady())return;
+  if(!shadersReady()){holdView();return}
+  if(K3.seen!==K3.group)dropHeld();
   if(stepAsm())need=true;
   if(stepPress())need=true;
   if(K3.auto){ // la vuelta dura lo mismo en un monitor de 60 Hz que en uno de 165
@@ -3084,7 +3085,7 @@ function adaptRes(){ // mide el ritmo real de fotogramas mientras hay movimiento
   if(!K3.lowRes&&K3.ft>(FILM.on?19:27)&&K3.basePR>1.05&&(K3.drag||K3.anim||K3.asm||K3.auto)){K3.lowRes=true;K3.r.setPixelRatio(Math.max(1,K3.basePR*.55));K3.dirty=true}
   clearTimeout(K3.hiT);K3.hiT=setTimeout(restoreRes,300)}
 function restoreRes(){if(K3.lowRes&&!K3.drag){K3.lowRes=false;K3.ft=0;K3.r.setPixelRatio(K3.basePR);K3.r.shadowMap.needsUpdate=true;K3.dirty=true}}
-function emptyTrash(){if(K3.trash&&K3.trash.length){const t=K3.trash;K3.trash=[];t.forEach(dispose3D);const u=K3.legUsed||new Set();LEGC.forEach((tx,k)=>{if(!u.has(k))tx.dispose()})}}
+function emptyTrash(){if(!K3.r)return;keepShaders();dropHeld();if(K3.trash&&K3.trash.length){const t=K3.trash;K3.trash=[];t.forEach(dispose3D);const u=K3.legUsed||new Set();LEGC.forEach((tx,k)=>{if(!u.has(k))tx.dispose()})}}
 function stop3D(){clearTimeout(K3.pending);K3.pending=0;emptyTrash();if(K3.raf){cancelAnimationFrame(K3.raf);K3.raf=0}}
 function schedule3D(){
   if(st.mode!=="3d")return;
@@ -3167,7 +3168,7 @@ function build3D(){
   const resume=!mode&&previous&&before?.view===after.view;
   const patch=(mode==="switches"||mode==="stabs")&&K3.parts&&before.support===after.support&&!K3.press?.size;
   if(patch){
-    finishAssembly();replaceMechanisms(mode)
+    finishAssembly();replaceMechanisms(mode);warm.group=null // piezas nuevas en el mismo teclado: también se preparan antes
   }else{
     K3.asm=null;
     if(!first&&!mode&&!resume&&now<KANIM.fade)snap3D(180);
@@ -4006,7 +4007,20 @@ const MOBQ=matchMedia("(max-width:900px)"),COARSE=matchMedia("(pointer:coarse)")
 function isMobile(){return MOBQ.matches||(COARSE.matches&&Math.min(screen.width,screen.height)<=600)} // estrecho, o móvil girado en horizontal
 const MSECS=[["secBuild","tag","Marcas"],["secKits","package","Kits"],["secKb","keyboard","Teclado"],["secCase","rectangle-horizontal","Carcasa"],["secSw","circle-dot","Switches"],["secCaps","palette","Keycaps"],["secPaint","sparkles","Artisans"]];
 const MOB={sec:null};
+// Mientras la barra se mueve, el 3D no afina la imagen (ver settleScene) y la lista de switches no atrapa la rueda.
+const UI={until:0,hold(ms){this.until=Math.max(this.until,performance.now()+ms)}};
+function sideInit(){
+  const side=$("#side");let still=0;
+  document.addEventListener("scroll",e=>{
+    UI.hold(220);if(e.target!==side)return;
+    if(still)clearTimeout(still);else side.classList.add("rolling");
+    still=setTimeout(()=>{still=0;side.classList.remove("rolling")},180)
+  },{capture:true,passive:true});
+  side.addEventListener("input",()=>UI.hold(220),true);
+  side.addEventListener("click",e=>{if(e.target.closest("summary"))UI.hold(450)},true)
+}
 function mobSheet(id){
+  UI.hold(650);
   const side=$("#side"),open=!!id&&MOB.sec!==id;MOB.sec=open?id:null;
   side.classList.toggle("open",open);document.documentElement.classList.toggle("sheet",open);
   document.querySelectorAll("#side details.ctl").forEach(d=>{const on=d.id===MOB.sec;d.classList.toggle("act",on);if(on){d.pendingDraw?.();d.open=true}});
@@ -4316,6 +4330,7 @@ buildStaticUI();
 wzInit();
 tsInit();
 mobInit();
+sideInit();
 accInit();
 document.body.classList.add("boot");setTimeout(()=>document.body.classList.remove("boot"),1700);
 { // enganches de animación (sin tocar la lógica original)
