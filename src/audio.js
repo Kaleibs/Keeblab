@@ -532,7 +532,7 @@ function capResponse(data,sr,profile,wide,up,silent,material,modes){
   const [hz,ms,mix,brightness0]=profile,[mf,md,mb]=CAP_MATERIAL[material]||CAP_MATERIAL.PBT;
   const brightness=brightness0+mb;
   const base=hz*mf*(wide?Math.sqrt(wide[1]):1)*(up?1.12:1);
-  const seconds=ms*md*.00045*(up?.8:1)*(silent?.46:1);
+  const seconds=ms*md*.00068*(up?.98:1)*(silent?.46:1);
   const wet=new Float32Array(data.length);
   // Excitar cuatro modos amortiguados con el propio transitorio. Los agudos
   // se apagan antes. La excitación diferencial evita amplificar continua.
@@ -902,8 +902,8 @@ function airBurst(data,sr,at,level,random){
   }
 }
 // Cola difusa de la caja: muchas reflexiones cortas e irregulares en vez de dos notas afinadas.
-function boxBloom(data,sr,ms,level,random){
-  let low=0;const src=new Float32Array(data.length),k=1-Math.exp(-2*Math.PI*2600/sr);
+function boxBloom(data,sr,ms,level,random,tone=2600){
+  let low=0;const src=new Float32Array(data.length),k=1-Math.exp(-2*Math.PI*tone/sr);
   for(let i=0;i<src.length;i++){low+=(data[i]-low)*k;src[i]=low}
   const wet=new Float32Array(data.length),end=ms*.001*4.2,gap=.00052;
   for(let t=.0011;t<end;t+=gap){
@@ -1157,7 +1157,7 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     const cavityMs=caseMs*foamDecay*cavityDecay*(1+centre*.18);
     const hollowGain=Math.pow(10,(hollow*(1+centre*.6))/20);
     // Una caja real no canta una nota: varios modos muy amortiguados, distintos en cada zona del teclado.
-    const cavity=new Float32Array(data.length),modes=studioRandom((p.hash^zone*7919^(wide?0:take*104729))>>>0);
+    const cavity=new Float32Array(data.length),modes=studioRandom((p.hash^(wide?zone*7919:take*104729))>>>0);
     for(const [ratio,gain] of [[1,.62],[1.31,.5],[1.74,.42],[2.27,.36],[3.05,.26]]){
       const mode=resonate(data,sr,cavityHz*ratio*(wide?.95+.1*modes():.86+.28*modes()),Math.min(5,cavityMs*.36)/Math.sqrt(ratio));
       for(let i=0;i<cavity.length;i++)cavity[i]+=gain*mode[i]
@@ -1193,8 +1193,17 @@ function keyBuffer(ctx,state,kind,up,take=0,zone=1){
     if(p.semi)for(let i=0;i<data.length;i++)data[i]*=.5;
     // Timbre del teclado: medido en grabaciones reales cuando las hay.
     const voice=voiceOfBoard(state);
-    airBurst(data,sr,impact,(p.silent?.05:.16)*(up?.8:1),random);
-    boxBloom(data,sr,(voice?.t||9)*(1-.35*isolation)*(.7+.3*foamDecay),(up?.3:.46)*(p.silent?.5:1),random);
+    // El chasquido llega filtrado por la placa, el montaje, las espumas y el lubricante, como el resto del golpe.
+    const crisp=Math.pow(10,(1.6*reach*(plateTop+foamTop-isolation*2.35)+(build.lube==="hand"?-2.4:build.lube==="factory"?-.6:1.8))/20);
+    airBurst(data,sr,impact,(p.silent?.05:.17)*(up?.8:1)*crisp,random);
+    // Sin espuma la cola dura más y se oye más; en el centro de un tray mount, también.
+    // Una keycap alta y hueca (SA) también alarga la cola.
+    const high=Math.pow((CAP_SOUND[state.profile]||CAP_SOUND.cherry)[1]/8,.5);
+    const roomy=(.3+.7*foamDecay)*(1+centre*.3);
+    boxBloom(data,sr,(voice?.t||9)*(1-.35*isolation)*roomy*1.12*high,(up?.3:.5)*(p.silent?.5:1)*Math.sqrt(foamCavity)*(1+centre*.35),random,2600*(1-centre*.18));
+    // Una placa atornillada a la caja radia más que una sobre silicona, y en su centro suena más hueca.
+    if(centre>0)eq(data,sr,"peak",430,.8,centre*1.8);
+    const radiated=Math.pow(10,(hollow*.6-isolation*1.6)/20);for(let i=0;i<data.length;i++)data[i]*=radiated;
     if(voice)applyVoice(data,sr,wide?(kind.startsWith("space")?voice.s:voice.n):voice.l,(up?.7:1)*voiceAmount(state));
     // Cada banco se grabó con su distancia y su ganancia. Acerca (no iguala) las teclas grandes y los
     // retornos a un nivel común, que conserva fuerza, lubricación y tipo de switch a través de «amp».
@@ -1229,8 +1238,8 @@ function playKey(state,id,stab,up,delay=0,iso=state.std==="iso"){
   try{
     const v=ctx.createBufferSource(),kind=keyVoice(id,stab,iso),place=keyPlace(state,id,iso);
     // Cada pulsación usa otra toma: ni la misma tecla ni sus vecinas repiten la anterior.
-    let slot=((keyAudio.take??0)+1+(id.charCodeAt(0)%2))%8;
-    if(!up){if(slot%5===(keyAudio.take??0)%5)slot=(slot+1)%8;keyAudio.take=slot;keyAudio.lastId=id}
+    let slot=((keyAudio.take??0)+1)%8;
+    if(!up){keyAudio.take=slot;keyAudio.lastId=id}
     // El espacio casi nunca se repite seguido: sin un turno propio sonaría siempre idéntico.
     if(!up&&kind)slot=keyAudio.wideTurn=((keyAudio.wideTurn??-1)+1)%4;
     // A held key can overlap another. Remember its own take until keyup.
@@ -1244,10 +1253,10 @@ function playKey(state,id,stab,up,delay=0,iso=state.std==="iso"){
     let tail=v;
     if(ctx.createStereoPanner){const pan=ctx.createStereoPanner();pan.pan.value=(place[0]-.5)*.5;v.connect(pan);tail=pan}
     // Nadie pulsa siempre igual: hasta ±1,5 dB, los meñiques algo más flojos, y un golpe más fuerte suena también algo más brillante.
-    const force=localRecording(state,up,kind)?0:(Math.random()+Math.random()-1)*1.5-.9*Math.abs(place[0]-.5)*2*(kind?0:1),nodes=[v,tail];
-    if(force){
+    const force=localRecording(state,up,kind)?0:(Math.random()+Math.random()-1)*1.5,reach=-.9*Math.abs(place[0]-.5)*2*(kind?0:1),nodes=[v,tail];
+    if(force||reach){
       const level=ctx.createGain(),shine=ctx.createBiquadFilter();
-      level.gain.value=Math.pow(10,force*(up?.6:1)/20);
+      level.gain.value=Math.pow(10,(force*(up?.6:1)+reach)/20);
       shine.type="highshelf";shine.frequency.value=2600;shine.gain.value=force*(up?1:1.9);
       tail.connect(shine);shine.connect(level);tail=level;nodes.push(shine,level)
     }

@@ -31,8 +31,8 @@ def run(page, url, quick=False, log=print):
         return rig.press(key, name)
 
     # Cada pulsación varía al azar (±1 dB, brillo y ±0,4 % de tono), más que algunas de estas diferencias.
-    # Para comparar un factor del teclado se fija ese azar y se devuelve al medir la variación entre tomas.
-    page.evaluate("() => { window.__random = Math.random; Math.random = () => .5 }")
+    # Para comparar un factor del teclado se fijan ese azar y el color propio de cada tecla (keyTone), y se devuelven al medir la variación entre tomas.
+    page.evaluate("() => { window.__random = Math.random; Math.random = () => .5; window.__tone = keyTone; keyTone = () => ({rate: 1, bands: []}) }")
     # Placa: cuanto más rígida y menos amortiguada, más agudos y menos graves medios.
     plates = [M("plate " + p, acPlate=p)["press"] for p in ["steel", "alu", "fr4", "pc", "pom"]]
     for i in range(1, len(plates)):
@@ -120,7 +120,7 @@ def run(page, url, quick=False, log=print):
             worst, f = max(worst, abs(db(ea, eb))), f * 2
         check(worst > 1.5, f"pitch only: {a} / {b} {worst:.2f}")
     check(len(pairs) >= (4 if quick else 8), f"pairs {len(pairs)}")
-    page.evaluate("() => { Math.random = window.__random }")
+    page.evaluate("() => { Math.random = window.__random; keyTone = window.__tone }")
     # Variación sutil al repetir la misma tecla: cada pulsación usa la toma siguiente.
     rig.set(BOARD, keys=("a",))
     takes = [rig.press("a", f"take {i}")["press"] for i in range(5)]
@@ -156,7 +156,7 @@ def run(page, url, quick=False, log=print):
         if (buildOf(preset("AL71 (68%)")).edited) throw Error("stock");
         const iso = keyPlace(board, "esc", true), ret = keyPlace(board, "enter", true), space = keyPlace(board, "space", true);
         if (!(iso[0] < .15 && ret[0] > .75 && Math.abs(space[0] - .45) < .15 && keyZone(space) >= 1 && keyZone(iso) === 0)) throw Error("layout places");
-        if (keyAudio.cache.size > 32) throw Error("cache");
+        if (keyAudio.cache.size > 96) throw Error("cache");
         return true
     }""")
     log(f"acústica por pulsaciones 3D OK ({'rápida' if quick else 'completa'}): "

@@ -14,13 +14,13 @@ Las grabaciones cambian con el micrófono, la mesa y el switch. Por eso los grav
 
 ## Por qué sonaba robótico
 
-`capResponse` hacía resonar la keycap en las mismas cuatro notas en todas las teclas y en todos los teclados del mismo perfil. Ahora duran menos de la mitad y se mueven en cada golpe. La caja tampoco canta dos notas: reparte el golpe en reflexiones irregulares (`boxBloom`). Cada tecla tiene además un color propio (`keyTone`) y nunca repite la toma anterior.
+`capResponse` hacía resonar la keycap en las mismas cuatro notas en todas las teclas y en todos los teclados del mismo perfil. Ahora duran un tercio menos y se mueven en cada golpe. La caja tampoco canta dos notas: reparte el golpe en reflexiones irregulares (`boxBloom`). Cada tecla tiene además un color propio (`keyTone`) y nunca repite la toma anterior.
 
 | Medida | Antes | Ahora | Grabaciones reales |
 |---|---|---|---|
-| Energía de la cola en sus 6 notas más fuertes | 39 % | 21 % | 21 % |
-| Teclados casi iguales a otro (menos de 1 dB) | 66 de 162 | 7 de 162 | |
-| Diferencia con la grabación de su modelo | 6,6 dB | 2,1 dB | |
+| Energía de la cola en sus 6 notas más fuertes | 39 % | 23 % | 21 % |
+| Teclados casi iguales a otro (menos de 1 dB) | 66 de 162 | 4 de 162 | |
+| Diferencia con la grabación de su modelo | 6,6 dB | 2,2 dB | |
 
 Son medidas, no una escucha.
 
