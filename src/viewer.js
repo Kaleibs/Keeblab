@@ -98,9 +98,15 @@ function applyLighting(){
   K3.contactLight??=new THREE.Vector2();
   K3.contactLight.set(.66+rig.softness*.0034,Math.min(1.25,rig.power/106));
   K3.under.color.copy(sun.color);K3.under.position.set(x*16*c,-19*Math.sin(h),z*16*c);
-  K3.under.intensity=rig.power*.01;
+  K3.underPower=rig.power*.01;underLight();
   r.toneMappingExposure=.81*2**(rig.ev/10);
   r.shadowMap.needsUpdate=true;K3.dirty=true
+}
+
+// La luz de abajo solo existe al mirar la base: desde arriba la taparía el propio teclado.
+function underLight(){
+  const {cam,ctl,under}=K3,d=cam.position.distanceTo(ctl.target)||1;
+  under.intensity=K3.underPower*Math.max(0,Math.min(1,.5-6*(cam.position.y-ctl.target.y)/d))
 }
 
 // Arco orbital: evita que la cámara atraviese la carcasa al ir de la tapa a la base.
@@ -148,7 +154,7 @@ function initPointZoom(canvas,ctl,cam){
     const surfaces=[];
     K3.group.traverseVisible(o=>{
       if(!o.isMesh||o.renderOrder<0)return;
-      if(o.isInstancedMesh&&o.userData.items&&!["cross","roof","simpleCover","boxCover","foot","stem"].some(n=>K3.geoC.get(n)===o.geometry))return;
+      if(o.isInstancedMesh&&o.userData.items&&!["cross","roof","boxCover","foot","stem","boxStem"].some(n=>K3.geoC.get(n)===o.geometry))return;
       surfaces.push(o)
     });
     const hit=ray.intersectObjects(surfaces,false)[0];

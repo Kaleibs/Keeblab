@@ -167,6 +167,7 @@ function filmQuad(material,target,clear=true){
   r.render(FILM.stage,FILM.eye);r.autoClear=auto;r.shadowMap.needsUpdate=shadows
 }
 function filmScene(target=FILM.scene){
+  underLight();
   const r=K3.r,curve=r.toneMapping;
   r.toneMapping=THREE.NoToneMapping;r.setRenderTarget(target);r.render(K3.scene,K3.cam);
   r.toneMapping=curve
@@ -224,7 +225,7 @@ function shadersReady(wait){
 // Una pasada: lo que se ve mientras la cámara o una tecla se mueven.
 function drawScene(){
   shadersReady(true);
-  if(!FILM.on){K3.r.render(K3.scene,K3.cam);return}
+  if(!FILM.on){underLight();K3.r.render(K3.scene,K3.cam);return}
   clearGlass(false);
   if(FILM.n)K3.r.shadowMap.needsUpdate=true; // el mapa de sombras era el de una muestra
   FILM.n=FILM.shown=FILM.rest=FILM.slow=0;FILM.still=null;
