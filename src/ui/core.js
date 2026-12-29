@@ -377,7 +377,7 @@ function anchor(name){
   return p?toScreen(p):null
 }
 function keyBox(id){
-  const k=K3.keyMap?.get(id);if(!k)return null;
+  const k=K3.keyMap?.get(id);if(!k||K3.asm||K3.pending)return null;
   if(k.klStamp!==K3.group){k.klStamp=K3.group;const bx=new THREE.Box3();for(const o of k.L)bx.expandByObject(o);k.klBox=bx.isEmpty()?null:bx}
   return k.klBox
 }
@@ -406,7 +406,7 @@ function hit(x,y,deep){
 
 /* ---------- comparar ---------- */
 const cmp={
-  options:()=>{const o=[{v:"cur",l:t("Tu build actual","Your current build")+" · "+st.name}];builds.list().forEach(b=>o.push({v:"s:"+b.i,l:b.name,g:t("Guardados","Saved")}));boards().forEach(b=>o.push({v:b.key,l:b.name,g:b.kind==="kit"?"Kits":t("De serie","Stock")}));return o.filter(x=>x.v==="cur"||cmpState(x.v))},
+  options:()=>{const o=[{v:"cur",l:t("Tu build actual","Your current build")+" · "+st.name}];builds.list().forEach(b=>o.push({v:"sv:"+b.i,l:b.name,g:t("Guardados","Saved")}));boards().forEach(b=>o.push({v:b.key,l:b.name,g:b.kind==="kit"?"Kits":t("De serie","Stock")}));return o.filter(x=>x.v==="cur"||cmpState(x.v))},
   info:cmpInfo,table:cmpTable,shapes:cmpShapes,
   start(a,b){CMP.a=a;CMP.b=b;const A=cmpInfo(a),B=cmpInfo(b);if(A&&B)cmp3DStart(A.s,B.s,A.name,B.name)},
   exit:()=>cmp3DExit(),active:()=>!!K3.cmp,side:cmpSelect,listen:acousticPanel,
