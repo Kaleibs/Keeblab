@@ -31,7 +31,7 @@ const three=[rd("./vendor/three.min.js"),          // ya viene minificado: no se
   await min(rd("./vendor/OrbitControls.js"),"js"),
   // el escultor va en una sola función cerrada, para poder copiarla a otros hilos
   await min("function sculptor(){\n"+rd("./src/sculptor.js")+rd("./src/artisans3d.js")+"\nreturn{steps}}\n"+
-    ["chassis","moulds","mechanics","render3d","sculpt3d","geometry","controls3d"].map(f=>rd("./src/"+f+".js")).join("\n"),"js")].join("\n;");
+    ["chassis","moulds","mechanics","render3d","sculpt3d","keycaps","geometry","controls3d"].map(f=>rd("./src/"+f+".js")).join("\n"),"js")].join("\n;");
 const tpl=rd("./src/index.html").replace("/*@CREDITS*/",()=>rd("./vendor/audio/LICENSE.txt"));
 // Combine the per-material recordings without changing the PCM prefix or the generic bank.
 const slots={},chunks=[];
@@ -59,7 +59,7 @@ const card=name=>readFileSync(out("./src/"+name+".webp"));
 const withCards=url=>tpl.replace("/*@PRE*/",()=>url("sakura")).replace("/*@PARTS*/",()=>url("parts")).replace("/*@ARTS*/",()=>url("artisans"));
 // tipografías incluidas (OFL): en el archivo único van en base64; en dist/ como woff2 con hash y precarga
 // (subset latín + español con pyftsubset y pesos recortados con fonttools varLib.instancer: ver vendor/fonts/README.txt)
-const FONTS=[["Geist","geist","400 700",1],["Bricolage Grotesque","bricolage-grotesque","500 700",1],["Geist Mono","geist-mono","400 600",0]];
+const FONTS=[["Geist","geist","400 700",1],["Bricolage Grotesque","bricolage-grotesque","500 700",1],["Geist Mono","geist-mono","400 600",0],["National Park","national-park","400 700",1]];
 const fontBin=f=>readFileSync(new URL(`./vendor/fonts/${f}.woff2`,import.meta.url));
 const fontCss=url=>FONTS.map(([fam,f,w])=>`@font-face{font-family:"${fam}";src:url(${url(f)}) format("woff2");font-weight:${w};font-style:normal;font-display:swap}`).join("");
 const tidy=h=>!dev&&esbuild?h.replace(/>\s*\n\s*</g,">\n<"):h;

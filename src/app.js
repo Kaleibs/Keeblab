@@ -11,6 +11,8 @@ const KANA={"1":"ぬ","2":"ふ","3":"あ","4":"う","5":"え","6":"お","7":"や
   a:"ち",s:"と",d:"し",f:"は",g:"き",h:"く",j:"ま",k:"の",l:"り",semicolon:"れ",quote:"け",
   z:"つ",x:"さ",c:"そ",v:"ひ",b:"こ",n:"み",m:"も",comma:"ね",period:"る",slash:"め"};
 const KANA_SETS=/samurai|night sakura|^gmk tako$/i; // sets con kit de hiragana conocido
+// El lienzo de las leyendas 3D no pide la fuente por sí solo.
+document.fonts?.load("600 20px 'National Park'").then(()=>{if(typeof K3!=="undefined"&&K3.ok){render.last3d=null;render()}}).catch(()=>{});
 function loadKana(){try{if(loadKana.pending)return;loadKana.pending=true;if(!window.FontFace||!document.fonts)return;
   const ff=new FontFace("KeebKana","url(/*@KANA*/)",{weight:"100 900"});document.fonts.add(ff);
   ff.load().then(()=>{if(typeof st!=="undefined"&&st.kana&&st.kana!=="off"){K3.dirty=true;render.lastKana=null;render()}}).catch(()=>{loadKana.pending=false})}catch(e){loadKana.pending=false}}
@@ -100,19 +102,19 @@ let myPacks=store.get("keeblab-packs",[]);
 const PROF3={ // medidas reales aproximadas (mm) por fila: [F, R1, R2, R3, R4, inferior]; ix/ib/fr en u
   msa:{n:"mSA",d:"NuPhy esférico de altura media (aprox.)",ix:.14,ib:.135,fr:.17,rb:.09,rt:.17,dish:.95,cyl:false,h:[11.8,11.8,10.6,9.7,10.4,10.4],tl:[9,9,5,0,-5,-5]},
   asa:{n:"ASA",d:"Akko esférico y esculpido (aprox.)",ix:.145,ib:.125,fr:.17,rb:.075,rt:.155,dish:1.04,cyl:false,h:[12,12,10.7,9.7,10.7,10.7],tl:[10,10,6,0,-6,-6]},
-  low:{n:"Low profile",d:"Perfil bajo aproximado",ix:.075,ib:.08,fr:.11,rb:.065,rt:.095,dish:.38,cyl:true,h:[5.5,5.5,5.4,5.3,5.4,5.4],tl:[3,3,2,0,-2,-2]},
+  low:{n:"Low profile",d:"Perfil bajo aproximado",ix:0.075,ib:0.08,fr:0.11,rb:0.055,rt:0.12,dish:0.45,cyl:true,h:[5.5,5.5,5.4,5.3,5.4,5.4],tl:[3,3,2,0,-2,-2]},
   mog:{n:"MOG",d:"Perfil uniforme redondeado aproximado",ix:.14,ib:.14,fr:.14,rb:.095,rt:.23,dish:1,cyl:false,h:[10,10,10,10,10,10],tl:[0,0,0,0,0,0]},
-  cherry:{n:"Cherry",d:"Bajo y esculpido, dish cilíndrico",ix:.13,ib:.1,fr:.2,rb:.06,rt:.07,dish:.6,cyl:true,h:[9.4,9.4,7.9,7.6,8.6,8.6],tl:[9,9,5,0,-6,-6]},
-  oem:{n:"OEM",d:"El típico de teclado de serie, algo más alto que Cherry",ix:.13,ib:.08,fr:.24,rb:.06,rt:.06,dish:.5,cyl:true,h:[11.9,11.9,10.1,9.6,10.6,10.6],tl:[10,10,6,1,-6,-6]},
-  sa:{n:"SA",d:"Muy alto y esculpido, dish esférico, look retro",ix:.17,ib:.17,fr:.17,rb:.07,rt:.14,dish:1.3,cyl:false,h:[16.5,16.5,13.4,12.9,13.4,13.4],tl:[13,13,7,0,-7,-7]},
-  mt3:{n:"MT3",d:"Alto con dish esférico muy profundo",ix:.17,ib:.12,fr:.22,rb:.07,rt:.11,dish:1.8,cyl:false,h:[14,14,12,11,12,12],tl:[12,12,6,0,-7,-7]},
-  kat:{n:"KAT",d:"Altura media, esculpido suave y dish esférico",ix:.15,ib:.11,fr:.2,rb:.06,rt:.09,dish:.9,cyl:false,h:[12.4,12.4,10.4,9.9,10.8,10.8],tl:[11,10,5,0,-6,-6]},
-  xda:{n:"XDA",d:"Plano (todas las filas iguales), superficie grande",ix:.08,ib:.08,fr:.08,rb:.06,rt:.1,dish:.8,cyl:false,h:[9.1,9.1,9.1,9.1,9.1,9.1],tl:[0,0,0,0,0,0]},
-  osa:{n:"OSA",d:"El de Keychron: altura media entre OEM y SA, dish esférico (aprox.)",ix:.15,ib:.12,fr:.2,rb:.06,rt:.1,dish:1,cyl:false,h:[12.4,12.4,10.9,10.4,11.2,11.2],tl:[11,10,5,0,-6,-6]},
-  ksa:{n:"KSA",d:"Keychron esférico inclinado: alto tipo SA pero algo más bajo (aprox.)",ix:.16,ib:.15,fr:.17,rb:.07,rt:.13,dish:1.2,cyl:false,h:[14.2,14.2,12.2,11.6,12.4,12.4],tl:[12,11,6,0,-6,-6]},
-  mda:{n:"MDA",d:"Medio-alto con dish esférico, típico de Epomaker (aprox.)",ix:.17,ib:.13,fr:.2,rb:.07,rt:.11,dish:1.1,cyl:false,h:[12.6,12.6,10.9,10.2,11.2,11.2],tl:[11,10,5,0,-6,-6]},
+  cherry:{n:"Cherry",d:"Bajo y esculpido, dish cilíndrico",ix:0.155,ib:0.055,fr:0.165,rb:0.045,rt:0.1,dish:0.85,cyl:true,h:[9.4,9.4,7.9,7.6,8.6,8.6],tl:[9,9,5,0,-6,-6]},
+  oem:{n:"OEM",d:"El típico de teclado de serie, algo más alto que Cherry",ix:0.145,ib:0.05,fr:0.2,rb:0.045,rt:0.095,dish:0.8,cyl:true,h:[11.9,11.9,10.1,9.6,10.6,10.6],tl:[10,10,6,1,-6,-6]},
+  sa:{n:"SA",d:"Muy alto y esculpido, dish esférico, look retro",ix:0.17,ib:0.17,fr:0.17,rb:0.06,rt:0.16,dish:1.3,cyl:false,h:[16.5,16.5,13.4,12.9,13.4,13.4],tl:[13,13,7,0,-7,-7]},
+  mt3:{n:"MT3",d:"Alto con dish esférico muy profundo",ix:0.17,ib:0.12,fr:0.22,rb:0.05,rt:0.15,dish:1.8,cyl:false,h:[14,14,12,11,12,12],tl:[12,12,6,0,-7,-7]},
+  kat:{n:"KAT",d:"Altura media, esculpido suave y dish esférico",ix:0.15,ib:0.11,fr:0.2,rb:0.05,rt:0.14,dish:0.9,cyl:false,h:[12.4,12.4,10.4,9.9,10.8,10.8],tl:[11,10,5,0,-6,-6]},
+  xda:{n:"XDA",d:"Plano (todas las filas iguales), superficie grande",ix:0.08,ib:0.08,fr:0.08,rb:0.05,rt:0.14,dish:0.8,cyl:false,h:[9.1,9.1,9.1,9.1,9.1,9.1],tl:[0,0,0,0,0,0]},
+  osa:{n:"OSA",d:"El de Keychron: altura media entre OEM y SA, dish esférico (aprox.)",ix:0.15,ib:0.12,fr:0.2,rb:0.05,rt:0.16,dish:1,cyl:false,h:[12.4,12.4,10.9,10.4,11.2,11.2],tl:[11,10,5,0,-6,-6]},
+  ksa:{n:"KSA",d:"Keychron esférico inclinado: alto tipo SA pero algo más bajo (aprox.)",ix:0.16,ib:0.15,fr:0.17,rb:0.055,rt:0.16,dish:1.2,cyl:false,h:[14.2,14.2,12.2,11.6,12.4,12.4],tl:[12,11,6,0,-6,-6]},
+  mda:{n:"MDA",d:"Medio-alto con dish esférico, típico de Epomaker (aprox.)",ix:0.17,ib:0.13,fr:0.2,rb:0.06,rt:0.18,dish:1.1,cyl:false,h:[12.6,12.6,10.9,10.2,11.2,11.2],tl:[11,10,5,0,-6,-6]},
   moa:{n:"MOA",d:"Redondeado tipo champiñón, altura media y casi igual en todas las filas (muy de AliExpress)",ix:.16,ib:.15,fr:.15,rb:.1,rt:.2,dish:1,cyl:false,h:[10.6,10.6,10.4,10.2,10.4,10.4],tl:[3,2,1,0,-1,-1]},
-  dsa:{n:"DSA",d:"Plano y bajito, superficie pequeña",ix:.17,ib:.17,fr:.17,rb:.06,rt:.07,dish:1.1,cyl:false,h:[7.6,7.6,7.6,7.6,7.6,7.6],tl:[0,0,0,0,0,0]}
+  dsa:{n:"DSA",d:"Plano y bajito, superficie pequeña",ix:0.17,ib:0.17,fr:0.17,rb:0.05,rt:0.13,dish:1.1,cyl:false,h:[7.6,7.6,7.6,7.6,7.6,7.6],tl:[0,0,0,0,0,0]}
 };
 let myArt=store.get("keeblab-artimgs",[]);
 function artById(id){if(!id)return null;if(id.startsWith("img:")){const m=myArt.find(a=>"img:"+a.id===id);return m?{id,n:m.name||"Tu artisan",base:"#1a1a1d",img:m.data}:null}return ART_BY_ID.get(id)||null}
@@ -388,7 +390,10 @@ const KEYSETS={
   razer:{n:"Razer",font:"mono",upper:1,icons:{lwin:"win",rwin:"win",menu:"menu"},en:{caps:"Caps Lock",prtsc:"PrtSc",scrlk:"ScrLk",pgup:"PgUp",pgdn:"PgDn"}},
   gaming:{n:"Gaming",font:"mono",upper:1,icons:{lwin:"win",rwin:"win",menu:"menu"}},
   iqunix:{n:"IQUNIX EZ",font:"sans",upper:1,en:{caps:"Capslock",bksp:"Backspace",scrlk:"Scr Lk",pause:"Pau se",prtsc:"Prt Sc",rwin:"Super",lwin:"Win",pgup:"PgUp",pgdn:"PgDn"}}};
-const legFont=()=>KEYSETS[st.ks]?.font==="mono"?MONO:FONT;
+// Leyenda moldeada: trazo de punta redonda como el de las keycaps de doble inyección. Las gaming, con la
+// leyenda arriba y retroiluminada, llevan una letra geométrica.
+const CAPFONT="'National Park',"+FONT;
+const legFont=()=>KEYSETS[st.ks]?.font==="mono"?MONO:KEYSETS[st.ks]?.font==="gaming"||st.ks==="gaming"||st.legendPos==="top"?FONT:CAPFONT;
 function stockLegend(k,L){ // aplica los rótulos del set de serie (null: sin cambios)
   const K=KEYSETS[st.ks];if(!K)return L;
   const ic=K.icons&&K.icons[k.id];if(ic)return{t:"icon",m:ic};

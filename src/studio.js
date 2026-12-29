@@ -200,14 +200,6 @@ function contactShadow(w,d,r=.32,light=false){
   return shadow;
 }
 
-function capFinish(abs,params,led){
-  const opts={...params,vertexColors:true,metalness:0,roughness:abs?.335:.54,
-    envMapIntensity:abs?.53:.43};
-  if(!studioDetail())return new THREE.MeshStandardMaterial(opts);
-  if(abs)Object.assign(opts,{clearcoat:.22,clearcoatRoughness:.29});
-  return finishSurface(new THREE.MeshPhysicalMaterial(opts),abs?.34:1,led,true);
-}
-
 function addHomingBar(mesh,cg,cap){
   const bar=new THREE.Mesh(new THREE.CapsuleGeometry(.016,.194,4,10),
     new THREE.MeshStandardMaterial({color:cap,roughness:.48,envMapIntensity:.35}));

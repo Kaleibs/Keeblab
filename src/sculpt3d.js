@@ -174,7 +174,7 @@ function resinCap(k){
   const g=.025,seg=studioDetail()?10:4,n=Math.max(3,Math.round((k.iso?2:Math.max(k.w,k.h))*(studioDetail()?6:3)));
   const at=q=>k.iso?[[-.75+q,-1+q],[.75-q,-1+q],[.75-q,1-q],[-.5+q,1-q],[-.5+q,-q],[-.75+q,-q]]
     :[[k.w/2-q,-k.h/2+q],[k.w/2-q,k.h/2-q],[-k.w/2+q,k.h/2-q],[-k.w/2+q,-k.h/2+q]];
-  cg=buildCap(roundPoly(at(g),.08,seg,n),roundPoly(at(g+.065),.13,seg,n),k.iso?[.12,-.3]:[0,0],.655,0,-.035,false);
+  cg=buildCap(roundPoly(at(g),.08,seg,n),roundPoly(at(g+.065),.13,seg,n),k.iso?[.12,-.3]:[0,0],.655,0,-.035,false,false,{f:.9,b:0});
   cg.geo.userData.keep=1;resinCaps.set(key,cg);return cg
 }
 function resinMaterials(col,long){
@@ -204,7 +204,7 @@ function resinEdges(cg){
   if(cg.edges)return cg.edges;
   const P=cg.geo.attributes.position,line=(from,n,y)=>{const pts=[];for(let i=0;i<n;i++)pts.push(new THREE.Vector3(P.getX(from+i),P.getY(from+i)+y,P.getZ(from+i)));return pts};
   const N=cg.rim,fine=studioDetail();
-  cg.edges=[line((CAP_FX.length-3)*N,N,.002),line(0,N,.004)].map((pts,i)=>{
+  cg.edges=[line(cg.lip*N,N,.002),line(0,N,.004)].map((pts,i)=>{
     const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),pts.length,i?.007:.0085,fine?5:3,true);g.userData.keep=1;return g});
   return cg.edges
 }
