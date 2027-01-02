@@ -95,5 +95,5 @@ Precios en dólares pasados a euros × 1,143 (cambio del BCE del 31/12/2026 más
 - **Serike V2:** el acabado blanco ya estaba en KeebLab como «Serike V2 Ivory»; se mantiene aparte.
 - **Ducky OK-HE:** la marca no dice en la ficha qué programa usa. Se enlaza Ducky Hub.
 - **Newskill, Krom y Mars Gaming:** el programa se descarga desde la ficha del modelo; no se ha comprobado cada descarga.
-- Sonido estimado por construcción en todos: no hay grabaciones medidas.
+- Sonido estimado por construcción en todos: no hay grabaciones medidas. Los siete Razer enlazan un vídeo de referencia (`BRAND_VIDEOS`); el del Huntsman V3 Pro 8KHz es de la versión TKL y el del V3 HE, de la Mini 65%.
 - Colores leídos de las fotos oficiales, aproximados.

@@ -178,6 +178,12 @@ COMMUNITY_LAYOUTS.set("tklk Corsair K70 CORE TKL RGB",COMMUNITY_LAYOUTS.get("tkl
 COMMUNITY_LAYOUTS.set("100 Corsair K70 CORE RGB",COMMUNITY_LAYOUTS.get("100 Corsair K70 CORE"));
 
 /* ---------- alta de modelos ---------- */
+// Vídeos de referencia del sonido (solo enlace): [id de YouTube, qué se oye].
+const BRAND_VIDEOS={
+  "Razer BlackWidow V4 Pro":["Rrh47sOkGUY","Razer Green"],"Razer BlackWidow V4 X":["Ep-xSdHFgD4","Razer Green"],"Razer BlackWidow V4 Pro 75%":["Mhdo_-yXLv4","Razer Orange"],
+  "Razer Huntsman V3 Pro 8KHz":["DuTqwfGLI3Y","Tenkeyless"],"Razer Huntsman V3 HE Magnetic Tenkeyless 8KHz":["cPQieiqtW5g","Mini 65%"],
+  "Razer BlackWidow V4 Low-Profile TKL HyperSpeed":["3NUHrswHRsA"],"Razer DeathStalker V2 Pro TKL":["DQQV9A8qbZ4","Optical Red"]
+};
 // Precio leído en tienda por modelo: [euros, tienda, "US" si viene de dólares]. Lo recoge reviewPrices (prices.js).
 const BRAND_QUOTES={};
 const ISO_ES={std:"iso",lang:"es"},USD_EU=1.143,usd=v=>Math.round(v*USD_EU*100)/100;
@@ -190,7 +196,7 @@ function brandBoard(brand,name,{shop,us,std=STOCK_ANSI,line,strip,knob,screen,..
   });
   const {n,c,...first}=rows[0];
   if(shop)BRAND_QUOTES["p:"+key]=[cfg.price,shop,...(us?["US"]:[])];
-  addStockBoard(brand,name,{...cfg,priceX:shop?0:1,colour:c,...first,themeName:n},base,build,spec);
+  addStockBoard(brand,name,{...cfg,priceX:shop?0:1,colour:c,...first,themeName:n},base,build,spec,BRAND_VIDEOS[key]);
   auditedStock(key,spec.src[0],rows);
   if(line)CASE_LINES.set(key,line);
   if(strip||knob||screen)CONTROLS.set(key,{...(strip&&{strip}),...(knob&&{knob}),...(screen&&{screen})})
