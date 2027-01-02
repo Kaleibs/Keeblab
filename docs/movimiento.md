@@ -27,5 +27,5 @@ del propio navegador. Las ideas salen de estos repositorios; el código es propi
 - Las ventanas (`.wz`, `.modal`, `.tester`) necesitan `animation-fill-mode:backwards`; con `both` la entrada sigue
   mandando y el navegador se salta el fundido de salida.
 
-GSAP, anime.js, React Bits, three.js y React Three Fiber se han mirado y no aportaban nada que no cubra lo de arriba
-o el motor 3D que ya hay.
+No se usa nada de GSAP, anime.js, React Bits ni React Three Fiber: lo que ofrecen ya lo cubre lo de arriba o el motor 3D
+(three.js) que KeebLab lleva desde antes.
