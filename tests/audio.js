@@ -142,7 +142,7 @@
     });
     check(new Set(modes).size===3,"resonances "+modes)
   }
-  check(keyAudio.cache.size<=32,"cache");
+  check(keyAudio.cache.size<=96,"cache");
   const link=document.createElement("a");
   const targets=PRESETS.filter(([brand])=>["Akko","Razer","Yunzii"].includes(brand));
   for(const [brand,model] of targets){

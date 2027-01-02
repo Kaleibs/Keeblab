@@ -149,7 +149,11 @@ function initFilm(){
 }
 // Con stencil la profundidad es de 24 bits; la de 16 deja dientes de sierra en los cantos.
 function filmTarget(w,h,type,samples=0,depth=false){
-  return new THREE.WebGLRenderTarget(w,h,{type,samples,depthBuffer:depth,stencilBuffer:depth,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false})
+  const t=new THREE.WebGLRenderTarget(w,h,{type,samples,depthBuffer:depth,stencilBuffer:depth,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false})
+  // Al juntar las muestras del suavizado three.js copia también la profundidad y el stencil, que aquí nadie usa. En Windows
+  // esa copia pasa por el procesador y se llevaba unos 12 ms por fotograma, más que dibujar el teclado entero.
+  if(samples)K3.r.properties.get(t).__ignoreDepthValues=true;
+  return t
 }
 function filmResize(samples){
   const {x:w,y:h}=K3.r.getDrawingBufferSize(FILM.size);
@@ -167,6 +171,7 @@ function filmQuad(material,target,clear=true){
   r.render(FILM.stage,FILM.eye);r.autoClear=auto;r.shadowMap.needsUpdate=shadows
 }
 function filmScene(target=FILM.scene){
+  underLight();
   const r=K3.r,curve=r.toneMapping;
   r.toneMapping=THREE.NoToneMapping;r.setRenderTarget(target);r.render(K3.scene,K3.cam);
   r.toneMapping=curve
@@ -192,39 +197,83 @@ function filmDevelop(){
 function clearGlass(refract){K3.glass?.forEach(g=>{g.still.visible=refract;g.move.visible=!refract})}
 // Compila a la vez los shaders de una escena recién montada, sin parar la página. three.js pregunta por los uniformes
 // nada más enlazar y eso obliga a esperar: aquí se responde "ninguno" y se leen de verdad cuando la gráfica acaba.
-const warm={list:null,group:null,since:0};
+const warm={list:null,group:null,since:0,kept:new WeakSet()};
 function warmShaders(){
+  if(warm.list)return; // primero se termina la tanda anterior; el teclado nuevo se prepara justo después
   warm.group=K3.group;
   const r=K3.r,gl=r.getContext(),ext=gl.getExtension("KHR_parallel_shader_compile");
-  if(!ext||warm.list||r.debug.checkShaderErrors)return;
-  sculptSwatches();
+  if(r.debug.checkShaderErrors)return;
+  sculptSwatches();shadowSwatches();
   const ask=gl.getProgramParameter,blind=new Set();
   gl.getProgramParameter=function(p,k){
-    if(k===gl.ACTIVE_UNIFORMS&&!ask.call(gl,p,ext.COMPLETION_STATUS_KHR)){blind.add(p);return 0}
+    if(k===gl.ACTIVE_UNIFORMS&&!(ext&&ask.call(gl,p,ext.COMPLETION_STATUS_KHR))){blind.add(p);return 0}
     return ask.call(gl,p,k)
   };
   const curve=r.toneMapping;
   if(FILM.on){filmResize(4);r.setRenderTarget(FILM.scene);r.toneMapping=THREE.NoToneMapping} // igual que filmScene: si no, three.js los compila otra vez
   try{r.compile(K3.scene,K3.cam)}finally{delete gl.getProgramParameter;r.setRenderTarget(null);r.toneMapping=curve}
-  if(blind.size){warm.list=r.info.programs.filter(p=>blind.has(p.program));warm.ext=ext;warm.since=performance.now()}
+  if(blind.size){warm.list=r.info.programs.filter(p=>blind.has(p.program));warm.ext=ext;warm.done=new Set();warm.since=performance.now()}
+}
+// Las sombras usan otro material, que three.js no compila por adelantado: una muestra oculta de cada variante
+// (cara que proyecta, y pieza suelta o repetida) para que no se compile de golpe al poner la primera figura.
+function shadowSwatches(){
+  const box=K3.shadowProbe??=Object.assign(new THREE.Group(),{visible:false,seen:new Set()});
+  const flip={[THREE.FrontSide]:THREE.BackSide,[THREE.BackSide]:THREE.FrontSide,[THREE.DoubleSide]:THREE.DoubleSide};
+  const need=(side,many)=>{
+    const key=side+"|"+many;if(box.seen.has(key))return;box.seen.add(key);
+    const mat=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side}),tri=new THREE.BufferGeometry();
+    box.add(many?new THREE.InstancedMesh(tri,mat,1):new THREE.Mesh(tri,mat))
+  };
+  K3.group.traverse(o=>{if(o.isMesh&&o.castShadow)for(const m of [].concat(o.material))need(m.shadowSide??flip[m.side],!!o.isInstancedMesh)});
+  if(sculptQueue.length)need(THREE.DoubleSide,false);
+  if(!box.parent)K3.scene.add(box)
+}
+// Los shaders ya compilados no se tiran al cambiar de pieza: sin esto, el de la resina se recompilaba en cada tecla.
+function keepShaders(){
+  const all=K3.r.info.programs;if(all.length>160)return;
+  for(const p of all)if(!warm.kept.has(p)){warm.kept.add(p);p.usedTimes++}
+}
+// Mientras la gráfica prepara el teclado nuevo se sigue viendo, y girando, el anterior.
+function holdView(){
+  const old=K3.seen;
+  if(!old||old===K3.group)return;
+  if(old.parent!==K3.scene)K3.scene.add(old);
+  K3.group.visible=false;
+  if(K3.drag||K3.auto||K3.damping)K3.damping=K3.ctl.update();
+  if(warm.eye?.equals(K3.cam.position))return;
+  (warm.eye??=new THREE.Vector3()).copy(K3.cam.position);
+  drawScene(true);K3.r.shadowMap.needsUpdate=K3.dirty=true
+}
+function dropHeld(){
+  if(!K3.seen&&K3.group)stageReady();
+  if(K3.seen&&K3.seen!==K3.group&&K3.seen.parent===K3.scene)K3.scene.remove(K3.seen);
+  if(K3.group)K3.group.visible=true;
+  K3.seen=K3.group;warm.eye=null
 }
 // true cuando ya se puede dibujar. wait: terminar ahora mismo, aunque haya que esperar a la gráfica.
 function shadersReady(wait){
   if(!warm.list)return true;
   const r=K3.r,gl=r.getContext(),list=warm.list;
-  if(!wait&&performance.now()-warm.since<6000&&!list.every(p=>!p.program||gl.getProgramParameter(p.program,warm.ext.COMPLETION_STATUS_KHR)))return false;
+  if(!wait){
+    const next=list.find(p=>p.program&&!warm.done.has(p)&&!(warm.ext&&gl.getProgramParameter(p.program,warm.ext.COMPLETION_STATUS_KHR)));
+    if(next){
+      // Si tarda demasiado, o el navegador no sabe avisar, se espera a uno por fotograma y no a todos seguidos.
+      if(performance.now()-warm.since>(warm.ext?6000:300)){gl.getProgramParameter(next.program,gl.LINK_STATUS);warm.done.add(next)}
+      return false
+    }
+  }
   warm.list=null;
   for(const p of list)if(p.program){const Uniforms=p.getUniforms().constructor,real=new Uniforms(gl,p.program);p.getUniforms=()=>real}
   K3.scene.traverse(o=>[].concat(o.material||[]).forEach(m=>{
     const own=r.properties.get(m),p=own.currentProgram;
     if(p&&list.includes(p))own.uniformsList=p.getUniforms().constructor.seqWithValue(p.getUniforms().seq,own.uniforms)
   }));
-  return true
+  return !!wait||K3.group===warm.group // si entretanto ha cambiado el teclado, falta preparar el nuevo
 }
 // Una pasada: lo que se ve mientras la cámara o una tecla se mueven.
-function drawScene(){
-  shadersReady(true);
-  if(!FILM.on){K3.r.render(K3.scene,K3.cam);return}
+function drawScene(held){
+  if(!held)shadersReady(true);
+  if(!FILM.on){underLight();K3.r.render(K3.scene,K3.cam);return}
   clearGlass(false);
   if(FILM.n)K3.r.shadowMap.needsUpdate=true; // el mapa de sombras era el de una muestra
   FILM.n=FILM.shown=FILM.rest=FILM.slow=0;FILM.still=null;
@@ -277,6 +326,7 @@ function settleScene(){
   const max=filmSamples();
   if(FILM.n>=max&&FILM.shown>=1)return false;
   if(K3.lowRes||sculptQueue.length){FILM.rest=0;return true} // esperar a la resolución completa y a que estén todas las figuras
+  if(performance.now()<UI.until){FILM.at=performance.now();return true} // la gráfica, para la barra mientras se mueve
   const now=performance.now(),dt=now-(FILM.at||0);FILM.at=now;
   if(!FILM.n){
     if(!FILM.rest){FILM.rest=now;return true}
@@ -299,6 +349,7 @@ function settleScene(){
 }
 // Foto fija para el PNG: todas las muestras de golpe, con un tope de tiempo.
 function drawStill(){
+  shadersReady(true);dropHeld();
   if(!FILM.on){flushSculpts();drawScene();return}
   flushSculpts();
   const {x,y}=K3.r.getDrawingBufferSize(FILM.size),gl=K3.r.getContext(),px=new Uint8Array(4),max=filmSamples()*1.5;

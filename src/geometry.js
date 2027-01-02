@@ -26,77 +26,6 @@ function roundPoly(poly,r,m,ne){
   return out;
 }
 const rectPoly=(w,d,cz=0)=>[[w/2,-d/2+cz],[w/2,d/2+cz],[-w/2,d/2+cz],[-w/2,-d/2+cz]];
-// niveles de la pared de la keycap (de abajo arriba): más niveles = canto superior redondeado y suave
-const CAP_FX=[0,.18,.42,.66,.79,.855,.902,.95,.98,1],CAP_FY=[0,.2,.46,.7,.84,.91,.957,.985,.997,1],CAP_AO=[.2,.33,.5,.68,.82,.9,.95,.98,1,1];
-// Keep the original contour, profile heights and slope; only reshape the
-// moulded crown. One sampler feeds the mesh and details attached to its top.
-function capCrown(x,z,x0,x1,z0,z1,c,H,tt,dish,cyl,space){
-  const u=Math.min(1,Math.abs((x-c[0])/(x<c[0]?c[0]-x0:x1-c[0])));
-  const v=Math.min(1,Math.abs((z-c[1])/(z<c[1]?c[1]-z0:z1-c[1])));
-  const side=1-u*u,end=1-v*v;
-  // The thumb surface is convex across its depth, with a gentler crown at
-  // the stabilised ends. Cylindrical caps are unchanged front to back.
-  const inset=space?-.052*end*(.82+.18*side):dish*side*(cyl?1:end);
-  return H+tt*(c[1]-z)-inset;
-}
-// malla de keycap: paredes desde la base hasta la cara superior + cara superior con dish (cilíndrico o esférico)
-function buildCap(bot,top,c,H,tilt,dish,cyl,space=false){
-  const N=bot.length,pos=[],uv=[],idx=[];
-  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;top.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)});
-  const tt=Math.tan(tilt);
-  const yTop=(x,z)=>capCrown(x,z,x0,x1,z0,z1,c,H,tt,dish,cyl,space);
-  const UV=(x,z)=>[(x-x0)/(x1-x0),1-(z-z0)/(z1-z0)];
-  const FX=CAP_FX,FY=CAP_FY,AO=CAP_AO,ty=top.map(([x,z])=>yTop(x,z)),col=[];
-  for(let j=0;j<FX.length;j++)for(let i=0;i<N;i++){const [bx,bz]=bot[i],[tx,tz]=top[i];pos.push(bx+(tx-bx)*FX[j],ty[i]*FY[j],bz+(tz-bz)*FX[j]);uv.push(i/N,FY[j]);col.push(AO[j],AO[j],AO[j])}
-  for(let j=0;j<FX.length-1;j++)for(let i=0;i<N;i++){const a=j*N+i,b=j*N+(i+1)%N,u=(j+1)*N+i,v=(j+1)*N+(i+1)%N;idx.push(a,u,b,b,u,v)}
-  const wallN=idx.length,base=pos.length/3,S=dish===0?[1]:!studioDetail()?[1,.8,.55,.28]:[1,.95,.88,.79,.68,.57,.46,.35,.25,.16,.08,.03];
-  for(const sc of S)for(let i=0;i<N;i++){const x=c[0]+(top[i][0]-c[0])*sc,z=c[1]+(top[i][1]-c[1])*sc;pos.push(x,yTop(x,z),z);uv.push(...UV(x,z));const a=1;col.push(a,a,a)}
-  const ci=pos.length/3;pos.push(c[0],yTop(c[0],c[1]),c[1]);uv.push(...UV(c[0],c[1]));col.push(1,1,1);
-  for(let r=0;r<S.length-1;r++)for(let i=0;i<N;i++){const o=base+r*N+i,o2=base+r*N+(i+1)%N,n=base+(r+1)*N+i,n2=base+(r+1)*N+(i+1)%N;idx.push(o,n,o2,o2,n,n2)}
-  const lr=base+(S.length-1)*N;for(let i=0;i<N;i++)idx.push(lr+i,ci,lr+(i+1)%N);
-  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setAttribute("color",new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);
-  g.addGroup(0,wallN,1);g.addGroup(wallN,idx.length-wallN,0);g.computeVertexNormals();
-  // Las dos superficies tienen UV independientes. Comparte las normales del labio
-  // para que el reflejo pase de la pared a la cara superior sin un corte.
-  const normals=g.attributes.normal,v=new THREE.Vector3(),w=new THREE.Vector3();
-  for(let i=0;i<N;i++){
-    const wall=base-N+i,face=base+i;
-    v.fromBufferAttribute(normals,wall).add(w.fromBufferAttribute(normals,face)).normalize();
-    normals.setXYZ(wall,v.x,v.y,v.z);normals.setXYZ(face,v.x,v.y,v.z)
-  }
-  return{geo:g,rim:N,topY:yTop(c[0],c[1]),topW:x1-x0,topD:z1-z0,c,
-    surface:(x,z)=>yTop(c[0]+x,c[1]+z)};
-}
-function capGeo(k,row){
-  const P=PROF3[st.profile]||PROF3.cherry,g=.025,mm=1/19.05;
-  const H=P.h[row]*mm,tilt=P.tl[row]*Math.PI/180,dish=P.dish*mm,segments=studioDetail()?8:4,ne=Math.max(3,Math.round((k.iso?2:Math.max(k.w,k.h))*(studioDetail()?6:3)));
-  if(roundStockKey(k)){
-    // Two semicircles joined by straight sides on modifiers.
-    const n=studioDetail()?20:10;
-    const ring=r=>Array.from({length:2*(n+1)},(_,i)=>{
-      const side=i<=n?1:-1,t=(i%(n+1)/n-.5)*Math.PI;
-      return [side*((k.w-1)/2+Math.cos(t)*r),side*Math.sin(t)*r]
-    });
-    const depth=.024,angle=tilt*.3;
-    const cg=buildCap(ring(.463),ring(.411),[0,0],.46,angle,depth,false,isSpace(k.id));
-    // Keep front legends usable when the user changes their position.
-    const front={xc:0,zb:.463,zt:.411,yt:cg.surface(0,.411),w:k.w-.44,wb:k.w-.38,wt:k.w-.5};
-    return Object.assign(cg,{round:true,front,isoTopD:0,tilt:angle,dishD:isSpace(k.id)?0:depth,cyl:false})
-  }
-  let bot,top,c,isoTopD=0;
-  if(k.iso){
-    const L=(gx,gb,gf)=>[[-.75+gx,-1+gb],[.75-gx,-1+gb],[.75-gx,1-gf],[-.5+gx,1-gf],[-.5+gx,-gf],[-.75+gx,-gf]];
-    bot=roundPoly(L(g,g,g),P.rb,segments,ne);top=roundPoly(L(g+P.ix,g+P.ib,g+P.fr),P.rt,segments,ne);c=[.12,-.3];isoTopD=1-2*g-P.ib-P.fr;
-  }else{
-    const R2=(ix,ib,fr)=>[[k.w/2-ix,-k.h/2+ib],[k.w/2-ix,k.h/2-fr],[-k.w/2+ix,k.h/2-fr],[-k.w/2+ix,-k.h/2+ib]];
-    bot=roundPoly(R2(g,g,g),P.rb,segments,ne);top=roundPoly(R2(g+P.ix,g+P.ib,g+P.fr),P.rt,segments,ne);c=[0,(P.ib-P.fr)/2];
-  }
-  const cg=buildCap(bot,top,c,H,tilt,dish,P.cyl&&!k.iso&&k.h<2,isSpace(k.id));cg.isoTopD=isoTopD;cg.tilt=tilt;cg.dishD=isSpace(k.id)?0:dish;cg.cyl=P.cyl&&!k.iso&&k.h<2;
-  { // geometría de la cara frontal (para las leyendas impresas en el frontal)
-    const xc=k.iso?.125:0,zb=(k.iso?1:k.h/2)-g,zt=zb-P.fr,yt=cg.surface(xc-c[0],zt-c[1]);
-    const wb=(k.iso?1.25:k.w)-2*g,wt=wb-2*P.ix;cg.front={xc,zb,zt,yt,w:(wb+wt)/2,wb,wt}}
-  return cg;
-}
 // A satin POM shell sits between textured PBT and the glossier ABS fit.
 // Reuse the current materials/shaders; this does not add a rendered layer.
 function moldedCapFinish(shell,params,led){
@@ -144,7 +73,7 @@ function carbonStock(){
   return st.caseModel==="Akko 5075 V5 TMR"&&st.capMat==="ABS"&&st.legendPos==="front"&&!st.customBase
 }
 function legendTextureC(k,top,leg,cg,art){
-  const sig=[studioDetail(),carbonStock(),!!cg.round,k.id,k.x,k.y,k.w,k.h,k.iso?1:0,top,leg,cg.topW,cg.topD,cg.isoTopD,art?[art.id,art.el?1:0,art.print?1:0].join(","):"",art?"":JSON.stringify(keyLegend(k)),
+  const sig=[studioDetail(),carbonStock(),!!cg.round,k.id,k.x,k.y,k.w,k.h,k.iso?1:0,top,leg,cg.topW,cg.topD,cg.isoTopD,art?[art.id,art.el?1:0,art.print?1:0].join(","):"",art?"":JSON.stringify(keyLegend(k)),keyOverride(k)?.mk||"",
     st.legendPos,st.ks,st.kanaCol,st.pat.id!=="none"?[st.pat.id,st.pat.col,st.pat.op,KB_WH].join(","):"",document.fonts?document.fonts.status:""].join("|");
   let t=LEGC.get(sig);(K3.legUsed||(K3.legUsed=new Set())).add(sig);if(t){LEGC.delete(sig);LEGC.set(sig,t);return t}
   t=legendTexture(k,top,leg,cg,art);t.userData.keep=1;LEGC.set(sig,t);
@@ -153,7 +82,7 @@ function legendTextureC(k,top,leg,cg,art){
 function legendTexture(k,top,leg,cg,art){
   const PX=studioDetail()?384:192,cw=Math.max(48,Math.round(cg.topW*PX)),ch=Math.max(48,Math.round(cg.topD*PX)); // más píxeles: leyendas y estampados nítidos de cerca
   const cv=document.createElement("canvas");cv.width=cw;cv.height=ch;const c=cv.getContext("2d");
-  c.fillStyle=top;c.fillRect(0,0,cw,ch);
+  if(top!=="clear"){c.fillStyle=top;c.fillRect(0,0,cw,ch)} // "clear": solo el grabado, sin fondo
   if(!art&&cg.round&&c.roundRect&&top!=="#000000"){
     c.beginPath();c.roundRect(2,2,cw-4,ch-4,ch/2);
     c.strokeStyle="rgba(226,224,205,.36)";c.lineWidth=PX*.013;c.stroke()
@@ -171,7 +100,7 @@ function legendTexture(k,top,leg,cg,art){
     }
     c.restore()
   }
-  if(!art&&top!=="#000000"&&st.pat.id!=="none"){const PP=128,pc=patCanvas(KB_WH[0],KB_WH[1],PP);if(pc){const w2=k.iso?1.5:k.w,h2=k.iso?2:k.h;c.globalAlpha=st.pat.op;c.drawImage(pc,k.x*PP,k.y*PP,w2*PP,h2*PP,0,0,cw,ch);c.globalAlpha=1}}
+  if(!art&&top!=="#000000"&&top!=="clear"&&st.pat.id!=="none"){const PP=128,pc=patCanvas(KB_WH[0],KB_WH[1],PP);if(pc){const w2=k.iso?1.5:k.w,h2=k.iso?2:k.h;c.globalAlpha=st.pat.op;c.drawImage(pc,k.x*PP,k.y*PP,w2*PP,h2*PP,0,0,cw,ch);c.globalAlpha=1}}
   if(art&&art.print){const [vw,vh]=art.vb||[100,100],left=k.iso&&art.portrait?.25*PX:0,ah=k.iso&&!art.portrait?Math.round(cg.isoTopD*PX):ch,sc=Math.min((cw-left)/vw,ah/vh)*.9;
     // Rasterise Love Story at 4x per axis (2x on constrained devices).
     // Only the reduced texture enters the GPU cache. Wide bars are capped.
@@ -195,7 +124,9 @@ function legendTexture(k,top,leg,cg,art){
     }
   }
   else if(art){if(art.img&&art.el){const m=Math.max(cw/art.el.width,ch/art.el.height),w=art.el.width*m,h=art.el.height*m;c.drawImage(art.el,(cw-w)/2,(ch-h)/2,w,h)}}
-  const L=art?null:keyLegend(k);
+  let L=art?null:keyLegend(k);
+  const mk=!art&&keyOverride(k)?.mk;
+  if(mk){c.save();c.scale(ch/100,ch/100);c.fillStyle=leg;c.fill(new Path2D(keyMark(mk,cw/ch,L)),"evenodd");c.restore();if(L?.t==="arrow")L=null}
   if(L){
     const ctr=st.legendPos==="center",ah=k.iso?Math.round(cg.isoTopD*PX):ch,pad=PX*.09,cx=cw/2,cy=ah/2;
     const LF=legFont(),font=(s,w)=>`${w||500} ${Math.round(s)}px ${LF}`;
@@ -243,10 +174,10 @@ function frontLegend(k,cg,col,glow){ // plano pegado a la cara frontal de la key
   const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=8;
   const mat=new THREE.MeshStandardMaterial({map:tx,transparent:true,depthWrite:false,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2});
   if(glow){mat.emissive=new THREE.Color(0xffffff);mat.emissiveMap=tx;mat.emissiveIntensity=.9}
-  // malla que sigue la curva real de la pared frontal (mismos niveles que buildCap) para que no quede enterrada
-  const FX=CAP_FX,FY=CAP_FY,pos=[],uv=[],idx=[],th=Math.atan2(F.zb-F.zt,F.yt),oy=Math.sin(th)*.006,oz=Math.cos(th)*.006;
-  FX.forEach((fx,j)=>{const z=F.zb+(F.zt-F.zb)*fx,y=F.yt*FY[j],hw=(F.wb/2+(F.wt-F.wb)/2*fx)*.86;
-    pos.push(F.xc-hw,y+oy,z+oz,F.xc+hw,y+oy,z+oz);uv.push(.07,FY[j]*.92+.04,.93,FY[j]*.92+.04)});
+  // Malla que sigue la pared frontal, barriga incluida, para que la leyenda no quede enterrada.
+  const FX=[.02,.2,.4,.6,.8,.94],pos=[],uv=[],idx=[],th=Math.atan2(F.zb-F.zt,F.yt),oy=Math.sin(th)*.006,oz=Math.cos(th)*.006;
+  FX.forEach((fx,j)=>{const z=F.zb+(F.zt-F.zb)*fx+4*fx*(1-fx)*(F.belly||0),y=F.yt*fx,hw=(F.wb/2+(F.wt-F.wb)/2*fx)*.86;
+    pos.push(F.xc-hw,y+oy,z+oz,F.xc+hw,y+oy,z+oz);uv.push(.07,fx*.92+.04,.93,fx*.92+.04)});
   for(let j=0;j<FX.length-1;j++){const a2=j*2;idx.push(a2,a2+1,a2+2,a2+1,a2+3,a2+2)}
   const gg=new THREE.BufferGeometry();gg.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));gg.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));gg.setIndex(idx);gg.computeVertexNormals();
   return new THREE.Mesh(gg,mat)}
@@ -725,6 +656,13 @@ function assembleModel(){
   if(twin||al71||rainy75(st)||splitRows){
     // Puentes de aluminio entre los bloques de función, navegación y cursores.
     const rib=(x,y,w,d)=>{
+      // Se recorta donde haya una tecla: con Mayús derecha larga, el puente de las flechas tapaba su switch (Akko 5075B Plus).
+      for(const k of keys){
+        if(Math.min(y+d,k.y+k.h)-Math.max(y,k.y)<.1)continue;
+        const r=x+w,l=k.x,e=k.x+k.w;if(Math.min(r,e)-Math.max(x,l)<.04)continue;
+        if(l<=x){x=e+.03;w=r-x}else w=l-.03-x
+      }
+      if(w<.06)return;
       const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(rrShape(w,d,Math.min(.045,w*.3)),{
         depth:well+bvt-.03,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:2
       }).rotateX(-Math.PI/2),cmat);
@@ -770,6 +708,12 @@ function assembleModel(){
         m.userData.kid=k.id;deck.add(m)
       };
       if(made){place(artisanKey(k,art,cap,cg,st.rgb?rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H):null));continue}
+      if(clearKey(k)){
+        const lc=legColor(k,leg);
+        const m=clearCap(sideM,k,cg,cap,lc,art,st.rgb?rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H):null,lc!==leg);
+        if(!art&&st.legendPos==="front"){const f=frontLegend(k,cg,lc,false);if(f)m.add(f)}
+        place(m);continue
+      }
       const lc=art?leg:legColor(k,leg),tx=legendTextureC(k,cap,lc,cg,art),shell=capShell(k);
       const resinKey=art&&!art.print; // foto propia: keycap entera de resina pulida
       let top=resinKey?new THREE.MeshPhysicalMaterial({map:tx,roughness:.1,clearcoat:1,clearcoatRoughness:.03,ior:1.5,specularIntensity:1,envMapIntensity:.95,vertexColors:true})
@@ -795,7 +739,7 @@ function assembleModel(){
       if(!metal&&!art&&lc!==leg&&lum(lc)>lum(cap)){top.emissive=new THREE.Color(0xffffff);top.emissiveMap=legendTextureC(k,"#000000",lc,cg,null);top.emissiveIntensity=.9}
       const led=st.rgb&&studioDetail()?rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H):null;
       const sk=cap+"|"+shell+"|"+led;
-      if(!sideOverride&&!sideM.has(sk))sideM.set(sk,moldedCapFinish(shell,{color:new THREE.Color(shade(cap,-.045))},led?new THREE.Color(led):null));
+      if(!sideOverride&&!sideM.has(sk))sideM.set(sk,moldedCapFinish(shell,{color:new THREE.Color(cap)},led?new THREE.Color(led):null));
       const side=sideM.get(sk);
       const m=new THREE.Mesh(cg.geo,[top,sideOverride||side]);
       if(!art&&["f","j","kp5"].includes(k.id))addHomingBar(m,cg,cap);

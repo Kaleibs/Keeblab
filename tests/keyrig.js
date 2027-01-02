@@ -168,6 +168,8 @@
     K3.refit = true; render();
     // Cada medida empieza con la toma de la primera pulsación de esa tecla.
     keyAudio.lastId = null;
+    // Cada pulsación usa otra toma: al comparar un factor del teclado se parte siempre de la misma.
+    keyAudio.take = 0;
     document.activeElement?.blur?.();
     return true
   };

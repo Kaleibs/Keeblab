@@ -63,7 +63,7 @@ Están en `src/boards-community.js`: la distribución en `COMMUNITY_LAYOUTS` y l
 | Royal Kludge M75 | 81 teclas. Rueda arriba y OLED sobre → | rkgamingstore.com |
 | Royal Kludge R65 y Zoom65 V2.5 | 66 teclas. Rueda en la esquina | rkgamingstore.com, cannonkeys.com |
 | Womier SK80 | 81 teclas. Pantalla ancha en la esquina y testigos en columna | womierkeyboard.com |
-| Luminkey75 V2 | 81 teclas. Rodillo horizontal en la esquina. El brazo naranja no se dibuja | divinikey.com |
+| Luminkey75 V2 | 81 teclas. Rodillo horizontal en la esquina, sobre el brazo del color de acento de cada acabado. Más en [luminkey.md](luminkey.md) | divinikey.com |
 | KBDfans Athena75 | 80 teclas. Pantalla cuadrada con marco dorado, tecla en la esquina y pulsador sobre → | divinikey.com |
 | MM Studio Class65 V3 | 71 teclas. F1 a F5 en columna a la izquierda | divinikey.com |
 | Wind Studio Z75 | 81 teclas contadas en la foto. Indicador luminoso sobre → | divinikey.com |

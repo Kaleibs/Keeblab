@@ -103,10 +103,6 @@ const COMMUNITY_LAYOUTS=new Map(Object.entries({
     t.fRow();t.block75(["del","pgup","pgdn"],{two:1,x:15.2,ax:13.2});
     t.k.push(dev("plate",14.1,0,2.1,1),dev("knob",14.95,0,1,1,{on:1}),dev("leds",15.2,4.25,1,1,{n:1}),...lid([0,1,16.2,.25]));return t.done(16.2,6.25)
   },
-  "75k Luminkey Luminkey75 V2":t=>{
-    t.fRow(["del"]);t.block75(["pgup","pgdn","menu"],{x:15.6,ax:13.2,dy:.2});
-    t.k.push(dev("knob",15.45,0,1.15,1),...lid([13.75,0,.25,1],[0,1,16.6,.25],[15.2,4.25,1.4,1.1]));return t.done(16.6,6.5)
-  },
   "75s Epomaker RT82":t=>{
     t.fRow();t.block75(["home","del","pgup","pgdn"],{two:1});
     t.k.push(dev("screen",14.05,0,1.95,1),...lid([0,1,16,.25],[12.5,5.25,.5,1]));return t.done(16,6.25)
@@ -477,15 +473,7 @@ function addCommunityBoards(){
     ["Retro","#e6e0d0",TH("#efe9da","#3d3a33","#b7ae9b","#2b2924","#b7ae9b","#2b2924"),tint("#efe9da","#3d3a33","space "+F_OUTER)]
   ],[sw("Cherry","MX Nixie","L",null,null,null,"#e9a13b"),sw("Cherry","MX Ergo Clear","T",null,null,null,"#e8e8e8")],"label flip",["pc","gasket",2,1],
     {hs:"3/5",mount:"gasket",conn:"tri",src:["https://mechanicalkeyboards.com/products/varmilo-minilo-vxt81-retro","https://keeb-finder.com/keyboards/varmilo-minilo-vxt81-retro"]});
-  board("Luminkey","Luminkey75 V2",{keys:81,size:"75k",price:215,material:"alu",...PRINT,rgb:false,look:{e:"chamfer",a:7,w:"plate",wf:"pvd"},
-    info:t("Rodillo horizontal en la esquina y cierre sin tornillos.","Horizontal roller in the corner and a screwless ball-catch case.")},[
-    ["Warm Orange-White","#dedad6",TH("#f3f2f1","#d8601a","#cfcfd1","#c4500f","#e0641b","#ffffff"),{...tint("#e0641b","#ffffff","esc enter space"),...tint("#f3f2f1","#b9480b",F_OUTER+" "+ARROW_IDS)}],
-    ["Carbon Black","#232427",TH("#2c2d31","#ececec","#3b3d42","#ececec","#e0641b","#ffffff"),tint("#e0641b","#ffffff","esc enter")],
-    ["Aurora Silver","#c9cbce",TH("#f1f1f0","#35373b","#a7abb1","#26282c","#35373b","#f3f3f3"),tint("#35373b","#f3f3f3","esc enter")],
-    ["Deep Space Gray","#55585e",TH("#e6e6e5","#35373b","#6b6e74","#ffffff","#2c2d31","#ececec"),tint("#2c2d31","#ececec","esc enter")]
-  ],[sw("Luminkey","Astral","L",null,null,null,"#e0905a")],"plain round",["pc","gasket",3,1],
-    {w:332.4,d:142,h:19.85,g:1950,ang:7,hs:"3/5",bat:4400,mount:"gasket",conn:"tri",fw:"VIAL (PCB de cable)",soft:"VIAL o app de Luminkey",
-     src:["https://divinikey.com/products/luminkey75-v2-keyboard","https://keeb-finder.com/keyboards/luminkey75-v2-keyboard"]});
+  addLuminkey75(); // boards-luminkey.js
 
   /* AULA, Epomaker, Royal Kludge y Womier */
   {
@@ -592,13 +580,8 @@ function addCommunityBoards(){
   ].map(([finish,c,material="alu"])=>{
     const caps={...fade,...signature};
     if(material==="ecoat"){
-      caps.w={cap:finish==="E-Yellow"?"#ad4e18":"#b46627",leg:"#ffffff"};
-      caps.enter={...caps.enter,art:"mag_enter_amber"}
-    }
-    if(finish==="Ano-Black"){
-      caps.w={cap:"#373339",leg:"#ffffff"};
-      caps.enter={...caps.enter,art:"mag_enter_black"}
-    }
+      Object.assign(caps,maggerClear(finish==="E-Yellow"?"#cf4d17":"#c9642a"))
+    }else Object.assign(caps,maggerClear(finish==="Ano-Black"?null:"#a43e27"));
     return [finish,c,graphite,caps,{material}]
   });
   board("Luminkey","Magger60 HE",{keys:61,size:"60",price:80.95,material:"alu",...PRINT,
@@ -698,12 +681,12 @@ function addCommunityKits(){
       pb:t("Montaje orientativo por piezas","Estimated component cost")})
   }
   heBuild("Tofu60 Redux V2 (solo carcasa)","Venom60 HE · Tofu60 Redux V2",
-    [["Redux V2",79],["GEON Venom60 HE",89.9],["FR4 6.25u",23.9]],"plain strip",["FR4"],"GEON",
+    [["Redux V2",72.59],["GEON Venom60 HE",89.9],["FR4 6.25u",23.9]],"plain strip",["FR4"],"GEON",
     ["https://geon.works/products/venom-60-he","https://www.maxgaming.com/en/plates-pcb-plates/venom60he-plate-625u-fr4"],
     t("Simulación GH60. Placa GEON FR4 de 1,5 mm, ocho tornillos y estabilizadores de PCB. Verifica puerto y postes.",
       "GH60 simulation. GEON 1.5 mm FR4 plate, eight screws and PCB stabilizers. Verify port and mounting points."));
   heBuild("Tofu60 3.0","HE · Tofu60 3.0",
-    [["Tofu60 3.0",200],["HE ANSI PCB",72.9],["USB-C + FPC",12.9],["HE plate",15]],"plain round hex",["aluminio"],"Tofix",
+    [["Tofu60 3.0",150],["HE ANSI PCB",74.9],["USB-C + FPC",12.9],["HE plate",15]],"plain round hex",["aluminio"],"Tofix",
     ["https://kbdfans.com/products/tofu60-3-0"],t("Configuración HE con placa específica y módulo USB-C separado. Confirma los estabilizadores antes de comprar.",
       "HE build with a dedicated plate and separate USB-C board. Verify stabilizer compatibility before purchase."));
   kit("Wooting","Alumaze60","60% ANSI · 60HE+ Module",61,"60",{
