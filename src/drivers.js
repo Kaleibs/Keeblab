@@ -55,6 +55,11 @@ const DRIVERS=(()=>{
     json("https://drive.wobkey.com/f/d/mEU5/Rainy75-ISO-USB.JSON","Cable",iso),json("https://drive.wobkey.com/f/d/G8TE/Rainy75-ISO-2.4G.JSON","2,4 GHz",iso),page("https://wiki.wobkey.com/en/Products/Rainy-75/Driver-Firmware")],
     n:"Usa el archivo de cable o el de 2,4 GHz según cómo lo tengas conectado."};
   const ducky={s:"sin software (se configura desde el propio teclado)",l:[info("https://cdn.shopify.com/s/files/1/0835/9706/6540/files/One_3___One_3_TKL_Manual_4-26-24.pdf","Manual (PDF, inglés)")],n:"Macros, luces y capas se graban con la tecla Fn, sin instalar nada.",q:"no"};
+  const duckyVia={s:"VIA (web)",l:[via,page("https://ducky.global/pages/downloads","Descargas de Ducky (archivo JSON y manual)")],n:"Conéctalo por cable. Si VIA no lo detecta, carga el archivo JSON de la página de descargas de Ducky."},duckyHub={s:"Ducky Hub (web)",l:[web("https://duckyhub.io/","Ducky Hub")]},duckyHe={s:"Ducky Hub (web)",l:[web("https://duckyhub.io/","Ducky Hub")],n:"Ducky no confirma en la ficha de este modelo qué programa usa.",q:"?"};
+  const krom={s:"software de Krom (Windows)",l:[page("https://www.kromgaming.com/teclados","Página del modelo, apartado de descargas")],q:"?"},steel={s:"SteelSeries GG (Windows y macOS)",l:[page("https://steelseries.com/gg","SteelSeries GG · Windows y macOS")]};
+  const noSoft={s:"sin software (atajos de teclado)",l:[],n:"La marca no ofrece programa para este modelo: se ajusta con la tecla Fn.",q:"no"},marsNew=u=>({...mars,l:[page("https://marsgaming.eu/product-downloads"),info("https://marsgaming.eu/es/teclados/"+u,"Ficha oficial")]});
+  const nkNew=u=>({s:"software de Newskill (Windows)",l:[page("https://newskillgaming.com/products/"+u,"Página del modelo")],n:"Descárgalo desde la ficha del modelo en la web de Newskill.",q:"?"});
+  const rog=(s,u)=>({s,l:[page("https://rog.asus.com/keyboards/keyboards/compact/"+u+"/","Página del modelo")]});
   const dip={s:"sin software (DIP switches)",l:[],n:"No lleva driver: los cambios de teclas se hacen con los interruptores DIP del propio teclado.",q:"no"};
   const mars={s:"sin software conocido",l:[page("https://marsgaming.eu/product-downloads"),info("https://marsgaming.eu/es/teclados/teclado-gaming-mecanico-mk80","Ficha oficial")],n:"El fabricante solo publica el manual, sin ningún programa.",q:"no"};
   const newskill=(f,u)=>({s:"software de Newskill (Windows)",l:[app(nk+f,"Windows"),page("https://newskillgaming.com/en/products/"+u,"Página del modelo")]});
@@ -249,6 +254,23 @@ const DRIVERS=(()=>{
   "Royal Kludge S98":rk,"Royal Kludge M75":rk,
   "Royal Kludge R65":{s:"VIA (web)",l:[via,page("https://rkgamingstore.com/pages/software","Archivo JSON y guía de VIA")]},
   "Womier SK80":{s:"driver de Womier (Windows)",l:[page("https://womierkeyboard.com/pages/softwares","Windows"),app("https://cdn.shopify.com/s/files/1/0564/2289/1591/files/Womier_SK80_Driver_V1.0.rar?v=1733371077","Windows")]},
+  /* ---------- marcas conocidas (ene. 2027) ---------- */
+  "Newskill Pyros V2":nkNew("pyros-v2"),"Newskill Pyros Pro":nkNew("pyros-pro"),"Newskill Serike V2":nkNew("serike-v2"),
+  "Newskill Gungnyr Pro":nkNew("newskill-gungnyr-pro-switch-red-teclado-optomecanico-gaming"),"Mars Gaming MK61":marsNew("mk61"),"Mars Gaming MK60":marsNew("teclado-gaming-mecanico-mk60"),
+  "Mars Gaming MKMINIPRO":marsNew("teclado-hot-swap-mecanico-mkminipro"),"Mars Gaming MKPRO":marsNew("mkpro"),"Mars Gaming MK422":marsNew("teclado-gaming-mecanico-mk422"),
+  "Mars Gaming MKULTRA":marsNew("teclado-gaming-premium-mkultra"),"Krom Kernel":krom,"Krom Kernel TKL":krom,"Krom Kernel PRO":krom,"Krom Kasic TKL":krom,"Krom Kluster":krom,"Krom Kreator":krom,"Krom Kyara":krom,
+  "Logitech G512 X 98":ghub,"Logitech G512 X 75":ghub,"Logitech G316 X 98":ghub,"Logitech G316 X 75":ghub,"Logitech PRO X TKL RAPID":ghub,"Logitech G915 X LIGHTSPEED":ghub,"Logitech G915 X TKL":ghub,
+  "Logitech G515 LIGHTSPEED TKL":ghub,"Logitech PRO":ghub,"Logitech G413 SE":noSoft,"Logitech G413 TKL SE":noSoft,"Corsair VANGUARD AIR 99 WIRELESS":icue,"Corsair VANGUARD 96":icue,
+  "Corsair VANGUARD PRO 96":icue,"Corsair K70 PRO TKL":icue,"Corsair K70 CORE TKL RGB":icue,"Corsair K70 CORE RGB":icue,"Corsair CLIPPER PRO MINI 60":icue,"Ducky Zero 6108":ducky,
+  "Ducky One 2 Pro Mini RGB":ducky,"Ducky Origin":ducky,"Ducky One 3 Pro Nazca":ducky,"Ducky One 3 Pro Nazca 60":ducky,"Ducky Cushion 98":duckyVia,"Ducky OK-M 65":duckyVia,"Ducky OK-M 75":duckyVia,
+  "Ducky OK-M 98":duckyVia,"Ducky One X Wireless":duckyHub,"Ducky OK-HE 65":duckyHe,"Ducky OK-HE 75":duckyHe,"Ducky OK-HE 98":duckyHe,"HyperX Alloy Rise 75":ngen,"HyperX Alloy Rise":ngen,
+  "HyperX Alloy Origins 65":ngen,"HyperX Alloy Origins":ngen,"HyperX Origins 2 65":ngen,"HyperX Origins 2 Pro 65":ngen,"HyperX Origins 2 1800":ngen,"SteelSeries Apex Pro Gen 3":steel,
+  "SteelSeries Apex Pro TKL Gen 3":steel,"SteelSeries Apex Pro Mini Gen 3":steel,"Razer BlackWidow V4 Pro":synapse,"Razer BlackWidow V4 X":synapse,"Razer BlackWidow V4 Pro 75%":synapse,
+  "Razer Huntsman V3 Pro 8KHz":synapse,"Razer Huntsman V3 HE Magnetic Tenkeyless 8KHz":synapse,"Razer BlackWidow V4 Low-Profile TKL HyperSpeed":synapse,"Razer DeathStalker V2 Pro TKL":synapse,
+  "Corsair GALLEON 100 SD":{s:"iCUE y Stream Deck (Windows y macOS)",l:[...icue.l,page("https://www.elgato.com/downloads","Stream Deck · Windows y macOS")]},
+  "Mars Gaming MK-MASTER":{s:"software de Mars Gaming",l:[page("https://marsgaming.eu/product-downloads"),info("https://marsgaming.eu/es/teclados/mk-master","Ficha oficial")],q:"?"},
+  "ASUS ROG Falchion Ace HFX":rog("Armoury Crate (Windows)","rog-falchion-ace-hfx"),"ASUS ROG Strix Scope II 96 Wireless":rog("Armoury Crate (Windows)","rog-strix-scope-ii-96-wireless"),
+  "ASUS ROG Falchion Ace 75 HE":rog("Gear Link (web)","rog-falchion-ace-75-he"),
   /* ---------- bases ---------- */
   "Geon F1-8X V2":byPcb,"Wind Studio Wind X80":{...byPcb,n:"La PCB de cable va con VIAL y la trimodo con VIA. El archivo lo da la tienda donde la compres."},
   "Wind Studio Z75":byPcb,"Chaosera Heracles 80":byPcb,"Swagkeys Eave65 Plus":byPcb,"Smith + Rune Iron165 R2":byPcb,

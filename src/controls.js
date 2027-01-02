@@ -6,7 +6,7 @@
 //         face: spun (torneada), dish (cóncava), screen (pantalla redonda) · gap: separación vista entre la rueda y la carcasa
 // screen  mount: flush (cristal a ras de la tapa), bezel (módulo con marco), key (módulo a la altura de las teclas)
 //         px: tft u oled · r: radio de las esquinas · ar: proporción de la zona activa dentro del cristal · frame, bezel: color y grosor del marco
-// Las piezas auxiliares (plate, btn, matrix, leds, touch, blank, stick) se colocan en measuredLayout.
+// plate con glow:1 es una barra de luz RGB. Las piezas auxiliares (plate, btn, matrix, leds, touch, blank, stick) se colocan en measuredLayout.
 const KNOB_BASE={t:"dial",r:.46,h:.46,grip:"fine",col:"",mat:"metal",face:"spun",gap:0};
 const SCREEN_BASE={mount:"flush",px:"tft",r:.09,ar:0,edge:.055,bezel:.075};
 const K70=[...["profile","sun","lock"].map((icon,i)=>({t:"btn",icon,x:.35+i*.62,w:.46,h:.3})),...["stop","prev","play","next"].map((icon,i)=>({t:"btn",icon,x:-3.95+i*.6,w:.46,h:.3})),{t:"btn",icon:"mute",x:-1.38,w:.4,h:.3},{t:"roller",x:-.52,w:.86}];
@@ -57,6 +57,7 @@ function screenStyle(k,s=st){return {...SCREEN_BASE,...controlsOf(s).screen,...k
 function controlColor(col,s=st){
   const dark=lum(s.caseColor)<.25;
   if(/^#/.test(col))return col;
+  if(col==="trim")return luminkeyTrim(0,s);
   if(col==="metal")return "#c3c6cc";
   if(col==="case"||["alu","ecoat","brass"].includes(s.material))return dark?mixHex(s.caseColor,"#8d929b",.34):mixHex(s.caseColor,"#ffffff",.08);
   return dark?"#5b5e65":"#c9ccd2"
@@ -244,6 +245,7 @@ function drawDevice(p,k,x,y,U){
     el("rect",{x:x+w*.04,y:y+h*.04,width:w*.92,height:h*.92,rx:4,fill:"#08090b",stroke:shade(st.caseColor,-.4),"stroke-width":1},p);
     dotMatrix(k,(u,v,on)=>el("circle",{cx:x+w*(.12+.76*u),cy:y+h*(.12+.76*v),r:1.15,fill:on&&st.screen!=="off"?k.col||"#f4f6ff":"#25272c"},p));return
   }
+  if(k.id==="plate"&&k.glow){glowBar(p,x,y,w,h);return}
   if(k.id==="plate"){
     const c=plateColor(k);el("rect",{x:x+1.4,y:y+1.4,width:w-2.8,height:h-2.8,rx:5,fill:c||"#08080a",stroke:c?shade(c,.3):shade(st.caseColor,-.55),"stroke-width":1.2},p);
     if(!c)el("rect",{x:x+1.4,y:y+1.4,width:w-2.8,height:h-2.8,rx:5,fill:"url(#glass)",opacity:.7},p);return
@@ -294,6 +296,15 @@ const LED_COLOR="#cfe8ff";
 function ledBars(k){
   const tall=k.h>k.w,L=Math.max(k.w,k.h),mid=Math.min(k.w,k.h)/2,len=k.n===1?L*.6:Math.min(.16,L/k.n*.55),t=k.n===1?.09:.06;
   return Array.from({length:k.n},(_,i)=>{const q=L*(i+.5)/k.n;return tall?[mid,q,t,len]:[q,mid,len,t]})
+}
+// Barra de luz RGB de la carcasa: dev("plate",…,{glow:1}). Sigue el modo y el color de la iluminación.
+const GLOW=["#ff3d3d","#ffb02e","#52e04a","#2fd6e8","#5b6cff","#d24bff"];
+function glowBar(p,x,y,w,h){
+  const id="glow"+(++CLIPN),solid=st.rgbMode==="solid",r=Math.min(h/2,3);
+  el("rect",{x:x+1,y:y+1,width:w-2,height:h-2,rx:r,fill:"#0b0b0d"},p);
+  const g=el("linearGradient",{id,x1:0,y1:0,x2:1,y2:0},p);
+  GLOW.forEach((c,i)=>el("stop",{offset:i/5,"stop-color":solid?st.rgbColor:c},g));
+  el("rect",{x:x+2,y:y+1.6,width:w-4,height:Math.max(1.5,h-3.2),rx:r,fill:`url(#${id})`,opacity:st.rgb?.95:.16},p)
 }
 // Panel auxiliar de puntos: un corazón de ejemplo centrado en la rejilla.
 const DOT_ART=["0110110","1111111","1111111","0111110","0011100","0001000"];

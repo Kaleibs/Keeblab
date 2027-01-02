@@ -221,6 +221,7 @@ function reviewPrices(){
     "p:Epomaker TH40":[70.95,"epomaker.es"],
     "k:KBDfans KBD67 Lite R4":[80,"inputgear.de"]
   };
+  for(const [key,[price,shop,us]] of Object.entries(BRAND_QUOTES))fresh[key]=[price,shop,...(us?[US]:[])];   // boards-brands.js
   const quote=key=>fresh[key]?[...fresh[key],"1/2027"]:quotes[key]?[...quotes[key],"12/2026"]:null;
   const source=q=>[q[1],...q.slice(2)].join(" · ");   // tienda · aclaración · fecha
   for(const [b,m,c] of PRESETS){

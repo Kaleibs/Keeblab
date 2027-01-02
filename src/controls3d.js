@@ -182,6 +182,11 @@ function mountControls(deck,d){
       own.position.set(x,sit?.006:0,z);own.name="control-"+k.id;root.add(own);
       if(k.id==="screen"&&k.on){
         const s=screenStyle(k),p=screenPane(s,k.w,k.h,Math.max(.02,s.r));p.position.y=.002;own.add(p)
+      }else if(k.id==="plate"&&k.glow){
+        const {x,z,w,d:dd}=inset(k,.03);own.position.set(x,0,z);hole(w,dd,Math.min(.06,dd/2-.002),.04);
+        const m=st.rgb?new THREE.MeshBasicMaterial(st.rgbMode==="solid"?{color:new THREE.Color(st.rgbColor),toneMapped:false}:{map:rgbTexture(),toneMapped:false}):new THREE.MeshStandardMaterial({color:0x26272b,roughness:.5});
+        if(st.rgb)m.userData.led=1.3;
+        controlPart(own,new THREE.PlaneGeometry(w-.012,dd-.012).rotateX(-Math.PI/2),m,0,-.008,0)
       }else if(k.id==="plate"){
         const {x,z,w,d:dd}=inset(k,.025),c=plateColor(k),m=c?(k.col==="case"&&!["alu","ecoat","brass"].includes(st.material)?controlPlastic(c,.45):controlMetal(c,.36)):new THREE.MeshPhysicalMaterial({color:0x060607,roughness:.1,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:.6});
         own.position.set(x,0,z);hole(w+.004,dd+.004,.09,.08);const b=.016,A=cutPath(0,0,w,dd,.09),B=cutPath(0,0,w-2*b,dd-2*b,.075);
