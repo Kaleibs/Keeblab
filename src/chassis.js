@@ -115,6 +115,36 @@ function buildRear(G,{cw,cd,pad,hF,backH,bvs,cmat,fmats}){
         oak,0,0,cd/2+bvs-.047).name="kafka-wood";
       print("kafka",0,cd/2-.155,.72,.127,"#83817b")
     }
+    const deck=luminkeyDeck(st);
+    if(deck){
+      // Cotas desde la esquina del bloque de teclas; se centran sobre la tapa inclinada.
+      const {padT}=boardMargins(st,...KB_WH),X=(x,w)=>-cw/2+pad+x+w/2,Y=(y,h)=>cd/2-padT-y-h/2;
+      const put=(mat,[x,y,w,h],r,z=.003,depth=.016)=>trim(mat,X(x,w),Y(y,h),w,h,r,z,depth);
+      const lamp=c=>{const m=new THREE.MeshBasicMaterial({color:c,toneMapped:false});m.userData.led=1.3;return m};
+      const note=(text,x,y,w,h,color,turn=0)=>{
+        const cv=document.createElement("canvas");cv.width=512;cv.height=Math.round(512*h/w);
+        const c=cv.getContext("2d");c.fillStyle=color;c.textAlign="center";c.textBaseline="middle";
+        c.font="700 "+Math.round(cv.height*.78)+"px sans-serif";c.fillText(text,256,cv.height/2,500);
+        const map=new THREE.CanvasTexture(cv);map.encoding=THREE.sRGBEncoding;map.anisotropy=4;
+        add(top,new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map,transparent:true,depthWrite:false}),x,y,.026).rotation.z=turn
+      };
+      if(deck.strip)put(metal(luminkeyTrim(),.3),deck.strip,.03);
+      if(deck.name)note("Magger",X(deck.name[0]-.05,.8),Y(deck.name[1]-.09,.18),.72,.16,lum(st.caseColor)>.4?"rgba(20,20,24,.45)":"rgba(255,255,255,.4)");
+      if(deck.badge){
+        const [x,y,w,h]=deck.badge;put(metal(0xb9b8bc,.34),deck.badge,.02);
+        note("MAGGER ultra",X(x,w),Y(y,h),h*.9,w*.8,"#26262a",Math.PI/2)
+      }
+      if(deck.pill){
+        const [x,y,w,h]=deck.pill;put(black,deck.pill,h/2-.004);
+        LUMINKEY_LED.forEach((c,i)=>add(top,new THREE.CircleGeometry(.055,20),lamp(c),X(x,w)+(i-1)*.48,Y(y,h),.024))
+      }
+      if(deck.wedge){
+        const [x,y,w,h]=deck.wedge,s=new THREE.Shape(),x0=-cw/2+pad+x,y1=cd/2-padT-y;
+        s.moveTo(x0,y1-h);s.lineTo(x0+.34,y1);s.lineTo(x0+w,y1);s.lineTo(x0+w,y1-h);s.closePath();
+        add(top,new THREE.ExtrudeGeometry(s,{depth:.022,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:2}),metal(LUMINKEY_COPPER,.3),0,0,.003);
+        add(top,new THREE.PlaneGeometry(w*.2,h*.42),lamp("#5fe3d0"),x0+w*.8,y1-h*.5,.033)
+      }
+    }
     if(section.line==="bh"){
       const glow=st.rgb&&st.sideLight?new THREE.MeshBasicMaterial({map:rgbTexture(),toneMapped:false}):resin;
       if(st.rgb&&st.sideLight)glow.userData.led=1.6;

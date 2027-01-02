@@ -101,18 +101,19 @@ function studioGrain(){
 
 // Coordenadas locales en unidades de tecla. El muestreo oblicuo evita costuras
 // en las paredes verticales y no altera los UV reservados a las leyendas.
-function finishSurface(mat,amount,led=null,cap=false){
+function finishSurface(mat,amount,led=null){
   if(!studioDetail())return mat;
-  mat.customProgramCacheKey=()=>"keeblab-finish-v2";
+  mat.customProgramCacheKey=()=>"keeblab-finish-v4";
   mat.onBeforeCompile=shader=>{
-    shader.uniforms.uFinish={value:new THREE.Vector2(cap?1:0,mat.metalness>.55?1:0)};
+    shader.uniforms.uFinish={value:new THREE.Vector2(0,mat.metalness>.55?1:0)};
     shader.uniforms.uGrain={value:studioGrain()};
     shader.uniforms.uStrength={value:amount};
     shader.uniforms.uSpill={value:led||new THREE.Color(0)};
-    shader.vertexShader="varying vec3 vPiece;\n"+shader.vertexShader.replace(
-      "#include <begin_vertex>","#include <begin_vertex>\n vPiece=position;");
+    shader.vertexShader="varying vec3 vPiece;\nvarying vec3 vFacing;\n"+shader.vertexShader.replace(
+      "#include <begin_vertex>","#include <begin_vertex>\n vPiece=position;vFacing=normal;");
     shader.fragmentShader=`
       varying vec3 vPiece;
+      varying vec3 vFacing;
       uniform sampler2D uGrain;
       uniform float uStrength;
       uniform vec2 uFinish;
@@ -120,9 +121,11 @@ function finishSurface(mat,amount,led=null,cap=false){
     `+shader.fragmentShader
       .replace("#include <roughnessmap_fragment>",`
         #include <roughnessmap_fragment>
-        vec2 surfaceUV=vPiece.xz+vPiece.y*vec2(0.73,0.87);
-        vec3 grain=(texture2D(uGrain,surfaceUV*0.68).rgb+
-          texture2D(uGrain,vPiece.xy*0.73-vPiece.z*vec2(0.61,0.92)).gbr-1.)*0.6;
+        // Proyección por caras: el grano no se estira en las paredes.
+        vec3 face=pow(abs(normalize(vFacing)),vec3(5.));face/=face.x+face.y+face.z;
+        vec4 mould=texture2D(uGrain,vPiece.xz*.82)*face.y+texture2D(uGrain,vPiece.xy*.82)*face.z+texture2D(uGrain,vPiece.zy*.82)*face.x;
+        vec3 grain=mould.rgb-.5;
+        vec2 surfaceUV=vPiece.xz*face.y+vPiece.xy*face.z+vPiece.zy*face.x;
         float fleck=texture2D(uGrain,surfaceUV*0.19).a-0.5;
         roughnessFactor=clamp(roughnessFactor+(grain.b*0.18+fleck*0.038)*uStrength,0.055,1.);
         diffuseColor.rgb*=1.0+(grain.b*0.10+fleck*0.028)*uStrength;
@@ -185,14 +188,6 @@ function contactShadow(w,d,r=.32,light=false){
   return shadow;
 }
 
-function capFinish(abs,params,led){
-  const opts={...params,vertexColors:true,metalness:0,roughness:abs?.335:.54,
-    envMapIntensity:abs?.53:.43};
-  if(!studioDetail())return new THREE.MeshStandardMaterial(opts);
-  if(abs)Object.assign(opts,{clearcoat:.22,clearcoatRoughness:.29});
-  return finishSurface(new THREE.MeshPhysicalMaterial(opts),abs?.34:1,led,true);
-}
-
 function addHomingBar(mesh,cg,cap){
   const bar=new THREE.Mesh(new THREE.CapsuleGeometry(.016,.194,4,10),
     new THREE.MeshStandardMaterial({color:cap,roughness:.48,envMapIntensity:.35}));
@@ -203,8 +198,10 @@ function addHomingBar(mesh,cg,cap){
   mesh.add(bar);
 }
 
-// El foco direccional usa la cámara ortográfica de Three r147. Mantenemos las
-// 17 lecturas de PCF: cuatro estiman la separación, trece filtran sobre un disco.
+// El foco direccional usa la cámara ortográfica de Three r147. 17 lecturas de PCF: cuatro estiman la separación y
+// trece filtran sobre un disco. Si las cuatro de dentro y las cuatro del borde coinciden, el punto está entero a la luz
+// o entero en sombra y las demás sobran: solo se hacen todas en los bordes de la sombra.
+// Las lecturas piden el nivel 0 a propósito: sin eso, en Windows (Direct3D) la gráfica las hace aunque estén dentro de un "if".
 // El camino PCF_SOFT de Ligero sigue intacto.
 function studioShadowFilter(){
   const chunks=THREE.ShaderChunk,src=chunks.shadowmap_pars_fragment;
@@ -216,17 +213,27 @@ function studioShadowFilter(){
     const a=2.39996323*i,r=Math.sqrt((i+.5)/n);
     return "vec2("+(r*Math.cos(a)).toFixed(5)+","+(r*Math.sin(a)).toFixed(5)+")"
   };
-  const inner=Array.from({length:4},(_,i)=>
-    "unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+klStep*"+tap(i,4)+"))");
-  const outer=Array.from({length:13},(_,i)=>
-    "texture2DCompare(shadowMap,shadowCoord.xy+klDisk*"+tap(i,13)+",shadowCoord.z)");
-  chunks.shadowmap_pars_fragment=src.slice(0,start)+branch+`
+  const inner=Array.from({length:4},(_,i)=>"KL_DEPTH(shadowCoord.xy+klStep*"+tap(i,4)+")");
+  const disk=i=>"KL_DEPTH(shadowCoord.xy+klDisk*"+tap(i,13)+")",lit=list=>"dot(step(shadowCoord.zzzz,vec4("+list.map(disk).join(",")+")),vec4(1.))";
+  chunks.shadowmap_pars_fragment=src.slice(0,fn)+`
+  #if __VERSION__ >= 300
+    #define KL_DEPTH(uv) unpackRGBAToDepth(texture2DLodEXT(shadowMap,uv,0.))
+  #else
+    #define KL_DEPTH(uv) unpackRGBAToDepth(texture2D(shadowMap,uv))
+  #endif
+  `+src.slice(fn,start)+branch+`
     vec2 klStep=vec2(1.45)/shadowMapSize;
     vec4 klSeparation=shadowCoord.zzzz-vec4(${inner.join(",")});
     float klBlur=smoothstep(.00035,.009,max(max(klSeparation.x,klSeparation.y),max(klSeparation.z,klSeparation.w)));
     vec2 klDisk=mix(1.24,shadowRadius,klBlur)/shadowMapSize;
-    shadow=(dot(step(klSeparation,vec4(0.)),vec4(1.))+${outer.join("+")})/17.;
-  `+src.slice(end)
+    shadow=dot(step(klSeparation,vec4(0.)),vec4(1.))+${lit([9,10,11,12])};
+    if(shadow>.5&&shadow<7.5)shadow=(shadow+${lit([1,2,3,4])}+${lit([5,6,7,8])}+step(shadowCoord.z,${disk(0)}))/17.;
+    else shadow=step(4.,shadow);
+  `+src.slice(end);
+  // Una cara que no mira al foco no recibe luz de él, con sombra o sin ella.
+  const call="all( bvec2( directLight.visible, receiveShadow ) ) ? getShadow( directionalShadowMap";
+  chunks.lights_fragment_begin=chunks.lights_fragment_begin.replace(call,
+    "all( bvec3( directLight.visible, receiveShadow, max( dot( normal, directLight.direction ), dot( geometryNormal, directLight.direction ) ) > 0. ) ) ? getShadow( directionalShadowMap")
 }
 
 // Geometrías inmutables compartidas entre colores, modelos y lados A/B.

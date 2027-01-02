@@ -9,12 +9,12 @@ const SW_2026=[
   ["Gateron","Optical Brown (KS-22)","T",55,4,2,"#8a4930","c/k",null,1,"Óptico táctil V2 · requiere PCB KS-22",0.35,["pc","nylon","pom"],"mid","oreo","bright","https://www.gateron.co/products/gateron-ks-22-optical-switch-set"],
   ["HMX","Xmas","L",40,3.8,2,"#e9dccb","rd/gd",48,1,"edición de Navidad 2026 con 80Retros, lata de 35: 40→48 gf, tapa P3 granate, base de PA66 verde, tallo T2",0.43,["blend","nylon","h2"],"mid","reaper","linear","hmx-xmas-linear-switch-factory-lubed-35pcs"],
   ["HMX","Summer Cyan","L",37,3.7,2,"#8fd0a4","g",45,1,"lineal 37→45 gf (también 45→55), cremoso; tapa PA12, base P4, tallo H5",0.38,["pa12","blend","h2"],"cream","raspberry","soft","hmx-summer-cyan-linear-switch-factory-lubed-10pcs"],
-  ["HMX","Flying Squirrel Silent","SL",45,3.65,2,"#f4c3bb","g/m",52,1,"silencioso lineal 45→52 gf, grave y apagado; tapa PA12, base de nylon, tallo de POM con TPE",0.38,["pa12","nylon","pom"],"mid","silentpink","silent","hmx-flying-squirrel-silent-linear-switch-factory-lubed-10pcs"],
+  ["HMX","Flying Squirrel Silent","SL",45,3.65,2,"#f4c3bb","aq/w",52,1,"silencioso lineal 45→52 gf, grave y apagado; tapa PA12, base de nylon, tallo de POM con TPE",0.38,["pa12","nylon","pom"],"mid","silentpink","silent","hmx-flying-squirrel-silent-linear-switch-factory-lubed-10pcs"],
   ["HMX","White Meteor","T",45,2.9,2.5,"#f2cf1d","m",50,1,"táctil 45→50 gf de recorrido corto (2,9 mm), agudo; tapa PA12, base N3+, tallo POM",0.45,["pa12","blend","pom"],"clack","oreo","bright","hmx-white-meteor-tactile-switch-factory-lubed-10pcs"],
   ["HMX","Quantum","L",42,3.5,2,"#e6e6e2","c/m",53,1,"lineal 42→53 gf, crujiente; tapa PA12 con purpurina, base N4, tallo POM",0.38,["pa12","blend","pom"],"clack","turquoise","bright","hmx-quantum-linear-switch-factory-lubed-10pcs"],
   ["HMX","Grey","L",45,3.7,2,"#e9e4d3","cs/gy",53,1,"lineal 45→53 gf (también 37→45), nítido; tapa PA12 ahumada, base PA66 con fibra de carbono, tallo POM",0.38,["pa12","gf","pom"],"clack","turquoise","bright","hmx-grey-linear-switch-factory-lubed-10pcs"],
   ["HMX","Hazelnut V2","L",43,3.5,2,"#efc09a","ca/ab",50,1,"lineal 43→50 gf, crujiente; tapa PA12, base P3 con 35 % de fibra de vidrio, tallo LY",0.38,["pa12","gf","ly"],"clack","reaper","bright","hmx-hazelnut-v2-linear-switch-factory-lubed-10pcs"],
-  ["HMX","Nono","L",45,3.7,2,"#cfc4dd","lv",53,1,"lineal 45→53 gf, claro pero redondo; tapa PA12, base P4, tallo LY",0.38,["pa12","blend","ly"],"mid","raspberry","bright","hmx-nono-linear-switch-factory-lubed-10pcs"],
+  ["HMX","Nono","L",45,3.7,2,"#c2b0d6","w/lv",53,1,"lineal 45→53 gf, claro pero redondo; tapa PA12, base P4, tallo LY",0.38,["pa12","blend","ly"],"mid","raspberry","bright","hmx-nono-linear-switch-factory-lubed-10pcs"],
   ["HMX","Iris","L",45,3.6,2,"#f1ede4","r",52,1,"lineal 45→52 gf (también 40→48), tono medio; tapa PA12, base P3, tallo UPE con PTFE",0.38,["pa12","blend","pe"],"mid","raspberry","linear","hmx-iris-linear-switch-factory-lubed-10pcs"],
   ["HMX","Cinnamon","L",37,3.8,2,"#8fb9ec","w/b",45,1,"lineal semisilencioso 37→45 gf (también 30→37 y 45→53), grave; tapa PA12, base de nylon, tallo LY",0.41,["pa12","nylon","ly"],"thock","silentpink","deep","hmx-cinnamon-semi-silent-linear-switch-10pcs"],
   ["HMX","Meme","L",37,3.6,2,"#dccbe6","lv",45,1,"lineal 37→45 gf (también 30→37 y 45→53), grave y cremoso; tapa PA12, base PA66, tallo H5 (UPE)",0.41,["pa12","nylon","pe"],"cream","raspberry","deep","hmx-meme-linear-switch-factory-lubed-10pcs"],
@@ -43,16 +43,23 @@ const SW_2026=[
 ];
 const SHOP_2026="https://unikeyboards.com/products/";
 // Carcasas: un color, "clear" o "clear:#color" para el plástico transparente teñido.
-const HOUSING_2026={rx:"clear:#ef542d",raw:"clear:#dbd7c8","rd":"#97232f","gd":"#1f4a35","gm":"#4f8a66","gp":"#dfe9d4","r":"#b93431","ro":"#c3767f","rr":"#a64a52","o":"#ef8a1d","am":"#eda44e","ab":"#a5652f","lv":"#ddd3ea","gl":"#bdb9c8","gv":"#857fa3","pu":"#8e62ad","pd":"#3f3355","tp":"#7d766a","gy":"#6d7076","n":"#3a4670","nb":"#2c4f9e","bp":"#cfe2f4","cs":"clear:#4a4d54","ca":"clear:#b5703c","cp":"clear:#4b3168","cr":"clear:#e05244","cb":"clear:#4f86cc","cv":"clear:#a35fd0"};
-const HOUSING_N_2026={rx:"Raptor translúcida",raw:"PC ahumado claro","rd":"Granate","gd":"Verde oscuro","gm":"Verde hoja","gp":"Verde pálido","r":"Roja","ro":"Rosa viejo","rr":"Rojo teja","o":"Naranja","am":"Ámbar","ab":"Avellana","lv":"Lavanda","gl":"Gris lila","gv":"Gris violeta","pu":"Violeta","pd":"Morado oscuro","tp":"Gris topo","gy":"Gris","n":"Azul marino","nb":"Azul cobalto","bp":"Azul pálido","cs":"Ahumada transparente","ca":"Avellana transparente","cp":"Morada transparente","cr":"Roja transparente","cb":"Azul transparente","cv":"Violeta transparente"};
+const HOUSING_2026={aq:"#cbe8e8",rx:"clear:#ef542d",raw:"clear:#dbd7c8","rd":"#97232f","gd":"#1f4a35","gm":"#4f8a66","gp":"#dfe9d4","r":"#b93431","ro":"#c3767f","rr":"#a64a52","o":"#ef8a1d","am":"#eda44e","ab":"#a5652f","lv":"#ddd3ea","gl":"#bdb9c8","gv":"#857fa3","pu":"#8e62ad","pd":"#3f3355","tp":"#7d766a","gy":"#6d7076","n":"#3a4670","nb":"#2c4f9e","bp":"#cfe2f4","cs":"clear:#4a4d54","ca":"clear:#b5703c","cp":"clear:#4b3168","cr":"clear:#e05244","cb":"clear:#4f86cc","cv":"clear:#a35fd0"};
+const HOUSING_N_2026={aq:"Aguamarina pálida",rx:"Raptor translúcida",raw:"PC ahumado claro","rd":"Granate","gd":"Verde oscuro","gm":"Verde hoja","gp":"Verde pálido","r":"Roja","ro":"Rosa viejo","rr":"Rojo teja","o":"Naranja","am":"Ámbar","ab":"Avellana","lv":"Lavanda","gl":"Gris lila","gv":"Gris violeta","pu":"Violeta","pd":"Morado oscuro","tp":"Gris topo","gy":"Gris","n":"Azul marino","nb":"Azul cobalto","bp":"Azul pálido","cs":"Ahumada transparente","ca":"Avellana transparente","cp":"Morada transparente","cr":"Roja transparente","cb":"Azul transparente","cv":"Violeta transparente"};
+// Con difusor de serie según las fotos y fichas de cada tienda; el resto lleva la ventana abierta.
+const DIFFUSER_SW=new Set(["HMX Summer Cyan","HMX White Meteor","HMX Quantum","HMX Grey","HMX Nono","HMX Iris","HMX Cinnamon",
+  "HMX Meme","HMX Reze","HMX Rosa Centifolia","HMX Black Cat","HMX Cream Tea","HMX Moonlight Silent","HMX Blush Charm SP",
+  "Keygeek Taro Cheese","Keygeek Celadon","Wingtree Pumpkin Silent HP"]);
 // Tono descrito por la tienda o las reseñas: evita deducirlo del nombre ("White Meteor", "Icey Spring").
 const SW_TONE=new Map();
-for(const [brand,name,,,,,,,,,,,mats,tone,pack,response,page] of SW_2026){
-  const id=brand+" "+name;
-  SWITCH_GUIDE.set(id,[response,0,page.startsWith("https:")?page:SHOP_2026+page,0,0]);
-  SW_MAT.set(id,mats);
-  if(tone)SW_TONE.set(id,[tone,pack])
+function addSwitches(rows){
+  for(const [brand,name,,,,,,,,,,,mats,tone,pack,response,page] of rows){
+    const id=brand+" "+name;
+    SWITCH_GUIDE.set(id,[response,0,page.startsWith("https:")?page:SHOP_2026+page,0,0]);
+    SW_MAT.set(id,mats);
+    if(tone)SW_TONE.set(id,[tone,pack])
+  }
 }
+addSwitches(SW_2026);
 // Materiales de switches que ya estaban, según las fichas de keeb-finder.com.
 for(const [id,mats] of [
   ["HMX Ash",["nylon","nylon","pok"]],["HMX Macchiato V2",["nylon","nylon","pok"]],["HMX YG Macchiato",["nylon","nylon","pok"]],
@@ -70,12 +77,12 @@ const STAB_EUR_2026={"costar":13.4,"top":16.1,"low":10.7};
 const STAB_PROD_2026=[
   {"id":"costar_generic","n":"Juego Costar genérico","t":"costar","eur":13.4,"ex":0,"lube":false,"note":"Clips de placa, insertos para la keycap y alambres; se venden sueltos, unos 2,50 $ por tecla."},
   {"id":"tx_ap_top","n":"TX AP Top Clip-in","t":"top","eur":16.1,"ex":0,"lube":false,"note":"Se bloquean con una cuña desde arriba; tallo de POM con almohadilla de TPU; 4x2u + 6.25u + 7u, para PCB de 1,2 o 1,6 mm."},
-  {"id":"consi_v3","n":"Consi Studio V3","t":"top","eur":16.7,"ex":0,"lube":true,"note":"Pinza que se expande con un tornillo desde arriba, sin tocar el PCB; 4x2u + 6.25u + 7u (15,50 $)."},
+  {"id":"consi_v3","n":"Consi Studio V3","t":"top","eur":16.7,"ex":0,"lube":true,"note":"Pinza que se expande con un tornillo desde arriba, sin tocar el PCB; 4x2u + 6.25u + 7u."},
   {"id":"kailh_choc_v2","n":"Kailh Choc V2","t":"low","eur":10.7,"ex":0,"lube":false,"note":"De placa para switches Choc V2; 1,99 $ por tecla, el precio es de cinco."},
   {"id":"gateron_low","n":"Gateron Low Profile Sky","t":"low","eur":10.8,"ex":0,"lube":false,"note":"De placa para switches KS-33, con alambres plateados; kit de 60 % (10 $)."},
-  {"id":"knight_v4","n":"Swagkeys Knight V4 Screw-in","t":"screw","eur":16.1,"ex":0,"lube":false,"note":"Carcasa de PC, con un sonido algo más claro que los de nylon o POM; 4x2u + 6.25u + 7u (15 $)."},
-  {"id":"tx_ap_long","n":"TX AP Long Pole Screw-in","t":"screw","eur":19.4,"ex":0,"lube":false,"note":"Pensados para switches de recorrido corto (3,5 a 3,7 mm), para que la tecla grande toque fondo a la vez que el switch (18 $)."},
-  {"id":"staebies_v21","n":"Staebies V2.1 Screw-in","t":"screw","eur":23.7,"ex":0,"lube":false,"note":"Tolerancias muy ajustadas y poco bamboleo; gama alta (22 $)."},
+  {"id":"knight_v4","n":"Swagkeys Knight V4 Screw-in","t":"screw","eur":16.1,"ex":0,"lube":false,"note":"Carcasa de PC, con un sonido algo más claro que los de nylon o POM; 4x2u + 6.25u + 7u."},
+  {"id":"tx_ap_long","n":"TX AP Long Pole Screw-in","t":"screw","eur":19.4,"ex":0,"lube":false,"note":"Pensados para switches de recorrido corto (3,5 a 3,7 mm), para que la tecla grande toque fondo a la vez que el switch."},
+  {"id":"staebies_v21","n":"Staebies V2.1 Screw-in","t":"screw","eur":23.7,"ex":0,"lube":false,"note":"Tolerancias muy ajustadas y poco bamboleo; gama alta."},
   {"id":"maiz_clip","n":"Unikeys × Maiz Clip-in","t":"clip","eur":12.9,"ex":0,"lube":false,"note":"Tallo de PC, carcasa de POM e inserto de TPU que amortigua el tope."},
   {"id":"neo_clip","n":"Neo Clip-in","t":"clip","eur":12.9,"ex":0,"lube":false,"note":"Los que montan muchos kits Neo y QK; entran a presión en el PCB (12 $)."},
   {"id":"fl_cmmk","n":"FL CMMK de placa","t":"plate","eur":11.8,"ex":0,"lube":false,"note":"Todo POM con alambres bañados en oro, para montar en placa."}

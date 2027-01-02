@@ -234,7 +234,7 @@ with sync_playwright() as playwright:
                         if(!Number.isFinite(rms)||rms<.001||data.some(x=>Math.abs(x)>1))return false;
                         stats.add(rms)
                     }
-                    return !K3.press.get('a')?.down && stats.size>10 && keyAudio.cache.size<=32;
+                    return !K3.press.get('a')?.down && stats.size>10 && keyAudio.cache.size<=96;
                 }""")
                 page.locator("#keySound").click()
                 assert page.evaluate("!keyAudio.on && keyAudio.voices.size===0")

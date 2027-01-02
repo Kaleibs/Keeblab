@@ -17,6 +17,8 @@ const DRIVERS=(()=>{
   const L=t=>(u,d="",o={})=>({t,u,d,...o});
   const web=L("web"),json=L("json"),app=L("app"),page=L("page"),info=L("info"),ansi={std:"ansi"},iso={std:"iso"},some={some:1};
   const via=web("https://usevia.app/","VIA");
+  const lumiCdn="https://cdn.shopify.com/s/files/1/0815/1800/2452/files/",lumiDrive=web("https://luminkey.club/","Luminkey Web Drive");
+  const lumiWeb={s:"Luminkey Web Drive",l:[lumiDrive,page("https://www.luminkey.com/pages/user-guide","Guías de Luminkey")]},lumiOld={s:"Luminkey Web Drive",l:[lumiDrive,info("https://www.luminkey.com/blogs/magger68-user-manual/magger68-quick-start-guide","Guía de uso")]};
   // Yunzii: los modelos sin QMK/VIA comparten configurador web y driver
   const yzPage=page("https://www.yunzii.com/pages/software"),yzWin="https://mega.nz/folder/nI9hBbLQ#JmXhkpspioTHMMia65CsxA",yzMac="https://mega.nz/folder/PFlUGYJL#_sKb1K5jlrAt1T0A7hn-sg";
   const yzWeb=(d="",o)=>web("https://qmk.top/",d,o),yzScreen=web("https://yunzii-game.com","Pantalla",some);
@@ -53,6 +55,11 @@ const DRIVERS=(()=>{
     json("https://drive.wobkey.com/f/d/mEU5/Rainy75-ISO-USB.JSON","Cable",iso),json("https://drive.wobkey.com/f/d/G8TE/Rainy75-ISO-2.4G.JSON","2,4 GHz",iso),page("https://wiki.wobkey.com/en/Products/Rainy-75/Driver-Firmware")],
     n:"Usa el archivo de cable o el de 2,4 GHz según cómo lo tengas conectado."};
   const ducky={s:"sin software (se configura desde el propio teclado)",l:[info("https://cdn.shopify.com/s/files/1/0835/9706/6540/files/One_3___One_3_TKL_Manual_4-26-24.pdf","Manual (PDF, inglés)")],n:"Macros, luces y capas se graban con la tecla Fn, sin instalar nada.",q:"no"};
+  const duckyVia={s:"VIA (web)",l:[via,page("https://ducky.global/pages/downloads","Descargas de Ducky (archivo JSON y manual)")],n:"Conéctalo por cable. Si VIA no lo detecta, carga el archivo JSON de la página de descargas de Ducky."},duckyHub={s:"Ducky Hub (web)",l:[web("https://duckyhub.io/","Ducky Hub")]},duckyHe={s:"Ducky Hub (web)",l:[web("https://duckyhub.io/","Ducky Hub")],n:"Ducky no confirma en la ficha de este modelo qué programa usa.",q:"?"};
+  const krom={s:"software de Krom (Windows)",l:[page("https://www.kromgaming.com/teclados","Página del modelo, apartado de descargas")],q:"?"},steel={s:"SteelSeries GG (Windows y macOS)",l:[page("https://steelseries.com/gg","SteelSeries GG · Windows y macOS")]};
+  const noSoft={s:"sin software (atajos de teclado)",l:[],n:"La marca no ofrece programa para este modelo: se ajusta con la tecla Fn.",q:"no"},marsNew=u=>({...mars,l:[page("https://marsgaming.eu/product-downloads"),info("https://marsgaming.eu/es/teclados/"+u,"Ficha oficial")]});
+  const nkNew=u=>({s:"software de Newskill (Windows)",l:[page("https://newskillgaming.com/products/"+u,"Página del modelo")],n:"Descárgalo desde la ficha del modelo en la web de Newskill.",q:"?"});
+  const rog=(s,u)=>({s,l:[page("https://rog.asus.com/keyboards/keyboards/compact/"+u+"/","Página del modelo")]});
   const dip={s:"sin software (DIP switches)",l:[],n:"No lleva driver: los cambios de teclas se hacen con los interruptores DIP del propio teclado.",q:"no"};
   const mars={s:"sin software conocido",l:[page("https://marsgaming.eu/product-downloads"),info("https://marsgaming.eu/es/teclados/teclado-gaming-mecanico-mk80","Ficha oficial")],n:"El fabricante solo publica el manual, sin ningún programa.",q:"no"};
   const newskill=(f,u)=>({s:"software de Newskill (Windows)",l:[app(nk+f,"Windows"),page("https://newskillgaming.com/en/products/"+u,"Página del modelo")]});
@@ -120,7 +127,10 @@ const DRIVERS=(()=>{
   "KBDfans Venom60 HE · Tofu60 Redux V2":{s:"GEON",l:[page("https://geon.works/products/venom-60-he","GEON Venom HE")]},
   "KBDfans HE · Tofu60 3.0":{s:"Tofix",l:[kbdPage]},
   "Wooting Alumaze60":woot,"Razer Reclusa X Mini 65%":synapse,
-  "Luminkey Magger60 HE":{s:"Luminkey Web Drive",l:[page("https://www.luminkey.com/pages/user-guide","Magger60 HE")]},
+  "Luminkey Magger60 HE":lumiWeb,"Luminkey Magger60 Ultra":lumiWeb,"Luminkey Magger68 Ultra":lumiWeb,"Luminkey Magger68 Plus":lumiWeb,
+  "Luminkey Magger68 Professional":lumiOld,"Luminkey Magger68 Performance":lumiOld,
+  "Luminkey Luminkey60 Pro":{s:"programa de Luminkey (Windows y macOS)",l:[page("https://www.luminkey.com/pages/user-guide","Windows y macOS"),info(lumiCdn+"LK60pro-7-11.pdf","Manual")],n:"En la página oficial, busca «Luminkey60 Pro»: no lleva VIA."},
+  "Luminkey Luminkey65":{s:"VIA (web)",l:[via,json("https://drive.google.com/drive/folders/1uoWd3Yl4PKX9QyifV6lJUvsPFS-ZAtvQ"),info(lumiCdn+"LK65MX_7-11.pdf","Manual")]},
   "Wooting 60HE":woot,"Wooting 80HE":woot,
   "ASUS ROG Azoth":{s:"Gear Link (web) o Armoury Crate (Windows)",l:[web("https://gearlink.asus.com/","Gear Link"),page("https://www.asus.com/supportonly/rog%20azoth/helpdesk_download/","Armoury Crate · Windows"),info("https://rog.asus.com/support/FAQ/1054795","Guía de Gear Link")],n:"Gear Link puede pedirte antes una actualización desde Armoury Crate."},
   "Epomaker TH80 Pro":th80,
@@ -234,7 +244,7 @@ const DRIVERS=(()=>{
   "Vortex Model M SSK":{s:"",l:[],n:"No hemos encontrado ninguna descarga oficial para este modelo. Mejor no instalar drivers de webs que no sean del fabricante.",q:"nd"},
   "Ducky One X Mini Wireless":{s:"Ducky Hub (web)",l:[web("https://duckyhub.io/","Ducky Hub")]},
   "Varmilo Minilo VXT81":{s:"VIA (web)",l:[via,page("https://varmilo.com/pages/via-manual","Archivos JSON")],n:"Varmilo no confirma en su página que este modelo use VIA.",q:"?"},
-  "Luminkey Luminkey75 V2":{s:"VIAL o programa de Luminkey, según la PCB",l:[web("https://vial.rocks/","VIAL · PCB de cable",some),info("https://www.luminkey.com/pages/user-guide","Guía de uso")],n:"La PCB de cable va con VIAL y la trimodo con el programa de Luminkey."},
+  "Luminkey Luminkey75 V2":{s:"VIAL o programa de Luminkey, según la PCB",l:[web("https://vial.rocks/","VIAL · PCB de cable",some),web(via.u,"VIA · versión QMK/VIA",some),json("https://drive.google.com/drive/folders/1N4XjlV6Hc0LTQZ_g9EM4sy-DeMz1DQga","Versión QMK/VIA"),app("https://drive.google.com/file/d/1JUp_KGoX6M_27EgDkx95l66IROOyLHTR/view","Trimodo"),info("https://www.luminkey.com/pages/user-guide","Guía de uso")],n:"La PCB de cable va con VIAL, la versión QMK/VIA con VIA y la trimodo con el programa de Luminkey."},
   "AULA F99":{s:"driver de AULA (Windows)",l:[page(ep+"epomaker-x-aula-f99-driver","Windows")]},
   "AULA F87 Pro":{s:"driver de AULA (Windows)",l:[page(ep+"epomaker-x-aula-f87-pro-driver","Windows")]},
   "Epomaker RT82":{s:"VIA (web)",l:[via,page("https://epomaker.com/blogs/via-json/epomaker-rt82-json","Archivo JSON"),page(ep+"epomaker-rt82-image-tool","Pantalla")]},
@@ -244,6 +254,23 @@ const DRIVERS=(()=>{
   "Royal Kludge S98":rk,"Royal Kludge M75":rk,
   "Royal Kludge R65":{s:"VIA (web)",l:[via,page("https://rkgamingstore.com/pages/software","Archivo JSON y guía de VIA")]},
   "Womier SK80":{s:"driver de Womier (Windows)",l:[page("https://womierkeyboard.com/pages/softwares","Windows"),app("https://cdn.shopify.com/s/files/1/0564/2289/1591/files/Womier_SK80_Driver_V1.0.rar?v=1733371077","Windows")]},
+  /* ---------- marcas conocidas (ene. 2027) ---------- */
+  "Newskill Pyros V2":nkNew("pyros-v2"),"Newskill Pyros Pro":nkNew("pyros-pro"),"Newskill Serike V2":nkNew("serike-v2"),
+  "Newskill Gungnyr Pro":nkNew("newskill-gungnyr-pro-switch-red-teclado-optomecanico-gaming"),"Mars Gaming MK61":marsNew("mk61"),"Mars Gaming MK60":marsNew("teclado-gaming-mecanico-mk60"),
+  "Mars Gaming MKMINIPRO":marsNew("teclado-hot-swap-mecanico-mkminipro"),"Mars Gaming MKPRO":marsNew("mkpro"),"Mars Gaming MK422":marsNew("teclado-gaming-mecanico-mk422"),
+  "Mars Gaming MKULTRA":marsNew("teclado-gaming-premium-mkultra"),"Krom Kernel":krom,"Krom Kernel TKL":krom,"Krom Kernel PRO":krom,"Krom Kasic TKL":krom,"Krom Kluster":krom,"Krom Kreator":krom,"Krom Kyara":krom,
+  "Logitech G512 X 98":ghub,"Logitech G512 X 75":ghub,"Logitech G316 X 98":ghub,"Logitech G316 X 75":ghub,"Logitech PRO X TKL RAPID":ghub,"Logitech G915 X LIGHTSPEED":ghub,"Logitech G915 X TKL":ghub,
+  "Logitech G515 LIGHTSPEED TKL":ghub,"Logitech PRO":ghub,"Logitech G413 SE":noSoft,"Logitech G413 TKL SE":noSoft,"Corsair VANGUARD AIR 99 WIRELESS":icue,"Corsair VANGUARD 96":icue,
+  "Corsair VANGUARD PRO 96":icue,"Corsair K70 PRO TKL":icue,"Corsair K70 CORE TKL RGB":icue,"Corsair K70 CORE RGB":icue,"Corsair CLIPPER PRO MINI 60":icue,"Ducky Zero 6108":ducky,
+  "Ducky One 2 Pro Mini RGB":ducky,"Ducky Origin":ducky,"Ducky One 3 Pro Nazca":ducky,"Ducky One 3 Pro Nazca 60":ducky,"Ducky Cushion 98":duckyVia,"Ducky OK-M 65":duckyVia,"Ducky OK-M 75":duckyVia,
+  "Ducky OK-M 98":duckyVia,"Ducky One X Wireless":duckyHub,"Ducky OK-HE 65":duckyHe,"Ducky OK-HE 75":duckyHe,"Ducky OK-HE 98":duckyHe,"HyperX Alloy Rise 75":ngen,"HyperX Alloy Rise":ngen,
+  "HyperX Alloy Origins 65":ngen,"HyperX Alloy Origins":ngen,"HyperX Origins 2 65":ngen,"HyperX Origins 2 Pro 65":ngen,"HyperX Origins 2 1800":ngen,"SteelSeries Apex Pro Gen 3":steel,
+  "SteelSeries Apex Pro TKL Gen 3":steel,"SteelSeries Apex Pro Mini Gen 3":steel,"Razer BlackWidow V4 Pro":synapse,"Razer BlackWidow V4 X":synapse,"Razer BlackWidow V4 Pro 75%":synapse,
+  "Razer Huntsman V3 Pro 8KHz":synapse,"Razer Huntsman V3 HE Magnetic Tenkeyless 8KHz":synapse,"Razer BlackWidow V4 Low-Profile TKL HyperSpeed":synapse,"Razer DeathStalker V2 Pro TKL":synapse,
+  "Corsair GALLEON 100 SD":{s:"iCUE y Stream Deck (Windows y macOS)",l:[...icue.l,page("https://www.elgato.com/downloads","Stream Deck · Windows y macOS")]},
+  "Mars Gaming MK-MASTER":{s:"software de Mars Gaming",l:[page("https://marsgaming.eu/product-downloads"),info("https://marsgaming.eu/es/teclados/mk-master","Ficha oficial")],q:"?"},
+  "ASUS ROG Falchion Ace HFX":rog("Armoury Crate (Windows)","rog-falchion-ace-hfx"),"ASUS ROG Strix Scope II 96 Wireless":rog("Armoury Crate (Windows)","rog-strix-scope-ii-96-wireless"),
+  "ASUS ROG Falchion Ace 75 HE":rog("Gear Link (web)","rog-falchion-ace-75-he"),
   /* ---------- bases ---------- */
   "Geon F1-8X V2":byPcb,"Wind Studio Wind X80":{...byPcb,n:"La PCB de cable va con VIAL y la trimodo con VIA. El archivo lo da la tienda donde la compres."},
   "Wind Studio Z75":byPcb,"Chaosera Heracles 80":byPcb,"Swagkeys Eave65 Plus":byPcb,"Smith + Rune Iron165 R2":byPcb,

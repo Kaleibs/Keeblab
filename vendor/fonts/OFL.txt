@@ -1,5 +1,6 @@
 Geist / Geist Mono: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)
 Bricolage Grotesque: Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
+National Park: Copyright 2025 The National Park Project Authors (https://github.com/benhoepner/National-Park)
 
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
 -----------------------------------------------------------

@@ -75,6 +75,10 @@ El selector no certifica que un kit cubra todo un teclado ISO-ES.
 
 Los acentos de Shoko pertenecen al Base. Icon Extension se vende aparte y aparece en los dos sets compatibles. La tecla escalonada depende de una posición de switch que el visor no reproduce. En 9009 las tres muestras RAMA simulan el veteado variable. Los HIBI de Olivia y los RAMA de Botanical se venden por separado.
 
+## Dibujos rehechos
+
+105 dibujos salían borrosos o rotos porque se habían calcado de fotos pequeñas. Se han vuelto a trazar con contornos limpios. Los kanji 忍者 parten de la fuente [Yuji Syuku](https://fontsource.org/fonts/yuji-syuku) (licencia OFL 1.1), convertidos a trazado. Los motivos sencillos (hojas, planetas, sakura) están redibujados a partir de la foto del kit, así que se parecen al original pero no son una copia exacta.
+
 ## Otros sets y limitaciones
 
 - **Taro Paste de CyberHole:** [kit español de 131 teclas](https://cyberhole.es/wp-content/uploads/2026/09/S28419610d5f84770ac2ecf76709f8025x.png_960x960.png_.jpg);

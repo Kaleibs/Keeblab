@@ -11,6 +11,7 @@ const SECTIONS={
   yun:[4.6,.68,.59,.56,1.24,21,8.2],thin:[3.5,.32,.24,.31,.8,17,6.8],
   compact:[3.15,.42,.37,.45,1.28,18,7.2],classic:[4.4,1.04,.78,.85,1.7,23,9.3],
   soft:[8.6,1.4,.74,.75,1.9,21,8.4],zoom:[6.5,.89,.73,.68,1.9,22.4,9.1],
+  lumin:[3.9,.58,.46,.42,1.25,18.5,8.6],
   contour:[6.1,.78,.62,.61,1.43,21,8.3],timber:[7.1,1.55,.97,.8,1.8,24,8.9],
   pcb:[1.6,.25,.2,.34,.3,0,0],float:[3.2,.42,.28,.4,1.15,20,8.1],
   alloy:[4.5,.72,.56,.52,1.2,21,8.5],resin:[6.1,1.18,.74,.68,1.5,20,8.5]
@@ -64,7 +65,7 @@ function shellSpec(s){
   const gh=/Tofu60 Redux|Venom60|Alumaze60|^Wooting 60HE|FUN60/.test(n);
   const height=s.look?.f||0;
   return {line,r:r/19.05,b:bevel/19.05,lip:(slim?.12:lip)/19.05,cut:(slim?.1:cut)/19.05,step:step/19.05,
-    len:len/19.05,offset:offset/19.05,usb:line==="bh"?18/19.05:line==="qk"?24/19.05:gh?17.8/19.05:0,
+    len:len/19.05,offset:offset/19.05,usb:isMagger68(s)?33/19.05:line==="bh"?18/19.05:line==="qk"?24/19.05:gh?17.8/19.05:0,
     height:height?height/19.05-bevel/19.05:line==="thin"?.58:s.floating?.7:.9,
     metal:["alu","ecoat","brass"].includes(s.material)}
 }
@@ -113,6 +114,7 @@ function shellDrawing(group,defs,shape,U,cw,ch,pad,padT,W,H,cc,M){
     el("rect",{x:pad,y:padT*.35,width:U*.94,height:5,rx:2,fill:st.rgb&&st.sideLight?"#b296ed":"#666975"},group);
     txt(group,cw-pad-4,ch-padT*.31,"BH65",8,"#9ea2b1","end",700)
   }
+  if(shape.line==="lumin")luminkeyDetails(group,U,pad,padT,cc);
   if(shape.line==="kafka"){
     const front=st.look.fc||"#79533d",y=ch-padT*.92;
     el("rect",{x:0,y,width:cw,height:ch-y+depth*.7,rx:1,fill:front},group);

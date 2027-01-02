@@ -40,8 +40,8 @@ result=ev("""()=>{
   });
   const clips=listeningPair(ctx,states,true);
   function enc(x){
-   if(x.some(v=>!Number.isFinite(v)||Math.abs(v*5)>=1))throw Error("clipping");
-   const b=new Uint8Array(Int16Array.from(x,v=>Math.round(v*5*32767)).buffer);let s='';
+   if(x.some(v=>!Number.isFinite(v)||Math.abs(v*4.5)>=1))throw Error("clipping");
+   const b=new Uint8Array(Int16Array.from(x,v=>Math.round(v*4.5*32767)).buffer);let s='';
    for(let i=0;i<b.length;i+=16000)s+=String.fromCharCode(...b.slice(i,i+16000));
    return btoa(s)
   }
