@@ -157,3 +157,53 @@ function capFinish(abs,params,led){
   };
   return mat
 }
+
+// PC transparente. Dos pasadas que filtran lo de detrás con el color del plástico (caras de dentro y de fuera)
+// y una última que solo añade lo que devuelve la superficie: reflejos, aristas y una veladura mínima.
+function clearFilter(color,side){
+  const c=new THREE.Color(color),peak=Math.max(c.r,c.g,c.b,.001),sat=1-Math.min(c.r,c.g,c.b)/peak;
+  // Cuanto más teñido, más filtra; el incoloro apenas oscurece.
+  for(const ch of ["r","g","b"])c[ch]=Math.pow(c[ch]/peak,.55)*(.86-.06*sat);
+  return new THREE.MeshBasicMaterial({color:c,side,transparent:true,depthWrite:false,blending:THREE.MultiplyBlending,toneMapped:false,fog:false})
+}
+function clearPlastic(color,opacity,roughness,edge=.55,gloss=.7){
+  const studio=studioDetail(),opts={color,transparent:true,opacity,roughness,depthWrite:false,envMapIntensity:.9};
+  const mat=studio?new THREE.MeshPhysicalMaterial({...opts,clearcoat:.9*gloss,clearcoatRoughness:.07}):new THREE.MeshStandardMaterial(opts);
+  mat.customProgramCacheKey=()=>"clear-cap-2";
+  mat.onBeforeCompile=shader=>{
+    shader.uniforms.uClear={value:new THREE.Vector2(edge,gloss)};
+    shader.fragmentShader="uniform vec2 uClear;\n"+shader.fragmentShader.replace("#include <output_fragment>",`
+      // De canto se atraviesa más plástico: coge más color y deja ver menos.
+      float rimK=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.6)*uClear.x;
+      outgoingLight+=diffuseColor.rgb*rimK*.5;
+      diffuseColor.a=clamp(diffuseColor.a+rimK+uClear.y*max(0.,dot(outgoingLight,vec3(.33))-.3),0.,.92);
+      #include <output_fragment>`)
+  };
+  return mat
+}
+function clearCap(k,cg,cap,leg,art,led,lit){
+  const lib=K3.geoC||(K3.geoC=new Map()),keep=(id,make)=>{if(!lib.has(id)){const g=make();g.userData.keep=1;lib.set(id,g)}return lib.get(id)};
+  const pale=mixHex(cap,"#ffffff",.12),wall=clearPlastic(mixHex(cap,"#ffffff",.3),.13,.09,1,.85),top=clearPlastic(pale,.15,.4,.6,.25);
+  if(led)for(const [m,f] of [[wall,.3],[top,.12]]){m.emissive=new THREE.Color(led).multiply(new THREE.Color(pale));m.emissiveIntensity=f}
+  const m=new THREE.Mesh(cg.geo,[top,wall]);
+  m.name="clear-cap";m.renderOrder=14;m.castShadow=true;
+  const add=(geo,mat,order)=>{const o=new THREE.Mesh(geo,mat);o.renderOrder=order;m.add(o);return o};
+  add(cg.geo,clearFilter(cap,THREE.BackSide),10);
+  if(!art){
+    // Vástago: tubo de la keycap y cruz del switch.
+    const h=cg.topY*.84;
+    add(keep("clearPost"+h.toFixed(3),()=>new THREE.CylinderGeometry(.143,.143,h,28).translate(0,h/2,0)),clearPlastic(cap,.3,.2,.5,.3),11);
+    const a=.105,t=.034,cross=[[a,t],[t,t],[t,a],[-t,a],[-t,t],[-a,t],[-a,-t],[-t,-t],[-t,-a],[t,-a],[t,-t],[a,-t]].map(q=>new THREE.Vector2(...q));
+    add(keep("clearCross"+h.toFixed(3),()=>new THREE.ExtrudeGeometry(new THREE.Shape(cross),{depth:h,bevelEnabled:false}).rotateX(-Math.PI/2)),
+      new THREE.MeshStandardMaterial({color:mixHex(cap,"#ffffff",.35),roughness:.4,envMapIntensity:.5}),0)
+  }
+  // Cara de dentro: da el grosor de la pared.
+  add(cg.geo,clearPlastic(cap,.05,.14,.4,.5),12).scale.set((k.w-.17)/k.w,.84,(k.h-.17)/k.h);
+  add(cg.geo,clearFilter(cap,THREE.FrontSide),13);
+  // Grabado opaco sobre la tapa.
+  const ink=new THREE.MeshStandardMaterial({map:legendTextureC(k,"clear",leg,cg,art),transparent:true,depthWrite:false,roughness:.5,envMapIntensity:.5,
+    polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  if(!art){ink.emissive=new THREE.Color(0xffffff);ink.emissiveMap=ink.map;ink.emissiveIntensity=lit?.8:.16}
+  add(cg.geo,[ink,new THREE.MeshBasicMaterial({visible:false})],15);
+  return m
+}

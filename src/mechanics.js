@@ -252,6 +252,15 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
       shell.roughness=.85; // casi tapado por la tecla: sin esto, una esquina del chaflán destella en blanco
       add(part("covered",.714,.714,.252),shell,0);
       add(part("post",.22,.215,.2),stem,.25,0,1);
+      const clears=pos.map(p=>!!keyOverride(p[2])?.jel);
+      if(clears.includes(true)){
+        // Bajo una tecla transparente se ve el switch: tapa moldeada solo en esas posiciones.
+        const body=plastic(clear?tint||0x626a6e:hc,.26);if(studio)finishSurface(body,.3);
+        for(const [geo,mat] of [[KG(box?"boxCover":"roof",()=>mouldTop(box)),body],[KG("flange",mouldFlange),body]]){
+          const im=add(geo,mat,0),none=new THREE.Matrix4().makeScale(0,0,0);
+          clears.forEach((c,i)=>{if(!c)im.setMatrixAt(i,none)})
+        }
+      }
       return
     }
     const base=plastic(baseCol||(box?0xe8e5de:clear?tint?shade(tint,-.25):mag?0xb9c2c4:0x6b7072:shade(hc,-.28)),.38);

@@ -82,7 +82,7 @@ function legendTextureC(k,top,leg,cg,art){
 function legendTexture(k,top,leg,cg,art){
   const PX=studioDetail()?384:192,cw=Math.max(48,Math.round(cg.topW*PX)),ch=Math.max(48,Math.round(cg.topD*PX)); // más píxeles: leyendas y estampados nítidos de cerca
   const cv=document.createElement("canvas");cv.width=cw;cv.height=ch;const c=cv.getContext("2d");
-  c.fillStyle=top;c.fillRect(0,0,cw,ch);
+  if(top!=="clear"){c.fillStyle=top;c.fillRect(0,0,cw,ch)} // "clear": solo el grabado, sin fondo
   if(!art&&cg.round&&c.roundRect&&top!=="#000000"){
     c.beginPath();c.roundRect(2,2,cw-4,ch-4,ch/2);
     c.strokeStyle="rgba(226,224,205,.36)";c.lineWidth=PX*.013;c.stroke()
@@ -100,7 +100,7 @@ function legendTexture(k,top,leg,cg,art){
     }
     c.restore()
   }
-  if(!art&&top!=="#000000"&&st.pat.id!=="none"){const PP=128,pc=patCanvas(KB_WH[0],KB_WH[1],PP);if(pc){const w2=k.iso?1.5:k.w,h2=k.iso?2:k.h;c.globalAlpha=st.pat.op;c.drawImage(pc,k.x*PP,k.y*PP,w2*PP,h2*PP,0,0,cw,ch);c.globalAlpha=1}}
+  if(!art&&top!=="#000000"&&top!=="clear"&&st.pat.id!=="none"){const PP=128,pc=patCanvas(KB_WH[0],KB_WH[1],PP);if(pc){const w2=k.iso?1.5:k.w,h2=k.iso?2:k.h;c.globalAlpha=st.pat.op;c.drawImage(pc,k.x*PP,k.y*PP,w2*PP,h2*PP,0,0,cw,ch);c.globalAlpha=1}}
   if(art&&art.print){const [vw,vh]=art.vb||[100,100],left=k.iso&&art.portrait?.25*PX:0,ah=k.iso&&!art.portrait?Math.round(cg.isoTopD*PX):ch,sc=Math.min((cw-left)/vw,ah/vh)*.9;
     // Rasterise Love Story at 4x per axis (2x on constrained devices).
     // Only the reduced texture enters the GPU cache. Wide bars are capped.
@@ -124,8 +124,9 @@ function legendTexture(k,top,leg,cg,art){
     }
   }
   else if(art){if(art.img&&art.el){const m=Math.max(cw/art.el.width,ch/art.el.height),w=art.el.width*m,h=art.el.height*m;c.drawImage(art.el,(cw-w)/2,(ch-h)/2,w,h)}}
-  const L=art?null:keyLegend(k);
-  if(!art&&keyOverride(k)?.mk){c.save();c.scale(ch/100,ch/100);c.fillStyle=leg;c.fill(new Path2D(legendBar(cw/ch)),"evenodd");c.restore()}
+  let L=art?null:keyLegend(k);
+  const mk=!art&&keyOverride(k)?.mk;
+  if(mk){c.save();c.scale(ch/100,ch/100);c.fillStyle=leg;c.fill(new Path2D(keyMark(mk,cw/ch,L)),"evenodd");c.restore();if(L?.t==="arrow")L=null}
   if(L){
     const ctr=st.legendPos==="center",ah=k.iso?Math.round(cg.isoTopD*PX):ch,pad=PX*.09,cx=cw/2,cy=ah/2;
     const LF=legFont(),font=(s,w)=>`${w||500} ${Math.round(s)}px ${LF}`;
@@ -700,6 +701,12 @@ function assembleModel(){
         m.userData.kid=k.id;deck.add(m)
       };
       if(made){place(artisanKey(k,art,cap,cg,st.rgb?rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H):null));continue}
+      if(ov?.jel&&!k.iso&&(!art||art.print)){
+        const lc=legColor(k,leg);
+        const m=clearCap(k,cg,cap,lc,art,st.rgb?rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H):null,lc!==leg);
+        if(!art&&st.legendPos==="front"){const f=frontLegend(k,cg,lc,false);if(f)m.add(f)}
+        place(m);continue
+      }
       const lc=art?leg:legColor(k,leg),tx=legendTextureC(k,cap,lc,cg,art),shell=capShell(k);
       const resinKey=art&&!art.print; // foto propia: keycap entera de resina pulida
       let top=resinKey?new THREE.MeshPhysicalMaterial({map:tx,roughness:.1,clearcoat:1,clearcoatRoughness:.03,ior:1.5,specularIntensity:1,envMapIntensity:.95,vertexColors:true})
@@ -713,8 +720,6 @@ function assembleModel(){
           Object.assign(top,{transparent:true,opacity:.72+(1-pass)*.24,roughness:.18,envMapIntensity:.6});
           sideOverride=new THREE.MeshStandardMaterial({color:shade(cap,-.04),transparent:true,
             opacity:.67+(1-pass)*.29,roughness:.22,envMapIntensity:.5,vertexColors:true});
-          // Las teclas sueltas de PC teñido filtran la luz: el blanco de debajo sale de su propio color.
-          if(led&&ov?.jel)led.multiply(new THREE.Color(shade(cap,-.1)));
           if(led){
             top.emissive=led;top.emissiveIntensity=.35*pass;
             sideOverride.emissive=led;sideOverride.emissiveIntensity=.4*pass

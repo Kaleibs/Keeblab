@@ -1605,7 +1605,7 @@ function cleanKeyOverride(v){
   if(v.txt)o.txt=String(v.txt).slice(0,12);
   if(typeof v.art==="string"&&(ART_BY_ID.has(v.art)||/^img:[a-z0-9]{1,14}$/.test(v.art)))o.art=v.art;
   if(v.metal)o.metal=1;if(v.stock)o.stock=1;
-  if(v.jel)o.jel=1;if(v.mk==="bat")o.mk="bat"; // tecla suelta de PC translúcido · barra de batería bajo el rótulo
+  if(v.jel)o.jel=1;if(KEY_MARKS.has(v.mk))o.mk=v.mk; // tecla suelta de PC transparente · grabado pequeño (keyMark)
   if(o.art&&v.nov===o.art)o.nov=o.art;
   if(v.novIso===true)o.novIso=true;
   return o
@@ -1720,7 +1720,8 @@ function drawKey(p,k,x,y,U){
   const P=roundStockKey(k)?{...PROFILES[st.profile],l:4,r:4,t:4,b:4,ri:24,ro:26,cyl:false}:PROFILES[st.profile],g=1.5,{cap:cap0,leg}=capColors(k),ov0=keyOverride(k),ra=ov0&&ov0.art&&artById(ov0.art),resin2=ra?.k==="resin";
   const cap=resin2?mixHex(cap0,"#e6edf2",.42):cap0; // artisan de resina: el color queda en el fondo
   const shell=resin2||ov0?.metal?"":capShell(k);
-  const grp=el("g",{"data-id":k.id,opacity:shell==="JEL"?ov0?.jel?.92:.82:1},p),top=shade(cap,.06);
+  const grp=el("g",{"data-id":k.id,opacity:shell==="JEL"&&!ov0?.jel?.82:1},p),top=shade(cap,.06);
+  if(ov0?.jel&&!k.iso&&!resin2){drawClearKey(grp,k,x,y,U,P,cap,leg,ov0);return}
   let side=shade(cap,shell==="JEL"?-.08:-.2);
   if(shell==="PUD"){
     const id="pud"+(++CLIPN),glow=st.rgb?rgbAt((k.x+k.w/2)/KB_WH[0],(k.y+k.h/2)/KB_WH[1]):"#dce1e6";
@@ -1808,14 +1809,62 @@ function keyLegend(k){
   if(st.kana==="mono")return{t:"kana",m:kn};       // kit Hiragana: solo el kana, grande
   return Object.assign({},L,{k:kn});                 // kit Gaijin: letra latina + kana pequeño
 }
-// Barra de batería de las keycaps del Magger68 dorado. Caja de 100 de alto y 100·ar de ancho.
+// Tecla de PC transparente: hueco oscuro, switch y vástago vistos a través, paredes pulidas y rótulo encima.
+function drawClearKey(p,k,x,y,U,P,cap,leg,ov){
+  const g=1.5,w=k.w*U-2*g,h=k.h*U-2*g,x0=x+g,y0=y+g,x1=x0+w,y1=y0+h,ix=x0+P.l,iy=y0+P.t,iw=w-P.l-P.r,ih=h-P.t-P.b,ex=ix+iw,ey=iy+ih;
+  const hi=mixHex(cap,"#ffffff",.5),id="ck"+(++CLIPN),clip=el("clipPath",{id},p);
+  el("rect",{x:x0,y:y0,width:w,height:h,rx:P.ro},clip);
+  el("rect",{x:x0-.6,y:y0+1.6,width:w+1.2,height:h+.6,rx:P.ro+.6,fill:"#000",opacity:.34},p);
+  const body=el("g",{"clip-path":`url(#${id})`},p),poly=(pts,fill,opacity)=>el("polygon",{points:pts,fill,opacity},body);
+  el("rect",{x:x0,y:y0,width:w,height:h,fill:mixHex(cap,"#0b0b0d",.8)},body);
+  // Switch y vástago, al fondo.
+  const cx=ix+iw/2,cy=iy+ih/2+U*.03,s=U*.27,r=U*.125,a=U*.075,t=U*.024;
+  el("rect",{x:cx-s,y:cy-s,width:2*s,height:2*s,rx:2,fill:mixHex(cap,"#000000",.72),stroke:cap,"stroke-opacity":.45,"stroke-width":.8},body);
+  el("circle",{cx,cy,r,fill:cap,"fill-opacity":.45,stroke:hi,"stroke-opacity":.35,"stroke-width":.7},body);
+  el("path",{d:`M${cx-a} ${cy-t}H${cx-t}V${cy-a}H${cx+t}V${cy-t}H${cx+a}V${cy+t}H${cx+t}V${cy+a}H${cx-t}V${cy+t}H${cx-a}Z`,fill:hi,"fill-opacity":.5},body);
+  // Cuatro paredes con su propia luz y las aristas claras que las separan.
+  poly(`${x0},${y0} ${x1},${y0} ${ex},${iy} ${ix},${iy}`,hi,.34);
+  poly(`${x0},${y0} ${ix},${iy} ${ix},${ey} ${x0},${y1}`,cap,.62);
+  poly(`${x1},${y0} ${x1},${y1} ${ex},${ey} ${ex},${iy}`,cap,.5);
+  poly(`${x0},${y1} ${ix},${ey} ${ex},${ey} ${x1},${y1}`,cap,.74);
+  el("path",{d:`M${x0+1} ${y0+1}L${ix+1} ${iy+1}M${x1-1} ${y0+1}L${ex-1} ${iy+1}M${x0+1} ${y1-1}L${ix+1} ${ey-1}M${x1-1} ${y1-1}L${ex-1} ${ey-1}`,stroke:hi,"stroke-opacity":.6,"stroke-width":1,fill:"none"},body);
+  el("path",{d:`M${x0+P.l*.5} ${y0+P.t+2}V${ey-1}M${x1-P.r*.5} ${y0+P.t+2}V${ey-1}M${ix+2} ${y1-P.b*.42}H${ex-2}`,stroke:hi,"stroke-opacity":.28,"stroke-width":1.1,"stroke-linecap":"round",fill:"none"},body);
+  el("rect",{x:x0+.5,y:y0+.5,width:w-1,height:h-1,rx:P.ro,fill:"none",stroke:hi,"stroke-opacity":.5,"stroke-width":1},p);
+  el("rect",{x:ix,y:iy,width:iw,height:ih,rx:P.ri,fill:cap,"fill-opacity":.3,stroke:hi,"stroke-opacity":.8,"stroke-width":1},p);
+  el("rect",{x:ix,y:iy,width:iw,height:ih,rx:P.ri,fill:"url(#capGloss)"},p);
+  const art=artById(ov.art);
+  if(art)drawArt2D(p,art,ix,iy,iw,ih);
+  else if(st.legendPos==="front")drawFront(p,k,x,y,U,ix,iw,ey,legColor(k,leg));
+  else drawLegend(p,k,ix,iy,iw,ih,legColor(k,leg))
+}
+// Grabados pequeños de las keycaps de Luminkey. Caja de 100 de alto y 100·ar de ancho.
+const KEY_MARKS=new Set(["bat","up","down","left","right","box","wb","solo"]);
+function keyMark(mk,ar,L){
+  if(mk==="bat")return legendBar(ar);
+  const W=100*ar,ctr=L?.t==="arrow",s=ctr?1:.62,cx=ctr?W/2:W-17,cy=ctr?50:77;
+  const at=(pts,c=1)=>"M"+pts.map(([a,b])=>{
+    const [u,v]=mk==="down"?[-a,-b]:mk==="left"?[b,-a]:mk==="right"?[-b,a]:[a,b];
+    return (cx+u*s).toFixed(1)+" "+(cy+v*s).toFixed(1)}).join("L")+"Z";
+  // Chevrón y, enfrente, un triángulo pequeño.
+  if(/^(up|down|left|right)$/.test(mk))return at([[0,-20],[17,-3],[12,2],[0,-10],[-12,2],[-17,-3]])+at([[-7,8],[7,8],[0,16]]);
+  const box=(x,y,w,h)=>`M${x} ${y}h${w}v${h}h${-w}Z`;
+  if(mk==="box")return box(W-36,60,22,22)+box(W-30,66,10,10);
+  const o=x=>box(x,71,8,13)+box(x+2.6,73.6,2.8,7.8);
+  if(mk==="wb")return`M${W-40} 70h4l2.5 9l2.5 -9h3l2.5 9l2.5 -9h4l-5 15h-3l-2.500 -8l-2.500 8h-3Z`+`M${W-17} 70h7.500q4 0 4 3.800q0 2.700 -2 3.400q2.800 .8 2.800 3.800q0 4 -4.300 4h-8ZM${W-13.8} 72.800v3h3.200q1.400 0 1.400 -1.500t-1.400 -1.500ZM${W-13.8} 78.700v3.500h3.700q1.500 0 1.500 -1.750t-1.500 -1.750Z`;
+  // «SOLO» calado en una etiqueta.
+  const x=W-54;
+  return box(x,65,48,25)+`M${x+5} 71h8v2.600h-5.400v2.600h5.400v7.800h-8v-2.600h5.400v-2.600h-5.400Z`+o(x+16)+`M${x+27} 71h2.600v10.400h4.400v2.600h-7Z`+o(x+36)
+}
+// Barra de batería de las keycaps del Magger68 dorado.
 function legendBar(ar){
   const x=10,w=Math.min(100*ar-20,ar>1.5?104:58),y=58,h=20,b=3;
   return`M${x} ${y}H${x+w}V${y+h}H${x}ZM${x+b} ${y+b}V${y+h-b}H${x+w-b}V${y+b}ZM${x+6} ${y+6}H${x+11}V${y+14}H${x+6}ZM${x+14} ${y+6}H${x+w*.62}L${x+w*.62-7} ${y+14}H${x+14}Z`
 }
 function drawLegend(p,k,ix,iy,iw,ih,c){
-  if(keyOverride(k)?.mk)el("path",{d:legendBar(iw/ih),fill:c,"fill-rule":"evenodd",transform:`translate(${ix} ${iy}) scale(${ih/100})`},p);
-  const L=keyLegend(k);if(!L)return;
+  const mk=keyOverride(k)?.mk;
+  let L=keyLegend(k);
+  if(mk){el("path",{d:keyMark(mk,iw/ih,L),fill:c,"fill-rule":"evenodd",transform:`translate(${ix} ${iy}) scale(${ih/100})`},p);if(L?.t==="arrow")L=null}
+  if(!L)return;
   const ltxt=(...a)=>{const t=txt(...a);if(legFont()!==FONT)t.setAttribute("font-family",legFont());return t};
   const ctr=st.legendPos==="center",top=st.legendPos==="top",pad=4,cx=ix+iw/2,cy=iy+ih/2;
   const alt=s=>{if(!s)return;if(L.k)ltxt(p,ix+iw-pad,iy+11,s,7.5,c,"end").setAttribute("opacity",".72");else ltxt(p,ix+iw-pad,iy+ih-pad,s,8.5,c,"end").setAttribute("opacity",".72")};
@@ -2796,7 +2845,9 @@ function paintKey(id){
   else if(PAINT.mode==="art"){const a=artById(PAINT.art);if(!a)return;
     if(a.wide){const k=buildLayout(st.size,st.std==="iso").keys.find(q=>q.id===id);if(k&&!(k.w>=1.75||k.h>=2||k.iso))return toast("Este artisan es para teclas largas: barra espaciadora, shifts, Enter, Retroceso…")}
     st.keyOv[id]={cap:PAINT.bg[a.id]||a.base,leg:"#ffffff",art:a.id}}
-  else{const o={cap:$("#pCap").value,leg:$("#pLeg").value};const t=$("#pTxt").value.trim();if(t)o.txt=t.slice(0,12);st.keyOv[id]=o}
+  else{const o={cap:$("#pCap").value,leg:$("#pLeg").value};const t=$("#pTxt").value.trim();if(t)o.txt=t.slice(0,12);
+    const old=st.keyOv[id];if(old?.jel){o.jel=1;if(old.mk&&!t)o.mk=old.mk} // repintar no cambia el plástico ni borra el grabado
+    st.keyOv[id]=o}
   render();
 }
 /* vista lateral del perfil */
