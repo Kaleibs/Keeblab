@@ -74,12 +74,12 @@ const STAB_EUR_2026={"costar":13.4,"top":16.1,"low":10.7};
 const STAB_PROD_2026=[
   {"id":"costar_generic","n":"Juego Costar genérico","t":"costar","eur":13.4,"ex":0,"lube":false,"note":"Clips de placa, insertos para la keycap y alambres; se venden sueltos, unos 2,50 $ por tecla."},
   {"id":"tx_ap_top","n":"TX AP Top Clip-in","t":"top","eur":16.1,"ex":0,"lube":false,"note":"Se bloquean con una cuña desde arriba; tallo de POM con almohadilla de TPU; 4x2u + 6.25u + 7u, para PCB de 1,2 o 1,6 mm."},
-  {"id":"consi_v3","n":"Consi Studio V3","t":"top","eur":16.7,"ex":0,"lube":true,"note":"Pinza que se expande con un tornillo desde arriba, sin tocar el PCB; 4x2u + 6.25u + 7u (15,50 $)."},
+  {"id":"consi_v3","n":"Consi Studio V3","t":"top","eur":16.7,"ex":0,"lube":true,"note":"Pinza que se expande con un tornillo desde arriba, sin tocar el PCB; 4x2u + 6.25u + 7u."},
   {"id":"kailh_choc_v2","n":"Kailh Choc V2","t":"low","eur":10.7,"ex":0,"lube":false,"note":"De placa para switches Choc V2; 1,99 $ por tecla, el precio es de cinco."},
   {"id":"gateron_low","n":"Gateron Low Profile Sky","t":"low","eur":10.8,"ex":0,"lube":false,"note":"De placa para switches KS-33, con alambres plateados; kit de 60 % (10 $)."},
-  {"id":"knight_v4","n":"Swagkeys Knight V4 Screw-in","t":"screw","eur":16.1,"ex":0,"lube":false,"note":"Carcasa de PC, con un sonido algo más claro que los de nylon o POM; 4x2u + 6.25u + 7u (15 $)."},
-  {"id":"tx_ap_long","n":"TX AP Long Pole Screw-in","t":"screw","eur":19.4,"ex":0,"lube":false,"note":"Pensados para switches de recorrido corto (3,5 a 3,7 mm), para que la tecla grande toque fondo a la vez que el switch (18 $)."},
-  {"id":"staebies_v21","n":"Staebies V2.1 Screw-in","t":"screw","eur":23.7,"ex":0,"lube":false,"note":"Tolerancias muy ajustadas y poco bamboleo; gama alta (22 $)."},
+  {"id":"knight_v4","n":"Swagkeys Knight V4 Screw-in","t":"screw","eur":16.1,"ex":0,"lube":false,"note":"Carcasa de PC, con un sonido algo más claro que los de nylon o POM; 4x2u + 6.25u + 7u."},
+  {"id":"tx_ap_long","n":"TX AP Long Pole Screw-in","t":"screw","eur":19.4,"ex":0,"lube":false,"note":"Pensados para switches de recorrido corto (3,5 a 3,7 mm), para que la tecla grande toque fondo a la vez que el switch."},
+  {"id":"staebies_v21","n":"Staebies V2.1 Screw-in","t":"screw","eur":23.7,"ex":0,"lube":false,"note":"Tolerancias muy ajustadas y poco bamboleo; gama alta."},
   {"id":"maiz_clip","n":"Unikeys × Maiz Clip-in","t":"clip","eur":12.9,"ex":0,"lube":false,"note":"Tallo de PC, carcasa de POM e inserto de TPU que amortigua el tope."},
   {"id":"neo_clip","n":"Neo Clip-in","t":"clip","eur":12.9,"ex":0,"lube":false,"note":"Los que montan muchos kits Neo y QK; entran a presión en el PCB (12 $)."},
   {"id":"fl_cmmk","n":"FL CMMK de placa","t":"plate","eur":11.8,"ex":0,"lube":false,"note":"Todo POM con alambres bañados en oro, para montar en placa."}
