@@ -51,12 +51,15 @@ const DIFFUSER_SW=new Set(["HMX Summer Cyan","HMX White Meteor","HMX Quantum","H
   "Keygeek Taro Cheese","Keygeek Celadon","Wingtree Pumpkin Silent HP"]);
 // Tono descrito por la tienda o las reseñas: evita deducirlo del nombre ("White Meteor", "Icey Spring").
 const SW_TONE=new Map();
-for(const [brand,name,,,,,,,,,,,mats,tone,pack,response,page] of SW_2026){
-  const id=brand+" "+name;
-  SWITCH_GUIDE.set(id,[response,0,page.startsWith("https:")?page:SHOP_2026+page,0,0]);
-  SW_MAT.set(id,mats);
-  if(tone)SW_TONE.set(id,[tone,pack])
+function addSwitches(rows){
+  for(const [brand,name,,,,,,,,,,,mats,tone,pack,response,page] of rows){
+    const id=brand+" "+name;
+    SWITCH_GUIDE.set(id,[response,0,page.startsWith("https:")?page:SHOP_2026+page,0,0]);
+    SW_MAT.set(id,mats);
+    if(tone)SW_TONE.set(id,[tone,pack])
+  }
 }
+addSwitches(SW_2026);
 // Materiales de switches que ya estaban, según las fichas de keeb-finder.com.
 for(const [id,mats] of [
   ["HMX Ash",["nylon","nylon","pok"]],["HMX Macchiato V2",["nylon","nylon","pok"]],["HMX YG Macchiato",["nylon","nylon","pok"]],

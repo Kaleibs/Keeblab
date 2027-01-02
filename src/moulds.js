@@ -183,7 +183,7 @@ function mouldGuard(kind){
 }
 
 // Purpurina dentro del plástico: densidad y color de las motas.
-const GLITTER_SW=new Map([["HMX Quantum",[.5,1]],["HMX Reze",[.42,0]],["HMX Iris",[.3,0]],["HMX Grey",[.24,0]]]);
+const GLITTER_SW=new Map([["HMX Quantum",[.5,1]],["HMX Reze",[.42,0]],["HMX Iris",[.3,0]],["HMX Grey",[.24,0]],["Akko Starlit",[.4,0]],["Keygeek Roxy",[.46,0]]]);
 
 // Caja de estabilizador tipo Cherry. El alambre entra por -z; la ventana y el tornillo van al otro lado.
 function mouldStab(){
