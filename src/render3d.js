@@ -149,7 +149,11 @@ function initFilm(){
 }
 // Con stencil la profundidad es de 24 bits; la de 16 deja dientes de sierra en los cantos.
 function filmTarget(w,h,type,samples=0,depth=false){
-  return new THREE.WebGLRenderTarget(w,h,{type,samples,depthBuffer:depth,stencilBuffer:depth,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false})
+  const t=new THREE.WebGLRenderTarget(w,h,{type,samples,depthBuffer:depth,stencilBuffer:depth,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false})
+  // Al juntar las muestras del suavizado three.js copia también la profundidad y el stencil, que aquí nadie usa. En Windows
+  // esa copia pasa por el procesador y se llevaba unos 12 ms por fotograma, más que dibujar el teclado entero.
+  if(samples)K3.r.properties.get(t).__ignoreDepthValues=true;
+  return t
 }
 function filmResize(samples){
   const {x:w,y:h}=K3.r.getDrawingBufferSize(FILM.size);
