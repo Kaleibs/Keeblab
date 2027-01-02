@@ -580,13 +580,8 @@ function addCommunityBoards(){
   ].map(([finish,c,material="alu"])=>{
     const caps={...fade,...signature};
     if(material==="ecoat"){
-      caps.w={cap:finish==="E-Yellow"?"#ad4e18":"#b46627",leg:"#ffffff"};
-      caps.enter={...caps.enter,art:"mag_enter_amber"}
-    }
-    if(finish==="Ano-Black"){
-      caps.w={cap:"#373339",leg:"#ffffff"};
-      caps.enter={...caps.enter,art:"mag_enter_black"}
-    }
+      Object.assign(caps,maggerClear(finish==="E-Yellow"?"#cf4d17":"#c9642a"))
+    }else Object.assign(caps,maggerClear(finish==="Ano-Black"?null:"#a43e27"));
     return [finish,c,graphite,caps,{material}]
   });
   board("Luminkey","Magger60 HE",{keys:61,size:"60",price:80.95,material:"alu",...PRINT,

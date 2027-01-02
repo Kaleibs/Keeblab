@@ -94,7 +94,11 @@ function luminkeyBoard(name,cfg,finishes,switches,base,build,spec,source=spec.sr
 }
 const luminkeyAstral=()=>stockSw("Luminkey","Astral","L",{force:45,travel:3.5,pre:2,housing:"c/w",stem:"#242327"});
 // Tecla de PC translúcido dentro de un juego de PBT.
-const jelly=(cap,leg,ids)=>Object.fromEntries(ids.split(" ").map(id=>[id,{cap,leg,jel:1}]));
+const jelly=(cap,leg,ids,marks={})=>Object.fromEntries(ids.split(" ").map(id=>[id,{cap,leg,jel:1,...(marks[id]&&{mk:marks[id]})}]));
+const CLEAR_PC="#6f7178",ARROW_MARKS={up:"up",left:"left",down:"down",right:"right"};
+// Magger60: A, S y D sin color, W y el marco del Enter del color del acabado.
+const maggerClear=warm=>({...jelly(CLEAR_PC,"#f7f7f8","a s d",{s:"solo"}),...jelly(warm||CLEAR_PC,"#ffffff","w",{w:"wb"}),
+  enter:{cap:warm||CLEAR_PC,leg:"#fafafa",art:"mag_enter_clear",jel:1}});
 
 // Ocupa el sitio que ya tenía en el catálogo.
 function addLuminkey75(){
@@ -133,11 +137,11 @@ function addLuminkeyBoards(){
   const bars={};for(const id of "tab caps lshift rshift enter lctrl lwin lalt ralt fn rctrl del pgup pgdn".split(" "))bars[id]={cap:"#5f6063",leg:"#f1f1f2",mk:"bat"};
   const caps={
     gold:[TH("#5f6063","#f1f1f2","#5f6063","#f1f1f2","#a32722","#ffe9e6"),()=>({
-      ...JSON.parse(JSON.stringify(bars)),...tint("#39373a","#f1f1f2",numbers+" grave"),bksp:{cap:"#39373a",leg:"#f1f1f2",mk:"bat"},...jelly("#b02a24","#fff0ee","esc up left down right")}),{ks:"mag68g"}],
+      ...JSON.parse(JSON.stringify(bars)),...tint("#39373a","#f1f1f2",numbers+" grave"),bksp:{cap:"#39373a",leg:"#f1f1f2",mk:"bat"},...jelly("#b3201f","#fff0ee","esc up left down right",{esc:"bat",...ARROW_MARKS})}),{ks:"mag68g"}],
     black:[TH("#48484b","#efeff0","#48484b","#efeff0","#dbd8d8","#2a2a2d"),()=>({
-      ...tint("#2b2a2e","#efeff0",numbers+" grave bksp"),...tint("#dbd8d8","#2a2a2d","lctrl lwin lalt space ralt fn rctrl"),...jelly("#3d3c43","#f0f0f3","esc up left down right")}),{ks:"mag68k"}],
+      ...tint("#2b2a2e","#efeff0",numbers+" grave bksp"),...tint("#dbd8d8","#2a2a2d","lctrl lwin lalt space ralt fn rctrl"),...jelly(CLEAR_PC,"#f7f7f8","esc up left down right",{esc:"box",...ARROW_MARKS})}),{ks:"mag68k"}],
     white:[TH("#dfdee4","#1d1d20","#dfdee4","#1d1d20","#2b2a30","#f3f3f5"),()=>tint("#2b2a30","#f3f3f5","esc enter space"),{ks:"mag68"}],
-    milky:[TH("#e0d9d2","#27305a","#e0d9d2","#27305a","#dd6a2c","#3a1706"),()=>jelly("#dd6a2c","#4a1c06","esc up left down right"),{ks:"mag68",kana:"sub",kanaCol:"#dd7a35"}]
+    milky:[TH("#e0d9d2","#27305a","#e0d9d2","#27305a","#dd6a2c","#3a1706"),()=>jelly("#d2591b","#fff4ea","esc up left down right"),{ks:"mag68",kana:"sub",kanaCol:"#dd7a35"}]
   };
   const fin=(name,c,set,material="alu")=>{const [theme,ov,extra]=caps[set];return[name,c,theme,ov(),{material,...extra}]};
   const gold=fin("Ano-Champagne Gold","#c6bab5","gold"),black=fin("Ano-Black","#242327","black"),cold=fin("E-Cold White","#dcdbe0","white","ecoat"),milky=fin("E-Milky White","#e2d9cb","milky","ecoat");
@@ -161,8 +165,7 @@ function addLuminkeyBoards(){
   {
     const he=PRESETS.find(p=>p[1]==="Magger60 HE")[2],pick=n=>JSON.parse(JSON.stringify(he.vars.find(v=>v.n===n)));
     const rows=["Ano-Black","Ano-Gold","E-Cold White"].map(n=>{
-      const v=pick(n),clear=n==="E-Cold White"?["#c9722c","#fff6ee"]:["#45434a","#f4f4f6"];
-      Object.assign(v.keyOv,jelly("#46444b","#f4f4f6","a s d"),jelly(...clear,"w"));
+      const v=pick(n);
       for(const ov of Object.values(v.keyOv))ov.stock=1;
       return[n,v.caseColor,v.theme,v.keyOv,{material:v.material||"alu"}]
     });

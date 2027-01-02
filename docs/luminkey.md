@@ -17,8 +17,10 @@ Los precios en dólares se pasan a euros con el mismo factor que el resto del ca
 
 ## Keycaps
 
-- PBT sublimado de perfil Cherry en todos. En los Magger, varias teclas son de PC translúcido: Esc y flechas en los Magger68 dorado, negro y crema; W, A, S y D en el Magger60 Ultra. En `keyOv` llevan `jel:1`.
-- El Magger68 dorado lleva una barra de batería bajo los rótulos de los modificadores (`mk:"bat"`) y el crema, hiragana naranja.
+- PBT sublimado de perfil Cherry en todos, con teclas sueltas de PC transparente en los Magger: Esc y flechas en los Magger68 dorado (rojo), negro (incoloro) y crema (naranja); A, S, D, W y el marco del Enter en el Magger60, HE y Ultra. El Magger68 blanco no lleva ninguna.
+- En `keyOv` llevan `jel:1`. En 2D las dibuja `drawClearKey()` (app.js) y en 3D `clearCap()` (keycaps.js): dos pasadas que filtran lo de detrás con el color del plástico, la superficie con sus reflejos y el grabado opaco encima. Debajo se monta la carcasa moldeada del switch solo en esas posiciones (mechanics.js).
+- `mk` es el grabado pequeño de una tecla: `bat` (batería del Magger68 dorado), `up`, `down`, `left`, `right` (chevrón y triángulo; centrado si la tecla es una flecha sin texto, abajo a la derecha si lleva «Up», «Left»…), `box`, `wb` y `solo`.
+- El color de la W y del Enter está visto en foto en E-Yellow, E-Cold White y Ano-Black. En Dead Space Grey, Moonlight Silver y Ano-Gold se mantiene el rojo que ya tenía el modelo.
 - Los dibujos de Esc, Retroceso y Enter del Luminkey60 Pro y del Red Fox son versiones simplificadas. Los iconos pequeños de las esquinas no se reproducen.
 
 ## Dudas abiertas
