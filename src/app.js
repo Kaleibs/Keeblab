@@ -122,7 +122,7 @@ const PROFILES={};for(const k in PROF3){const q=PROF3[k];PROFILES[k]={n:q.n,l:q.
 const BGS=[["Morado noche","#1f1633","#0b0910"],["Grafito","#202226","#121315"],["Estudio claro","#f1f0ec","#d9d7d1","studio"],["Escritorio madera","#7a5538","#4a3220","wood"],["Noche neón","#2a1b4a","#0f1a3a"],["Arena","#e8dcc6","#c9b896"],["Verde mesa","#2f4a3a","#1b2b22","felt"],["Alfombrilla negra","#26272a","#0d0d0f","mat"],["Mármol blanco","#ecebe8","#c8c5bf","marble"],["Escritorio nogal oscuro","#3a2518","#1c120b","walnut"]];
 const TYPES={L:"Lineal",T:"Táctil",C:"Clicky",SL:"Silencioso lineal",ST:"Silencioso táctil",HE:"Magnético (HE)",AO:"Óptico analógico",EC:"Capacitivo (EC)"};
 const TYPE_FILTERS=[["all","Todos"],["L","Lineal"],["T","Táctil"],["C","Clicky"],["S","Silencioso"],["HE","Magnético / analógico"],["EC","Capacitivo"]];
-const HOUSING={k:"#1d1d1f",c:"clear",m:"#ebe8e1",s:"#3b3d42",w:"#f4f4f4",p:"#a596d4",y:"#f0e3b5",pk:"#f5c6d6",g:"#a7d8c5",b:"#9ec5ea",br:"#7a5a46",...HOUSING_2026};
+const HOUSING={k:"#1d1d1f",c:"clear",m:"#ebe8e1",s:"#3b3d42",w:"#f4f4f4",p:"#a596d4",y:"#f0e3b5",pk:"#f5c6d6",g:"#a7d8c5",b:"#9ec5ea",br:"#7a5a46",...HOUSING_2026,...HOUSING_2027};
 const HOUSING_N={k:"Negra",c:"Transparente",m:"Lechosa",s:"Ahumada",w:"Blanca",p:"Morada",y:"Crema",pk:"Rosa",g:"Verde",b:"Azul",br:"Marrón",...HOUSING_N_2026};
 // "tapa/base" o un solo color. Una carcasa "clear:#color" es transparente y teñida.
 const housingOk=code=>typeof code==="string"&&code.length<8&&code.split("/").length<3&&code.split("/").every(k=>Object.hasOwn(HOUSING,k));
@@ -334,7 +334,7 @@ const SW_RAW=[
 ];
 const toSw=r=>({brand:r[0],name:r[1],type:r[2],force:r[3],travel:r[4],pre:r[5],stem:r[6],housing:r[7],bottom:r[8]??null,v:r[9]?1:0,note:r[10]||""});
 const SW_PRICE=[[0.42,0],[0.42,0],[0.42,0],[0.42,0],[0.6,0],[0.6,0],[0.6,0],[0.55,0],[0.55,0],[0.5,0],[0.41,1],[0.41,1],[0.41,1],[0.41,1],[0.41,1],[0.25,0],[0.25,0],[0.25,0],[0.25,0],[0.25,0],[0.25,0],[0.25,0],[0.27,0],[0.3,0],[0.3,0],[0.3,0],[0.3,0],[0.27,0],[0.36,1],[0.62,1],[0.68,0],[0.68,0],[0.28,0],[0.36,1],[0.36,1],[0.28,0],[0.35,0],[0.35,0],[0.75,0],[0.4,1],[0.47,1],[0.31,0],[0.31,0],[0.3,0],[0.3,0],[0.3,0],[0.33,0],[0.4,0],[0.35,0],[0.28,0],[0.28,0],[0.28,0],[0.28,0],[0.28,0],[0.28,0],[0.6,0],[0.32,1],[0.32,0],[0.32,0],[0.32,0],[0.32,0],[0.32,0],[0.32,0],[0.24,1],[0.28,0],[0.15,0],[0.15,0],[0.15,0],[0.55,0],[0.37,1],[0.3,1],[0.6,0],[0.6,0],[0.45,1],[0.55,0],[0.55,0],[0.6,0],[1,0],[1,0],[1.2,0],[1.2,0],[0.8,0],[1.25,0],[0.75,0],[0.75,0],[0.5,1],[0.4,0],[0.4,0],[0.4,0],[0.33,1],[0.45,1],[0.4,0],[0.27,1],[0.63,1],[0.45,1],[0.55,0],[0.55,0],[0.67,1],[0.67,0],[0.85,0],[0.85,0],[0.38,1],[0.38,1],[0.38,1],[0.38,1],[1.5,0],[0.5,0],[0.5,0],[0.5,0],[0.36,1],[0.41,1],[0.33,1],[0.5,1],[0.36,1],[0.4,0],[0.4,0],[0.4,0],[0.4,0],[0.4,0],[0.4,0],[0.35,0],[0.37,1],[0.37,1],[0.45,0],[0.45,0],[0.52,0],[0.75,0],[0.38,0],[0.38,0],[0.38,0],[0.32,1],[0.37,1],[0.39,1],[0.39,1],[0.6,1],[0.5,1],[0.37,1],[0.66,1],[0.95,0],[0.26,1],[0.26,1],[0.26,0],[0.24,0],[0.26,0],[0.29,1],[0.29,1],[0.37,1],[0.3,0],[0.35,0],[0.33,0],[0.35,1],[0.35,0],[0.33,0],[0.44,0],[0.38,1],[0.35,0],[0.38,1],[0.38,0],[0.4,0],[0.48,0],[0.48,0],[0.3,0],[0.28,0],[0.46,0],[0.42,0],[0.6,0],[0.52,0],[0.31,0],[0.39,1],[0.45,1],[0.36,0],[0.3,0],[0.35,0],[0.35,0],[0.31,1],[0.15,0],[0.15,0],[0.15,0],[0.15,0],[0.15,0],[0.15,0],[0.15,0],[0.2,1],[0.26,1],[0.24,0],[0.24,0],[0.45,0],[0.26,0],[0.35,0],[0.35,0],[0.35,0],[0.6,0],[0.6,0],[0.7,0],[0.25,0],[0.5,0],[0.3,0]]; // [€/ud, 1=precio real de tienda · 0=estimado por serie] (oct 2026)
-const BASE_SW=SW_RAW.map((r,i)=>Object.assign(toSw(r),{eur:SW_PRICE[i][0],ex:SW_PRICE[i][1]})).concat(SW_2026.map(r=>Object.assign(toSw(r),{eur:r[11],ex:0}))).map(switchPrice);
+const BASE_SW=SW_RAW.map((r,i)=>Object.assign(toSw(r),{eur:SW_PRICE[i][0],ex:SW_PRICE[i][1]})).concat([...SW_2026,...SW_2027].map(r=>Object.assign(toSw(r),{eur:r[11],ex:0}))).map(switchPrice);
 const STAB_EUR={screw:17.95,clip:9.9,plate:11.0,...STAB_EUR_2026}; // juego completo 4×2u + 1×6,25u (screw: Durock V2 real; clip/plate estimados)
 const USD_EUR=0.889;
 const NF2=new Intl.NumberFormat(I18N.loc,{minimumFractionDigits:2,maximumFractionDigits:2}),NF0=new Intl.NumberFormat(I18N.loc,{maximumFractionDigits:0});
@@ -2149,7 +2149,7 @@ function colorName(h){const f=CASE_COLORS.find(c=>c[1].toLowerCase()===h.toLower
 function langName(){return st.lang==="es"?"Español":(st.std==="iso"?"Inglés (UK)":"Inglés (US)")}
 const gf=f=>f?`${f} gf`:"fuerza n/d";
 const nES=x=>String(x).replace(".",I18N.dec);
-function swLine(s){return `${TYPES[s.type]} · ${s.force?`act. ${nES(s.force)} gf`:s.bottom?"":"fuerza n/d"}${s.bottom?`${s.force?" · ":""}fondo ${nES(s.bottom)} gf`:""}${s.note?` · ${I18N.T(s.note)}`:""} · ${nES(s.travel)} mm${s.pre?` (pre ${nES(s.pre)} mm)`:s.type==="HE"?" · actuación ajustable":""}`}
+function swLine(s){return `${TYPES[s.type]} · ${s.force?`act. ${nES(s.force)} gf`:s.bottom?"":"fuerza n/d"}${s.bottom?`${s.force?" · ":""}fondo ${nES(s.bottom)} gf`:""}${s.note?` · ${I18N.T(s.note)}`:""} · ${s.travel?nES(s.travel)+" mm":I18N.T("recorrido n/d")}${s.pre?` (pre ${nES(s.pre)} mm)`:s.type==="HE"?" · actuación ajustable":""}`}
 function customCount(){const ids=new Set(buildLayout(st.size,st.std==="iso").keys.map(k=>k.id));return Object.keys(st.keyOv).filter(id=>ids.has(id)).length}
 function specItems(n){
   const s=st.sw;
@@ -2490,8 +2490,11 @@ function renderSwList(){
   setPressed($("#swType"),swF.type);
   renderSwList.plat=st.plat;
   const list=$("#swList");list.textContent="";
-  const all=allSw();let n=0;
-  all.forEach((s,i)=>{
+  const all=allSw(),rank=[...new Set(all.map(s=>s.brand))];let n=0;
+  // Cada marca va junta, aunque sus switches vengan de varias tandas; los propios, al final.
+  const order=all.map((_,i)=>i).sort((a,b)=>(a>=BASE_SW.length)-(b>=BASE_SW.length)||rank.indexOf(all[a].brand)-rank.indexOf(all[b].brand)||a-b);
+  order.forEach(i=>{
+    const s=all[i];
     if(swF.brand&&s.brand!==swF.brand)return;
     if(swF.type!=="all"){if(swF.type==="S"){if(!["SL","ST"].includes(s.type))return}else if(swF.type==="L"){if(s.type!=="L")return}else if(swF.type==="T"){if(s.type!=="T")return}else if(swF.type==="HE"){if(!["HE","AO"].includes(s.type))return}else if(s.type!==swF.type)return}
     if(swF.q&&!(`${s.brand} ${s.name} ${TYPES[s.type]}`.toLowerCase().includes(swF.q)))return;

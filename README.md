@@ -6,7 +6,7 @@ See the [novelty keycap audit](docs/novelties.md) for source kits, editions, and
 
 Design a mechanical keyboard in 2D, inspect it in 3D and compare two builds before buying parts. Start with a budget, pick a prebuilt keyboard or put together a custom build.
 
-**239 prebuilt keyboards · 729 factory configurations · 75 kits and cases · 234 switches**
+**239 prebuilt keyboards · 729 factory configurations · 75 kits and cases · 515 switches**
 
 ## Compact Hall effect keyboards
 
@@ -89,7 +89,7 @@ The app works on phones and desktops. Select **ES / EN** or use `?lang=es` or `?
 - **Wizard** (shown on the first visit and with the 🧭 Wizard button): "What do you want to do today?" → browse a ready-made build or make your own; then budget, colors and tactile/linear, and it sets up the keyboard (or gives you 3 options) without going over budget. For your own build it adds up kit + switches + stabs + approximate keycaps.
 - Sizes: 100%, TKL, 75%, 65%, 60%, 40%, **65/75%/TKL/96% + knob**, **75% + screen** (Ajazz AK820 Pro / Yunzii AL80 style) and **98% + screen**, with a metal knob. The screen can show a clock, the build's name, your own image or be off · ISO/ANSI · Spanish or English legends (UK on ISO, US on ANSI) · **Japanese sublegends** (hiragana in JIS positions): Latin + kana or kana only, in 2D and 3D, with a bundled Japanese font (a subset of Noto Sans CJK JP, OFL licence) and its own color for the kana.
 - Case: material/finish + 16 colors or a custom one.
-- **229 switches** to build with, with filters by type and brand and a search box; verified ones are marked ✓. Proprietary switches from commercial brands (Razer, Logitech, Corsair, SteelSeries…) only come fitted to their keyboard. **Compatibility**: each keyboard has its own PCB (mechanical MX, magnetic Hall effect, proprietary optical or EC) and only lets you choose switches that work on it. A **🔊 Sound** button lets you hear each switch on YouTube.
+- **515 switches** to build with, with filters by type and brand and a search box; verified ones are marked ✓. Proprietary switches from commercial brands (Razer, Logitech, Corsair, SteelSeries…) only come fitted to their keyboard. **Compatibility**: each keyboard has its own PCB (mechanical MX, magnetic Hall effect, proprietary optical or EC) and only lets you choose switches that work on it. A **🔊 Sound** button lets you hear each switch on YouTube.
 - **Stabs**: screw-in, clip-in, plate-mount, Costar, top-mount and low-profile, with an explanation of each type and how many the layout needs (2u and spacebar). In the Switches view you can see the screws or the plate mounting. Stab models with an average price: Durock V2, TX AP, C³ Equalz V3, Owlab V3, WS V3.1, Gateron Ink, GMK, Zeal V2, Akko, Cherry, Everglide Panda V3, Gateron plate-mount V2, TX AP Top Clip-in and Long Pole, Consi Studio V3, Swagkeys Knight V4, Staebies V2.1, Unikeys × Maiz, Neo, FL CMMK, Kailh Choc V2, Gateron Low Profile and Costar ([sources, in Spanish](docs/switches-y-stabs-2026.md)).
 - **239 brand keyboards** (Krom, Tempest, Trust, MonsGeek, NuPhy, Yunzii, Glorious, Akko, Corsair, Razer, Logitech, Mars Gaming, Newskill, Redragon, Keychron, Ajazz, Ducky, HyperX, SteelSeries, Wooting, ASUS ROG, Epomaker, AULA, Royal Kludge, Leopold, Varmilo, GravaStar, ATK, 8BitDo, IQUNIX, HHKB, Realforce, Lofree, MCHOSE, Lemokey, Wobkey, Filco, Vortex, Luminkey…) to load and modify. Those sold in several colors offer a **Stock color** choice. Each one loads its stock keycaps (colors, accent keys like Keychron's orange Esc or NuPhy's red Enter, PBT/ABS, backlit or printed legends, profile) and the defining features of its case: floating keys, media keys with a knob, side lights, wrist rest, lighting type. Colors are approximated from official spec sheets, stores and reviews.
 - **70 barebone kits** with all their data (layout, material and finish, colors, mounting, plates, PCB, connectivity and battery, firmware, angle and weight, stabs, foams and approximate price, with links to the sources). "Build this kit" changes the case, layout, color and stabs and keeps your switches and keycaps.
@@ -183,6 +183,7 @@ src/*.webp         viewer previews for the wizard
 src/audio.js       sample playback and synthesis using Web Audio
 src/listening.js   desk, room and test phrase for listening
 src/parts-2026.js  2026 switches, housing colours and stabilizers
+src/parts-2027.js  281 switches added in January 2027, with the housing colours from their photos
 src/app.js         main app logic (data, 2D, 3D, wizard, tester…)
 src/i18n.js        language switch and English translation of the interface
 src/i18n-en.json   Spanish → English dictionary (supports {} templates)

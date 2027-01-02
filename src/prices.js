@@ -42,7 +42,7 @@ const SW_QUOTES={
   "JWK C³ Kiwi":[1.5,"divinikey.com"],"ZealPC Zealios V2":[1.4,"divinikey.com"],"ZealPC Tealios V2":[1.4,"divinikey.com"],
   "ZealPC Zilents V2":[1.6,"divinikey.com"],"ZealPC Roselios":[1.6,"divinikey.com"]
 };
-function switchPrice(s){const q=SW_QUOTES[s.brand+" "+s.name];return q?Object.assign(s,{eur:q[0],ex:1}):s}
+function switchPrice(s){const id=s.brand+" "+s.name,q=SW_QUOTES[id]||QUOTES_2027[id];return q?Object.assign(s,{eur:q[0],ex:1}):s}
 const STAB_QUOTES={
   tx_ap_screw:[20,"monacokeys.de"],tx_ap_long:[19.9,"maxgaming.com"],gateron_ink:[28.9,"maxgaming.com"],durock_v3:[21.9,"maxgaming.com"],
   typeplus_yikb:[19,"monacokeys.de"],consi_v3:[18,"monacokeys.de"],knight_v4:[17.95,"monacokeys.de"],staebies_v21:[22,"monacokeys.de"],
