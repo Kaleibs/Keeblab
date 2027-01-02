@@ -74,7 +74,8 @@ for(const [line,models] of Object.entries({
   timber:["Yunzii Wood68"],
   nut:["Weikav EG75","Weikav Nut65","Weikav Lucky65 V3","Weikav Nut75"],
   thin:["Razer Huntsman V3 Pro Low-profile TKL 8KHz","Logitech G515 RAPID TKL","Keychron K3 Max","NuPhy Air60 V2","NuPhy Air75 V3","Lofree Flow 2 84"],
-  mag:["Luminkey Magger60 HE"],
+  mag:["Luminkey Magger60 HE","Luminkey Magger60 Ultra"],
+  lumin:["Luminkey Magger68 Ultra","Luminkey Magger68 Plus","Luminkey Magger68 Professional","Luminkey Magger68 Performance","Luminkey Luminkey60 Pro","Luminkey Luminkey65"],
   tofu:["KBDfans Tofu65 2.0","KBDfans KBD75 V3.1","KBDfans Tofu60 2.0","KBDfans Tofu60 Redux (solo carcasa)","KBDfans Tofu60 Redux V2 (solo carcasa)","KBDfans Tofu60 3.0","KBDfans Venom60 HE · Tofu60 Redux V2","KBDfans HE · Tofu60 3.0","KBDfans Tofu TKL R2","KBDfans Athena75","KBDfans Agar"],
   zoom:["Wuque Studio Zoom65 V3","Wuque Studio Zoom75 TIGA","Wuque Studio Zoom98","Wuque Studio Zoom TKL Dyna","Meletrix Zoom75","Meletrix Zoom65 V2.5"],
   pcb:["KPrepublic BM40 RGB Hotswap (PCB ortolineal)"]

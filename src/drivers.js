@@ -17,6 +17,8 @@ const DRIVERS=(()=>{
   const L=t=>(u,d="",o={})=>({t,u,d,...o});
   const web=L("web"),json=L("json"),app=L("app"),page=L("page"),info=L("info"),ansi={std:"ansi"},iso={std:"iso"},some={some:1};
   const via=web("https://usevia.app/","VIA");
+  const lumiCdn="https://cdn.shopify.com/s/files/1/0815/1800/2452/files/",lumiDrive=web("https://luminkey.club/","Luminkey Web Drive");
+  const lumiWeb={s:"Luminkey Web Drive",l:[lumiDrive,page("https://www.luminkey.com/pages/user-guide","Guías de Luminkey")]},lumiOld={s:"Luminkey Web Drive",l:[lumiDrive,info("https://www.luminkey.com/blogs/magger68-user-manual/magger68-quick-start-guide","Guía de uso")]};
   // Yunzii: los modelos sin QMK/VIA comparten configurador web y driver
   const yzPage=page("https://www.yunzii.com/pages/software"),yzWin="https://mega.nz/folder/nI9hBbLQ#JmXhkpspioTHMMia65CsxA",yzMac="https://mega.nz/folder/PFlUGYJL#_sKb1K5jlrAt1T0A7hn-sg";
   const yzWeb=(d="",o)=>web("https://qmk.top/",d,o),yzScreen=web("https://yunzii-game.com","Pantalla",some);
@@ -120,7 +122,10 @@ const DRIVERS=(()=>{
   "KBDfans Venom60 HE · Tofu60 Redux V2":{s:"GEON",l:[page("https://geon.works/products/venom-60-he","GEON Venom HE")]},
   "KBDfans HE · Tofu60 3.0":{s:"Tofix",l:[kbdPage]},
   "Wooting Alumaze60":woot,"Razer Reclusa X Mini 65%":synapse,
-  "Luminkey Magger60 HE":{s:"Luminkey Web Drive",l:[page("https://www.luminkey.com/pages/user-guide","Magger60 HE")]},
+  "Luminkey Magger60 HE":lumiWeb,"Luminkey Magger60 Ultra":lumiWeb,"Luminkey Magger68 Ultra":lumiWeb,"Luminkey Magger68 Plus":lumiWeb,
+  "Luminkey Magger68 Professional":lumiOld,"Luminkey Magger68 Performance":lumiOld,
+  "Luminkey Luminkey60 Pro":{s:"programa de Luminkey (Windows y macOS)",l:[page("https://www.luminkey.com/pages/user-guide","Windows y macOS"),info(lumiCdn+"LK60pro-7-11.pdf","Manual")],n:"En la página oficial, busca «Luminkey60 Pro»: no lleva VIA."},
+  "Luminkey Luminkey65":{s:"VIA (web)",l:[via,json("https://drive.google.com/drive/folders/1uoWd3Yl4PKX9QyifV6lJUvsPFS-ZAtvQ"),info(lumiCdn+"LK65MX_7-11.pdf","Manual")]},
   "Wooting 60HE":woot,"Wooting 80HE":woot,
   "ASUS ROG Azoth":{s:"Gear Link (web) o Armoury Crate (Windows)",l:[web("https://gearlink.asus.com/","Gear Link"),page("https://www.asus.com/supportonly/rog%20azoth/helpdesk_download/","Armoury Crate · Windows"),info("https://rog.asus.com/support/FAQ/1054795","Guía de Gear Link")],n:"Gear Link puede pedirte antes una actualización desde Armoury Crate."},
   "Epomaker TH80 Pro":th80,
@@ -234,7 +239,7 @@ const DRIVERS=(()=>{
   "Vortex Model M SSK":{s:"",l:[],n:"No hemos encontrado ninguna descarga oficial para este modelo. Mejor no instalar drivers de webs que no sean del fabricante.",q:"nd"},
   "Ducky One X Mini Wireless":{s:"Ducky Hub (web)",l:[web("https://duckyhub.io/","Ducky Hub")]},
   "Varmilo Minilo VXT81":{s:"VIA (web)",l:[via,page("https://varmilo.com/pages/via-manual","Archivos JSON")],n:"Varmilo no confirma en su página que este modelo use VIA.",q:"?"},
-  "Luminkey Luminkey75 V2":{s:"VIAL o programa de Luminkey, según la PCB",l:[web("https://vial.rocks/","VIAL · PCB de cable",some),info("https://www.luminkey.com/pages/user-guide","Guía de uso")],n:"La PCB de cable va con VIAL y la trimodo con el programa de Luminkey."},
+  "Luminkey Luminkey75 V2":{s:"VIAL o programa de Luminkey, según la PCB",l:[web("https://vial.rocks/","VIAL · PCB de cable",some),web(via.u,"VIA · versión QMK/VIA",some),json("https://drive.google.com/drive/folders/1N4XjlV6Hc0LTQZ_g9EM4sy-DeMz1DQga","Versión QMK/VIA"),app("https://drive.google.com/file/d/1JUp_KGoX6M_27EgDkx95l66IROOyLHTR/view","Trimodo"),info("https://www.luminkey.com/pages/user-guide","Guía de uso")],n:"La PCB de cable va con VIAL, la versión QMK/VIA con VIA y la trimodo con el programa de Luminkey."},
   "AULA F99":{s:"driver de AULA (Windows)",l:[page(ep+"epomaker-x-aula-f99-driver","Windows")]},
   "AULA F87 Pro":{s:"driver de AULA (Windows)",l:[page(ep+"epomaker-x-aula-f87-pro-driver","Windows")]},
   "Epomaker RT82":{s:"VIA (web)",l:[via,page("https://epomaker.com/blogs/via-json/epomaker-rt82-json","Archivo JSON"),page(ep+"epomaker-rt82-image-tool","Pantalla")]},

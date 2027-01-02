@@ -73,7 +73,7 @@ function carbonStock(){
   return st.caseModel==="Akko 5075 V5 TMR"&&st.capMat==="ABS"&&st.legendPos==="front"&&!st.customBase
 }
 function legendTextureC(k,top,leg,cg,art){
-  const sig=[studioDetail(),carbonStock(),!!cg.round,k.id,k.x,k.y,k.w,k.h,k.iso?1:0,top,leg,cg.topW,cg.topD,cg.isoTopD,art?[art.id,art.el?1:0,art.print?1:0].join(","):"",art?"":JSON.stringify(keyLegend(k)),
+  const sig=[studioDetail(),carbonStock(),!!cg.round,k.id,k.x,k.y,k.w,k.h,k.iso?1:0,top,leg,cg.topW,cg.topD,cg.isoTopD,art?[art.id,art.el?1:0,art.print?1:0].join(","):"",art?"":JSON.stringify(keyLegend(k)),keyOverride(k)?.mk||"",
     st.legendPos,st.ks,st.kanaCol,st.pat.id!=="none"?[st.pat.id,st.pat.col,st.pat.op,KB_WH].join(","):"",document.fonts?document.fonts.status:""].join("|");
   let t=LEGC.get(sig);(K3.legUsed||(K3.legUsed=new Set())).add(sig);if(t){LEGC.delete(sig);LEGC.set(sig,t);return t}
   t=legendTexture(k,top,leg,cg,art);t.userData.keep=1;LEGC.set(sig,t);
@@ -125,6 +125,7 @@ function legendTexture(k,top,leg,cg,art){
   }
   else if(art){if(art.img&&art.el){const m=Math.max(cw/art.el.width,ch/art.el.height),w=art.el.width*m,h=art.el.height*m;c.drawImage(art.el,(cw-w)/2,(ch-h)/2,w,h)}}
   const L=art?null:keyLegend(k);
+  if(!art&&keyOverride(k)?.mk){c.save();c.scale(ch/100,ch/100);c.fillStyle=leg;c.fill(new Path2D(legendBar(cw/ch)),"evenodd");c.restore()}
   if(L){
     const ctr=st.legendPos==="center",ah=k.iso?Math.round(cg.isoTopD*PX):ch,pad=PX*.09,cx=cw/2,cy=ah/2;
     const LF=legFont(),font=(s,w)=>`${w||500} ${Math.round(s)}px ${LF}`;
@@ -712,6 +713,8 @@ function assembleModel(){
           Object.assign(top,{transparent:true,opacity:.72+(1-pass)*.24,roughness:.18,envMapIntensity:.6});
           sideOverride=new THREE.MeshStandardMaterial({color:shade(cap,-.04),transparent:true,
             opacity:.67+(1-pass)*.29,roughness:.22,envMapIntensity:.5,vertexColors:true});
+          // Las teclas sueltas de PC teñido filtran la luz: el blanco de debajo sale de su propio color.
+          if(led&&ov?.jel)led.multiply(new THREE.Color(shade(cap,-.1)));
           if(led){
             top.emissive=led;top.emissiveIntensity=.35*pass;
             sideOverride.emissive=led;sideOverride.emissiveIntensity=.4*pass

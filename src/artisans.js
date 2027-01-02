@@ -169,6 +169,7 @@ function drawSculpt2D(p,a,k,x,y,U){
 function maggerGraphic(id,base,width,L){
   ART_BY_ID.set(id,{id,n:"Magger60 HE",k:"pack",print:1,base,vb:[width,100],L})
 }
+for(const [id,width,L] of ART_LUMINKEY)ART_BY_ID.set(id,{id,n:"Luminkey",k:"pack",print:1,base:"#1d1c1e",vb:[width,100],L});
 maggerGraphic("mag_escape","#1d1c1e",100,[
   ["M15 12H85V88H15ZM25 26L50 49L75 26V43L50 67L25 43ZM25 53L40 68L25 78ZM75 53L60 68L75 78Z","#fcfbf7"]
 ]);

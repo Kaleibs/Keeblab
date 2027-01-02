@@ -40,7 +40,7 @@ const CONTROLS=new Map([
   ["NuPhy Air75 V3",{knob:{r:.42,h:.3,col:"#e5532d",grip:"knurl"}}],
   ["NuPhy Kick75",{knob:{r:.42,h:.4,col:"#d8352c",mat:"plastic",grip:"flute"}}],
   ["Lofree Block 98",{knob:{r:.5,h:.42,col:"#e2801f",mat:"plastic",grip:"flute"}}],
-  ["Luminkey Luminkey75 V2",{knob:{t:"roller",w:.9,d:.5,col:"#232427",grip:"ripple"}}],
+  ["Luminkey Luminkey75 V2",{knob:{t:"roller",w:.74,d:.48,col:"#3a393b",grip:"flute"}}],
   ["Epomaker RT82",{screen:{mount:"bezel",r:.1}}],["Royal Kludge M75",{screen:{px:"oled",r:.07}}],["Royal Kludge S98",{screen:{r:.08}}],["Womier SK80",{screen:{r:.08}}],
   ["KBDfans Athena75",{screen:{mount:"bezel",frame:"#c9a35a",r:.08}}],["Meletrix Zoom75",{screen:{r:.07}}],
   ["CannonKeys Satisfaction75 R2",{knob:{r:.42,h:.5,col:"#c9a35a",grip:"smooth"},screen:{px:"oled",r:.05}}]
@@ -288,7 +288,7 @@ function screenGlass(p,x,y,w,h,r,s,U){
   el("rect",{x,y,width:w,height:h,rx:r,fill:"url(#glass)",stroke:"#fff","stroke-opacity":.09,"stroke-width":.8},p)
 }
 // Placa común de varios controles: cristal negro (sin color), del tono de la carcasa o de un metal concreto.
-function plateColor(k){return !k.col?"":k.col==="case"?mixHex(st.caseColor,lum(st.caseColor)<.25?"#ffffff":"#000000",.09):k.col}
+function plateColor(k){return !k.col?"":k.col==="case"?mixHex(st.caseColor,lum(st.caseColor)<.25?"#ffffff":"#000000",.09):k.col==="trim"?luminkeyTrim():k.col}
 const LED_COLOR="#cfe8ff";
 // Testigos: n puntos o rayas repartidos a lo largo del lado mayor; con n=1, una sola barra.
 function ledBars(k){

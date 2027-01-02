@@ -463,6 +463,53 @@ function buildModelBase(model,{bottom,shell,cw,cd,slab,add,high,metal,rubber,bla
       }
       break
     }
+    case "mag68":{
+      // Recuadro hundido con las letras HE en relieve.
+      const w=cw*.87,h=cd*.38,y=cd*.11;
+      piece(metal(shade(st.caseColor,-.16),.42),0,y,w+.06,h+.06,.14,.004,.004);piece(shell,0,y,w,h,.12,.009,.003);
+      engraving("HE",1.1,.78,0,y,shade(st.caseColor,light?-.14:.14),.027);break
+    }
+    case "mag68p":{
+      // Paralelogramo central y dos alas, con surcos.
+      const tone=metal(luminkeyTrim(),.36),groove=shade(luminkeyTrim(),-.3),w=cw/2,h=cd*.29,y=cd*.02;
+      if(high)finishSurface(tone,.4);
+      const poly=(pts,name)=>{
+        const s=new THREE.Shape();pts.forEach(([a,b],i)=>i?s.lineTo(a*w,b*h+y):s.moveTo(a*w,b*h+y));s.closePath();
+        add(bottom,new THREE.ExtrudeGeometry(s,{depth:.012,bevelThickness:.006,bevelSize:.012,bevelSegments:2}),tone,0,0,.013).name=name
+      };
+      poly([[-.59,-1],[.37,-1],[.59,1],[-.37,1]],"mag68-centre");
+      poly([[-.88,-.5],[-.69,-1],[-.46,1],[-.88,.45]],"mag68-wing");
+      poly([[.69,-1],[.88,-.5],[.88,.45],[.46,1]].map(([a,b])=>[a,-b]).reverse(),"mag68-wing");
+      mark(0,y,cw*.59,h*1.94,c=>{
+        c.beginPath();c.moveTo(-.59*w,h);c.lineTo(.37*w,h);c.lineTo(.59*w,-h);c.lineTo(-.37*w,-h);c.closePath();c.clip();
+        c.strokeStyle=groove;c.lineWidth=.022;c.globalAlpha=.55;c.beginPath();
+        for(let i=-3;i<4;i++){c.moveTo(i*w*.17-.5,h*.8);c.lineTo(i*w*.17+.5,-h*.8)}c.stroke()
+      },.034);
+      engraving("LUMINKEY",1.1,.12,0,-cd/2+.24,ink);break
+    }
+    case "lk60":{
+      // Peso de cobre en la mitad trasera; la tapa cuadrada guarda el receptor.
+      const cu=metal(0xb87740,.44),y=cd*.235,h=cd*.43;
+      if(high)finishSurface(cu,.5);
+      inset(cu,0,y,cw*.972,h,.1);piece(shell,0,y-h*.16,.96,1.2,.1,.033,.01);
+      mark(0,y,cw*.95,h*.94,(c,t)=>{
+        c.strokeStyle="#e2a364";c.lineWidth=.02;c.beginPath();
+        c.moveTo(-cw*.42,-h*.38);c.lineTo(-.75,-h*.38);c.quadraticCurveTo(-.3,-h*.38,0,-h*.25);c.quadraticCurveTo(.3,-h*.38,.75,-h*.38);c.lineTo(cw*.42,-h*.38);c.stroke();
+        t("Everything is under control",.2,"#8c5527",cw*.35,h*.33,"500",3.4)
+      },.046);
+      engraving("LUMINKEY",1.5,.16,0,-cd/2+.24,ink);break
+    }
+    case "lk65":{
+      const cu=metal(0xd2601f,.4);if(high)finishSurface(cu,.42);
+      inset(cu,0,-cd*.02,cw*.93,cd*.36,.09);break
+    }
+    case "lk75":{
+      // Chapa de acero pintada con el botón torneado de apertura.
+      const sheet=metal(luminkeyTrim(1),.55,.35),y=cd*.2;
+      inset(sheet,-.05,y,cw*.83,cd*.37,.06);
+      disk(black,-cw*.33,y,.035,.5,.006);disk(metal(luminkeyTrim(),.3),-cw*.33,y,.041,.46,.014);
+      engraving("LUMINKEY",1.1,.12,-cw*.2,y+.12,light?"#55555a":"#9a9a9f");break
+    }
     case "neoClassic":
       inset(gold,0,cd*.065,cw*.974,cd*.762,.13);
       piece(metal(0xc69c60,.32),0,cd*.065,cw*.79,cd*.41,.18,.034);
