@@ -13,7 +13,7 @@ Datos reunidos el 2027-01-02. Todo el catálogo está en `src/boards-luminkey.js
 | Luminkey65 | Luminkey Astral; Sylva en los acabados antiguos | Moonlight Silver, E-Creamy White, Ano-Red, E-Creamy White & Red Fox, Ano-Black, Anodized Violet, E-Cool White | 179 $ | [Divinikey](https://divinikey.com/collections/fully-built-keyboards/products/luminkey65-65-keyboard), [Apos](https://apos.audio/products/luminkey65) |
 | Luminkey75 V2 | Luminkey Astral | Warm Orange-White, Carbon Black, Aurora Silver, Dead Space Grey; Ink Green y Warm Orange-White en QMK/VIA | 158 $ (QMK/VIA, 166 $) | [Divinikey](https://divinikey.com/products/luminkey75-v2-keyboard) |
 
-Los precios en dólares se pasan a euros con el mismo factor que el resto del catálogo de comunidad (1,07, con IVA).
+Los precios en dólares se pasan a euros × 1,143 (cambio del BCE del 31/12/2026 más 21 % de IVA), igual que en precios-2027-01.md.
 
 ## Keycaps
 

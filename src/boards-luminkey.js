@@ -106,8 +106,8 @@ function addLuminkey75(){
   const num=ids(NUM)+" bksp",q=ids(QR)+" tab backslash",a=ids(AR)+" caps",z=ids(ZR)+" lshift rshift up",b="lctrl lwin lalt ralt fn rctrl left down right",mid="f5 f6 f7 f8";
   const third=(c,l)=>({menu:{cap:c,leg:l,txt:"Home"}});
   const orange=g=>({...row(g,"#e0722f",num+" "+mid+" pgup pgdn up left down right"),...row("#e26a28","#fdf4ee","esc enter space"),...third(g,"#e0722f")});
-  const qmk={info:t("Versión con cable y firmware QMK/VIA, 166 $.","Wired version with QMK/VIA firmware, $166."),price:177.62};
-  luminkeyBoard("Luminkey75 V2",{keys:81,size:"75k",price:169.06,ks:"lk75",rgb:false,look:{e:"chamfer",a:7,f:19.85,w:"none",u:"left"},
+  const qmk={info:t("Versión con cable y firmware QMK/VIA, 166 $.","Wired version with QMK/VIA firmware, $166."),price:189.74};
+  luminkeyBoard("Luminkey75 V2",{keys:81,size:"75k",price:180.59,ks:"lk75",rgb:false,look:{e:"chamfer",a:7,f:19.85,w:"none",u:"left"},
     info:t("Trimodo, 158 $; solo cable, 144 $. El brazo del rodillo cambia de color con cada acabado. Cierre sin tornillos.",
       "Tri-mode, $158; wired only, $144. The roller arm changes colour with each finish. Screwless case.")},[
     ["Warm Orange-White","#dedad6",TH("#e3e2e6","#e0722f","#e3e2e6","#e0722f","#e26a28","#fdf4ee"),orange("#c6c2c7")],
@@ -155,10 +155,10 @@ function addLuminkeyBoards(){
   mag("Plus",121,whiteMax,"mag68 strip",[gold,black,cold],[shop+"magger68-plus-he-magnetic-keyboard",shop+"luminkey-magger-68-he-gaming-keyboard-ultra-plus"],
     t("Precio de coffeekeys.eu; en la web de la marca, 160 $ y a veces 80 $ de oferta. Switch lineal prelubricado de 30 gf.",
       "Price from coffeekeys.eu; $160 on the brand's site, sometimes $80 on offer. Pre-lubed 30 gf linear switch."));
-  mag("Professional",112.35,jade,"mag68p strip",[gold,black,milky],[shop+"magger68-professional-he-magnetic-keyboard","https://divinikey.com/products/luminkey-magger68-he-keyboard"],
+  mag("Professional",120.02,jade,"mag68p strip",[gold,black,milky],[shop+"magger68-professional-he-magnetic-keyboard","https://divinikey.com/products/luminkey-magger68-he-keyboard"],
     t("Magger68 Pro: 105 $, o 80 $ de oferta. Tira metálica en el borde trasero y tres piezas en la base. Agotado en la web de la marca en enero de 2027.",
       "Magger68 Pro: $105, or $80 on offer. Metal strip along the rear edge and three inserts underneath. Sold out on the brand's site in January 2027."));
-  mag("Performance",101.65,whitePro,"mag68 strip",[black,milky,gold],[shop+"magger68-performance-he-magnetic-keyboard"],
+  mag("Performance",108.59,whitePro,"mag68 strip",[black,milky,gold],[shop+"magger68-performance-he-magnetic-keyboard"],
     t("95 $, con ofertas de hasta 47,50 $. Agotado en la web de la marca en enero de 2027.","$95, with offers down to $47.50. Sold out on the brand's site in January 2027."));
 
   /* Magger60 Ultra: el mismo teclado que el Magger60 HE, tal y como lo venden las tiendas europeas */
@@ -182,7 +182,7 @@ function addLuminkeyBoards(){
     const set=(base,ink,alt,altInk,tone)=>[TH(base,ink,base,ink,alt,altInk),{...tint(alt,altInk,numbers+" space"),
       ...Object.fromEntries([["esc","tri"],["bksp","x"],["enter","loop"]].map(([id,art])=>[id,{cap:alt,leg:altInk,art:"lk_"+art+"_"+tone}]))}];
     const white="#dddbde",ink="#29282b",dark="#28282b";
-    luminkeyBoard("Luminkey60 Pro",{keys:61,size:"60",price:143.38,ks:"lk60",rgb:false,look:{e:"chamfer",u:"left",a:8,f:19,w:"none"},
+    luminkeyBoard("Luminkey60 Pro",{keys:61,size:"60",price:153.16,ks:"lk60",rgb:false,look:{e:"chamfer",u:"left",a:8,f:19,w:"none"},
       info:t("134 $ en Divinikey; 167 $ en la marca, con ofertas de 83,50 $. Placa de PC de 1,5 mm, peso de cobre y receptor guardado en la base. También se vende sin teclas ni switches.",
         "$134 at Divinikey; $167 from the brand, with offers at $83.50. 1.5 mm PC plate, copper weight and dongle stored in the base. Also sold barebone.")},[
       ["Coffee Brown","#4b3228",...set(white,"#4f3327","#4f3327","#f1ece9","b")],
@@ -200,7 +200,7 @@ function addLuminkeyBoards(){
     const sylva={sws:[stockSw("Luminkey","Sylva","L",{force:null,travel:null,stem:"#8b9a7a"})]};
     const grey=[TH("#c8c5c1","#3b393a","#a9bac1","#f4f6f7","#cb7344","#fff3ea"),{...tint("#c8c5c1","#3b393a",nav+" backslash"),...tint("#cb7344","#fff3ea","enter space")}];
     const greyCopy=()=>JSON.parse(JSON.stringify(grey));
-    luminkeyBoard("Luminkey65",{keys:67,size:"65",price:191.53,ks:"lk65",rgb:false,look:{e:"chamfer",u:"left",a:8,f:17.28,w:"none"},
+    luminkeyBoard("Luminkey65",{keys:67,size:"65",price:204.6,ks:"lk65",rgb:false,look:{e:"chamfer",u:"left",a:8,f:17.28,w:"none"},
       info:t("179 $ en Divinikey; desde 143 $ en la marca. Placa de PC de 1,5 mm y chapa de cobre con luz sobre Retroceso. Batería y peso sin publicar. Keycaps del Ano-Black sin foto confirmada.",
         "$179 at Divinikey; from $143 from the brand. 1.5 mm PC plate and lit copper badge above Backspace. Battery and weight not published. Ano-Black keycaps not confirmed by a photo.")},[
       ["Moonlight Silver","#c6c3be",...greyCopy()],
