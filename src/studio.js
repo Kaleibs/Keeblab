@@ -198,8 +198,10 @@ function addHomingBar(mesh,cg,cap){
   mesh.add(bar);
 }
 
-// El foco direccional usa la cámara ortográfica de Three r147. Mantenemos las
-// 17 lecturas de PCF: cuatro estiman la separación, trece filtran sobre un disco.
+// El foco direccional usa la cámara ortográfica de Three r147. 17 lecturas de PCF: cuatro estiman la separación y
+// trece filtran sobre un disco. Si las cuatro de dentro y las cuatro del borde coinciden, el punto está entero a la luz
+// o entero en sombra y las demás sobran: solo se hacen todas en los bordes de la sombra.
+// Las lecturas piden el nivel 0 a propósito: sin eso, en Windows (Direct3D) la gráfica las hace aunque estén dentro de un "if".
 // El camino PCF_SOFT de Ligero sigue intacto.
 function studioShadowFilter(){
   const chunks=THREE.ShaderChunk,src=chunks.shadowmap_pars_fragment;
@@ -211,17 +213,27 @@ function studioShadowFilter(){
     const a=2.39996323*i,r=Math.sqrt((i+.5)/n);
     return "vec2("+(r*Math.cos(a)).toFixed(5)+","+(r*Math.sin(a)).toFixed(5)+")"
   };
-  const inner=Array.from({length:4},(_,i)=>
-    "unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+klStep*"+tap(i,4)+"))");
-  const outer=Array.from({length:13},(_,i)=>
-    "texture2DCompare(shadowMap,shadowCoord.xy+klDisk*"+tap(i,13)+",shadowCoord.z)");
-  chunks.shadowmap_pars_fragment=src.slice(0,start)+branch+`
+  const inner=Array.from({length:4},(_,i)=>"KL_DEPTH(shadowCoord.xy+klStep*"+tap(i,4)+")");
+  const disk=i=>"KL_DEPTH(shadowCoord.xy+klDisk*"+tap(i,13)+")",lit=list=>"dot(step(shadowCoord.zzzz,vec4("+list.map(disk).join(",")+")),vec4(1.))";
+  chunks.shadowmap_pars_fragment=src.slice(0,fn)+`
+  #if __VERSION__ >= 300
+    #define KL_DEPTH(uv) unpackRGBAToDepth(texture2DLodEXT(shadowMap,uv,0.))
+  #else
+    #define KL_DEPTH(uv) unpackRGBAToDepth(texture2D(shadowMap,uv))
+  #endif
+  `+src.slice(fn,start)+branch+`
     vec2 klStep=vec2(1.45)/shadowMapSize;
     vec4 klSeparation=shadowCoord.zzzz-vec4(${inner.join(",")});
     float klBlur=smoothstep(.00035,.009,max(max(klSeparation.x,klSeparation.y),max(klSeparation.z,klSeparation.w)));
     vec2 klDisk=mix(1.24,shadowRadius,klBlur)/shadowMapSize;
-    shadow=(dot(step(klSeparation,vec4(0.)),vec4(1.))+${outer.join("+")})/17.;
-  `+src.slice(end)
+    shadow=dot(step(klSeparation,vec4(0.)),vec4(1.))+${lit([9,10,11,12])};
+    if(shadow>.5&&shadow<7.5)shadow=(shadow+${lit([1,2,3,4])}+${lit([5,6,7,8])}+step(shadowCoord.z,${disk(0)}))/17.;
+    else shadow=step(4.,shadow);
+  `+src.slice(end);
+  // Una cara que no mira al foco no recibe luz de él, con sombra o sin ella.
+  const call="all( bvec2( directLight.visible, receiveShadow ) ) ? getShadow( directionalShadowMap";
+  chunks.lights_fragment_begin=chunks.lights_fragment_begin.replace(call,
+    "all( bvec3( directLight.visible, receiveShadow, max( dot( normal, directLight.direction ), dot( geometryNormal, directLight.direction ) ) > 0. ) ) ? getShadow( directionalShadowMap")
 }
 
 // Geometrías inmutables compartidas entre colores, modelos y lados A/B.

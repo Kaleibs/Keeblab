@@ -108,7 +108,7 @@ function capFinish(abs,params,led){
   if(!studioDetail())return new THREE.MeshStandardMaterial(opts);
   if(abs)Object.assign(opts,{clearcoat:.16,clearcoatRoughness:.3});
   const mat=new THREE.MeshPhysicalMaterial(opts);
-  mat.customProgramCacheKey=()=>"keeblab-cap-v1";
+  mat.customProgramCacheKey=()=>"keeblab-cap-v2";
   mat.onBeforeCompile=shader=>{
     shader.uniforms.uGrain={value:studioGrain()};
     shader.uniforms.uStrength={value:abs?.3:1};
@@ -130,9 +130,10 @@ function capFinish(abs,params,led){
       .replace("#include <roughnessmap_fragment>",`
         #include <roughnessmap_fragment>
         // Textura del molde proyectada por cada cara, sin estirarse en las paredes.
-        vec3 side=pow(abs(normalize(vFacing)),vec3(5.));side/=side.x+side.y+side.z;
+        vec3 side=normalize(vFacing);side*=side*side*side*abs(side);side/=side.x+side.y+side.z;
         vec4 mould=texture2D(uGrain,vPiece.xz*.95)*side.y+texture2D(uGrain,vPiece.xy*.95)*side.z+texture2D(uGrain,vPiece.zy*.95)*side.x-.5;
-        vec4 soft=texture2D(uGrain,vPiece.zx*.47+.31)*side.y+texture2D(uGrain,vPiece.yx*.47+.31)*side.z+texture2D(uGrain,vPiece.yz*.47+.31)*side.x-.5;
+        // La ondulación suave pesa poco: basta una lectura, con las tres proyecciones mezcladas en la coordenada.
+        vec4 soft=texture2D(uGrain,(vPiece.zx*side.y+vPiece.yx*side.z+vPiece.yz*side.x)*.47+.31)-.5;
         roughnessFactor=clamp(roughnessFactor+(mould.b*.12+soft.b*.04)*uStrength,.08,1.);
         diffuseColor.rgb*=1.+(mould.a*.06+soft.a*.015)*uStrength;
         float low=1.-smoothstep(0.,.36,vPiece.y);

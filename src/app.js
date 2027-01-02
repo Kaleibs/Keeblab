@@ -3143,15 +3143,21 @@ function loop3D(){ // solo dibuja cuando algo cambia (cámara, animación, giro 
     K3.damping=K3.ctl.update();need=need||K3.damping
   }
   if(!K3.asm&&!K3.drag&&sculptNext())need=true;
-  if(need){K3.dirty=false;drawScene();adaptRes();emptyTrash()}
+  if(need){K3.dirty=false;adaptRes();drawScene();emptyTrash()}
   else{K3.lastF=0;settleScene()}
 }
-function adaptRes(){ // mide el ritmo real de fotogramas mientras hay movimiento
+function adaptRes(){ // mide el ritmo real de fotogramas mientras hay movimiento; va justo antes de dibujar, así bajar la definición no cuesta un dibujo de más
   const now=performance.now();if(!K3.lastF){K3.lastF=now;return}const dt=now-K3.lastF;K3.lastF=now;if(dt>250&&!K3.drag&&!K3.anim&&!K3.asm)return;
   K3.ft=K3.ft?K3.ft*.8+Math.min(dt,100)*.2:Math.min(dt,100);
-  if(!K3.lowRes&&K3.ft>(FILM.on?19:27)&&K3.basePR>1.05&&(K3.drag||K3.anim||K3.asm||K3.auto)){K3.lowRes=true;K3.r.setPixelRatio(Math.max(1,K3.basePR*.55));repaint3D()}
+  if(!K3.lowRes&&K3.ft>(FILM.on?19:27)&&K3.basePR>1.05&&(K3.drag||K3.anim||K3.asm||K3.auto)){K3.lowRes=true;K3.r.setPixelRatio(Math.max(1,K3.basePR*.55))}
   clearTimeout(K3.hiT);K3.hiT=setTimeout(restoreRes,300)}
-function restoreRes(){if(K3.lowRes&&!K3.drag){K3.lowRes=false;K3.ft=0;K3.r.setPixelRatio(K3.basePR);K3.r.shadowMap.needsUpdate=true;K3.dirty=true;repaint3D()}}
+function restoreRes(){
+  if(!K3.lowRes||K3.drag)return;
+  // En un equipo muy lento un fotograma dura más que esta espera: hasta que no para el movimiento no se recupera la definición.
+  clearTimeout(K3.hiT);
+  if(K3.raf&&(K3.asm||K3.anim||K3.auto)){K3.hiT=setTimeout(restoreRes,300);return}
+  K3.lowRes=false;K3.ft=0;K3.r.setPixelRatio(K3.basePR);K3.r.shadowMap.needsUpdate=true;K3.dirty=true;repaint3D()
+}
 function emptyTrash(){if(!K3.r)return;keepShaders();dropHeld();if(K3.trash&&K3.trash.length){const t=K3.trash;K3.trash=[];t.forEach(dispose3D);const u=K3.legUsed||new Set();LEGC.forEach((tx,k)=>{if(!u.has(k))tx.dispose()})}}
 function stop3D(){clearTimeout(K3.pending);K3.pending=0;emptyTrash();if(K3.raf){cancelAnimationFrame(K3.raf);K3.raf=0}}
 function schedule3D(){
