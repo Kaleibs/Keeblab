@@ -1839,6 +1839,8 @@ function drawClearKey(p,k,x,y,U,P,cap,leg,ov){
 }
 // Grabados pequeños de las keycaps de Luminkey. Caja de 100 de alto y 100·ar de ancho.
 const KEY_MARKS=new Set(["bat","up","down","left","right","box","wb","solo"]);
+// Tecla que se dibuja transparente, con el switch a la vista.
+function clearKey(k){const ov=keyOverride(k),art=ov&&artById(ov.art);return !!ov?.jel&&!k.iso&&(!art||!!art.print)}
 function keyMark(mk,ar,L){
   if(mk==="bat")return legendBar(ar);
   const W=100*ar,ctr=L?.t==="arrow",s=ctr?1:.62,cx=ctr?W/2:W-17,cy=ctr?50:77;
@@ -4264,8 +4266,11 @@ function assemble3D(mode,start){
     })
   }
   if((both||mode==="switches")&&K3.swInst.length){
-    const {items,np}=K3.swInst[0].userData;
-    const points=items.filter((_,i)=>!(i%np));
+    const points=[];
+    for(const {userData:{items,np,at}} of K3.swInst){
+      if(at)at.forEach((i,j)=>points[j]=items[i*np]);
+      else if(!points.length)for(let i=0;i<items.length;i+=np)points.push(items[i])
+    }
     A.delays=assemblyDelays(points,Math.min(625,266+points.length*3.35))
       .map(t=>t+(both?185:0));
     // Las piezas de un switch viajan juntas sin cambiar de tamaño. Una sola
@@ -4273,7 +4278,7 @@ function assemble3D(mode,start){
     for(const im of K3.swInst){
       const rest=im.instanceMatrix.array.slice();
       im.instanceMatrix.array.fill(0);im.instanceMatrix.needsUpdate=true;
-      A.sw.push({im,np:im.userData.np,rest})
+      A.sw.push({im,np:im.userData.np,at:im.userData.at,rest})
     }
   }
   if((full||mode==="caps")&&st.view!=="switches"){
@@ -4310,8 +4315,9 @@ function stepAsm(){
       if(u<1)done=false;
       if(u<0||A.last>=d+380)continue;
       const rise=1.28*seating(u);
-      for(const {im,np,rest} of A.sw){
-        const arr=im.instanceMatrix.array,first=j*np*16,end=first+np*16;
+      for(const {im,np,at,rest} of A.sw){
+        const i=at?at.get(j):j;if(i==null)continue;
+        const arr=im.instanceMatrix.array,first=i*np*16,end=first+np*16;
         if(A.last==null||A.last<d)arr.set(rest.subarray(first,end),first);
         for(let i=first+13;i<end;i+=16)arr[i]=rest[i]+rise
       }
@@ -4385,7 +4391,7 @@ function stepPress(){const P=K3.press;if(!P||!P.size)return false;const now=perf
     if(end)K3.r.shadowMap.needsUpdate=true;
     p.L.forEach(o=>o.position.y=o.userData.y0-(end?0:dy));p.mv.forEach(o=>o.position.y=o.userData.y0-(end?0:dy));
     if(p.rod)p.rod.rotation.x=end?0:Math.atan2(.207,.396)-Math.asin(Math.max(-1,Math.min(1,(.207-dy)/Math.hypot(.207,.396))));
-    if(p.j!=null)p.swInst.forEach(im=>{if(!im.userData.mv)return;const np=im.userData.np;for(let k=0;k<np;k++)swSet(im,p.j*np+k,0,1,1,end?0:dy);touched.add(im)});
+    if(p.j!=null)p.swInst.forEach(im=>{const {mv,np,at}=im.userData,j=at?at.get(p.j):p.j;if(!mv||j==null)return;for(let k=0;k<np;k++)swSet(im,j*np+k,0,1,1,end?0:dy);touched.add(im)});
     if(end)P.delete(id)}
   touched.forEach(im=>im.instanceMatrix.needsUpdate=true);if(!P.size&&K3.r)K3.r.shadowMap.needsUpdate=true;return changed}
 // foto del último fotograma 3D encima del lienzo, que se desvanece mientras aparece la escena nueva (adiós a los cambios bruscos)

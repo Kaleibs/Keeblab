@@ -124,7 +124,9 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
     const rrShape=(w,d,r)=>{const sh=new THREE.Shape(),x=-w/2,y=-d/2;sh.moveTo(x+r,y);sh.lineTo(x+w-r,y);sh.quadraticCurveTo(x+w,y,x+w,y+r);sh.lineTo(x+w,y+d-r);sh.quadraticCurveTo(x+w,y+d,x+w-r,y+d);sh.lineTo(x+r,y+d);sh.quadraticCurveTo(x,y+d,x,y+d-r);sh.lineTo(x,y+r);sh.quadraticCurveTo(x,y,x+r,y);return sh};
     const crossG=KG("cross",()=>mouldCross());
 
-    const detailed=sw||trans||fl,studio=studioDetail();
+    // Bajo las keycaps transparentes va el switch completo; bajo las opacas basta con un bulto.
+    const seen=mode==="clear",detailed=sw||trans||fl||seen,studio=studioDetail();
+    const split=!detailed&&mode==="full"&&keys.some(clearKey),mine=k=>seen?clearKey(k):!split||!clearKey(k);
     const {box,mag,raw,optical,split:oil}=switchMould(st.sw),brand=st.sw.brand;
     const {hc,clear,tint,base:baseCol}=housingLook(st.sw.housing);
     const plastic=(color,roughness=.43)=>new THREE.MeshStandardMaterial({color,roughness,envMapIntensity:studio?.57:.41});
@@ -165,10 +167,12 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
     const wirePath=(P,r)=>{const cp=new THREE.CurvePath();let prev=P[0];for(let i=1;i<P.length-1;i++){const a=P[i-1],bb=P[i],c=P[i+1],d1=bb.clone().sub(a),d2=c.clone().sub(bb),rr=Math.min(r,d1.length()/2,d2.length()/2);
         const p0=bb.clone().addScaledVector(d1.normalize(),-rr),p1=bb.clone().addScaledVector(d2.normalize(),rr);cp.add(new THREE.LineCurve3(prev,p0));cp.add(new THREE.QuadraticBezierCurve3(p0,bb,p1));prev=p1}
       cp.add(new THREE.LineCurve3(prev,P[P.length-1]));return cp};
-    const pos=[];K3.swIdx={};
+    const pos=[],at=[];let slot=0;if(!seen)K3.swIdx={};
     for(const k of keys){if(k.dev)continue;
       let cx=-cw/2+pad+k.x+k.w/2,cz=-cd/2+padT+k.y+k.h/2;if(k.iso){cx=-cw/2+pad+k.x+.875;cz=-cd/2+padT+k.y+1}
-      K3.swIdx[k.id]=pos.length;pos.push([cx,(cz-zF)/Math.cos(a),k]);
+      if(!seen)K3.swIdx[k.id]=slot++;
+      if(!mine(k))continue;
+      at.push(K3.swIdx[k.id]);pos.push([cx,(cz-zF)/Math.cos(a),k]);
 
       if(mode==="switches"||!hasStab(k))continue;
       const off=stabOffset(k),sg=new THREE.Group();
@@ -244,7 +248,8 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
         Qz.setFromAxisAngle(ZA,rz);if(south)Qz.premultiply(south);
         Pv.set(x+ox,-well+oy,z+oz);M4.compose(Pv,Qz,S1);im.setMatrixAt(n++,M4)
       }
-      im.instanceMatrix.needsUpdate=true;im.castShadow=!!shadow;im.receiveShadow=true;im.userData.items=items;im.userData.np=parts.length;im.userData.mv=mv||0;deck.add(im);K3.swInst.push(im);return im};
+      if(split||seen)im.userData.at=new Map(at.map((j,i)=>[j,i])); // tecla -> sitio en esta malla
+      im.instanceMatrix.needsUpdate=true;im.castShadow=!!shadow&&!seen;im.receiveShadow=true;im.userData.items=items;im.userData.np=parts.length;im.userData.mv=mv||0;deck.add(im);K3.swInst.push(im);return im};
 
     const add=(g,m,y,z=0,mv=0)=>inst(g,m,[[0,y,z]],!m.transparent,mv);
     if(sw&&mode==="full"){add(hole,dark,.003);K3.swInst.pop()}
@@ -252,15 +257,7 @@ function mountMechanisms({keys,sw,deck,cw,cd,pad,padT,zF,a,well,trans,fl},mode="
       shell.roughness=.85; // casi tapado por la tecla: sin esto, una esquina del chaflán destella en blanco
       add(part("covered",.714,.714,.252),shell,0);
       add(part("post",.22,.215,.2),stem,.25,0,1);
-      const clears=pos.map(p=>!!keyOverride(p[2])?.jel);
-      if(clears.includes(true)){
-        // Bajo una tecla transparente se ve el switch: tapa moldeada solo en esas posiciones.
-        const body=plastic(clear?tint||0x626a6e:hc,.26);if(studio)finishSurface(body,.3);
-        for(const [geo,mat] of [[KG(box?"boxCover":"roof",()=>mouldTop(box)),body],[KG("flange",mouldFlange),body]]){
-          const im=add(geo,mat,0),none=new THREE.Matrix4().makeScale(0,0,0);
-          clears.forEach((c,i)=>{if(!c)im.setMatrixAt(i,none)})
-        }
-      }
+      if(split)mountMechanisms(arguments[0],"clear");
       return
     }
     const base=plastic(baseCol||(box?0xe8e5de:clear?tint?shade(tint,-.25):mag?0xb9c2c4:0x6b7072:shade(hc,-.28)),.38);

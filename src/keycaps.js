@@ -181,29 +181,31 @@ function clearPlastic(color,opacity,roughness,edge=.55,gloss=.7){
   };
   return mat
 }
-function clearCap(k,cg,cap,leg,art,led,lit){
+// mats: materiales ya hechos en este montaje; las teclas del mismo color los comparten.
+function clearCap(mats,k,cg,cap,leg,art,led,lit){
   const lib=K3.geoC||(K3.geoC=new Map()),keep=(id,make)=>{if(!lib.has(id)){const g=make();g.userData.keep=1;lib.set(id,g)}return lib.get(id)};
-  const pale=mixHex(cap,"#ffffff",.12),wall=clearPlastic(mixHex(cap,"#ffffff",.3),.13,.09,1,.85),top=clearPlastic(pale,.15,.4,.6,.25);
-  if(led)for(const [m,f] of [[wall,.3],[top,.12]]){m.emissive=new THREE.Color(led).multiply(new THREE.Color(pale));m.emissiveIntensity=f}
-  const m=new THREE.Mesh(cg.geo,[top,wall]);
+  const id="clear|"+cap+"|"+led;
+  if(!mats.has(id)){
+    const pale=mixHex(cap,"#ffffff",.12),wall=clearPlastic(mixHex(cap,"#ffffff",.3),.1,.09,1,.85),top=clearPlastic(pale,.1,.34,.6,.25);
+    if(led)for(const [m,f] of [[wall,.2],[top,.05]]){m.emissive=new THREE.Color(led).multiply(new THREE.Color(pale));m.emissiveIntensity=f}
+    mats.set(id,{wall,top,back:clearFilter(cap,THREE.BackSide),front:clearFilter(cap,THREE.FrontSide),
+      skin:clearPlastic(cap,.04,.14,.4,.4),post:clearPlastic(mixHex(cap,"#ffffff",.35),.16,.16,1.3,.5),none:new THREE.MeshBasicMaterial({visible:false})})
+  }
+  const M=mats.get(id),m=new THREE.Mesh(cg.geo,[M.top,M.wall]);
   m.name="clear-cap";m.renderOrder=14;m.castShadow=true;
   const add=(geo,mat,order)=>{const o=new THREE.Mesh(geo,mat);o.renderOrder=order;m.add(o);return o};
-  add(cg.geo,clearFilter(cap,THREE.BackSide),10);
-  if(!art){
-    // Vástago: tubo de la keycap y cruz del switch.
-    const h=cg.topY*.84;
-    add(keep("clearPost"+h.toFixed(3),()=>new THREE.CylinderGeometry(.143,.143,h,28).translate(0,h/2,0)),clearPlastic(cap,.3,.2,.5,.3),11);
-    const a=.105,t=.034,cross=[[a,t],[t,t],[t,a],[-t,a],[-t,t],[-a,t],[-a,-t],[-t,-t],[-t,-a],[t,-a],[t,-t],[a,-t]].map(q=>new THREE.Vector2(...q));
-    add(keep("clearCross"+h.toFixed(3),()=>new THREE.ExtrudeGeometry(new THREE.Shape(cross),{depth:h,bevelEnabled:false}).rotateX(-Math.PI/2)),
-      new THREE.MeshStandardMaterial({color:mixHex(cap,"#ffffff",.35),roughness:.4,envMapIntensity:.5}),0)
-  }
-  // Cara de dentro: da el grosor de la pared.
-  add(cg.geo,clearPlastic(cap,.05,.14,.4,.5),12).scale.set((k.w-.17)/k.w,.84,(k.h-.17)/k.h);
-  add(cg.geo,clearFilter(cap,THREE.FrontSide),13);
+  add(cg.geo,M.back,10);
+  // Hueco interior: deja paredes de 1,5 mm y un techo de 1,6.
+  const wall=1.5*CAP_MM*2,roof=1-1.6*CAP_MM/cg.topY;
+  add(cg.geo,M.skin,12).scale.set((k.w-wall)/k.w,roof,(k.h-wall)/k.h);
+  // Poste de 5,5 mm que baja del techo y abraza la cruz del switch sin tocar la carcasa.
+  const h=cg.topY*roof,posts=hasStab(k)?[-stabOffset(k),0,stabOffset(k)]:[0];
+  for(const x of posts)add(keep("clearPost"+h.toFixed(3),()=>new THREE.CylinderGeometry(2.75*MM,2.75*MM,h-.005,32,1,true).translate(0,h/2+.0025,0)),M.post,11).position.x=x;
+  add(cg.geo,M.front,13);
   // Grabado opaco sobre la tapa.
   const ink=new THREE.MeshStandardMaterial({map:legendTextureC(k,"clear",leg,cg,art),transparent:true,depthWrite:false,roughness:.5,envMapIntensity:.5,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   if(!art){ink.emissive=new THREE.Color(0xffffff);ink.emissiveMap=ink.map;ink.emissiveIntensity=lit?.8:.16}
-  add(cg.geo,[ink,new THREE.MeshBasicMaterial({visible:false})],15);
+  add(cg.geo,[ink,M.none],15);
   return m
 }

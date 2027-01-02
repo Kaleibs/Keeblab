@@ -708,9 +708,9 @@ function assembleModel(){
         m.userData.kid=k.id;deck.add(m)
       };
       if(made){place(artisanKey(k,art,cap,cg,st.rgb?rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H):null));continue}
-      if(ov?.jel&&!k.iso&&(!art||art.print)){
+      if(clearKey(k)){
         const lc=legColor(k,leg);
-        const m=clearCap(k,cg,cap,lc,art,st.rgb?rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H):null,lc!==leg);
+        const m=clearCap(sideM,k,cg,cap,lc,art,st.rgb?rgbAt((k.x+k.w/2)/W,(k.y+k.h/2)/H):null,lc!==leg);
         if(!art&&st.legendPos==="front"){const f=frontLegend(k,cg,lc,false);if(f)m.add(f)}
         place(m);continue
       }
