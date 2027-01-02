@@ -681,12 +681,12 @@ function addCommunityKits(){
       pb:t("Montaje orientativo por piezas","Estimated component cost")})
   }
   heBuild("Tofu60 Redux V2 (solo carcasa)","Venom60 HE · Tofu60 Redux V2",
-    [["Redux V2",79],["GEON Venom60 HE",89.9],["FR4 6.25u",23.9]],"plain strip",["FR4"],"GEON",
+    [["Redux V2",72.59],["GEON Venom60 HE",89.9],["FR4 6.25u",23.9]],"plain strip",["FR4"],"GEON",
     ["https://geon.works/products/venom-60-he","https://www.maxgaming.com/en/plates-pcb-plates/venom60he-plate-625u-fr4"],
     t("Simulación GH60. Placa GEON FR4 de 1,5 mm, ocho tornillos y estabilizadores de PCB. Verifica puerto y postes.",
       "GH60 simulation. GEON 1.5 mm FR4 plate, eight screws and PCB stabilizers. Verify port and mounting points."));
   heBuild("Tofu60 3.0","HE · Tofu60 3.0",
-    [["Tofu60 3.0",200],["HE ANSI PCB",72.9],["USB-C + FPC",12.9],["HE plate",15]],"plain round hex",["aluminio"],"Tofix",
+    [["Tofu60 3.0",150],["HE ANSI PCB",74.9],["USB-C + FPC",12.9],["HE plate",15]],"plain round hex",["aluminio"],"Tofix",
     ["https://kbdfans.com/products/tofu60-3-0"],t("Configuración HE con placa específica y módulo USB-C separado. Confirma los estabilizadores antes de comprar.",
       "HE build with a dedicated plate and separate USB-C board. Verify stabilizer compatibility before purchase."));
   kit("Wooting","Alumaze60","60% ANSI · 60HE+ Module",61,"60",{
