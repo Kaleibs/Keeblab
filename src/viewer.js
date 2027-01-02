@@ -109,16 +109,6 @@ function underLight(){
   under.intensity=K3.underPower*Math.max(0,Math.min(1,.5-6*(cam.position.y-ctl.target.y)/d))
 }
 
-// Arco orbital: evita que la cámara atraviese la carcasa al ir de la tapa a la base.
-function cameraArc(a,t){
-  const A=new THREE.Spherical().setFromVector3(a.p0.clone().sub(a.t0));
-  const B=new THREE.Spherical().setFromVector3(a.p1.clone().sub(a.t1));
-  const turn=B.theta-A.theta;
-  A.theta+=Math.atan2(Math.sin(turn),Math.cos(turn))*t;
-  A.phi+=(B.phi-A.phi)*t;A.radius+=(B.radius-A.radius)*t;
-  K3.ctl.target.lerpVectors(a.t0,a.t1,t);
-  K3.cam.position.setFromSpherical(A).add(K3.ctl.target)
-}
 function inspectPort(onlyIfMoved=false){
   const g=K3.group?.getObjectByName("usb-c");
   if(!g||K3.cmp){camTo("back");return}

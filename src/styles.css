@@ -854,3 +854,65 @@ aside{overscroll-behavior:contain}
 .themes .theme:not([data-g=m]){content-visibility:auto;contain-intrinsic-size:auto 72px}
 aside.rolling .swlist{pointer-events:none}
 html.mob .swlist{max-height:none;overflow:visible} /* en el móvil la hoja ya se desplaza: sin una lista dentro de otra */
+
+/* ================= v55 · movimiento y acabado =================
+   Lo que necesita JS está en src/motion.js; explicación en docs/movimiento.md */
+/* cifras que ruedan: la cifra real queda transparente y encima gira la tira */
+.specPrice,.tester .st b{white-space:nowrap}
+.specPrice{overflow:hidden}
+.nf{display:inline-block}
+.nf.on{position:relative;color:transparent;clip-path:inset(-.12em 0)}
+.nf.on::before{content:"0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";white-space:pre;position:absolute;left:0;top:calc(50% - .65em);line-height:1.3em;color:var(--nf,#d7c6ff)}
+.tester .st b{--nf:var(--txt)}.tester .st.ok b,.tester .st.warn b{--nf:currentColor}
+/* selector de opciones: una sola pista y la selección que se desliza dentro */
+.seg,.langsw{position:relative;isolation:isolate}.mnav{isolation:isolate}
+.seg{--on-bg:var(--grad);--on-sh:0 8px 22px -10px rgba(140,90,255,.85),inset 0 1px 0 rgba(255,255,255,.22)}
+aside .seg{--on-bg:#352853;--on-sh:inset 0 0 0 1px #8860d4,inset 0 1px 0 #ffffff0f}
+.toolbar .seg{--on-bg:#3c3354;--on-sh:inset 0 1px 0 #ffffff17}
+.toolbar #mode{--on-bg:var(--grad)}
+.langsw{--on-bg:var(--acc)}.mnav{--on-bg:var(--sel)}
+.glide{position:absolute;z-index:-1;background:var(--on-bg);box-shadow:var(--on-sh,none);transform-origin:0 50%;pointer-events:none;will-change:transform}
+.gliding button{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+.glided button{transition:none!important}
+aside .seg{padding:3px;gap:2px;border-radius:12px;background:#0d0b14;border:1px solid var(--line)}
+aside .seg button{border:0;background:transparent;border-radius:9px;color:#b9b2cd;min-height:34px;padding:7px 9px}
+aside .seg button:hover{background:#231f30;color:var(--txt);transform:none}
+aside .seg button[aria-pressed=true]{background:#352853;color:#e9dfff;box-shadow:inset 0 0 0 1px #8860d4,inset 0 1px 0 #ffffff0f}
+html.mob aside .seg button{min-height:40px}
+/* desplegables pequeños: la misma flecha en todos */
+:is(#fitPanel,#ownStrike,.nov-panel,.drvhow)>summary{list-style:none;display:flex;align-items:center;gap:9px}
+:is(#fitPanel,#ownStrike,.nov-panel,.drvhow,details.add)>summary::-webkit-details-marker{display:none}
+:is(#fitPanel,#ownStrike,.nov-panel,.drvhow)>summary::before{content:"";flex:none;width:6px;height:6px;border-right:2px solid;border-bottom:2px solid;opacity:.75;transform:rotate(-45deg);transition:transform .35s var(--e-out-quint)}
+:is(#fitPanel,#ownStrike,.nov-panel,.drvhow)[open]>summary::before{transform:rotate(45deg)}
+details.add>summary{list-style:none}
+/* nombres largos de packs: se parten por sílabas, no por la última letra */
+.theme{hyphens:auto}
+#platHint+.swcur{margin-top:12px}
+/* destello único en el borde de la ficha */
+.spec{position:relative}
+.beam{position:absolute;inset:-1px;border:1px solid transparent;border-radius:inherit;pointer-events:none;
+  -webkit-mask:linear-gradient(#000,#000),linear-gradient(#000,#000);-webkit-mask-clip:padding-box,border-box;-webkit-mask-composite:xor;
+  mask:linear-gradient(#000,#000) padding-box exclude,linear-gradient(#000,#000) border-box}
+.beam i{position:absolute;width:190px;aspect-ratio:1;offset-path:rect(0 auto auto 0 round 18px);offset-anchor:90% 50%;background:linear-gradient(to left,#cdb4ff,#8a5cff 45%,transparent)}
+@supports not (offset-path:rect(0 auto auto 0)){.beam{display:none}}
+/* confirmación en el propio botón */
+.toolbar .btn.ic.okd{color:#7fe0a3}
+/* nombre de los botones de icono */
+.tip{position:fixed;z-index:30;pointer-events:none;max-width:280px;padding:6px 10px;border-radius:9px;background:#272138;border:1px solid #ffffff1a;color:var(--txt);font-size:12px;line-height:1.35;font-weight:500;box-shadow:0 10px 26px -8px #000a;animation:tipIn .16s var(--e-out-quint) both}
+.tip[hidden]{display:none}
+@keyframes tipIn{from{opacity:0;transform:translateY(-4px)}}
+/* primera entrada en 3D */
+#three.loading::after{content:none}
+html[lang=en] #three.loading::after{content:none}
+.prep3d{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2;border-radius:18px;overflow:hidden}
+.prep3d~.hint3d,#three:has(>.prep3d) .hint3d{visibility:hidden}
+.prep3d svg{grid-area:1/1;width:82%;max-height:78%;opacity:.42;will-change:transform,opacity}
+.prep3d span{position:absolute;bottom:34px;font-size:13px;font-weight:500;color:#cfc6e4}
+.prep3d>i{position:absolute;bottom:22px;width:132px;height:2px;border-radius:2px;background:#ffffff1c;overflow:hidden}
+.prep3d>i>i{position:absolute;inset:0;width:45%;border-radius:2px;background:linear-gradient(90deg,transparent,#b995ff,transparent);animation:prep 1.15s linear infinite;will-change:transform}
+@keyframes prep{from{transform:translateX(-110%)}to{transform:translateX(330%)}}
+/* las ventanas también se cierran con un fundido (antes desaparecían de golpe) */
+.wz,.modal,.tester{transition:opacity .2s ease-out,display .2s allow-discrete}
+:is(.wz,.modal,.tester):not([hidden]){animation-fill-mode:backwards} /* si la entrada sigue mandando, el navegador no anima la salida */
+:is(.wz,.modal,.tester)[hidden]{opacity:0;pointer-events:none}
+.tip,.beam,.glide{user-select:none}

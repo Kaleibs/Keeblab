@@ -655,6 +655,13 @@ function assembleModel(){
   if(twin||al71||rainy75(st)||splitRows){
     // Puentes de aluminio entre los bloques de función, navegación y cursores.
     const rib=(x,y,w,d)=>{
+      // Se recorta donde haya una tecla: con Mayús derecha larga, el puente de las flechas tapaba su switch (Akko 5075B Plus).
+      for(const k of keys){
+        if(Math.min(y+d,k.y+k.h)-Math.max(y,k.y)<.1)continue;
+        const r=x+w,l=k.x,e=k.x+k.w;if(Math.min(r,e)-Math.max(x,l)<.04)continue;
+        if(l<=x){x=e+.03;w=r-x}else w=l-.03-x
+      }
+      if(w<.06)return;
       const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(rrShape(w,d,Math.min(.045,w*.3)),{
         depth:well+bvt-.03,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:2
       }).rotateX(-Math.PI/2),cmat);

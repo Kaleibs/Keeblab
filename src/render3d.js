@@ -241,6 +241,7 @@ function holdView(){
   drawScene(true);K3.r.shadowMap.needsUpdate=K3.dirty=true
 }
 function dropHeld(){
+  if(!K3.seen&&K3.group)stageReady();
   if(K3.seen&&K3.seen!==K3.group&&K3.seen.parent===K3.scene)K3.scene.remove(K3.seen);
   if(K3.group)K3.group.visible=true;
   K3.seen=K3.group;warm.eye=null

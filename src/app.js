@@ -2121,10 +2121,10 @@ function renderSpec(n){
   const box=$("#spec");box.textContent="";
   const head=document.createElement("div");head.className="specHead";
   const h=document.createElement("h3");h.textContent=st.name||"Mi teclado";head.appendChild(h);
-  const info=document.createElement("span");info.className="specPrice";info.dataset.noi18n="";
+  const info=renderSpec.price??=document.createElement("span");info.className="specPrice";info.dataset.noi18n="";
   const en=I18N.lang==="en",partial=!st.retail&&(!st.kit||!st.kcPrice);
-  info.textContent=(partial?"Subtotal":(en?"Estimate":"Estimación"))+" ≈ "+fmtE(priceInfo().total+st.kcPrice);
-  head.appendChild(info);box.appendChild(head);
+  const price=(partial?"Subtotal":(en?"Estimate":"Estimación"))+" ≈ "+fmtE(priceInfo().total+st.kcPrice);
+  head.appendChild(info);box.appendChild(head);rollText(info,price);
   const g=document.createElement("div");g.className="grid";box.appendChild(g);
   for(const [k,v,c] of specItems(n)){
     const it=document.createElement("div");it.className="it";
@@ -2883,7 +2883,7 @@ function share(){
   if(Object.values(st.keyOv).some(v=>v.art&&v.art.startsWith("img:"))||(hasScreen()&&st.screen==="img"&&SCREEN.img)){if(!confirm(I18N.T("El enlace no incluye imágenes propias. Exporta un archivo .keeblab para compartirlas. ¿Copiar el enlace igualmente?")))return;}
   try{history.replaceState(history.state,"","#b="+encodeState(st))}catch(e){}
   const url=location.href;
-  const done=()=>toast("Enlace copiado");
+  const done=()=>{toast("Enlace copiado");confirmIcon($("#shareB"))};
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(url).then(done,()=>fallbackCopy(url));else fallbackCopy(url);
 }
 function fallbackCopy(t){const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();toast(ok?"Enlace copiado":"Copia el enlace de la barra de direcciones")}
@@ -2965,7 +2965,7 @@ function exportPNG(){
   img.onload=()=>{const sc=2,cv=document.createElement("canvas");cv.width=W*sc;cv.height=H*sc;const cx=cv.getContext("2d");cx.scale(sc,sc);cx.drawImage(img,0,0);
     cv.toBlob(b=>{if(!b)return toast("No se pudo generar la imagen");const a=document.createElement("a");a.href=URL.createObjectURL(b);
       a.download=((st.name||"teclado").replace(/[^\w\-áéíóúñ ]+/gi,"").trim().replace(/\s+/g,"-")||"teclado")+".png";
-      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("PNG exportado")},"image/png")};
+      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("PNG exportado");confirmIcon($("#pngB"))},"image/png")};
   img.onerror=()=>toast("No se pudo generar la imagen");
   img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s);});
 }
@@ -3062,16 +3062,16 @@ function resize3D(){if(!K3.ok)return;const b=$("#three"),w=b.clientWidth,h=b.cli
   K3.basePR=studioPixelRatio(w,h);K3.lowRes=false;K3.r.setPixelRatio(K3.basePR);
   K3.r.setSize(w,h,false);K3.cam.aspect=w/h;K3.cam.updateProjectionMatrix();
   if(K3.pair&&K3.cmp.stack!==(w/h<1.84)){
-    K3.autoFrame=true;positionPair();return
+    K3.autoFrame=true;positionPair();repaint3D();return
   }
   if(K3.autoFrame&&K3.dims){K3.anim=null;K3.cam.position.copy(camPos(K3.view));K3.ctl.target.copy(camTarget());K3.ctl.update()}
   else if(kp)camRestore(kp,false);
-  K3.dirty=true}
+  K3.dirty=true;repaint3D()}
 function loop3D(){ // solo dibuja cuando algo cambia (cámara, animación, giro auto o escena nueva)
   K3.raf=requestAnimationFrame(loop3D);
   let need=K3.dirty;
-  if(K3.anim){const a=K3.anim;a.t=Math.min(1,(performance.now()-a.s)/(RM.matches?1:(a.dur||620)));const u=a.t,e=u*u*(3-2*u);
-    cameraArc(a,e);if(a.t>=1)K3.anim=null;need=true}
+  if(K3.anim){const a=K3.anim;a.t=Math.min(1,(performance.now()-a.s)/(RM.matches?1:(a.dur||620)));
+    cameraSpring(a,performance.now());if(a.t>=1)K3.anim=null;need=true}
   // No consumir el montaje mientras se compilan los shaders o está oculta la pestaña.
   if(K3.asm){
     const a=K3.asm,now=performance.now();
@@ -3096,9 +3096,9 @@ function loop3D(){ // solo dibuja cuando algo cambia (cámara, animación, giro 
 function adaptRes(){ // mide el ritmo real de fotogramas mientras hay movimiento
   const now=performance.now();if(!K3.lastF){K3.lastF=now;return}const dt=now-K3.lastF;K3.lastF=now;if(dt>250&&!K3.drag&&!K3.anim&&!K3.asm)return;
   K3.ft=K3.ft?K3.ft*.8+Math.min(dt,100)*.2:Math.min(dt,100);
-  if(!K3.lowRes&&K3.ft>(FILM.on?19:27)&&K3.basePR>1.05&&(K3.drag||K3.anim||K3.asm||K3.auto)){K3.lowRes=true;K3.r.setPixelRatio(Math.max(1,K3.basePR*.55));K3.dirty=true}
+  if(!K3.lowRes&&K3.ft>(FILM.on?19:27)&&K3.basePR>1.05&&(K3.drag||K3.anim||K3.asm||K3.auto)){K3.lowRes=true;K3.r.setPixelRatio(Math.max(1,K3.basePR*.55));repaint3D()}
   clearTimeout(K3.hiT);K3.hiT=setTimeout(restoreRes,300)}
-function restoreRes(){if(K3.lowRes&&!K3.drag){K3.lowRes=false;K3.ft=0;K3.r.setPixelRatio(K3.basePR);K3.r.shadowMap.needsUpdate=true;K3.dirty=true}}
+function restoreRes(){if(K3.lowRes&&!K3.drag){K3.lowRes=false;K3.ft=0;K3.r.setPixelRatio(K3.basePR);K3.r.shadowMap.needsUpdate=true;K3.dirty=true;repaint3D()}}
 function emptyTrash(){if(!K3.r)return;keepShaders();dropHeld();if(K3.trash&&K3.trash.length){const t=K3.trash;K3.trash=[];t.forEach(dispose3D);const u=K3.legUsed||new Set();LEGC.forEach((tx,k)=>{if(!u.has(k))tx.dispose()})}}
 function stop3D(){clearTimeout(K3.pending);K3.pending=0;emptyTrash();if(K3.raf){cancelAnimationFrame(K3.raf);K3.raf=0}}
 function schedule3D(){
@@ -3227,7 +3227,7 @@ function export3D(){
     c.fillStyle=fg;c.font=`600 ${16*sc}px ${FONT}`;wr[i].forEach((l,j)=>c.fillText(l,tx,y+(21+j*21)*sc))});
   cv.toBlob(b=>{if(!b)return toast("No se pudo generar la imagen");const a=document.createElement("a");a.href=URL.createObjectURL(b);
     a.download=((st.name||"teclado").replace(/[^\w\-áéíóúñ ]+/gi,"").trim().replace(/\s+/g,"-")||"teclado")+"-3d.png";
-    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("PNG 3D exportado")},"image/png");
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("PNG 3D exportado");confirmIcon($("#pngB"))},"image/png");
 }
 
 /* ============ render principal ============ */
@@ -3261,9 +3261,14 @@ function render(skipInputs,backgroundOnly=false){
   syncBase();syncFinishes();
   $("#macro").hidden=!is3||st.view!=="switches"||!!K3.cmp;
   syncAssemblyOptions();
+  const first3=is3&&!K3.seen&&!stagePrep.el,rect2=first3&&$("#kb").firstChild&&$("#kb").getBoundingClientRect();
   $("#kb").style.display=is3?"none":"";$("#three").hidden=!is3;$("#ctl3d").hidden=!is3;$("#acoustic").hidden=!is3; // el sonido solo existe en 3D
 
-  if(is3){if(!backgroundOnly||!K3.group)schedule3D()}else stop3D();
+  if(first3)stagePrep(rect2);else if(!is3&&!K3.seen)stagePrep.el=stagePrep.el?.remove();
+  if(is3){
+    if(first3&&!document.hidden)requestAnimationFrame(()=>setTimeout(schedule3D)); // que se pinte antes de ponerse a preparar
+    else if(!backgroundOnly||!K3.group)schedule3D()
+  }else stop3D();
   $("#caseSw").querySelectorAll(".sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c.toLowerCase()===st.caseColor.toLowerCase())));
   if($("#secCaps").open)syncThemes();
   $("#pCount").textContent=customCount()?`${customCount()} teclas custom en este layout`:"";
@@ -3632,8 +3637,9 @@ function cmpRender(reopen=false){
     <div id="cmpView"></div>
     <div class="cmpfoot"><button class="btn" data-load="a">Cargar el A en el editor</button><button class="btn" data-load="b">Cargar el B en el editor</button><button class="btn" id="cmpSwap">⇄ Intercambiar</button></div>`;
   }
-  const view=$("#cmpView");
+  const view=$("#cmpView");if(reopen)glideInit.watch($("#cmpBody .cmptabs"));
   if(view.dataset.tab!==CMP.tab)view.scrollTop=0;
+  if(view.dataset.tab&&view.dataset.tab!==CMP.tab&&!motionOff())view.animate({opacity:[0,1],transform:["translateY(8px)","none"]},{duration:320,easing:SPRING.firm});
   view.dataset.tab=CMP.tab;
   if(CMP.tab==="audio"){view.replaceChildren();acousticPanel(view,A.s,B.s)}
   else view.innerHTML=CMP.tab==="table"?cmpTable(A,B):cmpShapes(A,B);
@@ -3931,11 +3937,14 @@ function tsPaint(id){const k=TS.keys.find(q=>q.id===id);if(!k||!k._g)return;cons
   k._b.textContent=s.n>1?"×"+s.n:"";k._b.setAttribute("fill",s.ch?"#ffb020":"#8f88aa")}
 function tsStats(){
   const det=TS.keys.filter(k=>!TS.S[k.id].nd),ok=det.filter(k=>TS.S[k.id].n>0).length,ch=det.filter(k=>TS.S[k.id].ch>0),pct=det.length?Math.round(ok/det.length*100):0;
+  const bar0=$("#tsStats .bar i")?.style.width,ok0=$("#tsStats b")?._roll;
   $("#tsStats").innerHTML=`<div class="st ${ok===det.length&&ok?"ok":""}"><b>${ok} / ${det.length}</b><span>Teclas que funcionan</span><div class="bar"><i style="width:${pct}%"></i></div></div>
     <div class="st"><b>${det.length-ok}</b><span>Sin probar</span></div>
     <div class="st"><b>${TS.held.size}</b><span>Pulsadas ahora</span></div>
     <div class="st"><b>${TS.max}</b><span>Máx. a la vez (rollover)</span></div>
     <div class="st ${ch.length?"warn":""}"><b>${ch.length}</b><span>Con doble pulsación</span></div>`;
+  {const bar=$("#tsStats .bar i"),b=$("#tsStats b");b._roll=ok0;rollText(b,`${ok} / ${det.length}`);
+    if(bar0&&bar0!==bar.style.width&&!motionOff())bar.animate({width:[bar0,bar.style.width]},{duration:420,easing:SPRING.firm})}
   const miss=det.filter(k=>!TS.S[k.id].n),mb=$("#tsMiss");mb.textContent="";
   ch.forEach(k=>{const e=document.createElement("span");e.className="c";e.textContent=`${tsName(k)} · chatter ×${TS.S[k.id].ch}`;mb.appendChild(e)});
   miss.slice(0,120).forEach(k=>{const e=document.createElement("span");e.textContent=tsName(k);mb.appendChild(e)});
@@ -4133,11 +4142,12 @@ function kickAnim(){KANIM.until=performance.now()+320;KANIM.fade=KANIM.until;KAN
 function capsAnim(){if(KANIM.m3!=="full")KANIM.m3="caps"} // cambian las keycaps: se ven colocándose sobre los switches
 function fadeAnim(){KANIM.fade=performance.now()+260} // cambios de color/material: fundido sin que caigan las teclas
 // acordeones que se abren y cierran suaves (en vez de saltar)
+const ACC="details:is(.ctl,.sub,.add,.buy,.drvhow,.nov-panel,#fitPanel,#ownStrike)>summary";
 function accInit(){
-  document.addEventListener("click",e=>{const sm=e.target.closest("details.ctl>summary,details.sub>summary");if(!sm)return;const d=sm.parentElement;
+  document.addEventListener("click",e=>{const sm=e.target.closest(ACC);if(!sm)return;const d=sm.parentElement;
     if(RM.matches||!d.animate||(document.documentElement.classList.contains("mob")&&d.classList.contains("ctl")))return;
     e.preventDefault();if(d._an){d._an.cancel();d._an=null}
-    const start=d.offsetHeight,closedH=sm.offsetHeight+(d.offsetHeight-d.clientHeight),closing=d.open;d.style.overflow="hidden";
+    const start=d.offsetHeight,pad=getComputedStyle(d),closedH=sm.offsetHeight+parseFloat(pad.paddingTop)+parseFloat(pad.paddingBottom)+(d.offsetHeight-d.clientHeight),closing=d.open;d.style.overflow="hidden";
     if(!closing){d.pendingDraw?.();d.open=true;const end=d.scrollHeight+(d.offsetHeight-d.clientHeight);
       d._an=d.animate({height:[start+"px",end+"px"]},{duration:330,easing:"cubic-bezier(.16,1,.3,1)"});
       [...d.children].filter(c=>c!==sm).forEach(c=>c.animate({opacity:[0,1],transform:["translateY(-8px)","none"]},{duration:245,delay:30,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"}))}
@@ -4346,6 +4356,7 @@ tsInit();
 mobInit();
 sideInit();
 accInit();
+springInit();glideInit();tipInit();
 document.body.classList.add("boot");setTimeout(()=>document.body.classList.remove("boot"),1700);
 { // enganches de animación (sin tocar la lógica original)
   {const o=applyPack;applyPack=function(...a){capsAnim();KANIM.until=performance.now()+240;return o.apply(this,a)}}
@@ -4366,7 +4377,10 @@ document.body.classList.add("boot");setTimeout(()=>document.body.classList.remov
     if(h0){const stg=$("#stage"),h1=stg.getBoundingClientRect().height;if(Math.abs(h1-h0)>4&&stg.animate){if(stg._an)stg._an.cancel();
       stg._an=stg.animate({height:[h0+"px",h1+"px"]},{duration:330,easing:"cubic-bezier(.16,1,.3,1)"});stg._an.onfinish=()=>{stg._an=null}}}
     return r};
-  const rs=renderSpec;renderSpec=function(n){rs(n);if(RM.matches||performance.now()>=KANIM.until)return;const sp=$("#spec");
+  const rs=renderSpec;renderSpec=function(n){rs(n);const sp=$("#spec"),whole=performance.now()<KANIM.until,name=driverKey(st);
+    specDiff(sp,whole);
+    if(renderSpec.name0!==name){if(renderSpec.name0!=null&&name)specBeam(sp);renderSpec.name0=name}
+    if(RM.matches||!whole)return;
     const ease="cubic-bezier(.16,1,.3,1)",kf=[{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}];
     const h=sp.querySelector("h3");if(h&&h.animate)h.animate(kf,{duration:375,easing:ease,fill:"backwards"});
     sp.querySelectorAll(".it").forEach((it,i)=>{if(it.animate)it.animate(kf,{duration:360,delay:i*19,easing:ease,fill:"backwards"})})};

@@ -25,7 +25,7 @@ const kb=n=>(n/1024).toFixed(0)+" KB";
 // piezas (una sola vez: se usan en las dos versiones)
 const css=await min(rd("./src/styles.css"),"css");
 // la capa de idioma va delante de la app (la app ya usa T() e I18N al arrancar)
-const appSource=["i18n","optics","viewer","collection","shells","bases","studio","switch-guide","board-voices","audio","listening","fit","listen","parts-2026","boards-2026","boards-community","boards-luminkey","prices","drivers","controls","love-story-legends","love-story-r1-legends","novelty-art","novelties","extension-kits","love-art","artisans","app"].map(f=>rd("./src/"+f+".js")).join("\n");
+const appSource=["i18n","optics","viewer","collection","shells","bases","studio","switch-guide","board-voices","audio","listening","fit","listen","parts-2026","boards-2026","boards-community","boards-luminkey","prices","drivers","controls","love-story-legends","love-story-r1-legends","novelty-art","novelties","extension-kits","love-art","artisans","motion","app"].map(f=>rd("./src/"+f+".js")).join("\n");
 const enJson=JSON.stringify(JSON.parse(rd("./src/i18n-en.json")));   // traducción inglesa, compacta
 const three=[rd("./vendor/three.min.js"),          // ya viene minificado: no se toca
   await min(rd("./vendor/OrbitControls.js"),"js"),
